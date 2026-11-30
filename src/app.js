@@ -1,0 +1,387 @@
+// API e painel da MeuZapi (Express). Roda na Vercel (api/index.js) ou local (server.js).
+const path = require('path');
+const express = require('express');
+const db = require('./db');
+const A = require('./auth');
+const L = require('./logica');
+const evo = require('./evolution');
+const motor = require('./motor');
+const ia = require('./ia');
+const { conferirUrlExterna } = require('./rede');
+
+const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+app.use(express.json({ limit: '1mb' }));
+
+class Erro extends Error {
+  constructor(status, msg) { super(msg); this.status = status; }
+}
+const rota = (fn) => (req, res, next) => db.garantirSchema().then(() => fn(req, res, next)).catch(next);
+const urlPublica = (req) => (process.env.PUBLIC_URL || `${req.get('x-forwarded-proto') || req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+const slug = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'academia';
+const semSegredos = (a) => {
+  if (!a) return a;
+  const { webhook_token, ...resto } = a;
+  const config = { ...(a.config || {}) };
+  if (config.gemini_key) config.gemini_key = '••••' + String(config.gemini_key).slice(-4);
+  return { ...resto, config };
+};
+
+// ---------- Saúde ----------
+app.get('/api/saude', rota(async (_req, res) => {
+  const evoUrl = await db.ajuste('evolution_url');
+  res.json({ ok: true, banco: true, whatsapp_servidor: !!(evoUrl || process.env.EVOLUTION_URL), ia: ia.modoSimulado(process.env.GEMINI_API_KEY) ? 'simulada' : ia.MODELO() });
+}));
+
+// ---------- Login ----------
+// Freio contra chute de senha: 8 erros em 15 min (por e-mail ou por IP) travam por 15 min.
+const LIMITE_FALHAS = 8;
+async function travado(chaves) {
+  const r = await db.q1(`SELECT max(qtd) AS qtd FROM login_falhas WHERE chave = ANY($1) AND desde > now() - interval '15 minutes'`, [chaves]);
+  return (r?.qtd || 0) >= LIMITE_FALHAS;
+}
+async function registrarFalha(chaves) {
+  for (const c of chaves) {
+    await db.q(`INSERT INTO login_falhas (chave, qtd, desde) VALUES ($1, 1, now())
+      ON CONFLICT (chave) DO UPDATE SET qtd = CASE WHEN login_falhas.desde < now() - interval '15 minutes' THEN 1 ELSE login_falhas.qtd + 1 END,
+        desde = CASE WHEN login_falhas.desde < now() - interval '15 minutes' THEN now() ELSE login_falhas.desde END`, [c]);
+  }
+}
+
+// O primeiro acesso com ADMIN_EMAIL/ADMIN_SENHA cria a conta de administrador.
+app.post('/api/login', rota(async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase().slice(0, 200);
+  const senha = String(req.body.senha || '').slice(0, 200);
+  const chaves = [`email:${email}`, `ip:${req.ip}`];
+  if (await travado(chaves)) throw new Erro(429, 'Muitas tentativas. Espere 15 minutos e tente de novo.');
+  let p = await db.q1('SELECT * FROM parceiros WHERE email = $1', [email]);
+  const adminEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  if (!p && adminEmail && email === adminEmail && A.chaveIgual(senha, process.env.ADMIN_SENHA)) {
+    p = await db.q1(`INSERT INTO parceiros (nome, email, senha_hash, papel) VALUES ('Administrador', $1, $2, 'admin')
+      ON CONFLICT (email) DO UPDATE SET email = EXCLUDED.email RETURNING *`, [email, await A.hashSenha(senha)]);
+  }
+  const ok = await A.conferirSenha(senha, p?.senha_hash); // roda mesmo sem conta: tempo igual
+  if (!p || !ok) {
+    await registrarFalha(chaves);
+    throw new Erro(401, 'E-mail ou senha incorretos');
+  }
+  if (!p.ativo) throw new Erro(403, 'Conta desativada. Fale com o administrador da MeuZapi.');
+  await db.q('DELETE FROM login_falhas WHERE chave = $1', [chaves[0]]);
+  A.criarSessao(res, p, req);
+  res.json({ id: p.id, nome: p.nome, email: p.email, papel: p.papel });
+}));
+
+app.post('/api/logout', (_req, res) => { A.encerrarSessao(res); res.json({ ok: true }); });
+
+// Exige sessão válida, conta ativa e senha não trocada desde o login.
+const logado = rota(async (req, _res, next) => {
+  const s = A.lerSessao(req);
+  const p = s && await db.q1('SELECT id, nome, email, papel, ativo, senha_hash FROM parceiros WHERE id = $1', [s.id]);
+  if (!p || !p.ativo || !A.chaveIgual(s.v, A.versaoSenha(p.senha_hash))) throw new Erro(401, 'Faça login novamente');
+  delete p.senha_hash;
+  req.parceiro = p;
+  next();
+});
+const soAdmin = (req, _res, next) => (req.parceiro.papel === 'admin' ? next() : next(new Erro(403, 'Só o administrador pode fazer isso')));
+
+app.get('/api/eu', logado, (req, res) => res.json(req.parceiro));
+
+app.post('/api/eu/senha', logado, rota(async (req, res) => {
+  const { atual, nova } = req.body;
+  const p = await db.q1('SELECT senha_hash FROM parceiros WHERE id = $1', [req.parceiro.id]);
+  if (!(await A.conferirSenha(String(atual || ''), p.senha_hash))) throw new Erro(400, 'Senha atual incorreta');
+  if (String(nova || '').length < 8) throw new Erro(400, 'A nova senha precisa ter pelo menos 8 caracteres');
+  const novo = await db.q1('UPDATE parceiros SET senha_hash = $2 WHERE id = $1 RETURNING id, senha_hash', [req.parceiro.id, await A.hashSenha(String(nova))]);
+  A.criarSessao(res, novo, req); // esta sessão continua; as outras caem
+  res.json({ ok: true });
+}));
+
+// ---------- Parceiros (admin) ----------
+app.get('/api/parceiros', logado, soAdmin, rota(async (_req, res) => {
+  res.json(await db.q(`SELECT p.id, p.nome, p.email, p.papel, p.ativo, p.criado_em,
+    (SELECT count(*)::int FROM academias a WHERE a.parceiro_id = p.id) AS academias
+    FROM parceiros p ORDER BY p.criado_em`));
+}));
+
+app.post('/api/parceiros', logado, soAdmin, rota(async (req, res) => {
+  const nome = String(req.body.nome || '').trim();
+  const email = String(req.body.email || '').trim().toLowerCase();
+  if (!nome || !/^\S+@\S+\.\S+$/.test(email)) throw new Erro(400, 'Informe nome e e-mail válidos');
+  const senha = String(req.body.senha || '') || A.token(5);
+  if (senha.length < 8) throw new Erro(400, 'A senha precisa ter pelo menos 8 caracteres');
+  const p = await db.q1('INSERT INTO parceiros (nome, email, senha_hash) VALUES ($1, $2, $3) ON CONFLICT (email) DO NOTHING RETURNING id, nome, email, papel, ativo',
+    [nome, email, await A.hashSenha(senha)]);
+  if (!p) throw new Erro(409, 'Já existe um parceiro com esse e-mail');
+  res.status(201).json({ ...p, senha_inicial: senha });
+}));
+
+app.patch('/api/parceiros/:id', logado, soAdmin, rota(async (req, res) => {
+  if (Number(req.params.id) === req.parceiro.id) throw new Erro(400, 'Você não pode desativar a própria conta');
+  const p = await db.q1('UPDATE parceiros SET ativo = COALESCE($2, ativo) WHERE id = $1 RETURNING id, nome, email, papel, ativo',
+    [req.params.id, typeof req.body.ativo === 'boolean' ? req.body.ativo : null]);
+  if (!p) throw new Erro(404, 'Parceiro não encontrado');
+  res.json(p);
+}));
+
+// ---------- Academias ----------
+async function minhaAcademia(req) {
+  const a = await db.q1('SELECT * FROM academias WHERE id = $1', [req.params.id]);
+  if (!a || (req.parceiro.papel !== 'admin' && a.parceiro_id !== req.parceiro.id)) throw new Erro(404, 'Academia não encontrada');
+  return a;
+}
+
+app.get('/api/academias', logado, rota(async (req, res) => {
+  const admin = req.parceiro.papel === 'admin';
+  const rows = await db.q(`SELECT a.*, p.nome AS parceiro_nome,
+      (SELECT count(*)::int FROM leads l WHERE l.academia_id = a.id) AS total_leads,
+      (SELECT count(*)::int FROM leads l WHERE l.academia_id = a.id AND l.etapa = 'humano') AS precisa_humano,
+      (SELECT count(*)::int FROM agendamentos g WHERE g.academia_id = a.id AND g.status = 'confirmado' AND g.inicio > now()) AS proximos_agendamentos
+    FROM academias a JOIN parceiros p ON p.id = a.parceiro_id
+    WHERE $1 OR a.parceiro_id = $2 ORDER BY a.criado_em DESC`, [admin, req.parceiro.id]);
+  res.json(rows.map(semSegredos));
+}));
+
+app.post('/api/academias', logado, rota(async (req, res) => {
+  const nome = String(req.body.nome || '').trim();
+  if (!nome) throw new Erro(400, 'Informe o nome da academia');
+  const config = L.normalizarConfig({ dados: { nome } });
+  const a = await db.q1(`INSERT INTO academias (parceiro_id, nome, instancia, webhook_token, config)
+    VALUES ($1, $2, $3, $4, $5) RETURNING *`,
+  [req.parceiro.id, nome, `${slug(nome)}-${A.token(3)}`, A.token(24), config]);
+  res.status(201).json(semSegredos(a));
+}));
+
+app.get('/api/academias/:id', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  res.json(semSegredos({ ...a, config: L.normalizarConfig(a.config) }));
+}));
+
+// Salva a configuração do assistente (o robô usa a partir da próxima mensagem).
+app.put('/api/academias/:id', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const nova = L.normalizarConfig(req.body.config || {});
+  // Chave do Gemini: "••••xxxx" significa "manter a atual"; vazio remove.
+  if (String(nova.gemini_key || '').startsWith('••••')) nova.gemini_key = a.config?.gemini_key || '';
+  const ag = nova.agenda;
+  ag.inicio = Math.min(23, Math.max(0, Number(ag.inicio) || 0));
+  ag.fim = Math.min(24, Math.max(ag.inicio + 1, Number(ag.fim) || 0));
+  ag.duracao = Math.min(240, Math.max(15, Number(ag.duracao) || 60));
+  ag.dias = (ag.dias || []).map(Number).filter((d) => d >= 0 && d <= 6);
+  ag.tipos = (ag.tipos || []).filter((t) => L.TIPOS[t]);
+  nova.webhook_url = String(nova.webhook_url || '').trim();
+  if (nova.webhook_url) {
+    try { nova.webhook_url = await conferirUrlExterna(nova.webhook_url); } catch (e) { throw new Erro(400, `Webhook de integração: ${e.message}`); }
+  }
+  const nome = String(req.body.nome || nova.dados.nome || a.nome).trim();
+  const r = await db.q1('UPDATE academias SET nome = $2, config = $3, atualizado_em = now() WHERE id = $1 RETURNING *', [a.id, nome, nova]);
+  res.json(semSegredos(r));
+}));
+
+// Ativar / suspender (ex.: academia não pagou) — dados ficam guardados.
+app.post('/api/academias/:id/status', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const status = req.body.status;
+  if (!['ativa', 'suspensa', 'configurando'].includes(status)) throw new Erro(400, 'Status inválido');
+  const r = await db.q1('UPDATE academias SET status = $2, atualizado_em = now() WHERE id = $1 RETURNING *', [a.id, status]);
+  res.json(semSegredos(r));
+}));
+
+// Excluir de vez (pede o nome da academia como confirmação).
+app.delete('/api/academias/:id', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  if (String(req.body.confirmacao || '').trim() !== a.nome) throw new Erro(400, 'Digite o nome exato da academia para confirmar');
+  await evo.apagar(a.instancia).catch(() => {});
+  await db.q('DELETE FROM academias WHERE id = $1', [a.id]);
+  res.json({ ok: true });
+}));
+
+// ---------- WhatsApp da academia ----------
+app.get('/api/academias/:id/whatsapp', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  try {
+    const e = await evo.estado(a.instancia);
+    res.json({ estado: e?.instance?.state || 'desconhecido' });
+  } catch (e) {
+    res.json({ estado: e.status === 404 ? 'nao_criada' : 'servidor_indisponivel', erro: e.message });
+  }
+}));
+
+// Cria a instância (se preciso) e devolve o QR Code para a academia ler.
+app.post('/api/academias/:id/whatsapp/conectar', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const webhook = `${urlPublica(req)}/api/whatsapp/webhook/${a.webhook_token}`;
+  let estado;
+  try {
+    estado = (await evo.estado(a.instancia))?.instance?.state;
+    await evo.atualizarWebhook(a.instancia, webhook).catch(() => {});
+  } catch (e) {
+    if (e.status !== 404) throw new Erro(502, e.message);
+    await evo.criarInstancia(a.instancia, webhook);
+  }
+  if (estado === 'open') return res.json({ estado: 'open' });
+  const c = await evo.conectar(a.instancia);
+  res.json({ estado: c?.base64 ? 'qrcode' : 'gerando', qrcode: c?.base64 || null, codigo_pareamento: c?.pairingCode || null });
+}));
+
+app.post('/api/academias/:id/whatsapp/desconectar', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  await evo.desconectar(a.instancia).catch((e) => { throw new Erro(502, e.message); });
+  res.json({ ok: true });
+}));
+
+// ---------- Testar o robô (não grava nada) ----------
+// Limite simples por parceiro para não queimar a cota da IA (30 mensagens por minuto).
+const usoTeste = new Map();
+function limitarTeste(id) {
+  const agora = Date.now();
+  const u = (usoTeste.get(id) || []).filter((t) => agora - t < 60000);
+  if (u.length >= 30) throw new Erro(429, 'Calma! Muitas mensagens de teste em 1 minuto. Espere um pouco.');
+  u.push(agora);
+  usoTeste.set(id, u);
+}
+
+app.post('/api/academias/:id/testar', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  limitarTeste(req.parceiro.id);
+  const historico = (Array.isArray(req.body.historico) ? req.body.historico : [])
+    .filter((m) => m && typeof m.texto === 'string' && ['entrada', 'saida'].includes(m.direcao))
+    .map((m) => ({ direcao: m.direcao, texto: m.texto.slice(0, 1000) }));
+  if (!historico.length) throw new Erro(400, 'Escreva uma mensagem para testar');
+  let rascunho = req.body.config;
+  if (rascunho && String(rascunho.gemini_key || '').startsWith('••••')) rascunho = { ...rascunho, gemini_key: a.config?.gemini_key };
+  res.json(await motor.simularConversa(a, rascunho, historico));
+}));
+
+// ---------- CRM ----------
+app.get('/api/academias/:id/leads', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  res.json(await db.q(`SELECT l.*,
+      (SELECT texto FROM mensagens m WHERE m.lead_id = l.id ORDER BY criado_em DESC, id DESC LIMIT 1) AS ultima_mensagem,
+      (SELECT min(inicio) FROM agendamentos g WHERE g.lead_id = l.id AND g.status = 'confirmado' AND g.inicio > now()) AS proximo_agendamento
+    FROM leads l WHERE l.academia_id = $1 ORDER BY l.atualizado_em DESC LIMIT 500`, [a.id]));
+}));
+
+async function meuLead(req, a) {
+  const l = await db.q1('SELECT * FROM leads WHERE id = $1 AND academia_id = $2', [req.params.lid, a.id]);
+  if (!l) throw new Erro(404, 'Contato não encontrado');
+  return l;
+}
+
+app.get('/api/academias/:id/leads/:lid', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const l = await meuLead(req, a);
+  l.mensagens = await db.q('SELECT * FROM mensagens WHERE lead_id = $1 ORDER BY criado_em, id', [l.id]);
+  l.agendamentos = await db.q('SELECT * FROM agendamentos WHERE lead_id = $1 ORDER BY inicio DESC', [l.id]);
+  res.json(l);
+}));
+
+const ETAPAS = ['novo', 'em_atendimento', 'agendado', 'humano', 'ganho', 'perdido'];
+app.patch('/api/academias/:id/leads/:lid', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const l = await meuLead(req, a);
+  const { etapa, bot_ativo, nome, objetivo } = req.body;
+  if (etapa != null && !ETAPAS.includes(etapa)) throw new Erro(400, 'Etapa inválida');
+  const r = await db.q1(`UPDATE leads SET etapa = COALESCE($2, etapa), bot_ativo = COALESCE($3, bot_ativo),
+     pausado_em = CASE WHEN $3 IS NULL THEN pausado_em WHEN $3 THEN NULL ELSE now() END,
+     nome = COALESCE($4, nome), objetivo = COALESCE($5, objetivo), atualizado_em = now() WHERE id = $1 RETURNING *`,
+  [l.id, etapa ?? null, typeof bot_ativo === 'boolean' ? bot_ativo : null, nome ?? null, objetivo ?? null]);
+  if (bot_ativo === true) {
+    await db.q("INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto) VALUES ($1, $2, 'saida', 'sistema', $3)",
+      [a.id, l.id, `🤖 Robô reativado por ${req.parceiro.nome}`]);
+  }
+  if (etapa === 'ganho' && l.etapa !== 'ganho') await motor.emitirEvento(a, 'matriculou', { lead: { id: r.id, telefone: r.telefone, nome: r.nome } });
+  res.json(r);
+}));
+
+// Atendente responde pelo painel -> chega no WhatsApp e o robô pausa nessa conversa.
+app.post('/api/academias/:id/leads/:lid/enviar', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const l = await meuLead(req, a);
+  const texto = String(req.body.texto || '').trim();
+  if (!texto) throw new Erro(400, 'Mensagem vazia');
+  try {
+    await evo.enviarTexto(a.instancia, l.telefone, texto);
+  } catch (e) {
+    throw new Erro(502, `Não foi possível enviar: ${e.message}`);
+  }
+  await db.q("INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto) VALUES ($1, $2, 'saida', 'humano', $3)", [a.id, l.id, texto]);
+  await db.q("UPDATE leads SET bot_ativo = false, pausado_em = now(), etapa = CASE WHEN etapa IN ('novo','em_atendimento') THEN 'humano' ELSE etapa END, atualizado_em = now() WHERE id = $1", [l.id]);
+  res.json({ ok: true });
+}));
+
+app.get('/api/academias/:id/agendamentos', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  res.json(await db.q(`SELECT g.*, l.nome, l.telefone FROM agendamentos g JOIN leads l ON l.id = g.lead_id
+    WHERE g.academia_id = $1 AND g.inicio > now() - interval '7 days' ORDER BY g.inicio`, [a.id]));
+}));
+
+app.patch('/api/academias/:id/agendamentos/:gid', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const status = req.body.status;
+  if (!['confirmado', 'compareceu', 'faltou', 'cancelado'].includes(status)) throw new Erro(400, 'Status inválido');
+  const g = await db.transacao(async (c) => {
+    // Reconfirmar um horário usa a mesma trava do robô: nunca 2 pessoas no mesmo horário.
+    await c.query('SELECT pg_advisory_xact_lock($1)', [a.id]);
+    if (status === 'confirmado') {
+      const { rows: [conflito] } = await c.query(`SELECT 1 FROM agendamentos o, agendamentos g
+        WHERE g.id = $1 AND g.academia_id = $2 AND o.academia_id = g.academia_id AND o.id <> g.id
+          AND o.status = 'confirmado' AND o.inicio < g.fim AND o.fim > g.inicio`, [req.params.gid, a.id]);
+      if (conflito) throw new Erro(409, 'Esse horário já foi ocupado por outra pessoa');
+    }
+    const { rows: [r] } = await c.query('UPDATE agendamentos SET status = $3 WHERE id = $1 AND academia_id = $2 RETURNING *', [req.params.gid, a.id, status]);
+    return r;
+  });
+  if (!g) throw new Erro(404, 'Agendamento não encontrado');
+  res.json(g);
+}));
+
+// Exporta contatos em CSV (abre no Excel / Google Planilhas).
+app.get('/api/academias/:id/exportar.csv', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const rows = await db.q(`SELECT l.nome, l.telefone, l.objetivo, l.etapa, l.criado_em,
+      (SELECT min(inicio) FROM agendamentos g WHERE g.lead_id = l.id AND g.status = 'confirmado') AS agendamento
+    FROM leads l WHERE l.academia_id = $1 ORDER BY l.criado_em`, [a.id]);
+  // Aspas + apóstrofo antes de = + - @ evitam que um nome vire fórmula no Excel
+  const cel = (v) => `"${String(v ?? '').replace(/^([=+\-@\t\r])/, "'$1").replace(/"/g, '""')}"`;
+  const linhas = [['Nome', 'Telefone', 'Objetivo', 'Etapa', 'Primeiro contato', 'Agendamento'].join(';'),
+    ...rows.map((r) => [r.nome, r.telefone, r.objetivo, r.etapa, r.criado_em && L.fmt(new Date(r.criado_em)), r.agendamento && L.fmt(new Date(r.agendamento))].map(cel).join(';'))];
+  res.set('Content-Type', 'text/csv; charset=utf-8').set('Content-Disposition', `attachment; filename="contatos-${slug(a.nome)}.csv"`);
+  res.send('﻿' + linhas.join('\r\n'));
+}));
+
+// ---------- Entrada do WhatsApp (Evolution -> MeuZapi) ----------
+app.post('/api/whatsapp/webhook/:token', rota(async (req, res) => {
+  const a = await db.q1('SELECT * FROM academias WHERE webhook_token = $1', [req.params.token]);
+  if (!a) return res.status(404).json({ erro: 'desconhecido' });
+  const msg = L.extrairMensagemEvolution(req.body);
+  if (!msg) return res.json({ ignorada: true });
+  const r = await motor.processarEntrada(a, msg);
+  res.json({ status: r.status, acao: r.acao, enviado: r.enviado });
+}));
+
+// ---------- VPS avisa o endereço atual do túnel ----------
+app.post('/api/infra/endereco', rota(async (req, res) => {
+  if (!A.chaveIgual(req.get('x-infra-key'), process.env.INFRA_KEY)) throw new Erro(401, 'chave inválida');
+  const url = String(req.body.url || '').toLowerCase();
+  // Só aceita o túnel da Cloudflare (ou hosts listados em INFRA_HOSTS, para túnel com domínio próprio)
+  const permitidos = String(process.env.INFRA_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean);
+  const m = /^https:\/\/([a-z0-9.-]+)$/.exec(url);
+  if (!m || !(m[1].endsWith('.trycloudflare.com') || permitidos.includes(m[1]))) throw new Erro(400, 'url inválida');
+  await db.salvarAjuste('evolution_url', url);
+  await db.salvarAjuste('n8n_url', url); // o mesmo túnel encaminha /n8n/webhook/* para o n8n
+  res.json({ ok: true });
+}));
+
+// ---------- Painel (arquivos estáticos) ----------
+app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
+
+// Erros
+app.use('/api', (_req, _res, next) => next(new Erro(404, 'Rota não encontrada')));
+app.use((err, _req, res, _next) => {
+  const status = err.status || (err.type === 'entity.parse.failed' ? 400 : 500);
+  if (status >= 500) console.error(err);
+  res.status(status).json({ erro: status >= 500 && !err.status ? 'Erro interno — tente de novo em instantes' : err.message });
+});
+
+module.exports = app;

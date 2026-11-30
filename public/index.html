@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeuZapi — Entrar</title>
+<meta name="theme-color" content="#075E54">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<main class="login">
+  <div class="marca">
+    <img src="/logo.svg" width="34" height="34" alt="">
+    MeuZapi
+  </div>
+  <form class="caixa" id="form">
+    <h1>Entrar no painel</h1>
+    <p class="suave">Atendimento com IA no WhatsApp para academias.</p>
+    <label class="campo"><span>E-mail</span><input type="email" name="email" autocomplete="username" required autofocus></label>
+    <label class="campo"><span>Senha</span><input type="password" name="senha" autocomplete="current-password" required></label>
+    <p id="erro" class="aviso-caixa erro oculto" role="alert"></p>
+    <button class="btn" style="width:100%;justify-content:center">Entrar</button>
+    <p class="suave" style="margin:1rem 0 0;font-size:.85rem">Ainda não tem acesso? Peça ao administrador da MeuZapi.</p>
+  </form>
+</main>
+<script>
+fetch('/api/eu').then((r) => { if (r.ok) location.replace('/app'); });
+const f = document.getElementById('form'), erro = document.getElementById('erro');
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const b = f.querySelector('button'); b.disabled = true; erro.classList.add('oculto');
+  try {
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erro || 'Não foi possível entrar');
+    location.replace('/app');
+  } catch (err) { erro.textContent = err.message; erro.classList.remove('oculto'); } finally { b.disabled = false; }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+-- MeuZapi — banco multi-academia (Supabase/Postgres 15+). Idempotente.
+
+CREATE TABLE IF NOT EXISTS parceiros (
+  id          SERIAL PRIMARY KEY,
+  nome        TEXT NOT NULL,
+  email       TEXT NOT NULL UNIQUE,
+  senha_hash  TEXT NOT NULL,
+  papel       TEXT NOT NULL DEFAULT 'parceiro' CHECK (papel IN ('admin','parceiro')),
+  ativo       BOOLEAN NOT NULL DEFAULT TRUE,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS academias (
+  id            SERIAL PRIMARY KEY,
+  parceiro_id   INT NOT NULL REFERENCES parceiros(id) ON DELETE CASCADE,
+  nome          TEXT NOT NULL,
+  instancia     TEXT NOT NULL UNIQUE,          -- nome da instância no Evolution
+  webhook_token TEXT NOT NULL UNIQUE,          -- segredo da URL de entrada do WhatsApp
+  config        JSONB NOT NULL DEFAULT '{}',   -- tudo que o parceiro configura no painel
+  status        TEXT NOT NULL DEFAULT 'configurando' CHECK (status IN ('configurando','ativa','suspensa')),
+  criado_em     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  atualizado_em TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS academias_parceiro ON academias (parceiro_id);
+
+CREATE TABLE IF NOT EXISTS leads (
+  id            SERIAL PRIMARY KEY,
+  academia_id   INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  telefone      TEXT NOT NULL,
+  nome          TEXT,
+  objetivo      TEXT,
+  etapa         TEXT NOT NULL DEFAULT 'novo',
+  bot_ativo     BOOLEAN NOT NULL DEFAULT TRUE,
+  pausado_em    TIMESTAMPTZ,
+  criado_em     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  atualizado_em TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (academia_id, telefone)
+);
+
+CREATE TABLE IF NOT EXISTS mensagens (
+  id          SERIAL PRIMARY KEY,
+  academia_id INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  lead_id     INT NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+  direcao     TEXT NOT NULL CHECK (direcao IN ('entrada','saida')),
+  autor       TEXT NOT NULL DEFAULT 'cliente',  -- cliente | ia | humano | sistema
+  texto       TEXT NOT NULL,
+  wa_id       TEXT,                             -- id da mensagem no WhatsApp (evita duplicar)
+  acao        TEXT,                             -- decisão da IA: nenhuma | agendar | transbordo
+  motivo      TEXT,                             -- por que a IA decidiu isso (mostrado no painel)
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (academia_id, wa_id)
+);
+CREATE INDEX IF NOT EXISTS mensagens_lead ON mensagens (lead_id, criado_em);
+
+CREATE TABLE IF NOT EXISTS agendamentos (
+  id          SERIAL PRIMARY KEY,
+  academia_id INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  lead_id     INT NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+  tipo        TEXT NOT NULL CHECK (tipo IN ('aula_experimental','avaliacao_fisica')),
+  inicio      TIMESTAMPTZ NOT NULL,
+  fim         TIMESTAMPTZ NOT NULL,
+  status      TEXT NOT NULL DEFAULT 'confirmado' CHECK (status IN ('confirmado','compareceu','faltou','cancelado')),
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS agendamentos_academia ON agendamentos (academia_id, inicio);
+CREATE INDEX IF NOT EXISTS agendamentos_lead ON agendamentos (lead_id);
+CREATE INDEX IF NOT EXISTS mensagens_academia ON mensagens (academia_id);
+CREATE INDEX IF NOT EXISTS leads_academia_atualizado ON leads (academia_id, atualizado_em DESC);
+
+-- Endereço atual do Evolution/n8n na VPS (o túnel avisa sozinho quando muda)
+CREATE TABLE IF NOT EXISTS ajustes (
+  chave         TEXT PRIMARY KEY,
+  valor         TEXT NOT NULL,
+  atualizado_em TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Freio contra chute de senha (por e-mail e por IP)
+CREATE TABLE IF NOT EXISTS login_falhas (
+  chave TEXT PRIMARY KEY,
+  qtd   INT NOT NULL DEFAULT 0,
+  desde TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE login_falhas ENABLE ROW LEVEL SECURITY;
+
+-- Supabase expõe o schema public pela API REST: com RLS ligado e sem políticas,
+-- ninguém de fora lê nada. Só o servidor da MeuZapi (conexão direta) acessa.
+ALTER TABLE parceiros    ENABLE ROW LEVEL SECURITY;
+ALTER TABLE academias    ENABLE ROW LEVEL SECURITY;
+ALTER TABLE leads        ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mensagens    ENABLE ROW LEVEL SECURITY;
+ALTER TABLE agendamentos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ajustes      ENABLE ROW LEVEL SECURITY;

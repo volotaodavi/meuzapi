@@ -1,0 +1,67 @@
+{
+  "name": "MeuZapi — eventos das academias",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "meuzapi-eventos",
+        "options": {}
+      },
+      "id": "3007e6db-a81e-46b9-8b9d-75e86ebbd8c2",
+      "name": "Eventos da MeuZapi",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "e11a71a2-0c61-4d48-b0f9-c365179d9eb7"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Transforma o evento da MeuZapi numa mensagem legível.\n// Ligue aqui o que quiser: Google Agenda, Google Planilhas, e-mail, Telegram, sistema da academia...\n// Recusa eventos que não vieram da MeuZapi (chave no cabeçalho = INFRA_KEY da VPS)\nif (($json.headers || {})['x-meuzapi-chave'] !== $env.MEUZAPI_CHAVE) throw new Error('Evento recusado: chave inválida');\nconst e = $json.body || $json;\nconst quem = e.lead?.nome || e.lead?.telefone || 'Cliente';\nconst textos = {\n  agendou: `📅 ${quem} agendou ${e.agendamento?.tipo === 'avaliacao_fisica' ? 'avaliação física' : 'aula experimental'} para ${e.agendamento?.inicio}`,\n  precisa_humano: `🙋 ${quem} precisa de atendente: ${e.motivo || ''} — \"${e.texto || ''}\"`,\n  mensagem_para_humano: `💬 ${quem} mandou mensagem (conversa com atendente): \"${e.texto || ''}\"`,\n  matriculou: `🎉 ${quem} foi marcado como matriculado`,\n};\nreturn [{ json: { tipo: e.tipo, academia: e.academia?.nome, mensagem: textos[e.tipo] || `Evento ${e.tipo}`, telefone: e.lead?.telefone, inicio: e.agendamento?.inicio, em: e.em } }];"
+      },
+      "id": "ce76fa0e-9352-4591-afd5-6eb7068014d5",
+      "name": "Resumo do evento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Eventos da MeuZapi\nA MeuZapi manda para cá: **agendou**, **precisa_humano**, **mensagem_para_humano** e **matriculou**.\n\nPara ligar com o Google Agenda: adicione um nó *Google Calendar → Create Event* depois de \"Resumo do evento\" e use `inicio` como data.\n\nPara planilha: nó *Google Sheets → Append Row*.",
+        "height": 260,
+        "width": 420
+      },
+      "id": "d29f2a59-b1d9-450e-96b8-8559402844be",
+      "name": "Como usar",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -300
+      ]
+    }
+  ],
+  "connections": {
+    "Eventos da MeuZapi": {
+      "main": [
+        [
+          {
+            "node": "Resumo do evento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}

@@ -1,0 +1,16 @@
+:80 {
+	# Webhooks do n8n (eventos da MeuZapi: agendou, matriculou, precisa_humano)
+	# Ficam em /n8n/... porque o próprio Evolution já usa /webhook/... na API dele.
+	handle /n8n/webhook/* {
+		uri strip_prefix /n8n
+		reverse_proxy n8n:5678
+	}
+	# Editor e webhooks de teste do n8n não ficam expostos na internet
+	handle /n8n/* {
+		respond 404
+	}
+	# Todo o resto: API do WhatsApp (protegida pela EVOLUTION_API_KEY)
+	handle {
+		reverse_proxy evolution:8080
+	}
+}

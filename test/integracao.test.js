@@ -1,0 +1,204 @@
+// Teste de ponta a ponta da API contra um Postgres real e um "Evolution" falso.
+// Rodar: TEST_DATABASE_URL=postgresql://... npm test   (pula se a variável não existir)
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+
+const URL_BANCO = process.env.TEST_DATABASE_URL;
+
+test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_URL' }, async (t) => {
+  // Evolution falso: guarda o que foi enviado
+  const enviados = [];
+  const instancias = new Set();
+  const fakeEvo = http.createServer((req, res) => {
+    let corpo = '';
+    req.on('data', (c) => (corpo += c));
+    req.on('end', () => {
+      const j = corpo ? JSON.parse(corpo) : {};
+      const nome = decodeURIComponent(req.url.split('/').pop());
+      res.setHeader('Content-Type', 'application/json');
+      if (req.headers.apikey !== 'evo-teste') return res.writeHead(401).end('{}');
+      if (req.url === '/instance/create') { instancias.add(j.instanceName); return res.end(JSON.stringify({ instance: { instanceName: j.instanceName } })); }
+      if (req.url.startsWith('/instance/connectionState/')) {
+        return instancias.has(nome) ? res.end(JSON.stringify({ instance: { state: 'connecting' } })) : res.writeHead(404).end('{"response":{"message":["not exists"]}}');
+      }
+      if (req.url.startsWith('/instance/connect/')) return res.end(JSON.stringify({ base64: 'data:image/png;base64,QR', pairingCode: 'ABC', count: 1 }));
+      if (req.url.startsWith('/webhook/set/')) return res.end('{}');
+      if (req.url.startsWith('/message/sendText/')) { enviados.push({ instancia: nome, ...j }); return res.end('{"key":{"id":"OUT"}}'); }
+      res.writeHead(404).end('{}');
+    });
+  });
+  await new Promise((ok) => fakeEvo.listen(0, ok));
+
+  Object.assign(process.env, {
+    DATABASE_URL: URL_BANCO, SESSION_SECRET: 'x'.repeat(40), ADMIN_EMAIL: 'admin@meuzapi.test', ADMIN_SENHA: 'senha-admin-123',
+    EVOLUTION_URL: `http://127.0.0.1:${fakeEvo.address().port}`, EVOLUTION_API_KEY: 'evo-teste', INFRA_KEY: 'infra-teste', GEMINI_API_KEY: 'simulado',
+  });
+  const db = require('../src/db');
+  await db.garantirSchema();
+  await db.q('TRUNCATE parceiros, academias, leads, mensagens, agendamentos, ajustes RESTART IDENTITY CASCADE');
+  const app = require('../src/app');
+  const srv = app.listen(0);
+  const B = `http://127.0.0.1:${srv.address().port}`;
+  t.after(async () => { srv.close(); fakeEvo.close(); await db.pool.end(); });
+
+  const chamar = async (metodo, caminho, corpo, cookie) => {
+    const r = await fetch(B + caminho, { method: metodo, headers: { 'Content-Type': 'application/json', ...(cookie ? { cookie } : {}) }, body: corpo ? JSON.stringify(corpo) : undefined });
+    const j = await r.json().catch(() => null);
+    return { s: r.status, j, cookie: (r.headers.get('set-cookie') || '').split(';')[0] };
+  };
+
+  // Login
+  assert.equal((await chamar('POST', '/api/login', { email: 'admin@meuzapi.test', senha: 'errada' })).s, 401);
+  const adm = await chamar('POST', '/api/login', { email: 'admin@meuzapi.test', senha: 'senha-admin-123' });
+  assert.equal(adm.j.papel, 'admin');
+  assert.equal((await chamar('GET', '/api/academias')).s, 401);
+
+  // Admin cria parceiro; parceiro entra
+  const novo = await chamar('POST', '/api/parceiros', { nome: 'Carlos Parceiro', email: 'carlos@x.com', senha: 'parceiro123' }, adm.cookie);
+  assert.equal(novo.s, 201);
+  const par = await chamar('POST', '/api/login', { email: 'carlos@x.com', senha: 'parceiro123' });
+  assert.equal(par.j.papel, 'parceiro');
+  assert.equal((await chamar('GET', '/api/parceiros', null, par.cookie)).s, 403);
+
+  // Parceiro cadastra e configura academia
+  const ac = await chamar('POST', '/api/academias', { nome: 'Academia Força Total' }, par.cookie);
+  assert.equal(ac.s, 201);
+  assert.equal(ac.j.webhook_token, undefined, 'token não vaza pro painel');
+  const id = ac.j.id;
+  const config = {
+    dados: { nome: 'Academia Força Total', endereco: 'Rua das Flores, 10', funcionamento: 'seg a sex 6h-22h' },
+    planos: [{ nome: 'Mensal', preco: '99,90' }],
+    faq: [{ pergunta: 'Tem estacionamento?', resposta: 'Sim, gratuito' }],
+    agenda: { inicio: 0, fim: 24, duracao: 60, dias: [0, 1, 2, 3, 4, 5, 6], tipos: ['aula_experimental'], antecedencia_min: 0 },
+    gemini_key: 'simulado',
+  };
+  const salvo = await chamar('PUT', `/api/academias/${id}`, { config }, par.cookie);
+  assert.equal(salvo.s, 200);
+  assert.equal(salvo.j.config.gemini_key, '••••lado', 'chave mascarada');
+
+  // Outro parceiro não enxerga
+  await chamar('POST', '/api/parceiros', { nome: 'Outro', email: 'outro@x.com', senha: 'outro12345' }, adm.cookie);
+  const outro = await chamar('POST', '/api/login', { email: 'outro@x.com', senha: 'outro12345' });
+  assert.equal((await chamar('GET', `/api/academias/${id}`, null, outro.cookie)).s, 404);
+  assert.equal((await chamar('GET', '/api/academias', null, outro.cookie)).j.length, 0);
+
+  // Testar o robô (sem gravar)
+  const sim = await chamar('POST', `/api/academias/${id}/testar`, { historico: [{ direcao: 'entrada', texto: 'quero agendar uma aula' }] }, par.cookie);
+  assert.equal(sim.s, 200);
+  assert.ok(sim.j.resposta.includes('horários'));
+  assert.equal(sim.j.simulado, true);
+
+  // Conectar WhatsApp -> cria instância e devolve QR
+  const qr = await chamar('POST', `/api/academias/${id}/whatsapp/conectar`, null, par.cookie);
+  assert.equal(qr.j.estado, 'qrcode');
+  assert.ok(qr.j.qrcode.startsWith('data:image'));
+
+  // Webhook: academia ainda "configurando" -> grava mas não responde
+  const { webhook_token: tok, instancia } = await db.q1('SELECT webhook_token, instancia FROM academias WHERE id = $1', [id]);
+  const zap = (wa, texto, tel = '5521990000001') => chamar('POST', `/api/whatsapp/webhook/${tok}`,
+    { event: 'messages.upsert', instance: instancia, data: { key: { remoteJid: `${tel}@s.whatsapp.net`, fromMe: false, id: wa }, pushName: 'Ana', message: { conversation: texto } } });
+  assert.equal((await zap('m0', 'oi')).j.status, 'academia_inativa');
+  assert.equal((await chamar('POST', '/api/whatsapp/webhook/token-falso', {})).s, 404);
+
+  // Ativa e conversa
+  await chamar('POST', `/api/academias/${id}/status`, { status: 'ativa' }, par.cookie);
+  const r1 = await zap('m1', 'quero agendar uma aula experimental');
+  assert.equal(r1.j.status, 'respondida');
+  assert.equal(enviados.at(-1).number, '5521990000001');
+  assert.ok(enviados.at(-1).text.includes('horários'));
+  assert.equal((await zap('m1', 'quero agendar uma aula experimental')).j.status, 'duplicada');
+
+  // Escolhe horário -> agenda
+  const hora = /(\d\d)h\)/.exec(enviados.at(-1).text)[1];
+  const r2 = await zap('m2', `pode ser às ${hora}h`);
+  assert.equal(r2.j.acao, 'agendar');
+  let ags = await chamar('GET', `/api/academias/${id}/agendamentos`, null, par.cookie);
+  assert.equal(ags.j.length, 1);
+
+  // A IA "insiste" num horário já ocupado -> servidor recusa e oferece outros
+  const motor = require('../src/motor');
+  const L = require('../src/logica');
+  const academia = await db.q1('SELECT * FROM academias WHERE id = $1', [id]);
+  const ocupado = L.fmt(new Date(ags.j[0].inicio));
+  await zap('m3', 'oi', '5521990000002');
+  const lead2 = await db.q1("SELECT id FROM leads WHERE telefone = '5521990000002'");
+  const pedir = (inicio) => motor.aplicarDecisao(academia, lead2.id, { resposta: 'Agendado!', acao: 'agendar', motivo: 't', agendamento: { tipo: 'aula_experimental', inicio } });
+  const rec = await pedir(ocupado);
+  assert.equal(rec.agendamento, null);
+  assert.ok(rec.texto.includes('não está mais disponível'));
+  // Duas pessoas pedindo o MESMO horário livre ao mesmo tempo -> só uma consegue
+  const lead1 = await db.q1("SELECT id FROM leads WHERE telefone = '5521990000001'");
+  const livre = L.horariosLivres(await motor.ocupados(id), academia.config.agenda)[5];
+  const [x, y] = await Promise.all([pedir(livre), motor.aplicarDecisao(academia, lead1.id, { resposta: 'ok', acao: 'agendar', agendamento: { tipo: 'aula_experimental', inicio: livre } })]);
+  assert.equal([x.agendamento, y.agendamento].filter(Boolean).length, 1, 'nunca 2 pessoas no mesmo horário');
+  ags = await chamar('GET', `/api/academias/${id}/agendamentos`, null, par.cookie);
+  assert.equal(ags.j.length, 2);
+
+  // Desconto -> humano + robô pausado + motivo registrado
+  const r4 = await zap('m4', 'tem desconto à vista?', '5521990000003');
+  assert.equal(r4.j.acao, 'transbordo');
+  assert.equal((await zap('m5', 'alô?', '5521990000003')).j.status, 'humano_atendendo');
+  const leads = (await chamar('GET', `/api/academias/${id}/leads`, null, par.cookie)).j;
+  const l3 = leads.find((l) => l.telefone === '5521990000003');
+  assert.equal(l3.etapa, 'humano');
+  assert.equal(l3.bot_ativo, false);
+  const conversa = (await chamar('GET', `/api/academias/${id}/leads/${l3.id}`, null, par.cookie)).j;
+  assert.ok(conversa.mensagens.some((m) => m.acao === 'transbordo' && m.motivo));
+
+  // Atendente responde pelo painel -> vai pro WhatsApp; depois devolve ao robô
+  const n = enviados.length;
+  assert.equal((await chamar('POST', `/api/academias/${id}/leads/${l3.id}/enviar`, { texto: 'Oi! Aqui é o Pedro, temos 10% no anual.' }, par.cookie)).s, 200);
+  assert.equal(enviados.length, n + 1);
+  await chamar('PATCH', `/api/academias/${id}/leads/${l3.id}`, { bot_ativo: true }, par.cookie);
+  assert.equal((await zap('m6', 'e o horário de funcionamento?', '5521990000003')).j.status, 'respondida');
+
+  // CSV
+  const csv = await fetch(`${B}/api/academias/${id}/exportar.csv`, { headers: { cookie: par.cookie } });
+  assert.ok((await csv.text()).includes('5521990000001'));
+
+  // VPS avisa endereço do túnel
+  assert.equal((await chamar('POST', '/api/infra/endereco', { url: 'https://abc.trycloudflare.com' })).s, 401);
+  const inf = await fetch(`${B}/api/infra/endereco`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-infra-key': 'infra-teste' }, body: JSON.stringify({ url: 'https://abc.trycloudflare.com' }) });
+  assert.equal(inf.status, 200);
+  assert.equal(await db.ajuste('evolution_url'), 'https://abc.trycloudflare.com');
+  await db.q("DELETE FROM ajustes"); // volta a usar EVOLUTION_URL do teste
+
+  // Suspender: para de responder; excluir exige nome
+  await chamar('POST', `/api/academias/${id}/status`, { status: 'suspensa' }, par.cookie);
+  assert.equal((await zap('m7', 'oi', '5521990000009')).j.status, 'academia_inativa');
+  assert.equal((await chamar('DELETE', `/api/academias/${id}`, { confirmacao: 'errado' }, par.cookie)).s, 400);
+  assert.equal((await chamar('DELETE', `/api/academias/${id}`, { confirmacao: 'Academia Força Total' }, par.cookie)).s, 200);
+  assert.equal((await chamar('GET', '/api/academias', null, par.cookie)).j.length, 0);
+
+  // Segurança: webhook interno recusado (SSRF)
+  const ac2 = await chamar('POST', '/api/academias', { nome: 'Academia Dois' }, par.cookie);
+  for (const ruim of ['https://localhost/x', 'https://127.0.0.1/x', 'https://10.0.0.5/x', 'http://exemplo.com', 'https://user:pw@exemplo.com']) {
+    assert.equal((await chamar('PUT', `/api/academias/${ac2.j.id}`, { config: { webhook_url: ruim } }, par.cookie)).s, 400, ruim);
+  }
+  // Túnel: só aceita trycloudflare
+  const infra = (url) => fetch(`${B}/api/infra/endereco`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-infra-key': 'infra-teste' }, body: JSON.stringify({ url }) });
+  assert.equal((await infra('https://atacante.com')).status, 400);
+  await db.q('DELETE FROM ajustes');
+
+  // CSV não vira fórmula
+  const tokAc2 = (await db.q1('SELECT webhook_token FROM academias WHERE id = $1', [ac2.j.id])).webhook_token;
+  await chamar('POST', `/api/academias/${ac2.j.id}/status`, { status: 'ativa' }, par.cookie);
+  await chamar('POST', `/api/whatsapp/webhook/${tokAc2}`, { event: 'messages.upsert', data: { key: { remoteJid: '5521900000077@s.whatsapp.net', id: 'f1' }, pushName: '=HYPERLINK("http://x")', message: { conversation: 'oi' } } });
+  const csv2 = await (await fetch(`${B}/api/academias/${ac2.j.id}/exportar.csv`, { headers: { cookie: par.cookie } })).text();
+  assert.ok(csv2.includes(`"'=HYPERLINK`), 'nome com fórmula foi neutralizado');
+
+  // Trocar a senha derruba as outras sessões, mas mantém a atual
+  const outraSessao = (await chamar('POST', '/api/login', { email: 'carlos@x.com', senha: 'parceiro123' })).cookie;
+  const troca = await chamar('POST', '/api/eu/senha', { atual: 'parceiro123', nova: 'novaSenha456' }, par.cookie);
+  assert.equal(troca.s, 200);
+  assert.equal((await chamar('GET', '/api/eu', null, outraSessao)).s, 401, 'sessão antiga caiu');
+  assert.equal((await chamar('GET', '/api/eu', null, troca.cookie)).s, 200, 'sessão atual continua');
+
+  // Chute de senha trava depois de 8 erros
+  for (let i = 0; i < 8; i++) await chamar('POST', '/api/login', { email: 'outro@x.com', senha: 'errada' + i });
+  assert.equal((await chamar('POST', '/api/login', { email: 'outro@x.com', senha: 'outro12345' })).s, 429);
+
+  // Painel estático
+  assert.equal((await fetch(`${B}/`)).status, 200);
+});

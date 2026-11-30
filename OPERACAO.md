@@ -1,66 +1,71 @@
-# Manual de Operação — Agente de IA da Academia
+# Operação da MeuZapi (administrador)
 
-Tudo roda na VPS, dentro da pasta `~/agente-ia`. Os comandos abaixo são executados **no servidor**, depois de entrar pelo SSH.
+A MeuZapi tem 3 partes, e você só mexe por terminal em uma delas, a VPS:
 
-## 1. Acessar os painéis
-Os painéis **não ficam abertos na internet**. Pra acessar, abra o túnel **no seu computador** e deixe a janela aberta:
-```bash
-ssh -i chave.key -L 3000:localhost:3000 -L 5678:localhost:5678 -L 8080:localhost:8080 ubuntu@IP_DO_SERVIDOR
-```
-| Painel | Endereço | Login |
+| Parte | Onde | Para ver se está bem |
 |---|---|---|
-| CRM (funil, conversas, agenda) | http://localhost:3000 | `CRM_USUARIO` / `CRM_SENHA` do `.env` |
-| n8n (fluxo) | http://localhost:5678 | usuário criado no 1º acesso |
-| Evolution (WhatsApp) | http://localhost:8080/manager | `EVOLUTION_API_KEY` do `.env` |
+| Painel e robô | Vercel | `https://SEU-ENDERECO/api/saude` mostra `"ok":true` |
+| Banco (academias, contatos, conversas) | Supabase | painel do supabase.com → projeto **meuzapi** |
+| WhatsApp e n8n | VPS, pasta `~/meuzapi/vps` | `docker compose ps` |
 
-Pra ver a senha do painel: `grep CRM_SENHA .env`
+Os comandos abaixo rodam **na VPS**, dentro de `~/meuzapi/vps`.
 
-## 2. Editar o que a IA sabe e fala
+## 1. Ver se está tudo funcionando
 ```bash
-nano crm/prompt.txt          # preços, horários, regras
-docker compose restart crm   # vale a partir da próxima mensagem
-```
-Horários de agendamento (`HORA_INICIO`, `HORA_FIM`, `DURACAO_MIN`, `DIAS_SEMANA`): edite o `.env` e rode `docker compose up -d`.
-
-## 3. Pausar o robô
-- **Para 1 cliente:** no CRM, abra o lead e clique em pausar o robô. Se um atendente responder pelo painel, o robô pausa sozinho pra aquele cliente.
-- **Para todo mundo:** no n8n, desligue a chave **Active** do fluxo. Ou, pelo terminal: `docker compose stop n8n` (pra voltar: `docker compose start n8n`).
-
-## 4. Ver se está tudo funcionando
-```bash
-docker compose ps                    # os 4 serviços devem aparecer "running"
-docker compose logs -f --tail 50 crm # erros do CRM (Ctrl+C para sair)
-docker compose logs -f --tail 50 n8n
+docker compose ps                         # postgres, evolution, n8n, roteador, tunel e anunciador: "running"
+docker compose logs --tail 20 anunciador  # último endereço do túnel avisado à MeuZapi
 docker compose logs -f --tail 50 evolution
-docker compose restart               # reinicia tudo
+docker compose restart                    # reinicia tudo
 ```
-As execuções de cada mensagem aparecem no n8n, em **Executions**, inclusive as que deram erro.
+Erros do robô (IA, regras): no painel da Vercel → projeto → **Logs**.
 
-## 5. Backup e restauração
-- O backup roda sozinho **todo dia às 03:30** e fica em `~/backups` (guarda os últimos 7 dias). O log está em `~/backups/backup.log`.
-- Fazer um backup agora: `./scripts/backup.sh`
-- **Restaurar** (substitui os dados atuais e pede confirmação):
+## 2. Painéis internos (só por túnel SSH)
+No **seu computador**, abra o túnel e deixe a janela aberta:
+```bash
+ssh -i chave.key -L 5678:localhost:5678 -L 8080:localhost:8080 ubuntu@IP_DA_VPS
+```
+- **n8n:** http://localhost:5678 (integrações; crie o usuário no 1º acesso)
+- **Evolution:** http://localhost:8080/manager (chave: `EVOLUTION_API_KEY` do `.env`)
+
+## 3. n8n: ligar com Google Agenda, planilha etc.
+1. No n8n: *Workflows → Import from File* → `n8n/fluxo-eventos-meuzapi.json` → ative (**Publish**).
+   Ou pela linha de comando:
+   ```bash
+   docker compose cp n8n/fluxo-eventos-meuzapi.json n8n:/tmp/f.json
+   docker compose exec n8n n8n import:workflow --input=/tmp/f.json
+   docker compose exec n8n n8n list:workflow        # pega o ID
+   docker compose exec n8n n8n publish:workflow --id=O_ID && docker compose restart n8n
+   ```
+2. A MeuZapi avisa esse fluxo quando alguém **agenda**, **precisa de atendente**, **manda mensagem enquanto o atendente cuida** ou é **matriculado**.
+3. Depois do nó "Resumo do evento", adicione o que quiser: *Google Calendar → Create Event*, *Google Sheets → Append Row*, *Telegram*, e-mail...
+
+## 4. Parceiros e academias
+- **Novo parceiro:** painel → **Parceiros → Cadastrar parceiro** (a senha aparece uma vez só, então envie na hora).
+- **Bloquear parceiro:** **Desativar**. Ele perde o acesso ao painel, mas as academias dele continuam atendendo.
+- **Academia que não pagou:** abra a academia → **WhatsApp → Desligar robô / suspender**. Os dados ficam guardados.
+- **Excluir academia de vez:** a exclusão apaga contatos, conversas e agenda e desconecta o WhatsApp. Por enquanto é feita pela API: `DELETE /api/academias/ID` com `{"confirmacao": "Nome exato"}`. Antes, prefira suspender.
+
+## 5. Backup
+- **Contatos, conversas e agenda** ficam no Supabase. O plano grátis faz backup diário, mas **não** tem restauração para um momento específico. Por segurança, de vez em quando baixe a planilha de cada academia no painel (**Atendimentos → Baixar planilha**).
+- **WhatsApp e n8n (VPS):**
   ```bash
-  ls ~/backups
+  ./scripts/instalar-cron.sh            # backup todo dia 03:30 em ~/backups (7 dias) + limpeza do Docker aos domingos
+  ./scripts/backup.sh                   # backup agora
   ./scripts/restaurar.sh ~/backups/agente-AAAA-MM-DD_HHMM.sql.gz
   ```
-- Pra ter cópia fora do servidor, puxe para o seu computador de vez em quando: `scp -i chave.key ubuntu@IP:~/backups/*.gz .`
 
-A limpeza do Docker roda **todo domingo às 04:30** (`docker system prune`) e não apaga os dados. Pra ver o agendamento: `crontab -l`.
-
-## 6. Se o WhatsApp desconectar
-1. Abra o túnel e entre em http://localhost:8080/manager
-2. Se a instância estiver `close` ou `connecting`, clique em conectar e leia o QR Code de novo, com o celular do chip da academia.
-3. Confira pelo terminal (deve aparecer `"state":"open"`):
-   ```bash
-   source .env; curl -s -H "apikey: $EVOLUTION_API_KEY" localhost:8080/instance/connectionState/$EVOLUTION_INSTANCE
-   ```
-4. Se não aparecer o QR Code: `docker compose restart evolution` e tente de novo.
-5. Se o número for **banido** pelo WhatsApp, não tem como recuperar por aqui. Vai precisar de outro chip e de uma nova leitura do QR Code.
+## 6. Se o WhatsApp de uma academia desconectar
+1. O parceiro (ou você) abre a academia → aba **WhatsApp** → **Conectar WhatsApp** e lê o QR Code de novo.
+2. Se o painel disser "Servidor do WhatsApp fora do ar":
+   - na VPS, rode `docker compose ps` e `docker compose logs --tail 20 anunciador`;
+   - se o anunciador disser "não consegui avisar a MeuZapi", confira `MEUZAPI_URL` e `INFRA_KEY` no `.env` (têm que ser iguais às da Vercel);
+   - `docker compose restart tunel anunciador` gera um endereço novo e avisa de novo.
+3. Se o número for **banido**: não dá para recuperar. É preciso outro chip e uma nova leitura do QR Code.
 
 ## 7. A IA parou de responder
-- Veja a última execução no n8n (**Executions**). Erro `429` no nó Gemini quer dizer que **acabou a cota grátis do dia**: os clientes recebem "Só um instante…" e vão para "Precisa de humano". Volta sozinho no dia seguinte.
-- Erro `400` ou `404` no Gemini quer dizer que o modelo saiu do ar. Troque o `GEMINI_MODEL` no `.env` e rode `docker compose up -d`.
+Os clientes recebem "Só um instante…" e as conversas vão para "Precisa de humano". O motivo aparece na conversa, no painel.
+- `429`: acabou a cota grátis do dia. Volta sozinho no dia seguinte, ou coloque uma chave própria na academia (Configurar → Avançado).
+- `400` ou `404`: o modelo do Gemini mudou. Troque `GEMINI_MODEL` na Vercel e faça um Redeploy.
 
-## 8. Depois de reiniciar o servidor
-Tudo volta sozinho (`restart: unless-stopped`). Confira com `docker compose ps`.
+## 8. Depois de reiniciar a VPS
+Tudo volta sozinho (`restart: unless-stopped`). O túnel ganha um **endereço novo** e o anunciador avisa a MeuZapi em até 30 segundos. Confira com `docker compose logs --tail 5 anunciador`.
