@@ -1,20 +1,27 @@
-# MeuZapi — parte que roda na VPS (só você mexe aqui).
-# WhatsApp (Evolution) + n8n (integrações) + túnel gratuito da Cloudflare até a Vercel.
+# MeuZapi — parte que roda no servidor (só você mexe aqui).
+# WhatsApp (Evolution) + túnel gratuito da Cloudflare até a Vercel (+ n8n opcional).
 # Subir:  docker compose up -d        Ver:  docker compose ps
-# Todas as imagens têm versão ARM64 (VPS grátis da Oracle) — conferido em 30/11/2026.
+#
+# Liga/desliga pelo COMPOSE_PROFILES no .env (o ./scripts/criar-env.sh preenche):
+#   (vazio)              -> máquina pequena (Google e2-micro): bancos no Supabase, sem n8n
+#   n8n                  -> idem + n8n (fica apertado em 1 GB de memória)
+#   banco-local          -> máquina grande (Oracle/VPS 4 GB+): bancos aqui mesmo
+#   banco-local,n8n      -> máquina grande com n8n
+# Imagens com versão AMD64 e ARM64 — conferido em 30/11/2026.
 services:
   postgres:
+    profiles: [banco-local]
     image: postgres:17
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER:-agente}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
       TZ: America/Sao_Paulo
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./init-evolution.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-agente}"]
       interval: 5s
       retries: 10
 
@@ -22,7 +29,7 @@ services:
     image: evoapicloud/evolution-api:v2.3.6
     restart: unless-stopped
     depends_on:
-      postgres: { condition: service_healthy }
+      postgres: { condition: service_healthy, required: false }
     ports:
       - "127.0.0.1:8080:8080"   # painel do Evolution só pelo túnel SSH
     environment:
@@ -30,7 +37,7 @@ services:
       AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY}
       DATABASE_ENABLED: "true"
       DATABASE_PROVIDER: postgresql
-      DATABASE_CONNECTION_URI: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/evolution
+      DATABASE_CONNECTION_URI: ${EVOLUTION_DB_URL}
       DATABASE_CONNECTION_CLIENT_NAME: evolution
       CACHE_REDIS_ENABLED: "false"
       CACHE_LOCAL_ENABLED: "true"
@@ -41,18 +48,23 @@ services:
       - evolution_instances:/evolution/instances
 
   n8n:
+    profiles: [n8n]
     image: n8nio/n8n:2.49.9
     restart: unless-stopped
     depends_on:
-      postgres: { condition: service_healthy }
+      postgres: { condition: service_healthy, required: false }
     ports:
       - "127.0.0.1:5678:5678"   # editor do n8n só pelo túnel SSH
     environment:
       DB_TYPE: postgresdb
-      DB_POSTGRESDB_HOST: postgres
-      DB_POSTGRESDB_DATABASE: n8n
-      DB_POSTGRESDB_USER: ${POSTGRES_USER}
-      DB_POSTGRESDB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_POSTGRESDB_HOST: ${N8N_DB_HOST:-postgres}
+      DB_POSTGRESDB_PORT: ${N8N_DB_PORT:-5432}
+      DB_POSTGRESDB_DATABASE: ${N8N_DB_NAME:-n8n}
+      DB_POSTGRESDB_USER: ${N8N_DB_USER:-agente}
+      DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD:-}
+      DB_POSTGRESDB_SCHEMA: ${N8N_DB_SCHEMA:-public}
+      DB_POSTGRESDB_SSL_ENABLED: ${N8N_DB_SSL:-false}
+      DB_POSTGRESDB_SSL_REJECT_UNAUTHORIZED: ${N8N_DB_SSL_REJECT:-true}  # "false" liga SSL no n8n: só no modo Supabase
       GENERIC_TIMEZONE: America/Sao_Paulo
       TZ: America/Sao_Paulo
       N8N_SECURE_COOKIE: "false"
@@ -61,6 +73,8 @@ services:
       N8N_LISTEN_ADDRESS: 0.0.0.0   # sem isso o n8n trava em redes Docker sem IPv6
       N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
       MEUZAPI_CHAVE: ${INFRA_KEY}   # o fluxo confere que o evento veio mesmo da MeuZapi
+      EXECUTIONS_DATA_PRUNE: "true" # apaga histórico antigo de execuções (economiza banco)
+      EXECUTIONS_DATA_MAX_AGE: "168"
     volumes:
       - n8n_data:/home/node/.n8n
 
@@ -68,7 +82,9 @@ services:
   roteador:
     image: caddy:2-alpine
     restart: unless-stopped
-    depends_on: [evolution, n8n]
+    depends_on:
+      evolution: { condition: service_started }
+      n8n: { condition: service_started, required: false }
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
 

@@ -27,7 +27,7 @@ Supabase (grátis) ── parceiros, academias, contatos, conversas, agenda
 |---|---|---|
 | `api/`, `src/`, `public/` | Vercel | Painel, login, regras, robô |
 | `db/schema.sql` | Supabase | Banco multi-academia (criado sozinho no 1º acesso) |
-| `vps/` | VPS Oracle | Evolution (WhatsApp), n8n (integrações), túnel e anunciador |
+| `vps/` | Servidor (Google Cloud grátis ou VPS) | Evolution (WhatsApp), túnel, anunciador e n8n opcional |
 
 ---
 
@@ -54,19 +54,20 @@ O projeto **meuzapi** já está criado na sua conta (região São Paulo), com as
 
 3. **Deploy**. Anote o endereço gerado (ex.: `https://meuzapi.vercel.app`).
 
-### 3. VPS: WhatsApp + n8n
-Na VPS (Ubuntu ARM), com Docker instalado (`curl -fsSL https://get.docker.com | sudo sh && sudo usermod -aG docker $USER`, depois saia e entre de novo):
+### 3. Servidor do WhatsApp (Google Cloud grátis, ou Oracle/VPS)
+Máquina Ubuntu ligada 24h. Na grátis do Google (e2-micro, 1 GB), os bancos do WhatsApp e do n8n ficam no Supabase.
 ```bash
-git clone https://github.com/volotaodavi/meuzapi.git && cd meuzapi/vps
-./scripts/criar-env.sh          # pede o endereço da Vercel, gera as senhas e mostra 2 chaves
-docker compose up -d
-docker compose ps               # 6 serviços "running"
+git clone -b claude/ecstatic-ritchie-01wgh6 https://github.com/volotaodavi/meuzapi.git
+bash ~/meuzapi/vps/scripts/preparar-servidor.sh   # fuso, memória extra, Docker — depois saia e entre de novo
+cd ~/meuzapi/vps && ./scripts/criar-env.sh       # pergunta: endereço da Vercel, onde ficam os bancos, se liga o n8n
+docker compose up -d && docker compose ps
 ```
-Cole as 2 chaves (`EVOLUTION_API_KEY` e `INFRA_KEY`) na Vercel e clique em **Redeploy**. Depois:
+Para os bancos no Supabase, use a string do **Session pooler** (porta **5432**), não a da Vercel.
+Cole as 2 chaves mostradas (`EVOLUTION_API_KEY` e `INFRA_KEY`) na Vercel e faça **Redeploy**. Depois:
 ```bash
 docker compose logs anunciador  # deve dizer "MeuZapi avisada: https://....trycloudflare.com"
-./scripts/instalar-cron.sh      # backup diário + limpeza semanal
 ```
+Ligar o n8n depois: no `.env`, `COMPOSE_PROFILES=n8n` e `docker compose up -d`.
 
 ### 4. Conferir e cadastrar o primeiro parceiro
 1. Abra `https://SEU-ENDERECO/api/saude`: deve mostrar `"banco":true` e `"whatsapp_servidor":true`.

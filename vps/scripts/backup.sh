@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
-# Backup diário do Postgres (os 3 bancos) em ~/backups, mantendo 7 dias.
+# Backup diário do banco LOCAL (modo "banco-local") em ~/backups, mantendo 7 dias.
+# No modo leve os bancos ficam no Supabase, que faz o próprio backup: aqui não há nada a copiar.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+if ! docker compose ps --services --status running 2>/dev/null | grep -qx postgres; then
+  echo "$(date '+%F %T') bancos no Supabase (backup feito por lá) — nada a fazer aqui"
+  exit 0
+fi
 DEST="$HOME/backups"; mkdir -p "$DEST"
 ARQ="$DEST/agente-$(date +%F_%H%M).sql.gz"
 trap 'rm -f "$ARQ.tmp"' ERR
