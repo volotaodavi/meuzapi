@@ -1,20 +1,43 @@
-// Chamada ao Gemini (com 1 nova tentativa) + modo simulado para testes sem chave.
-const L = require('./logica');
-
-const MODELO = () => process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+// Chamada à IA de conversa (Gemini) com novas tentativas, troca automática de modelo aposentado
+// e modo simulado para testes sem chave.
 
 function modoSimulado(chave) {
   return !chave || chave === 'simulado';
 }
+const L = require('./logica');
+
+const API = 'https://generativelanguage.googleapis.com/v1beta';
+// Padrão: atalho oficial que sempre aponta para o Flash mais novo (não envelhece).
+const PADRAO = 'gemini-flash-latest';
+let modeloDescoberto = null; // cache por instância
+const MODELO = () => modeloDescoberto || process.env.GEMINI_MODEL || PADRAO;
+
+// Quando o Google aposenta um modelo, pergunta à própria chave quais existem e escolhe o melhor Flash.
+async function descobrirModelo(chave) {
+  const r = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': chave } });
+  const j = await r.json().catch(() => ({}));
+  const nomes = (j.models || [])
+    .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+    .map((m) => m.name.replace(/^models\//, ''))
+    .filter((n) => /flash/.test(n) && !/(lite|image|tts|live|audio|embedding|vision|exp|thinking|learnlm)/.test(n));
+  if (!nomes.length) return null;
+  const versao = (n) => (n.match(/(\d+(?:\.\d+)?)/) || [0, 0])[1] * 1;
+  const nota = (n) => versao(n) * 10 - (/preview/.test(n) ? 5 : 0) + (/latest/.test(n) ? 3 : 0);
+  nomes.sort((a, b) => nota(b) - nota(a));
+  return nomes[0];
+}
+
+const modeloSumiu = (status, msg) => status === 404 || /no longer available|not found|is not supported|deprecated/i.test(msg || '');
 
 async function chamarGemini(corpo, chave) {
   if (modoSimulado(chave)) return simular(corpo);
   let ultimo;
-  for (let tentativa = 1; tentativa <= 2; tentativa++) {
+  let trocouModelo = false;
+  for (let tentativa = 1; tentativa <= 3; tentativa++) {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 25000);
     try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODELO())}:generateContent`, {
+      const r = await fetch(`${API}/models/${encodeURIComponent(MODELO())}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
         body: JSON.stringify(corpo),
@@ -22,14 +45,22 @@ async function chamarGemini(corpo, chave) {
       });
       const j = await r.json().catch(() => ({}));
       if (r.ok) return j;
-      ultimo = { error: { message: `${r.status} ${j?.error?.message || ''}`.trim() } };
+      const msg = j?.error?.message || '';
+      ultimo = { error: { message: `${r.status} ${msg}`.trim(), status: r.status } };
+      if (modeloSumiu(r.status, msg) && !trocouModelo) {
+        trocouModelo = true;
+        const novo = await descobrirModelo(chave).catch(() => null);
+        console.error(`[ia] modelo ${MODELO()} indisponível; trocando para ${novo || '(nenhum encontrado)'}`);
+        if (novo && novo !== MODELO()) { modeloDescoberto = novo; continue; }
+        return ultimo;
+      }
       if (![429, 500, 503].includes(r.status)) return ultimo;
     } catch (e) {
       ultimo = { error: { message: e.name === 'AbortError' ? 'tempo esgotado' : e.message } };
     } finally {
       clearTimeout(timer);
     }
-    if (tentativa === 1) await new Promise((ok) => setTimeout(ok, 1500));
+    if (tentativa < 3) await new Promise((ok) => setTimeout(ok, 1500));
   }
   return ultimo;
 }

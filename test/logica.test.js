@@ -65,7 +65,7 @@ test('interpretarGemini: JSON ok, erro e lixo', () => {
   assert.deepEqual([ok.resposta, ok.acao, ok.motivo], ['Oi', 'transbordo', 'pediu desconto']);
   const erro = L.interpretarGemini({ error: { message: '429 quota' } });
   assert.equal(erro.acao, 'transbordo');
-  assert.ok(erro.motivo.includes('429'));
+  assert.ok(erro.motivo.includes('limite de uso'));
   assert.equal(L.interpretarGemini({ candidates: [{ content: { parts: [{ text: 'texto solto' }] } }] }).acao, 'nenhuma');
   assert.equal(L.interpretarGemini({ candidates: [{ content: { parts: [{ text: '{"resposta":"x","acao":"hackear"}' }] } }] }).acao, 'nenhuma');
 });

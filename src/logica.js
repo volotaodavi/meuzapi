@@ -204,8 +204,9 @@ const FALLBACK = 'Só um instante que já vou te responder 😊';
 function interpretarGemini(resp) {
   const texto = (resp?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
   if (!texto) {
-    const erro = resp?.error?.message || resp?.erro;
-    return { resposta: FALLBACK, acao: 'transbordo', motivo: erro ? `IA indisponível (${String(erro).slice(0, 80)})` : 'IA não respondeu' };
+    const erro = String(resp?.error?.message || resp?.erro || '');
+    const tipo = /^429|quota|exhausted/i.test(erro) ? 'limite de uso do dia' : /^40[34]|no longer|not found|permission|API key/i.test(erro) ? 'configuração da IA' : /tempo esgotado|^50/.test(erro) ? 'instabilidade momentânea' : '';
+    return { resposta: FALLBACK, acao: 'transbordo', motivo: erro ? `IA indisponível${tipo ? ` (${tipo})` : ''}` : 'IA não respondeu' };
   }
   try {
     const j = JSON.parse(texto.replace(/^```(json)?/i, '').replace(/```$/, '').trim());
