@@ -136,7 +136,11 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   assert.equal(ags.j.length, 2);
 
   // Desconto -> humano + robô pausado + motivo registrado
+  const pulso1 = (await chamar('GET', '/api/pulso', null, adm.cookie)).j.v;
+  assert.equal((await chamar('GET', '/api/pulso', null, adm.cookie)).j.v, pulso1, 'sem novidade, mesma assinatura');
   const r4 = await zap('m4', 'tem desconto à vista?', '5521990000003');
+  assert.notEqual((await chamar('GET', '/api/pulso', null, adm.cookie)).j.v, pulso1, 'mensagem nova muda o pulso');
+  assert.equal((await chamar('GET', '/api/pulso')).s, 401);
   assert.equal(r4.j.acao, 'transbordo');
   assert.equal((await zap('m5', 'alô?', '5521990000003')).j.status, 'humano_atendendo');
   const leads = (await chamar('GET', `/api/academias/${id}/leads`, null, adm.cookie)).j;

@@ -170,6 +170,20 @@ app.get('/api/academias', logado, rota(async (req, res) => {
   res.json(rows.map((a) => semSegredos(a, req)));
 }));
 
+// Pulso: assinatura minúscula do que mudou nas academias do usuário. O painel consulta a cada
+// poucos segundos e só recarrega as telas quando a assinatura muda (barato para Vercel e banco).
+app.get('/api/pulso', logado, rota(async (req, res) => {
+  const p = req.parceiro;
+  const r = await db.q1(`WITH ids AS (SELECT id FROM academias WHERE $1 OR parceiro_id = $2 OR id = $3)
+    SELECT (SELECT coalesce(max(m.id), 0) FROM mensagens m WHERE m.academia_id IN (SELECT id FROM ids)) AS m,
+      (SELECT coalesce(max(extract(epoch FROM l.atualizado_em)), 0)::bigint FROM leads l WHERE l.academia_id IN (SELECT id FROM ids)) AS l,
+      (SELECT count(*) FROM consultas k WHERE k.academia_id IN (SELECT id FROM ids) AND k.status = 'pendente') AS k,
+      (SELECT coalesce(max(g.id), 0) FROM agendamentos g WHERE g.academia_id IN (SELECT id FROM ids)) AS g,
+      (SELECT count(*) FROM academias WHERE id IN (SELECT id FROM ids)) AS a`,
+  [p.papel === 'admin', p.papel === 'parceiro' ? p.id : -1, p.academia_id || -1]);
+  res.set('Cache-Control', 'no-store').json({ v: `${r.m}.${r.l}.${r.k}.${r.g}.${r.a}` });
+}));
+
 app.post('/api/academias', logado, soGestor, rota(async (req, res) => {
   const nome = String(req.body.nome || '').trim();
   if (!nome) throw new Erro(400, 'Informe o nome da academia');

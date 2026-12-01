@@ -52,6 +52,28 @@ const ICONE_ENVIAR = '<svg width="22" height="22" viewBox="0 0 24 24" fill="curr
 let EU = null;
 let ACADEMIAS = [];
 let pararTela = null; // limpa timers e atalhos ao trocar de tela
+let aoPulsar = null;  // a tela aberta se redesenha quando algo muda no servidor
+
+// Pulso: pergunta ao servidor "mudou algo?" a cada 2,5 s (20 s com a aba escondida) e na volta à aba.
+let ultimoPulso = null, pulsando = false;
+async function pulsar() {
+  if (pulsando || !EU) return;
+  pulsando = true;
+  try {
+    const { v } = await api('GET', '/api/pulso');
+    if (ultimoPulso !== null && v !== ultimoPulso) {
+      await carregarAcademias().catch(() => {});
+      if (aoPulsar) await aoPulsar().catch(() => {});
+    }
+    ultimoPulso = v;
+  } catch {} finally { pulsando = false; }
+}
+function iniciarPulso() {
+  const ciclo = () => setTimeout(async () => { await pulsar(); ciclo(); }, document.hidden ? 20000 : 2500);
+  ciclo();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) pulsar(); });
+  window.addEventListener('focus', pulsar);
+}
 
 // ---------- Utilidades ----------
 async function api(metodo, caminho, corpo) {
@@ -229,6 +251,7 @@ document.addEventListener('keydown', (e) => {
 // ---------- Roteador ----------
 async function rotear() {
   if (pararTela) { pararTela(); pararTela = null; }
+  aoPulsar = null;
   carregarAcademias().catch(() => {}); // lista lateral sempre atual
   const h = location.hash || '#/';
   const m = h.match(/^#\/a\/(\d+)\/(\w+)(?:\/(\d+))?/);
@@ -366,6 +389,7 @@ async function telaGeral(a, C) {
     </div>
     ${''}${veConversas() ? '<p class="suave peq-txt" style="text-align:center">Dica: aperte <kbd>?</kbd> para ver os atalhos do teclado.</p>' : '<p class="suave peq-txt" style="text-align:center">As conversas desta academia ficam só com a equipe dela. Você acompanha pelos números e pelo relatório.</p>'}
   </div>`;
+  aoPulsar = () => (document.activeElement && C.contains(document.activeElement) && document.activeElement.matches('input,textarea,select') ? Promise.resolve() : telaGeral(a, C));
   $('#bt-copiar-link', C).onclick = () => copiar(linkAcademia(a.handle));
   if (veConversas() && n.consultas_pendentes) {
     const desenharPedidos = async () => {
@@ -754,7 +778,7 @@ async function telaAtendimentos(a, C, leadInicial) {
       if (d !== diaAnt) { linhas.push(`<div class="dia">${d === chaveDia(Date.now()) ? 'Hoje' : esc(diaLongo(m.criado_em))}</div>`); diaAnt = d; }
       if (m.autor === 'sistema') { linhas.push(`<div class="sistema">${esc(m.texto)}</div>`); continue; }
       const cls = m.direcao === 'entrada' ? 'dele' : m.autor === 'humano' ? 'humano' : 'meu';
-      linhas.push(`<div class="balao ${cls}">${m.autor === 'humano' ? '<span class="autor">Atendente</span>' : ''}${esc(m.texto)}<span class="hora">${hora(m.criado_em)}</span></div>`);
+      linhas.push(`<div class="balao ${cls}">${m.autor === 'humano' ? '<span class="autor">Atendente</span>' : ''}${esc(m.texto)}<span class="hora">${m.enviando ? 'enviando…' : hora(m.criado_em)}</span></div>`);
       if (m.autor === 'ia' && m.acao) linhas.push(`<div class="porque ${m.acao}"><b>${ACOES[m.acao] || esc(m.acao)}</b><span>${esc(m.motivo || '')}</span></div>`);
     }
     const ag = l.agendamentos.filter((g) => g.status === 'confirmado');
@@ -797,7 +821,18 @@ async function telaAtendimentos(a, C, leadInicial) {
     comp = compositor($('#comp', area), {
       placeholder: rapidas.length ? 'Mensagem  ·  "/" respostas rápidas' : 'Mensagem (o robô pausa nesta conversa)',
       rapidas,
-      aoEnviar: async (texto) => { await api('POST', `/api/academias/${a.id}/leads/${l.id}/enviar`, { texto }); toast('Enviado no WhatsApp'); await carregarLead(true); recarregar(); },
+      aoEnviar: async (texto) => {
+        // Aparece na hora como "enviando…"; confirma (ou desfaz) quando o WhatsApp responder
+        const temp = { direcao: 'saida', autor: 'humano', texto, criado_em: new Date().toISOString(), enviando: true };
+        l.mensagens.push(temp); desenharConversa(false);
+        try {
+          await api('POST', `/api/academias/${a.id}/leads/${l.id}/enviar`, { texto });
+        } catch (e) {
+          l.mensagens = l.mensagens.filter((m) => m !== temp); desenharConversa(false); comp?.preencher(texto);
+          throw e;
+        }
+        await carregarLead(true); recarregar();
+      },
     });
     if (rascunho) comp.preencher(rascunho);
     $('#bt-fechar-conv', area).onclick = () => { st.sel = null; st.lead = null; desenharConversa(); desenharFila(); history.replaceState(null, '', `#/a/${a.id}/atendimentos`); };
@@ -871,19 +906,17 @@ async function telaAtendimentos(a, C, leadInicial) {
   desenharFiltros(); desenharFila();
   if (st.sel) await carregarLead().catch(() => { st.sel = null; desenharConversa(); }); else desenharConversa();
 
-  // Atualiza sozinho (sem atrapalhar quem está digitando)
-  const t = setInterval(async () => {
+  // Atualiza sozinho pelo pulso (sem atrapalhar quem está digitando)
+  aoPulsar = async () => {
     if (st.modo !== 'fila') return;
-    try {
-      await recarregar();
-      if (st.sel && !(comp && document.activeElement === comp.ta && comp.ta.value)) {
-        const antes = st.lead?.mensagens.length;
-        const novo = await api('GET', `/api/academias/${a.id}/leads/${st.sel}`);
-        if (novo.mensagens.length !== antes || (novo.consultas || []).length !== (st.lead?.consultas || []).length) { st.lead = novo; desenharConversa(true); }
-      }
-    } catch {}
-  }, 8000);
-  pararTela = () => { clearInterval(t); document.removeEventListener('keydown', teclas); };
+    await recarregar();
+    if (st.sel && !(comp && document.activeElement === comp.ta && comp.ta.value)) {
+      const novo = await api('GET', `/api/academias/${a.id}/leads/${st.sel}`);
+      const assinatura = (l) => l && `${l.mensagens.length}.${(l.consultas || []).length}.${l.etapa}.${l.bot_ativo}.${l.agendamentos.length}`;
+      if (assinatura(novo) !== assinatura(st.lead)) { st.lead = novo; desenharConversa(true); }
+    }
+  };
+  pararTela = () => { document.removeEventListener('keydown', teclas); };
 }
 
 // ---------- Agenda ----------
@@ -891,6 +924,7 @@ async function telaAgenda(a, C) {
   const lista = await api('GET', `/api/academias/${a.id}/agendamentos`);
   if (!lista.length) {
     C.innerHTML = '<div class="vazio"><h2>Nenhum agendamento</h2><p>Quando o robô marcar uma aula experimental ou avaliação, ela aparece aqui.</p></div>';
+    aoPulsar = () => telaAgenda(a, C);
     return;
   }
   const dias = {};
@@ -904,6 +938,7 @@ async function telaAgenda(a, C) {
         <select data-ag="${g.id}" aria-label="Situação">${[['confirmado', 'Confirmado'], ['compareceu', 'Compareceu'], ['faltou', 'Faltou'], ['cancelado', 'Cancelado']].map(([v, n]) => `<option value="${v}" ${g.status === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
       </div>`).join('')}
     </section>`).join('')}</div>`;
+  aoPulsar = () => (document.activeElement && C.contains(document.activeElement) && document.activeElement.matches('select') ? Promise.resolve() : telaAgenda(a, C));
   $$('[data-ag]', C).forEach((s) => (s.onchange = () => api('PATCH', `/api/academias/${a.id}/agendamentos/${s.dataset.ag}`, { status: s.value }).then(() => toast('Agendamento atualizado'), (e) => { toast(e.message, true); telaAgenda(a, C); })));
 }
 
@@ -1082,5 +1117,5 @@ window.addEventListener('hashchange', rotear);
   if (EU.papel === 'academia') { $('#bt-nova').classList.add('oculto'); $('.busca-lateral').classList.add('oculto'); }
   await carregarAcademias();
   rotear();
-  setInterval(() => carregarAcademias().catch(() => {}), 15000);
+  iniciarPulso();
 })();

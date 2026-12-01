@@ -158,3 +158,4 @@ CREATE INDEX IF NOT EXISTS consultas_pendentes ON consultas (academia_id) WHERE 
 CREATE INDEX IF NOT EXISTS consultas_lead ON consultas (lead_id);
 ALTER TABLE consultas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS personal BOOLEAN;
+CREATE INDEX IF NOT EXISTS mensagens_academia_id ON mensagens (academia_id, id DESC);
