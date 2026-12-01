@@ -111,3 +111,24 @@ test('extrairMensagemEvolution filtra grupos, fromMe, mídia sem texto e trata @
   assert.equal(L.extrairMensagemEvolution(base({ remoteJid: '999@lid', id: 'X' }, { conversation: 'oi' })).telefone, '999@lid', 'sem telefone real responde pelo LID, nunca por um número inventado');
   assert.equal(L.extrairMensagemEvolution({ event: 'connection.update' }), null);
 });
+
+test('agendamento: semana inteira visível, horário fora da agenda vira oferta dos mais próximos', () => {
+  const livres = L.horariosLivres([], AGENDA, AGORA);
+  assert.ok(livres.some((h) => h.startsWith('2026-12-05')), 'sábado (4 dias depois) aparece na lista');
+  const corpo = L.montarPedidoGemini('P', {}, [{ direcao: 'entrada', texto: 'oi' }], livres, AGORA);
+  assert.match(corpo.systemInstruction.parts[0].text, /- 2026-12-05 \(sábado 05\/12\): 06:00, 07:00/);
+  // domingo não existe: oferece os mais próximos, educadamente, e não agenda
+  const dec = L.revisarAgendamento({ resposta: 'Fechado!', acao: 'agendar', agendamento: { tipo: 'aula_experimental', inicio: '2026-12-06 15:00' } }, livres, {});
+  assert.equal(dec.acao, 'nenhuma');
+  assert.ok(dec.resposta.startsWith('Poxa, domingo 06/12 às 15:00 já não tenho vaga'), dec.resposta);
+  assert.ok(dec.resposta.includes('sábado 05/12 às 15:00') && dec.resposta.includes('segunda 07/12 às 15:00'), dec.resposta);
+  // IA escreveu que marcou sem usar a ação: se o horário existe, marca de verdade
+  const ok = L.revisarAgendamento({ resposta: 'Prontinho, está agendado!', acao: 'nenhuma', agendamento: { inicio: '2026-12-05 10:00' } }, livres, {});
+  assert.equal(ok.acao, 'agendar');
+  // e se escreveu que marcou sem data nenhuma, não deixa a mentira passar
+  assert.equal(L.revisarAgendamento({ resposta: 'Marquei pra você!', acao: 'nenhuma' }, livres, {}).acao, 'nenhuma');
+  assert.ok(L.revisarAgendamento({ resposta: 'Marquei pra você!', acao: 'nenhuma' }, livres, {}).resposta.startsWith('Poxa'));
+  // conversa normal passa intacta
+  const normal = { resposta: 'Temos planos a partir de R$ 99', acao: 'nenhuma' };
+  assert.equal(L.revisarAgendamento(normal, livres, {}), normal);
+});

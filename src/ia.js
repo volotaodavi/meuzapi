@@ -81,7 +81,7 @@ function simular(corpo) {
   const sistema = corpo.systemInstruction.parts[0].text;
   const ult = [...corpo.contents].reverse().find((c) => c.role === 'user');
   const msg = (ult ? ult.parts[0].text.split('\n').pop() : '').toLowerCase();
-  const livres = [...sistema.matchAll(/^- (\d{4}-\d\d-\d\d \d\d:\d\d) \(/gm)].map((m) => m[1]);
+  const livres = [...sistema.matchAll(/^- (\d{4}-\d\d-\d\d) \([^)]*\): (.+)$/gm)].flatMap((m) => m[2].split(', ').map((h) => `${m[1]} ${h}`));
   const nome = /"([^"]+)" no WhatsApp/.exec(sistema)?.[1] || 'academia';
   let r;
   if (/desconto|negoci|mais barato|reclam|cancel|atendente|falar com (uma )?pessoa|humano/.test(msg)) {

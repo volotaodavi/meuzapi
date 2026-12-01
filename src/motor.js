@@ -58,13 +58,24 @@ async function aplicarDecisao(academia, leadId, dec) {
     let acao = dec.acao;
     let motivo = dec.motivo;
     let agendamento = null;
+    let consulta = null;
 
     if (acao === 'agendar') {
       await c.query('SELECT pg_advisory_xact_lock($1)', [academia.id]); // 2 pessoas nunca no mesmo horário
       const livres = L.horariosLivres(await ocupados(academia.id, c), cfg.agenda);
       const pedido = dec.agendamento && L.parseLocal(dec.agendamento.inicio);
       const chave = pedido && L.fmt(pedido);
-      if (chave && livres.includes(chave)) {
+      if (chave && livres.includes(chave) && cfg.agenda.confirmar_equipe) {
+        // A academia quer conferir antes: vira pedido no painel e o cliente recebe "só um minutinho"
+        const liberados = (cfg.agenda.tipos || []).filter((t) => L.TIPOS[t]);
+        const tipo = liberados.includes(dec.agendamento.tipo) ? dec.agendamento.tipo : (liberados[0] || 'aula_experimental');
+        await c.query("UPDATE consultas SET status = 'cancelada' WHERE lead_id = $1 AND status = 'pendente'", [lead.id]);
+        const { rows: [cs] } = await c.query('INSERT INTO consultas (academia_id, lead_id, tipo, inicio) VALUES ($1, $2, $3, $4) RETURNING *', [academia.id, lead.id, tipo, pedido]);
+        consulta = cs;
+        texto = L.textoAguarde(chave, cfg);
+        acao = 'consultar';
+        motivo = `pediu ${L.rotuloHorario(chave)}; aguardando a equipe confirmar`;
+      } else if (chave && livres.includes(chave)) {
         const fim = new Date(pedido.getTime() + (Number(cfg.agenda.duracao) || 60) * 60000);
         // Só tipos que a academia liberou; se a IA pedir outro, usa o primeiro liberado
         const liberados = (cfg.agenda.tipos || []).filter((t) => L.TIPOS[t]);
@@ -74,9 +85,9 @@ async function aplicarDecisao(academia, leadId, dec) {
           [academia.id, lead.id, tipo, pedido, fim]);
         agendamento = ag;
       } else {
-        const opcoes = livres.slice(0, 3).map(L.rotuloHorario).join(', ');
-        if (opcoes) {
-          texto = `Poxa, esse horário não está mais disponível. Tenho estes: ${opcoes}. Qual fica melhor?`;
+        const alternativa = L.textoSemVaga(chave, livres, cfg);
+        if (alternativa) {
+          texto = alternativa;
           acao = 'nenhuma';
           motivo = `horário pedido (${dec.agendamento?.inicio || '?'}) indisponível, ofereci outros`;
         } else {
@@ -96,7 +107,7 @@ async function aplicarDecisao(academia, leadId, dec) {
     await c.query(
       "INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto, acao, motivo) VALUES ($1, $2, 'saida', 'ia', $3, $4, $5)",
       [academia.id, lead.id, texto, acao, motivo]);
-    return { lead: { ...lead, etapa }, texto, acao, motivo, etapa, agendamento };
+    return { lead: { ...lead, etapa }, texto, acao, motivo, etapa, agendamento, consulta };
   });
 }
 
@@ -137,8 +148,9 @@ async function responder(academia, lead, msg) {
     'SELECT direcao, texto FROM mensagens WHERE lead_id = $1 ORDER BY criado_em DESC, id DESC LIMIT 20', [lead.id])).reverse();
   const cfg = L.normalizarConfig(academia.config);
   const livres = L.horariosLivres(await ocupados(academia.id), cfg.agenda);
-  const corpo = L.montarPedidoGemini(L.montarPrompt(cfg), lead, historico, livres);
-  const dec = L.corrigirDecisao(L.interpretarGemini(await ia.chamarGemini(corpo, chaveIA(academia))), msg.texto, cfg);
+  const pendente = await db.q1("SELECT inicio FROM consultas WHERE lead_id = $1 AND status = 'pendente' ORDER BY id DESC LIMIT 1", [lead.id]);
+  const corpo = L.montarPedidoGemini(L.montarPrompt(cfg), { ...lead, aguardando: pendente && L.rotuloHorario(L.fmt(new Date(pendente.inicio))) }, historico, livres);
+  const dec = L.revisarAgendamento(L.corrigirDecisao(L.interpretarGemini(await ia.chamarGemini(corpo, chaveIA(academia))), msg.texto, cfg), livres, cfg);
   const r = await aplicarDecisao(academia, lead.id, dec);
 
   let enviado = true;
@@ -152,6 +164,7 @@ async function responder(academia, lead, msg) {
   }
 
   if (r.agendamento) await emitirEvento(academia, 'agendou', { lead: resumoLead(r.lead), agendamento: { tipo: r.agendamento.tipo, inicio: L.fmt(new Date(r.agendamento.inicio)) } });
+  if (r.consulta) await emitirEvento(academia, 'confirmar_horario', { lead: resumoLead(r.lead), consulta: { id: r.consulta.id, tipo: r.consulta.tipo, inicio: L.fmt(new Date(r.consulta.inicio)) } });
   if (r.acao === 'transbordo') await emitirEvento(academia, 'precisa_humano', { lead: resumoLead(r.lead), motivo: r.motivo, texto: msg.texto });
   return { status: 'respondida', enviado, ...r };
 }
@@ -166,11 +179,13 @@ async function simularConversa(academia, configRascunho, historico) {
   const chave = cfg.gemini_key || process.env.GEMINI_API_KEY;
   const bruto = await ia.chamarGemini(corpo, chave);
   const ultima = [...historico].reverse().find((m) => m.direcao === 'entrada');
-  const dec = L.corrigirDecisao(L.interpretarGemini(bruto), ultima?.texto, cfg);
+  const dec = L.revisarAgendamento(L.corrigirDecisao(L.interpretarGemini(bruto), ultima?.texto, cfg), livres, cfg);
   let observacao = null;
   if (dec.acao === 'agendar') {
     const pedido = dec.agendamento && L.parseLocal(dec.agendamento.inicio);
-    observacao = pedido && livres.includes(L.fmt(pedido))
+    observacao = pedido && livres.includes(L.fmt(pedido)) && cfg.agenda.confirmar_equipe
+      ? `Na vida real, o cliente receberia "${L.textoAguarde(L.fmt(pedido), cfg)}" e a equipe confirmaria no painel (com ou sem personal).`
+      : pedido && livres.includes(L.fmt(pedido))
       ? `Na vida real, agendaria ${L.TIPOS[dec.agendamento.tipo] || 'aula experimental'} para ${L.rotuloHorario(L.fmt(pedido))}.`
       : 'Na vida real, esse horário seria recusado e o robô ofereceria outros.';
   }
@@ -178,4 +193,45 @@ async function simularConversa(academia, configRascunho, historico) {
   return { ...dec, observacao, simulado: ia.modoSimulado(chave) };
 }
 
-module.exports = { motivoFalhaEnvio, processarEntrada, simularConversa, aplicarDecisao, emitirEvento, ocupados };
+// Equipe respondeu o pedido de horário no painel: marca (com/sem personal) ou oferece outros.
+async function responderConsulta(academia, consultaId, { vaga, personal }, quem) {
+  const cfg = L.normalizarConfig(academia.config);
+  const r = await db.transacao(async (c) => {
+    await c.query('SELECT pg_advisory_xact_lock($1)', [academia.id]);
+    const { rows: [cs] } = await c.query('SELECT * FROM consultas WHERE id = $1 AND academia_id = $2 FOR UPDATE', [consultaId, academia.id]);
+    if (!cs) { const e = new Error('Pedido não encontrado'); e.status = 404; throw e; }
+    if (cs.status !== 'pendente') { const e = new Error('Este pedido já foi respondido'); e.status = 409; throw e; }
+    const { rows: [lead] } = await c.query('SELECT * FROM leads WHERE id = $1', [cs.lead_id]);
+    const chave = L.fmt(new Date(cs.inicio));
+    const livres = L.horariosLivres(await ocupados(academia.id, c), cfg.agenda);
+    let texto, agendamento = null, status;
+    if (vaga && livres.includes(chave)) {
+      const fim = new Date(new Date(cs.inicio).getTime() + (Number(cfg.agenda.duracao) || 60) * 60000);
+      const p = typeof personal === 'boolean' ? personal : null;
+      ({ rows: [agendamento] } = await c.query('INSERT INTO agendamentos (academia_id, lead_id, tipo, inicio, fim, personal) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
+        [academia.id, lead.id, cs.tipo, cs.inicio, fim, p]));
+      texto = L.textoConfirmado(cs.tipo, chave, p, cfg);
+      status = 'aprovada';
+      await c.query("UPDATE leads SET etapa = CASE WHEN etapa IN ('ganho','perdido') THEN etapa ELSE 'agendado' END, atualizado_em = now() WHERE id = $1", [lead.id]);
+    } else {
+      // Sem vaga (ou o horário foi ocupado nesse meio tempo): oferece os mais próximos, sem o recusado
+      const outros = livres.filter((h) => h !== chave);
+      texto = L.textoSemVaga(chave, outros, cfg)?.replace('já não tenho vaga', 'não vai ter vaga, conferi aqui') || 'Poxa, conferi aqui e esse horário não vai ter vaga. Vou pedir pra equipe te chamar pra achar outro, tá bom?';
+      status = 'recusada';
+    }
+    await c.query('UPDATE consultas SET status = $2, personal = $3, respondido_por = $4, respondido_em = now() WHERE id = $1',
+      [cs.id, status, typeof personal === 'boolean' ? personal : null, quem]);
+    await c.query("INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto, acao, motivo) VALUES ($1, $2, 'saida', 'ia', $3, $4, $5)",
+      [academia.id, lead.id, texto, status === 'aprovada' ? 'agendar' : 'nenhuma', `${quem} respondeu: ${status === 'aprovada' ? `tem vaga${personal === true ? ', com personal' : personal === false ? ', sem personal' : ''}` : 'sem vaga'}`]);
+    return { lead, texto, agendamento, status };
+  });
+  let enviado = true;
+  try { await evo.enviarTexto(academia.instancia, r.lead.telefone, r.texto); } catch (e) {
+    enviado = false;
+    await db.q("INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto) VALUES ($1, $2, 'saida', 'sistema', $3)", [academia.id, r.lead.id, `⚠️ ${motivoFalhaEnvio(e)}`]);
+  }
+  if (r.agendamento) await emitirEvento(academia, 'agendou', { lead: resumoLead(r.lead), agendamento: { tipo: r.agendamento.tipo, inicio: L.fmt(new Date(r.agendamento.inicio)), personal: r.agendamento.personal } });
+  return { status: r.status, texto: r.texto, enviado };
+}
+
+module.exports = { responderConsulta, motivoFalhaEnvio, processarEntrada, simularConversa, aplicarDecisao, emitirEvento, ocupados };

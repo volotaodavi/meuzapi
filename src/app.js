@@ -163,6 +163,7 @@ app.get('/api/academias', logado, rota(async (req, res) => {
   const rows = await db.q(`SELECT a.*, p.nome AS parceiro_nome,
       (SELECT count(*)::int FROM leads l WHERE l.academia_id = a.id) AS total_leads,
       (SELECT count(*)::int FROM leads l WHERE l.academia_id = a.id AND l.etapa = 'humano') AS precisa_humano,
+      (SELECT count(*)::int FROM consultas k WHERE k.academia_id = a.id AND k.status = 'pendente') AS consultas_pendentes,
       (SELECT count(*)::int FROM agendamentos g WHERE g.academia_id = a.id AND g.status = 'confirmado' AND g.inicio > now()) AS proximos_agendamentos
     FROM academias a JOIN parceiros p ON p.id = a.parceiro_id
     WHERE $1 OR a.parceiro_id = $2 OR a.id = $3 ORDER BY a.criado_em DESC`, [admin, req.parceiro.papel === 'parceiro' ? req.parceiro.id : -1, req.parceiro.academia_id || -1]);
@@ -311,6 +312,7 @@ app.get('/api/academias/:id/leads/:lid', logado, soConversas, rota(async (req, r
   const l = await meuLead(req, a);
   l.mensagens = await db.q('SELECT * FROM mensagens WHERE lead_id = $1 ORDER BY criado_em, id', [l.id]);
   l.agendamentos = await db.q('SELECT * FROM agendamentos WHERE lead_id = $1 ORDER BY inicio DESC', [l.id]);
+  l.consultas = await db.q("SELECT * FROM consultas WHERE lead_id = $1 AND status = 'pendente' ORDER BY id DESC", [l.id]);
   res.json(l);
 }));
 
@@ -347,6 +349,25 @@ app.post('/api/academias/:id/leads/:lid/enviar', logado, soConversas, rota(async
   await db.q("INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto) VALUES ($1, $2, 'saida', 'humano', $3)", [a.id, l.id, texto]);
   await db.q("UPDATE leads SET bot_ativo = false, pausado_em = now(), etapa = CASE WHEN etapa IN ('novo','em_atendimento') THEN 'humano' ELSE etapa END, atualizado_em = now() WHERE id = $1", [l.id]);
   res.json({ ok: true });
+}));
+
+// Pedidos de horário esperando a equipe confirmar
+app.get('/api/academias/:id/consultas', logado, soConversas, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  res.json(await db.q(`SELECT k.*, l.nome, l.telefone FROM consultas k JOIN leads l ON l.id = k.lead_id
+    WHERE k.academia_id = $1 AND k.status = 'pendente' ORDER BY k.inicio`, [a.id]));
+}));
+
+app.post('/api/academias/:id/consultas/:cid/responder', logado, soConversas, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const vaga = req.body.vaga === true;
+  const personal = typeof req.body.personal === 'boolean' ? req.body.personal : null;
+  try {
+    res.json(await motor.responderConsulta(a, Number(req.params.cid), { vaga, personal }, req.parceiro.nome || 'Equipe'));
+  } catch (e) {
+    if (e.status) throw new Erro(e.status, e.message);
+    throw e;
+  }
 }));
 
 app.get('/api/academias/:id/agendamentos', logado, soConversas, rota(async (req, res) => {
@@ -407,6 +428,7 @@ app.get('/api/academias/:id/resumo', logado, rota(async (req, res) => {
       (SELECT count(*)::int FROM leads WHERE academia_id = $1 AND criado_em > now() - interval '7 days') AS contatos_7d,
       (SELECT count(DISTINCT lead_id)::int FROM mensagens WHERE academia_id = $1 AND direcao = 'entrada' AND criado_em > date_trunc('day', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo') AS conversas_hoje,
       (SELECT count(*)::int FROM leads WHERE academia_id = $1 AND etapa = 'humano') AS precisa_humano,
+      (SELECT count(*)::int FROM consultas WHERE academia_id = $1 AND status = 'pendente') AS consultas_pendentes,
       (SELECT count(*)::int FROM agendamentos WHERE academia_id = $1 AND status = 'confirmado' AND inicio > now()) AS agendados,
       (SELECT count(*)::int FROM agendamentos WHERE academia_id = $1 AND status = 'compareceu' AND inicio > now() - interval '30 days') AS compareceram_30d,
       (SELECT count(*)::int FROM leads WHERE academia_id = $1 AND etapa = 'ganho' AND atualizado_em > now() - interval '30 days') AS matriculas_30d,

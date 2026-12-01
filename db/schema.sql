@@ -140,3 +140,21 @@ ALTER TABLE leads        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE mensagens    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE agendamentos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE ajustes      ENABLE ROW LEVEL SECURITY;
+
+-- Pedido de horário que a equipe confirma no painel ("só um minutinho, vou conferir na agenda")
+CREATE TABLE IF NOT EXISTS consultas (
+  id             SERIAL PRIMARY KEY,
+  academia_id    INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  lead_id        INT NOT NULL REFERENCES leads(id) ON DELETE CASCADE,
+  tipo           TEXT NOT NULL CHECK (tipo IN ('aula_experimental','avaliacao_fisica')),
+  inicio         TIMESTAMPTZ NOT NULL,
+  status         TEXT NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente','aprovada','recusada','cancelada')),
+  personal       BOOLEAN,
+  respondido_por TEXT,
+  respondido_em  TIMESTAMPTZ,
+  criado_em      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS consultas_pendentes ON consultas (academia_id) WHERE status = 'pendente';
+CREATE INDEX IF NOT EXISTS consultas_lead ON consultas (lead_id);
+ALTER TABLE consultas ENABLE ROW LEVEL SECURITY;
+ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS personal BOOLEAN;

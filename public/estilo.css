@@ -333,3 +333,11 @@ table.relatorio .num { text-align: right; font-variant-numeric: tabular-nums; }
 /* Modo escuro: texto escuro sobre o verde (contraste AA), como no WhatsApp */
 :root[data-theme="dark"] .btn:not(.neutro):not(.claro):not(.perigo), :root[data-theme="dark"] .enviar, :root[data-theme="dark"] .avatar { color: #06261F; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn:not(.neutro):not(.claro):not(.perigo), :root:not([data-theme="light"]) .enviar, :root:not([data-theme="light"]) .avatar { color: #06261F; } }
+
+/* Pedido de horário para a equipe confirmar */
+.consulta { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; justify-content: space-between; padding: .75rem 1rem; margin: .5rem 0; border: 1px solid var(--azul); border-left-width: 4px; border-radius: 10px; background: color-mix(in srgb, var(--azul) 8%, var(--painel)); }
+.chat > .consulta { margin: .5rem .75rem 0; }
+.consulta-txt { display: grid; gap: .15rem; min-width: 0; }
+.consulta-txt span { color: var(--suave); font-size: .85rem; }
+.consulta-bts { display: flex; flex-wrap: wrap; gap: .4rem; }
+.porque.consultar b { background: var(--azul); }

@@ -126,7 +126,7 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   const pedir = (inicio) => motor.aplicarDecisao(academia, lead2.id, { resposta: 'Agendado!', acao: 'agendar', motivo: 't', agendamento: { tipo: 'aula_experimental', inicio } });
   const rec = await pedir(ocupado);
   assert.equal(rec.agendamento, null);
-  assert.ok(rec.texto.includes('não está mais disponível'));
+  assert.ok(rec.texto.includes('já não tenho vaga'));
   // Duas pessoas pedindo o MESMO horário livre ao mesmo tempo -> só uma consegue
   const lead1 = await db.q1("SELECT id FROM leads WHERE telefone = '5521990000001'");
   const livre = L.horariosLivres(await motor.ocupados(id), academia.config.agenda)[5];
@@ -152,6 +152,34 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   assert.equal(enviados.length, n + 1);
   await chamar('PATCH', `/api/academias/${id}/leads/${l3.id}`, { bot_ativo: true }, adm.cookie);
   assert.equal((await zap('m6', 'e o horário de funcionamento?', '5521990000003')).j.status, 'respondida');
+
+  // Academia liga "confirmar com a equipe": IA pede um minuto, painel mostra botões, equipe responde
+  const acCfg = (await db.q1('SELECT config FROM academias WHERE id = $1', [id])).config;
+  await db.q('UPDATE academias SET config = $2 WHERE id = $1', [id, { ...acCfg, agenda: { ...acCfg.agenda, confirmar_equipe: true } }]);
+  const acEq = await db.q1('SELECT * FROM academias WHERE id = $1', [id]);
+  const livresEq = L.horariosLivres(await motor.ocupados(id), acEq.config.agenda);
+  const pedirEq = (inicio) => motor.aplicarDecisao(acEq, l3.id, { resposta: 'ok', acao: 'agendar', agendamento: { tipo: 'aula_experimental', inicio } });
+  const espera = await pedirEq(livresEq[10]);
+  assert.equal(espera.acao, 'consultar');
+  assert.equal(espera.agendamento, null);
+  assert.ok(espera.texto.startsWith('Só um minutinho!'));
+  let pend = (await chamar('GET', `/api/academias/${id}/consultas`, null, adm.cookie)).j;
+  assert.equal(pend.length, 1);
+  assert.equal((await chamar('GET', '/api/academias', null, adm.cookie)).j.find((x) => x.id === id).consultas_pendentes, 1);
+  const n2 = enviados.length;
+  const ok = await chamar('POST', `/api/academias/${id}/consultas/${pend[0].id}/responder`, { vaga: true, personal: true }, adm.cookie);
+  assert.equal(ok.j.status, 'aprovada');
+  assert.ok(enviados.at(-1).text.includes('Vai ter personal') && enviados.length === n2 + 1);
+  assert.equal((await chamar('POST', `/api/academias/${id}/consultas/${pend[0].id}/responder`, { vaga: true }, adm.cookie)).s, 409, 'não responde duas vezes');
+  const agEq = (await chamar('GET', `/api/academias/${id}/agendamentos`, null, adm.cookie)).j.find((g) => g.lead_id === l3.id);
+  assert.equal(agEq.personal, true);
+  // Sem vaga: cliente recebe outras opções e nada é marcado
+  await pedirEq(livresEq[12]);
+  pend = (await chamar('GET', `/api/academias/${id}/consultas`, null, adm.cookie)).j;
+  const nao = await chamar('POST', `/api/academias/${id}/consultas/${pend[0].id}/responder`, { vaga: false }, adm.cookie);
+  assert.equal(nao.j.status, 'recusada');
+  assert.ok(enviados.at(-1).text.includes('não vai ter vaga, conferi aqui') && enviados.at(-1).text.includes('Mas consigo'));
+  await db.q('UPDATE academias SET config = $2 WHERE id = $1', [id, acCfg]);
 
   // CSV
   const csv = await fetch(`${B}/api/academias/${id}/exportar.csv`, { headers: { cookie: adm.cookie } });

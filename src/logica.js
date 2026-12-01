@@ -33,7 +33,7 @@ const CONFIG_PADRAO = {
   tom: 'simpatico',
   persona: { nome: '', boas_vindas: '', emojis: 'poucos', tamanho: 'curtas' },
   transbordo: { desconto: true, reclamacao: true, cancelamento: true, pessoa: true, desconhecido: true, extras: [] },
-  agenda: { inicio: 6, fim: 21, duracao: 60, dias: [1, 2, 3, 4, 5, 6], tipos: ['aula_experimental', 'avaliacao_fisica'], antecedencia_min: 60 },
+  agenda: { inicio: 6, fim: 21, duracao: 60, dias: [1, 2, 3, 4, 5, 6], tipos: ['aula_experimental', 'avaliacao_fisica'], antecedencia_min: 60, confirmar_equipe: false },
   devolver_robo_horas: 0,
   respostas_rapidas: [],
 };
@@ -56,7 +56,7 @@ function normalizarConfig(c = {}) {
 
 // Horários livres dos próximos `dias`, respeitando antecedência mínima.
 // ocupados: [{inicio: Date, fim: Date}]
-function horariosLivres(ocupados, agenda, agora = new Date(), dias = 7, limite = 40) {
+function horariosLivres(ocupados, agenda, agora = new Date(), dias = 7, limite = 300) {
   const a = normalizarConfig({ agenda }).agenda;
   const ini0 = Number(a.inicio), fim0 = Number(a.fim), dur = Number(a.duracao) || 60;
   const diasOk = (a.dias || []).map(Number);
@@ -133,7 +133,13 @@ function montarPrompt(configBruta) {
     '- Tire dúvidas usando só as informações acima. Depois de responder, puxe a conversa para o objetivo da pessoa (emagrecer, ganhar massa, saúde, condicionamento...).');
   if (tipos.length) {
     L.push(`- Quando fizer sentido, convide para ${tipos.map((t) => TIPOS[t]).join(' ou ')}. Ofereça 2 ou 3 horários da lista HORÁRIOS LIVRES, escritos de forma natural (ex.: "terça às 10h").`,
-      '- Só use acao "agendar" quando a pessoa CONFIRMAR um horário específico que está na lista.');
+      '', 'AGENDAMENTO (pense antes de responder):',
+      '- Leia a conversa inteira. Se a pessoa responder "pode ser", "o primeiro", "esse das 10" etc., ela está escolhendo entre as opções que você ofereceu.',
+      '- Antes de aceitar um dia/horário, confira se ele aparece EXATAMENTE na lista HORÁRIOS LIVRES. Confira também o dia da semana.',
+      '- Se NÃO estiver na lista (dia fechado, fora do horário, já ocupado ou muito em cima da hora): diga com gentileza que esse não tem vaga, sem culpar a pessoa, e ofereça 2 ou 3 horários livres mais PRÓXIMOS do que ela pediu (mesmo dia ou mesmo período, se houver).',
+      '- Se a pessoa disser só o dia ("sábado") ou o período ("de manhã"), ofereça opções livres desse dia/período.',
+      '- Só use acao "agendar" quando a pessoa CONFIRMAR um horário que está na lista; nesse caso preencha "agendamento". Nunca escreva que marcou/agendou/confirmou sem usar acao "agendar".',
+      '- Ao confirmar, repita dia e hora por extenso e diga o que levar ou como chegar, se souber.');
   }
 
   const t = c.transbordo;
@@ -168,6 +174,13 @@ function montarPrompt(configBruta) {
   return L.join('\n');
 }
 
+// "- 2026-12-05 (sábado 05/12): 08:00, 09:00, 10:00" — compacto e fácil de conferir
+function listaPorDia(livres) {
+  const dias = new Map();
+  for (const h of livres) { const d = h.slice(0, 10); if (!dias.has(d)) dias.set(d, []); dias.get(d).push(h.slice(11)); }
+  return [...dias].map(([d, hs]) => `- ${d} (${rotuloHorario(`${d} ${hs[0]}`).replace(/ às .*/, '')}): ${hs.join(', ')}`);
+}
+
 const periodo = (h) => (h < 12 ? 'manhã (bom dia)' : h < 18 ? 'tarde (boa tarde)' : 'noite (boa noite)');
 
 // Monta o corpo da chamada ao Gemini (generateContent).
@@ -177,8 +190,9 @@ function montarPedidoGemini(prompt, lead, historico, livres, agora = new Date())
     `HOJE: ${fmt(agora)} (${DIAS_NOME[p.getUTCDay()]}, ${periodo(p.getUTCHours())})`,
     `PRIMEIRO CONTATO: ${historico.filter((m) => m.direcao === 'saida').length ? 'não' : 'sim'}`,
     `CLIENTE: nome=${lead.nome || 'desconhecido'}; objetivo=${lead.objetivo || 'desconhecido'}`,
-    'HORÁRIOS LIVRES (formato AAAA-MM-DD HH:mm):',
-    ...(livres.length ? livres.map((h) => `- ${h} (${rotuloHorario(h)})`) : ['- nenhum horário livre nos próximos dias']),
+    ...(lead.aguardando ? [`AGUARDANDO A EQUIPE: a equipe está conferindo ${lead.aguardando} para este cliente. Não marque outro horário agora; se ele perguntar, diga com carinho que já estão vendo e que você avisa assim que confirmarem.`] : []),
+    'HORÁRIOS LIVRES PARA AGENDAR (próximos 7 dias; qualquer dia ou hora fora desta lista NÃO está disponível):',
+    ...(livres.length ? listaPorDia(livres) : ['- nenhum horário livre nos próximos dias'])
   ].join('\n');
 
   // Gemini exige alternância user/model: junta mensagens seguidas do mesmo lado.
@@ -239,6 +253,60 @@ function corrigirDecisao(dec, ultimaMensagem, configBruta, agora = new Date()) {
   return { ...dec, acao: 'nenhuma', agendamento: null, motivo: 'cumprimento (corrigido pelo sistema)', resposta: `${cumprimento}! Tudo bem? ${quem}${emoji} Como posso te ajudar?` };
 }
 
+// Rede de segurança do agendamento: o sistema confere a agenda, não só a IA.
+const CONFIRMOU = /\b(agendei|marquei|reservei|(est[aá]|fica|ficou|t[aá]) (agendad|marcad|confirmad|reservad)[oa]s?|agendamento (confirmado|feito))\b/i;
+
+// Livres mais perto do horário desejado (mesmo dia primeiro, depois o mais próximo no tempo).
+function horariosProximos(livres, desejado, n = 3) {
+  const alvo = desejado && parseLocal(desejado);
+  if (!alvo) return livres.slice(0, n);
+  // Nota: cada dia de distância pesa como 10 horas; assim "sábado 15h" vem antes de "segunda 6h" para quem pediu domingo 15h.
+  const h = (s) => Number(s.slice(11, 13)) + Number(s.slice(14, 16)) / 60;
+  const dia = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5;
+  const ref = fmt(alvo);
+  const nota = (s) => Math.abs(dia(s) - dia(ref)) * 10 + Math.abs(h(s) - h(ref));
+  return [...livres]
+    .sort((a, b) => nota(a) - nota(b) || a.localeCompare(b))
+    .slice(0, n)
+    .sort();
+}
+
+function textoSemVaga(desejado, livres, configBruta) {
+  const c = normalizarConfig(configBruta);
+  const op = horariosProximos(livres, desejado).map(rotuloHorario);
+  if (!op.length) return null;
+  const lista = op.length > 1 ? `${op.slice(0, -1).join(', ')} ou ${op[op.length - 1]}` : op[0];
+  const pedido = desejado && parseLocal(desejado) ? `${rotuloHorario(fmt(parseLocal(desejado)))} ` : 'esse horário ';
+  const emoji = c.persona.emojis === 'nenhum' ? '' : ' 😊';
+  return `Poxa, ${pedido}já não tenho vaga. Mas consigo ${lista}. Algum desses fica bom pra você?${emoji}`;
+}
+
+function revisarAgendamento(dec, livres, configBruta) {
+  if (dec.acao === 'transbordo') return dec;
+  const pedido = dec.agendamento && parseLocal(dec.agendamento.inicio);
+  const chave = pedido && fmt(pedido);
+  const valido = !!chave && livres.includes(chave);
+  const disseQueMarcou = CONFIRMOU.test(dec.resposta || '');
+  if (dec.acao !== 'agendar' && !disseQueMarcou) return dec;
+  if (valido) return { ...dec, acao: 'agendar' }; // escreveu que marcou e o horário existe: marca de verdade
+  const texto = textoSemVaga(chave, livres, configBruta);
+  if (!texto) return { ...dec, acao: 'transbordo', agendamento: null, motivo: 'agenda cheia', resposta: 'Poxa, a agenda dos próximos dias está cheia. Vou pedir pra equipe te chamar pra achar um horário, tá bom?' };
+  return { ...dec, acao: 'nenhuma', agendamento: null, resposta: texto, motivo: `horário ${chave || 'sem data'} indisponível, ofereci os mais próximos` };
+}
+
+// Mensagens do fluxo "confirmar com a equipe"
+function textoAguarde(inicio, configBruta) {
+  const c = normalizarConfig(configBruta);
+  const emoji = c.persona.emojis === 'nenhum' ? '' : ' 😊';
+  return `Só um minutinho! Vou conferir com a equipe se tem espaço ${rotuloHorario(inicio)} e já te respondo${emoji}`;
+}
+function textoConfirmado(tipo, inicio, personal, configBruta) {
+  const c = normalizarConfig(configBruta);
+  const emoji = c.persona.emojis === 'nenhum' ? '' : ' 💪';
+  const extra = personal === true ? ' Vai ter personal te acompanhando.' : personal === false ? ' Nesse horário não vai ter personal exclusivo, mas a equipe do salão te dá todo o suporte.' : '';
+  return `Boa notícia! Tem espaço sim. Sua ${TIPOS[tipo] || 'aula experimental'} ficou marcada para ${rotuloHorario(inicio)}.${extra} Te esperamos!${emoji}`;
+}
+
 // Etapas do funil: novo -> em_atendimento -> agendado -> humano -> ganho | perdido
 function definirEtapa(etapaAtual, acao, agendou) {
   if (['ganho', 'perdido'].includes(etapaAtual)) return etapaAtual; // fechados só mudam à mão
@@ -267,5 +335,5 @@ function extrairMensagemEvolution(b) {
 module.exports = {
   CONFIG_PADRAO, TIPOS, fmt, parseLocal, normalizarConfig, horariosLivres, rotuloHorario,
   montarPrompt, montarPedidoGemini, interpretarGemini, definirEtapa, extrairMensagemEvolution, FALLBACK,
-  ehSaudacao, corrigirDecisao,
+  ehSaudacao, corrigirDecisao, revisarAgendamento, horariosProximos, textoSemVaga, textoAguarde, textoConfirmado,
 };

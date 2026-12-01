@@ -20,7 +20,28 @@ const ETAPAS = [['novo', 'Novos'], ['em_atendimento', 'Em atendimento'], ['agend
 const NOME_ETAPA = Object.fromEntries(ETAPAS);
 const STATUS = { ativa: 'Robô ligado', suspensa: 'Suspensa', configurando: 'Configurando' };
 const TIPOS = { aula_experimental: 'Aula experimental', avaliacao_fisica: 'Avaliação física' };
-const ACOES = { nenhuma: 'Respondeu', agendar: 'Agendou', transbordo: 'Chamou atendente' };
+const ACOES = { nenhuma: 'Respondeu', agendar: 'Agendou', transbordo: 'Chamou atendente', consultar: 'Pediu confirmação à equipe' };
+
+// Pedido de horário que a equipe confirma: botões dinâmicos (com/sem personal ou sem vaga)
+function cartaoConsulta(k, comContato) {
+  return `<div class="consulta" data-consulta="${k.id}">
+    <div class="consulta-txt"><b>⏳ ${comContato ? `${esc(k.nome || telefone(k.telefone))} quer` : 'Cliente quer'} ${TIPOS[k.tipo] || 'aula experimental'}</b>
+      <span>${esc(diaLongo(k.inicio))} às ${hora(k.inicio)}. Tem espaço? O cliente está aguardando.</span></div>
+    <div class="consulta-bts">
+      <button class="btn peq" data-vaga="sim" data-personal="true">✓ Tem vaga, com personal</button>
+      <button class="btn peq" data-vaga="sim" data-personal="false">✓ Tem vaga, sem personal</button>
+      <button class="btn neutro peq" data-vaga="nao">✕ Não tem vaga</button>
+      ${comContato ? `<a class="btn claro peq" href="#/a/${k.academia_id}/atendimentos/${k.lead_id}">Ver conversa</a>` : ''}
+    </div></div>`;
+}
+function ligarConsultas(raiz, a, depois) {
+  $$('[data-consulta]', raiz).forEach((el) => $$('[data-vaga]', el).forEach((b) => (b.onclick = () => comBotao(b, async () => {
+    const vaga = b.dataset.vaga === 'sim';
+    const r = await api('POST', `/api/academias/${a.id}/consultas/${el.dataset.consulta}/responder`, { vaga, personal: vaga ? b.dataset.personal === 'true' : null });
+    toast(r.enviado === false ? 'Respondido, mas o WhatsApp não entregou. Veja a conversa.' : vaga && r.status === 'aprovada' ? 'Confirmado e avisado no WhatsApp' : 'Cliente avisado e recebeu outras opções', r.enviado === false);
+    await depois();
+  }))));
+}
 const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const TODAS_ABAS = [['geral', 'Visão geral'], ['atendimentos', 'Atendimentos'], ['agenda', 'Agenda'], ['testar', 'Testar robô'], ['whatsapp', 'WhatsApp'], ['configurar', 'Configurar'], ['equipe', 'Equipe']];
 // Parceiro gerencia, mas não vê conversas nem agenda (são da academia)
@@ -89,12 +110,12 @@ function bip() {
   } catch {}
 }
 function avisarHumano() {
-  const total = ACADEMIAS.reduce((s, a) => s + (a.precisa_humano || 0), 0);
+  const total = ACADEMIAS.reduce((s, a) => s + (a.precisa_humano || 0) + (a.consultas_pendentes || 0), 0);
   document.title = total ? `(${total}) MeuZapi | atender` : 'MeuZapi | Painel';
   if (ultimoTotalHumano !== null && total > ultimoTotalHumano) {
     bip();
     if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
-      new Notification('MeuZapi: cliente esperando atendente', { body: 'Uma conversa foi para "Precisa de humano".', icon: '/logo.svg' });
+      new Notification('MeuZapi: cliente esperando a equipe', { body: 'Uma conversa precisa de atendente ou de confirmação de horário.', icon: '/logo.svg' });
     }
   }
   ultimoTotalHumano = total;
@@ -124,7 +145,7 @@ function desenharLista() {
           <div class="titulo"><span>${esc(a.nome)}</span></div>
           <div class="sub"><span class="pilula ${a.status}">${STATUS[a.status]}</span> ${a.total_leads} contatos${EU.papel === 'admin' && a.parceiro_id !== EU.id ? ` · ${esc(a.parceiro_nome)}` : ''}</div>
         </div>
-        ${a.precisa_humano ? `<span class="contador alerta" title="Conversas esperando atendente">${a.precisa_humano}</span>` : ''}
+        ${a.precisa_humano ? `<span class="contador alerta" title="Conversas esperando atendente">${a.precisa_humano}</span>` : ''}${a.consultas_pendentes ? `<span class="contador" style="background:var(--azul)" title="Horários esperando confirmação">⏳${a.consultas_pendentes}</span>` : ''}
       </a>`).join('');
   }
   $$('[data-nova]', el).forEach((b) => (b.onclick = novaAcademia));
@@ -330,6 +351,7 @@ async function telaGeral(a, C) {
       <div class="numero"><b>${n.matriculas_30d}</b><span>matrículas em 30 dias</span></div>
       <div class="numero"><b>${n.respostas_ia_7d}</b><span>respostas do robô em 7 dias</span></div>
     </div>
+    <div id="consultas-geral"></div>
     <div class="folha cartao-link" style="max-width:none">
       <div><span class="suave peq-txt">Link da academia</span><div class="link-grande">${esc(location.host)}/<b>@${esc(a.handle || '')}</b></div></div>
       <span class="botoes"><button class="btn neutro peq" id="bt-copiar-link">Copiar link</button>${EU.papel !== 'academia' ? '<button class="btn neutro peq" id="bt-trocar-arroba">Trocar @</button>' : ''}</span>
@@ -342,6 +364,16 @@ async function telaGeral(a, C) {
     ${''}${veConversas() ? '<p class="suave peq-txt" style="text-align:center">Dica: aperte <kbd>?</kbd> para ver os atalhos do teclado.</p>' : '<p class="suave peq-txt" style="text-align:center">As conversas desta academia ficam só com a equipe dela. Você acompanha pelos números e pelo relatório.</p>'}
   </div>`;
   $('#bt-copiar-link', C).onclick = () => copiar(linkAcademia(a.handle));
+  if (veConversas() && n.consultas_pendentes) {
+    const desenharPedidos = async () => {
+      const ks = await api('GET', `/api/academias/${a.id}/consultas`);
+      const box = $('#consultas-geral', C);
+      if (!box) return;
+      box.innerHTML = ks.length ? `<div class="folha" style="max-width:none"><h2>Horários esperando sua confirmação</h2>${ks.map((k) => cartaoConsulta(k, true)).join('')}</div>` : '';
+      ligarConsultas(box, a, async () => { await desenharPedidos(); carregarAcademias().catch(() => {}); });
+    };
+    await desenharPedidos();
+  }
   if ($('#bt-trocar-arroba', C)) $('#bt-trocar-arroba', C).onclick = () => dialogo(`<form method="dialog" id="f-arroba">
       <h2>Trocar o @ da academia</h2>
       <label class="campo"><span>Novo @</span><div class="campo-prefixo"><span>${esc(location.host)}/@</span><input type="text" name="handle" required minlength="3" maxlength="30" value="${esc(a.handle || '')}"></div>
@@ -469,7 +501,7 @@ function passoPersonalidade(c) {
   const p = c.persona || {};
   return `<h2>Personalidade do atendimento</h2>
     <p class="suave">Como o robô se apresenta e conversa. Quanto mais parecido com a recepção da academia, melhor.</p>
-    ${campo('Nome da atendente virtual (opcional)', 'persona.nome', p.nome, 'maxlength="30" placeholder="Ex.: Bia"', 'Se preencher, o robô se apresenta com esse nome.')}
+    ${campo('Nome da atendente virtual', 'persona.nome', p.nome, 'maxlength="30" placeholder="Ex.: Bia, Lu, Rafa, Duda"', 'É assim que ela se apresenta e assina no WhatsApp. Deixa a conversa mais natural.')}
     ${area('Mensagem de boas-vindas (opcional)', 'persona.boas_vindas', p.boas_vindas, 'A ideia que o robô usa no primeiro contato.', 2, 'Bem-vindo à família Força Total! Aqui a gente treina junto 💪')}
     ${escolha('Tom de voz', 'tom', c.tom, [['simpatico', 'Simpático e animado'], ['descontraido', 'Descontraído'], ['formal', 'Profissional']])}
     ${escolha('Emojis', 'persona.emojis', p.emojis || 'poucos', [['nenhum', 'Nenhum'], ['poucos', 'Poucos'], ['bastante', 'Bastante']])}
@@ -515,7 +547,8 @@ function passoAgenda(c) {
       <label class="campo"><span>Último horário termina às</span><input type="number" min="1" max="24" data-k="agenda.fim" value="${esc(g.fim)}"><small>ex.: 21</small></label>
       <label class="campo"><span>Duração (min)</span><input type="number" min="15" max="240" step="5" data-k="agenda.duracao" value="${esc(g.duracao)}"></label>
       <label class="campo"><span>Antecedência mínima (min)</span><input type="number" min="0" max="1440" step="15" data-k="agenda.antecedencia_min" value="${esc(g.antecedencia_min)}"></label>
-    </div>`;
+    </div>
+    <label class="check" style="margin-top:.75rem"><input type="checkbox" data-k="agenda.confirmar_equipe" ${g.confirmar_equipe ? 'checked' : ''}><span><b>Confirmar cada horário com a equipe antes de marcar</b><br><small class="suave">O robô responde "só um minutinho, vou conferir na agenda" e o pedido aparece no painel com os botões: tem vaga com personal, tem vaga sem personal ou não tem vaga. O cliente recebe a resposta na hora.</small></span></label>`;
 }
 
 function passoIntegracoes(c) {
@@ -733,6 +766,7 @@ async function telaAtendimentos(a, C, leadInicial) {
             <button class="icone" id="bt-ficha" title="Ficha do contato" aria-label="Ficha do contato"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg></button>
           </div>
         </div>
+        ${(l.consultas || []).map((k) => cartaoConsulta(k, false)).join('')}
         <div class="msgs" id="msgs">${linhas.join('')}</div>
         <div id="comp"></div>
       </section>
@@ -756,6 +790,7 @@ async function telaAtendimentos(a, C, leadInicial) {
       </aside>`;
     const msgs = $('#msgs', area);
     msgs.scrollTop = msgs.scrollHeight;
+    ligarConsultas(area, a, async () => { await carregarLead(true); recarregar(); });
     comp = compositor($('#comp', area), {
       placeholder: rapidas.length ? 'Mensagem  ·  "/" respostas rápidas' : 'Mensagem (o robô pausa nesta conversa)',
       rapidas,
@@ -841,7 +876,7 @@ async function telaAtendimentos(a, C, leadInicial) {
       if (st.sel && !(comp && document.activeElement === comp.ta && comp.ta.value)) {
         const antes = st.lead?.mensagens.length;
         const novo = await api('GET', `/api/academias/${a.id}/leads/${st.sel}`);
-        if (novo.mensagens.length !== antes) { st.lead = novo; desenharConversa(true); }
+        if (novo.mensagens.length !== antes || (novo.consultas || []).length !== (st.lead?.consultas || []).length) { st.lead = novo; desenharConversa(true); }
       }
     } catch {}
   }, 8000);
@@ -861,7 +896,7 @@ async function telaAgenda(a, C) {
     <section class="agenda-dia"><h3>${chaveDia(gs[0].inicio) === chaveDia(Date.now()) ? 'Hoje' : esc(diaLongo(gs[0].inicio))}</h3>
       ${gs.map((g) => `<div class="cartao-ag">
         <span class="hora-g">${hora(g.inicio)}</span>
-        <div class="quem"><b>${esc(g.nome || 'Sem nome')}</b><div class="suave peq-txt">${TIPOS[g.tipo]} · ${esc(telefone(g.telefone))}</div></div>
+        <div class="quem"><b>${esc(g.nome || 'Sem nome')}</b><div class="suave peq-txt">${TIPOS[g.tipo]}${g.personal === true ? ' · com personal' : g.personal === false ? ' · sem personal' : ''} · ${esc(telefone(g.telefone))}</div></div>
         <a class="btn neutro peq" href="#/a/${a.id}/atendimentos/${g.lead_id}">Conversa</a>
         <select data-ag="${g.id}" aria-label="Situação">${[['confirmado', 'Confirmado'], ['compareceu', 'Compareceu'], ['faltou', 'Faltou'], ['cancelado', 'Cancelado']].map(([v, n]) => `<option value="${v}" ${g.status === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
       </div>`).join('')}
