@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeuZapi | Academia</title>
+<meta name="theme-color" content="#075E54">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/portal.css">
+</head>
+<body class="portal">
+<header class="barra-topo"><div class="dentro">
+  <a class="marca" href="/"><img src="/logo.svg" width="30" height="30" alt=""> MeuZapi</a>
+</div></header>
+<main class="cartao-central">
+  <form class="caixa" id="form">
+    <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:1rem">
+      <div class="avatar" id="ini" style="width:52px;height:52px;font-size:1.1rem">…</div>
+      <div><h1 id="nome" style="margin:0;font-size:1.4rem">Carregando…</h1><span class="suave" id="arroba"></span></div>
+    </div>
+    <p class="suave">Atendimento do WhatsApp da academia. Entre com o acesso que você criou pelo convite.</p>
+    <div id="campos">
+      <label class="campo"><span>E-mail</span><input type="email" name="email" autocomplete="username" required></label>
+      <label class="campo"><span>Senha</span><input type="password" name="senha" autocomplete="current-password" required></label>
+      <button class="btn" style="width:100%">Entrar</button>
+      <p class="suave peq-txt" style="margin:1rem 0 0">Primeiro acesso? Abra o link de convite que você recebeu no WhatsApp.</p>
+    </div>
+    <p id="erro" class="aviso-caixa erro oculto" role="alert"></p>
+  </form>
+</main>
+<script>
+const handle = decodeURIComponent(location.pathname.replace(/^\/@/, '').replace(/\/$/, ''));
+const f = document.getElementById('form'), erro = document.getElementById('erro');
+const mostrarErro = (m) => { erro.textContent = m; erro.classList.remove('oculto'); };
+fetch('/api/eu').then((r) => { if (r.ok) location.replace('/app'); });
+fetch(`/api/publico/academia/${encodeURIComponent(handle)}`).then(async (r) => {
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { document.getElementById('nome').textContent = 'Academia não encontrada'; document.getElementById('campos').classList.add('oculto'); return mostrarErro('Confira o endereço com quem te passou o link.'); }
+  document.title = `${j.nome} | MeuZapi`;
+  document.getElementById('nome').textContent = j.nome;
+  document.getElementById('arroba').textContent = `@${j.handle}`;
+  document.getElementById('ini').textContent = j.nome.replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+  f.email.focus();
+});
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const b = f.querySelector('button'); b.disabled = true; erro.classList.add('oculto');
+  try {
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: f.email.value, senha: f.senha.value }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erro || 'Não foi possível entrar');
+    location.replace('/app');
+  } catch (err) { mostrarErro(err.message); } finally { b.disabled = false; }
+});
+</script>
+</body>
+</html>

@@ -22,6 +22,13 @@ const urlPublica = (req) => (process.env.PUBLIC_URL || `${req.get('x-forwarded-p
 const slug = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'academia';
 // Parceiro nunca vê nada técnico (chave da IA, integrações); o admin vê mascarado.
 const ehAdmin = (req) => req.parceiro?.papel === 'admin';
+// "@" da academia: letras minúsculas, números, ponto, hífen e sublinhado (3 a 30)
+const limparHandle = (h) => String(h || '').trim().replace(/^@/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9._-]+/g, '').replace(/^[._-]+|[._-]+$/g, '').slice(0, 30);
+async function handleLivre(base, ignorarId = -1) {
+  let h = base.length >= 3 ? base : `${base}academia`.slice(0, 30);
+  for (let i = 2; await db.q1('SELECT 1 FROM academias WHERE handle = $1 AND id <> $2', [h, ignorarId]); i++) h = `${base.slice(0, 26)}${i}`;
+  return h;
+}
 const semSegredos = (a, req) => {
   if (!a) return a;
   const { webhook_token, ...resto } = a;
@@ -159,9 +166,13 @@ app.post('/api/academias', logado, soGestor, rota(async (req, res) => {
   const nome = String(req.body.nome || '').trim();
   if (!nome) throw new Erro(400, 'Informe o nome da academia');
   const config = L.normalizarConfig({ dados: { nome } });
-  const a = await db.q1(`INSERT INTO academias (parceiro_id, nome, instancia, webhook_token, config)
-    VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-  [req.parceiro.id, nome, `${slug(nome)}-${A.token(3)}`, A.token(24), config]);
+  const pedido = limparHandle(req.body.handle);
+  if (req.body.handle && pedido.length < 3) throw new Erro(400, 'O @ precisa ter pelo menos 3 letras ou números');
+  if (pedido && await db.q1('SELECT 1 FROM academias WHERE handle = $1', [pedido])) throw new Erro(409, `O @${pedido} já está em uso. Escolha outro.`);
+  const handle = pedido || await handleLivre(limparHandle(nome) || 'academia');
+  const a = await db.q1(`INSERT INTO academias (parceiro_id, nome, instancia, webhook_token, config, handle)
+    VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+  [req.parceiro.id, nome, `${slug(nome)}-${A.token(3)}`, A.token(24), config, handle]);
   res.status(201).json(semSegredos(a, req));
 }));
 
@@ -449,6 +460,23 @@ app.post('/api/credenciamentos/:cid/:acao', logado, soAdmin, rota(async (req, re
   res.json({ ...p, senha_inicial: senha, telefone: c.telefone });
 }));
 
+// Trocar o @ da academia (só parceiro responsável ou admin)
+app.patch('/api/academias/:id/handle', logado, soGestor, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const h = limparHandle(req.body.handle);
+  if (h.length < 3) throw new Erro(400, 'O @ precisa ter pelo menos 3 letras ou números');
+  if (await db.q1('SELECT 1 FROM academias WHERE handle = $1 AND id <> $2', [h, a.id])) throw new Erro(409, `O @${h} já está em uso. Escolha outro.`);
+  const r = await db.q1('UPDATE academias SET handle = $2, atualizado_em = now() WHERE id = $1 RETURNING *', [a.id, h]);
+  res.json(semSegredos(r, req));
+}));
+
+// Público: página da academia em /@handle (só nome, nada sensível)
+app.get('/api/publico/academia/:handle', rota(async (req, res) => {
+  const a = await db.q1('SELECT nome, handle, status FROM academias WHERE handle = $1', [limparHandle(req.params.handle)]);
+  if (!a) throw new Erro(404, 'Academia não encontrada');
+  res.json({ nome: a.nome, handle: a.handle, ativa: a.status === 'ativa' });
+}));
+
 // ---------- Equipe da academia (link de convite próprio) ----------
 app.get('/api/academias/:id/equipe', logado, rota(async (req, res) => {
   const a = await minhaAcademia(req);
@@ -513,7 +541,7 @@ app.post('/api/convites/:token', rota(async (req, res) => {
 // ---------- Relatório do parceiro: quantas academias, quais e qual está com problema ----------
 app.get('/api/relatorio', logado, soGestor, rota(async (req, res) => {
   const admin = req.parceiro.papel === 'admin';
-  const rows = await db.q(`SELECT a.id, a.nome, a.status, a.config, a.instancia, p.nome AS parceiro_nome,
+  const rows = await db.q(`SELECT a.id, a.nome, a.handle, a.status, a.config, a.instancia, p.nome AS parceiro_nome,
       (SELECT count(*)::int FROM parceiros u WHERE u.academia_id = a.id AND u.papel = 'academia' AND u.ativo) AS equipe,
       (SELECT count(*)::int FROM mensagens m WHERE m.academia_id = a.id AND m.direcao = 'entrada' AND m.criado_em > now() - interval '7 days') AS mensagens_7d,
       (SELECT count(*)::int FROM leads l WHERE l.academia_id = a.id AND l.criado_em > now() - interval '30 days') AS contatos_30d,
@@ -570,6 +598,7 @@ app.post('/api/infra/endereco', rota(async (req, res) => {
 }));
 
 // ---------- Painel (arquivos estáticos) ----------
+app.get(/^\/@[A-Za-z0-9._-]+\/?$/, (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'academia.html')));
 app.get('/convite/:token', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'convite.html')));
 app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
 

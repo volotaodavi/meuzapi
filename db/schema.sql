@@ -74,6 +74,11 @@ CREATE TABLE IF NOT EXISTS ajustes (
   atualizado_em TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- "@" da academia: endereço próprio meuzapi.../@academia
+ALTER TABLE academias ADD COLUMN IF NOT EXISTS handle TEXT;
+UPDATE academias SET handle = instancia WHERE handle IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS academias_handle ON academias (handle);
+
 -- Equipe da academia: usuário que atende só a própria academia (papel 'academia')
 ALTER TABLE parceiros ADD COLUMN IF NOT EXISTS academia_id INT REFERENCES academias(id) ON DELETE CASCADE;
 DO $$ BEGIN

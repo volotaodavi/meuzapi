@@ -12,6 +12,8 @@ const diaLongo = (d) => new Date(d).toLocaleDateString('pt-BR', { weekday: 'long
 const chaveDia = (d) => new Date(d).toLocaleDateString('pt-BR', TZ);
 const quando = (d) => (chaveDia(d) === chaveDia(Date.now()) ? hora(d) : new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', ...TZ }));
 const telefone = (t) => { const s = String(t || ''); if (s.includes('@')) return 'contato do WhatsApp'; return s.length >= 12 ? `+${s.slice(0, 2)} (${s.slice(2, 4)}) ${s.slice(4, -4)}-${s.slice(-4)}` : s; };
+const linkAcademia = (h) => `${location.origin}/@${h}`;
+const paraHandle = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9._-]+/g, '').slice(0, 30);
 const digitando = () => { const a = document.activeElement; return a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
 
 const ETAPAS = [['novo', 'Novos'], ['em_atendimento', 'Em atendimento'], ['agendado', 'Agendados'], ['humano', 'Precisa de humano'], ['ganho', 'Matriculados'], ['perdido', 'Perdidos']];
@@ -133,13 +135,18 @@ function novaAcademia() {
   dialogo(`<form method="dialog" id="f-nova">
       <h2>Cadastrar academia</h2>
       <label class="campo"><span>Nome da academia</span><input type="text" name="nome" required maxlength="80" autofocus placeholder="Ex.: Academia Força Total"></label>
+      <label class="campo"><span>@ da academia</span><div class="campo-prefixo"><span>${esc(location.host)}/@</span><input type="text" name="handle" required minlength="3" maxlength="30" pattern="[a-z0-9._-]{3,30}" placeholder="forcatotal"></div><small>É o endereço próprio da academia. Use letras minúsculas e números.</small></label>
       <p class="suave">Depois é só seguir os passos da visão geral: dados, preços, perguntas, WhatsApp e ligar o robô.</p>
       <div class="acoes"><button type="button" class="btn neutro" data-fechar>Cancelar</button><button class="btn">Cadastrar</button></div>
     </form>`, (d) => {
+    let mexeu = false;
+    $('[name=handle]', d).oninput = (e) => { mexeu = true; e.target.value = paraHandle(e.target.value); };
+    $('[name=nome]', d).oninput = (e) => { if (!mexeu) $('[name=handle]', d).value = paraHandle(e.target.value.replace(/^academia\s+/i, '')); };
     $('#f-nova', d).onsubmit = (e) => {
       e.preventDefault();
       comBotao(e.submitter, async () => {
-        const a = await api('POST', '/api/academias', { nome: new FormData(e.target).get('nome') });
+        const fd = new FormData(e.target);
+        const a = await api('POST', '/api/academias', { nome: fd.get('nome'), handle: fd.get('handle') });
         d.close();
         await carregarAcademias();
         location.hash = `#/a/${a.id}/configurar/0`;
@@ -323,13 +330,29 @@ async function telaGeral(a, C) {
       <div class="numero"><b>${n.matriculas_30d}</b><span>matrículas em 30 dias</span></div>
       <div class="numero"><b>${n.respostas_ia_7d}</b><span>respostas do robô em 7 dias</span></div>
     </div>
+    <div class="folha cartao-link" style="max-width:none">
+      <div><span class="suave peq-txt">Link da academia</span><div class="link-grande">${esc(location.host)}/<b>@${esc(a.handle || '')}</b></div></div>
+      <span class="botoes"><button class="btn neutro peq" id="bt-copiar-link">Copiar link</button>${EU.papel !== 'academia' ? '<button class="btn neutro peq" id="bt-trocar-arroba">Trocar @</button>' : ''}</span>
+    </div>
     <div class="folha" style="max-width:none">
       <h2>${feitos === total ? 'Tudo pronto! O robô está atendendo.' : 'Deixe a academia pronta'}</h2>
       <div class="barra" aria-label="${feitos} de ${total} passos"><i style="width:${Math.round((feitos / total) * 100)}%"></i></div>
       <ul class="prontidao">${itens.map(([ok, txt, link]) => `<li class="${ok ? 'feito' : ''}"><span class="marca-ok">${ok ? '✓' : ok === null ? '•' : ''}</span><span class="txt">${txt}</span>${ok ? '' : `<a class="btn peq ${ok === null ? 'neutro' : ''}" href="${link}">${ok === null ? 'Abrir' : 'Fazer agora'}</a>`}</li>`).join('')}</ul>
     </div>
-    ${veConversas() ? '<p class="suave peq-txt" style="text-align:center">Dica: aperte <kbd>?</kbd> para ver os atalhos do teclado.</p>' : '<p class="suave peq-txt" style="text-align:center">As conversas desta academia ficam só com a equipe dela. Você acompanha pelos números e pelo relatório.</p>'}
+    ${''}${veConversas() ? '<p class="suave peq-txt" style="text-align:center">Dica: aperte <kbd>?</kbd> para ver os atalhos do teclado.</p>' : '<p class="suave peq-txt" style="text-align:center">As conversas desta academia ficam só com a equipe dela. Você acompanha pelos números e pelo relatório.</p>'}
   </div>`;
+  $('#bt-copiar-link', C).onclick = () => copiar(linkAcademia(a.handle));
+  if ($('#bt-trocar-arroba', C)) $('#bt-trocar-arroba', C).onclick = () => dialogo(`<form method="dialog" id="f-arroba">
+      <h2>Trocar o @ da academia</h2>
+      <label class="campo"><span>Novo @</span><div class="campo-prefixo"><span>${esc(location.host)}/@</span><input type="text" name="handle" required minlength="3" maxlength="30" value="${esc(a.handle || '')}"></div>
+      <small>O link antigo deixa de funcionar. Avise a equipe da academia.</small></label>
+      <div class="acoes"><button type="button" class="btn neutro" data-fechar>Cancelar</button><button class="btn">Salvar</button></div></form>`, (d) => {
+    $('[name=handle]', d).oninput = (e) => { e.target.value = paraHandle(e.target.value); };
+    $('#f-arroba', d).onsubmit = (e) => { e.preventDefault(); comBotao(e.submitter, async () => {
+      await api('PATCH', `/api/academias/${a.id}/handle`, { handle: new FormData(e.target).get('handle') });
+      d.close(); toast('@ atualizado'); rotear();
+    }); };
+  });
 }
 
 // ---------- Configurar (passo a passo) ----------
@@ -927,7 +950,7 @@ async function telaRelatorio(P) {
     ${lista.length ? `<div class="tabela-cartao"><table class="relatorio">
       <thead><tr><th>Academia</th><th>Situação</th><th>O que verificar</th><th class="num">Msgs 7d</th><th class="num">Agend. 30d</th><th class="num">Equipe</th></tr></thead>
       <tbody>${lista.map((a) => `<tr data-ir="${a.id}" tabindex="0">
-        <td><div class="celula-nome"><div class="avatar peq">${iniciais(a.nome)}</div><div><b>${esc(a.nome)}</b>${EU.papel === 'admin' ? `<div class="suave peq-txt">${esc(a.parceiro_nome)}</div>` : ''}</div></div></td>
+        <td><div class="celula-nome"><div class="avatar peq">${iniciais(a.nome)}</div><div><b>${esc(a.nome)}</b><div class="suave peq-txt">@${esc(a.handle || '')}${EU.papel === 'admin' ? ` · ${esc(a.parceiro_nome)}` : ''}</div></div></div></td>
         <td><span class="pilula ${SITUACAO[a.situacao][0]}">${SITUACAO[a.situacao][1]}</span></td>
         <td>${a.problemas.length ? a.problemas.map((p) => `<span class="problema ${p.nivel}">${esc(p.texto)}</span>`).join('') : '<span class="suave">Nada pendente</span>'}</td>
         <td class="num">${a.mensagens_7d}</td><td class="num">${a.agendamentos_30d}</td><td class="num">${a.equipe}</td>
@@ -944,7 +967,7 @@ async function telaRelatorio(P) {
 // ---------- Equipe da academia (convite por link) ----------
 async function telaEquipe(a, C) {
   const r = await api('GET', `/api/academias/${a.id}/equipe`);
-  const msgConvite = (c) => `Oi, ${c.nome.split(' ')[0]}! Este é o seu acesso para atender o WhatsApp da ${a.nome} pela MeuZapi. Crie sua senha aqui: ${c.link}`;
+  const msgConvite = (c) => `Oi, ${c.nome.split(' ')[0]}! Este é o seu acesso para atender o WhatsApp da ${a.nome} pela MeuZapi.\n\n1. Crie sua senha aqui: ${c.link}\n2. Depois, entre sempre por: ${linkAcademia(a.handle)}`;
   C.innerHTML = `<div class="largo" style="max-width:880px">
     <div class="folha" style="max-width:none">
       <h2>Convidar alguém da equipe</h2>

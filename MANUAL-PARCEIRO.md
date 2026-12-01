@@ -34,6 +34,9 @@ Preencha um passo de cada vez e clique em **Salvar e continuar**. Dá para volta
 5. **Atendimento humano:** quando chamar um atendente (desconto, reclamação, cancelamento…) e as **respostas rápidas** da equipe (ex.: `/preco`, `/endereco`, `/pix`). Cumprimentos como "oi" e "boa tarde" nunca chamam atendente.
 6. **Agenda:** o que o robô pode marcar, dias, primeiro e último horário, duração e antecedência. Cada horário recebe **1 pessoa**.
 
+## 3.0 O @ da academia (link próprio)
+Ao cadastrar, você escolhe o **@ da academia** (ex.: `@forcatotal`). Ele vira o endereço próprio da academia: **meuzapi.vercel.app/@forcatotal**. É por ali que a equipe da academia entra no atendimento. Para copiar ou trocar o @, abra a academia → **Visão geral**.
+
 ## 3.1 Dar acesso à equipe da academia
 Aba **Equipe** → nome e e-mail de quem vai atender → **Gerar link de acesso** → **Enviar no WhatsApp**. A pessoa abre o link, cria a senha e já cai no atendimento. O link vale 7 dias e funciona uma vez. Dá para tirar o acesso a qualquer momento.
 

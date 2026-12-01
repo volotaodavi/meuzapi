@@ -256,6 +256,17 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   const parceiros = (await chamar('GET', '/api/parceiros', null, adm.cookie)).j;
   assert.ok(!parceiros.some((p) => p.email === 'camila@academia.com'), 'equipe não aparece como parceiro');
 
+  // "@" da academia: endereço próprio
+  const acH = await chamar('POST', '/api/academias', { nome: 'Força Total', handle: '@Força.Total' }, parNovo);
+  assert.equal(acH.j.handle, 'forca.total');
+  assert.equal((await chamar('POST', '/api/academias', { nome: 'Outra', handle: 'forca.total' }, parNovo)).s, 409);
+  assert.equal((await chamar('GET', '/api/publico/academia/forca.total')).j.nome, 'Força Total');
+  assert.equal((await fetch(`${B}/@forca.total`)).status, 200);
+  assert.equal((await chamar('PATCH', `/api/academias/${acR.j.id}/handle`, { handle: 'nova' }, eq)).s, 403, 'equipe não troca o @');
+  assert.equal((await chamar('PATCH', `/api/academias/${acH.j.id}/handle`, { handle: 'ft' }, parNovo)).s, 400);
+  assert.equal((await chamar('PATCH', `/api/academias/${acH.j.id}/handle`, { handle: 'forcatotal' }, parNovo)).j.handle, 'forcatotal');
+  assert.ok((await chamar('POST', '/api/academias', { nome: 'Academia Sem Arroba' }, parNovo)).j.handle.length >= 3, '@ automático');
+
   // Painel estático
   assert.equal((await fetch(`${B}/`)).status, 200);
 });
