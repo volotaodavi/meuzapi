@@ -826,8 +826,8 @@ async function telaAtendimentos(a, C, leadInicial) {
   };
   const alternarRobo = async (b) => comBotao(b, async () => {
     const ligar = !st.lead.bot_ativo;
-    await api('PATCH', `/api/academias/${a.id}/leads/${st.lead.id}`, { bot_ativo: ligar });
-    toast(ligar ? 'Conversa devolvida ao robô' : 'Robô pausado nesta conversa');
+    const r = await api('PATCH', `/api/academias/${a.id}/leads/${st.lead.id}`, { bot_ativo: ligar });
+    toast(!ligar ? 'Robô pausado nesta conversa' : r.respondeu ? 'Robô de volta: já respondeu o que o cliente mandou' : 'Conversa devolvida ao robô');
     await carregarLead(true); recarregar();
   });
   const mudarEtapa = async (etapa, b) => comBotao(b, async () => {

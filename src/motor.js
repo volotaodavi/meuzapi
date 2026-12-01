@@ -145,7 +145,7 @@ async function responder(academia, lead, msg) {
   }
 
   const historico = (await db.q(
-    'SELECT direcao, texto FROM mensagens WHERE lead_id = $1 ORDER BY criado_em DESC, id DESC LIMIT 20', [lead.id])).reverse();
+    "SELECT direcao, texto FROM mensagens WHERE lead_id = $1 AND autor <> 'sistema' ORDER BY criado_em DESC, id DESC LIMIT 20", [lead.id])).reverse();
   const cfg = L.normalizarConfig(academia.config);
   const livres = L.horariosLivres(await ocupados(academia.id), cfg.agenda);
   const pendente = await db.q1("SELECT inicio FROM consultas WHERE lead_id = $1 AND status = 'pendente' ORDER BY id DESC LIMIT 1", [lead.id]);
@@ -234,4 +234,13 @@ async function responderConsulta(academia, consultaId, { vaga, personal }, quem)
   return { status: r.status, texto: r.texto, enviado };
 }
 
-module.exports = { responderConsulta, motivoFalhaEnvio, processarEntrada, simularConversa, aplicarDecisao, emitirEvento, ocupados };
+// Robô devolvido pelo atendente: se o cliente escreveu durante a pausa e ninguém respondeu, responde agora.
+async function retomarConversa(academia, leadId) {
+  const lead = await db.q1('SELECT * FROM leads WHERE id = $1 AND academia_id = $2', [leadId, academia.id]);
+  if (!lead || !lead.bot_ativo || academia.status !== 'ativa') return { status: 'nada' };
+  const ult = await db.q1("SELECT direcao, texto FROM mensagens WHERE lead_id = $1 AND autor <> 'sistema' ORDER BY criado_em DESC, id DESC LIMIT 1", [lead.id]);
+  if (!ult || ult.direcao !== 'entrada') return { status: 'nada' };
+  return responder(academia, lead, { texto: ult.texto });
+}
+
+module.exports = { retomarConversa, responderConsulta, motivoFalhaEnvio, processarEntrada, simularConversa, aplicarDecisao, emitirEvento, ocupados };

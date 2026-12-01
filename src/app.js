@@ -326,9 +326,18 @@ app.patch('/api/academias/:id/leads/:lid', logado, soConversas, rota(async (req,
      pausado_em = CASE WHEN $3 IS NULL THEN pausado_em WHEN $3 THEN NULL ELSE now() END,
      nome = COALESCE($4, nome), objetivo = COALESCE($5, objetivo), notas = COALESCE($6, notas), atualizado_em = now() WHERE id = $1 RETURNING *`,
   [l.id, etapa ?? null, typeof bot_ativo === 'boolean' ? bot_ativo : null, nome ?? null, objetivo ?? null, typeof notas === 'string' ? notas.slice(0, 5000) : null]);
-  if (bot_ativo === true) {
+  if (bot_ativo === true && !l.bot_ativo) {
     await db.q("INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto) VALUES ($1, $2, 'saida', 'sistema', $3)",
       [a.id, l.id, `🤖 Robô reativado por ${req.parceiro.nome}`]);
+    // Sai de "Precisa de humano" (se ninguém escolheu outra etapa) e responde o que ficou sem resposta
+    if (etapa == null && r.etapa === 'humano') Object.assign(r, await db.q1("UPDATE leads SET etapa = 'em_atendimento' WHERE id = $1 RETURNING *", [l.id]));
+    try {
+      const ret = await motor.retomarConversa(a, l.id);
+      r.respondeu = ret.status === 'respondida';
+    } catch (e) {
+      console.error('[retomar]', e.message);
+      r.respondeu = false;
+    }
   }
   if (etapa === 'ganho' && l.etapa !== 'ganho') await motor.emitirEvento(a, 'matriculou', { lead: { id: r.id, telefone: r.telefone, nome: r.nome } });
   res.json(r);

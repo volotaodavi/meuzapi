@@ -152,6 +152,18 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   assert.equal(enviados.length, n + 1);
   await chamar('PATCH', `/api/academias/${id}/leads/${l3.id}`, { bot_ativo: true }, adm.cookie);
   assert.equal((await zap('m6', 'e o horário de funcionamento?', '5521990000003')).j.status, 'respondida');
+  // Cliente escreve com o robô pausado; ao devolver, o robô responde na hora o que ficou pendente
+  await chamar('PATCH', `/api/academias/${id}/leads/${l3.id}`, { bot_ativo: false }, adm.cookie);
+  await db.q("UPDATE leads SET etapa = 'humano' WHERE id = $1", [l3.id]);
+  assert.equal((await zap('m6b', 'vocês abrem sábado?', '5521990000003')).j.status, 'humano_atendendo');
+  const n3 = enviados.length;
+  const volta = await chamar('PATCH', `/api/academias/${id}/leads/${l3.id}`, { bot_ativo: true }, adm.cookie);
+  assert.equal(volta.j.respondeu, true);
+  assert.equal(volta.j.etapa, 'em_atendimento', 'sai de Precisa de humano');
+  assert.equal(enviados.length, n3 + 1);
+  // devolver de novo sem mensagem nova não responde duas vezes
+  await chamar('PATCH', `/api/academias/${id}/leads/${l3.id}`, { bot_ativo: false }, adm.cookie);
+  assert.equal((await chamar('PATCH', `/api/academias/${id}/leads/${l3.id}`, { bot_ativo: true }, adm.cookie)).j.respondeu, false);
 
   // Academia liga "confirmar com a equipe": IA pede um minuto, painel mostra botões, equipe responde
   const acCfg = (await db.q1('SELECT config FROM academias WHERE id = $1', [id])).config;
