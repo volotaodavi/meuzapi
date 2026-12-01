@@ -1,30 +1,35 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-test('modelo aposentado: descobre outro disponível e tenta de novo sozinho', async () => {
-  delete process.env.GEMINI_MODEL;
+test('fila de modelos: Lite primeiro; 503/404 passa na hora para o próximo e lembra o que funcionou', async () => {
+  process.env.GEMINI_MODEL = 'gemini-2.5-flash'; // aposentado: deve ser ignorado
   const ia = require('../src/ia');
+  assert.equal(ia.MODELO(), 'gemini-flash-lite-latest');
   const chamadas = [];
   const original = global.fetch;
   global.fetch = async (url) => {
-    chamadas.push(String(url));
-    if (String(url).includes('gemini-flash-latest:generateContent')) return new Response(JSON.stringify({ error: { message: 'This model is no longer available to new users.' } }), { status: 404 });
-    if (String(url).endsWith('/models?pageSize=200')) {
-      return new Response(JSON.stringify({ models: [
-        { name: 'models/gemini-3.6-flash', supportedGenerationMethods: ['generateContent'] },
-        { name: 'models/gemini-3.7-flash', supportedGenerationMethods: ['generateContent'] },
-        { name: 'models/gemini-3.8-flash-lite', supportedGenerationMethods: ['generateContent'] },
-        { name: 'models/gemini-3.8-flash-image', supportedGenerationMethods: ['generateContent'] },
-        { name: 'models/text-embedding-9', supportedGenerationMethods: ['embedContent'] },
-      ] }), { status: 200 });
-    }
-    if (String(url).includes('gemini-3.7-flash:generateContent')) return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"resposta":"Oi!","acao":"nenhuma"}' }] } }] }), { status: 200 });
+    const u = String(url); chamadas.push(u);
+    if (u.includes('gemini-flash-lite-latest:')) return new Response(JSON.stringify({ error: { message: 'high demand' } }), { status: 503 });
+    if (u.includes('gemini-3.1-flash-lite:')) return new Response(JSON.stringify({ error: { message: 'no longer available' } }), { status: 404 });
+    if (u.includes('gemini-flash-latest:')) return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"resposta":"Oi!","acao":"nenhuma"}' }] } }] }), { status: 200 });
     return new Response('{}', { status: 500 });
   };
   try {
     const r = await ia.chamarGemini({ contents: [] }, 'chave-teste');
-    assert.equal(r.candidates[0].content.parts[0].text.includes('Oi!'), true);
-    assert.equal(ia.MODELO(), 'gemini-3.7-flash', 'escolhe o Flash mais novo, sem lite/imagem');
+    assert.ok(r.candidates[0].content.parts[0].text.includes('Oi!'));
+    assert.ok(!chamadas.some((u) => u.includes('gemini-2.5')), 'nunca chama modelo aposentado');
+    assert.equal(chamadas.length, 3);
+    assert.equal(ia.MODELO(), 'gemini-flash-latest', 'próxima conversa já começa pelo que respondeu');
+  } finally { global.fetch = original; delete process.env.GEMINI_MODEL; }
+});
+
+test('tudo fora do ar: devolve erro (vira transbordo) sem travar', async () => {
+  const ia = require('../src/ia');
+  const original = global.fetch;
+  global.fetch = async () => new Response(JSON.stringify({ error: { message: 'high demand', models: [] } }), { status: 503 });
+  try {
+    const r = await ia.chamarGemini({ contents: [] }, 'chave-teste');
+    assert.ok(r.error && /503/.test(r.error.message));
   } finally { global.fetch = original; }
 });
 

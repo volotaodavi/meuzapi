@@ -7,62 +7,73 @@ function modoSimulado(chave) {
 const L = require('./logica');
 
 const API = 'https://generativelanguage.googleapis.com/v1beta';
-// Padrão: atalho oficial que sempre aponta para o Flash mais novo (não envelhece).
-const PADRAO = 'gemini-flash-latest';
-let modeloDescoberto = null; // cache por instância
-const MODELO = () => modeloDescoberto || process.env.GEMINI_MODEL || PADRAO;
+// Fila de modelos (testada em 01/12/2026 no plano grátis): os "Lite" respondem em ~1 s;
+// os Flash cheios vivem lotados (503). Se um falhar, passa na hora para o próximo.
+const FILA_PADRAO = ['gemini-flash-lite-latest', 'gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-3.8-flash', 'gemini-3.7-flash'];
+const APOSENTADOS = /^gemini-(1\.|2\.0|2\.5)/; // não existem mais para contas novas
+let modeloQueFuncionou = null; // lembra o último que respondeu (por instância)
 
-// Quando o Google aposenta um modelo, pergunta à própria chave quais existem e escolhe o melhor Flash.
-async function descobrirModelo(chave) {
+function fila() {
+  const env = process.env.GEMINI_MODEL;
+  const lista = [modeloQueFuncionou, env && !APOSENTADOS.test(env) ? env : null, ...FILA_PADRAO].filter(Boolean);
+  return [...new Set(lista)];
+}
+const MODELO = () => fila()[0];
+
+// Último recurso: pergunta à própria chave quais modelos existem e escolhe um Flash utilizável.
+async function descobrirModelo(chave, jaTentados) {
   const r = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': chave } });
   const j = await r.json().catch(() => ({}));
   const nomes = (j.models || [])
     .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
     .map((m) => m.name.replace(/^models\//, ''))
-    .filter((n) => /flash/.test(n) && !/(lite|image|tts|live|audio|embedding|vision|exp|thinking|learnlm)/.test(n));
-  if (!nomes.length) return null;
-  const versao = (n) => (n.match(/(\d+(?:\.\d+)?)/) || [0, 0])[1] * 1;
-  const nota = (n) => versao(n) * 10 - (/preview/.test(n) ? 5 : 0) + (/latest/.test(n) ? 3 : 0);
-  nomes.sort((a, b) => nota(b) - nota(a));
-  return nomes[0];
+    .filter((n) => /flash/.test(n) && !/(image|tts|live|audio|embedding|vision|exp|thinking|omni)/.test(n) && !APOSENTADOS.test(n) && !jaTentados.has(n));
+  const versao = (n) => Number((n.match(/(\d+(?:\.\d+)?)/) || [0, 0])[1]);
+  const nota = (n) => (/lite/.test(n) ? 100 : 0) + versao(n) - (/preview/.test(n) ? 5 : 0);
+  return nomes.sort((a, b) => nota(b) - nota(a))[0] || null;
 }
 
-const modeloSumiu = (status, msg) => status === 404 || /no longer available|not found|is not supported|deprecated/i.test(msg || '');
+async function tentar(modelo, corpo, chave, ms) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(`${API}/models/${encodeURIComponent(modelo)}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
+      body: JSON.stringify(corpo),
+      signal: ctl.signal,
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) return { ok: true, j };
+    return { ok: false, status: r.status, msg: j?.error?.message || '' };
+  } catch (e) {
+    return { ok: false, status: 0, msg: e.name === 'AbortError' ? 'tempo esgotado' : e.message };
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 async function chamarGemini(corpo, chave) {
   if (modoSimulado(chave)) return simular(corpo);
-  let ultimo;
-  let trocouModelo = false;
-  for (let tentativa = 1; tentativa <= 3; tentativa++) {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 25000);
-    try {
-      const r = await fetch(`${API}/models/${encodeURIComponent(MODELO())}:generateContent`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
-        body: JSON.stringify(corpo),
-        signal: ctl.signal,
-      });
-      const j = await r.json().catch(() => ({}));
-      if (r.ok) return j;
-      const msg = j?.error?.message || '';
-      ultimo = { error: { message: `${r.status} ${msg}`.trim(), status: r.status } };
-      if (modeloSumiu(r.status, msg) && !trocouModelo) {
-        trocouModelo = true;
-        const novo = await descobrirModelo(chave).catch(() => null);
-        console.error(`[ia] modelo ${MODELO()} indisponível; trocando para ${novo || '(nenhum encontrado)'}`);
-        if (novo && novo !== MODELO()) { modeloDescoberto = novo; continue; }
-        return ultimo;
-      }
-      if (![429, 500, 503].includes(r.status)) return ultimo;
-    } catch (e) {
-      ultimo = { error: { message: e.name === 'AbortError' ? 'tempo esgotado' : e.message } };
-    } finally {
-      clearTimeout(timer);
-    }
-    if (tentativa < 3) await new Promise((ok) => setTimeout(ok, 1500));
+  const inicio = Date.now();
+  const LIMITE_TOTAL = 45000; // cabe nos 60 s da Vercel
+  const tentados = new Set();
+  let ultimo = { status: 0, msg: 'IA não respondeu' };
+  const candidatos = fila();
+  for (let i = 0; i < candidatos.length + 1; i++) {
+    let modelo = candidatos[i];
+    if (!modelo) modelo = await descobrirModelo(chave, tentados).catch(() => null); // último recurso
+    if (!modelo || tentados.has(modelo)) break;
+    const resta = LIMITE_TOTAL - (Date.now() - inicio);
+    if (resta < 3000) break;
+    tentados.add(modelo);
+    const r = await tentar(modelo, corpo, chave, Math.min(15000, resta));
+    if (r.ok) { modeloQueFuncionou = modelo; return r.j; }
+    ultimo = r;
+    console.error(`[ia] ${modelo} falhou (${r.status} ${String(r.msg).slice(0, 80)}); tentando o próximo`);
+    if ([400, 401, 403].includes(r.status) && !/model|not found|no longer/i.test(r.msg)) break; // chave ou pedido inválido: trocar de modelo não resolve
   }
-  return ultimo;
+  return { error: { message: `${ultimo.status || ''} ${ultimo.msg}`.trim(), status: ultimo.status } };
 }
 
 // IA de mentirinha, previsível, para testar o fluxo inteiro sem gastar cota.
