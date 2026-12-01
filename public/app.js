@@ -521,7 +521,7 @@ function passoAgenda(c) {
 function passoIntegracoes(c) {
   return `<h2>Integrações <span class="pilula">só administrador</span></h2>
     <p class="suave">O parceiro não vê esta tela.</p>
-    ${campo('Chave própria do Gemini', 'gemini_key', c.gemini_key || '', 'autocomplete="off" spellcheck="false"', 'Vazio = usa a chave da MeuZapi.')}
+    ${campo('Chave própria da IA de conversa', 'gemini_key', c.gemini_key || '', 'autocomplete="off" spellcheck="false"', 'Vazio = usa a chave da MeuZapi.')}
     ${campo('Webhook de eventos', 'webhook_url', c.webhook_url || '', 'type="url" placeholder="https://..."', 'Recebe agendou, matriculou e precisa_humano.')}`;
 }
 
