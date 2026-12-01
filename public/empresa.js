@@ -1,9 +1,9 @@
 // DADOS DA EMPRESA: preencha aqui e tudo (rodapé e páginas legais) atualiza sozinho.
 window.EMPRESA = {
   razao: 'MeuZapi Tecnologia e Soluções',
-  cnpj: '',                 // ex.: '00.000.000/0001-00'
+  cnpj: '',                 // (ainda não exibido) ex.: '00.000.000/0001-00'
   endereco: '',             // ex.: 'Rua X, 100, Centro, Maricá, RJ, CEP 24900-000'
-  email: '',                // e-mail de contato geral
+  email: '',                // (ainda não exibido) e-mail de contato geral
   encarregado: '',          // nome do encarregado de dados (DPO)
   emailEncarregado: '',     // e-mail do encarregado (ex.: privacidade@seudominio.com.br)
 };
