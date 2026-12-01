@@ -341,3 +341,7 @@ table.relatorio .num { text-align: right; font-variant-numeric: tabular-nums; }
 .consulta-txt span { color: var(--suave); font-size: .85rem; }
 .consulta-bts { display: flex; flex-wrap: wrap; gap: .4rem; }
 .porque.consultar b { background: var(--azul); }
+#bt-avisos.chamar { color: var(--verde); font-weight: 700; animation: sino 2.4s ease-in-out 3; }
+@keyframes sino { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { #bt-avisos.chamar { animation: none; } }
+#f-avisos input[type=range] { accent-color: var(--verde); width: 100%; max-width: 260px; }

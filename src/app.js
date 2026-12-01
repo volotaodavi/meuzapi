@@ -181,7 +181,17 @@ app.get('/api/pulso', logado, rota(async (req, res) => {
       (SELECT coalesce(max(g.id), 0) FROM agendamentos g WHERE g.academia_id IN (SELECT id FROM ids)) AS g,
       (SELECT count(*) FROM academias WHERE id IN (SELECT id FROM ids)) AS a`,
   [p.papel === 'admin', p.papel === 'parceiro' ? p.id : -1, p.academia_id || -1]);
-  res.set('Cache-Control', 'no-store').json({ v: `${r.m}.${r.l}.${r.k}.${r.g}.${r.a}` });
+  // Mensagens novas de clientes desde a última olhada (para som e notificação); só quem vê conversas
+  const desde = req.query.desde == null ? NaN : Number(req.query.desde);
+  let novas = [];
+  if (podeVerConversas(req) && Number.isInteger(desde) && desde >= 0) {
+    // As 10 mais recentes (a mais nova primeiro); o cliente avança o cursor pelo maior id visto
+    novas = await db.q(`SELECT m.id, m.academia_id, m.lead_id, left(m.texto, 140) AS texto, l.nome, l.telefone
+      FROM mensagens m JOIN leads l ON l.id = m.lead_id
+      WHERE m.id > $4 AND m.direcao = 'entrada' AND m.academia_id IN (SELECT id FROM academias WHERE $1 OR parceiro_id = $2 OR id = $3)
+      ORDER BY m.id DESC LIMIT 10`, [p.papel === 'admin', p.papel === 'parceiro' ? p.id : -1, p.academia_id || -1, desde]);
+  }
+  res.set('Cache-Control', 'no-store').json({ v: `${r.m}.${r.l}.${r.k}.${r.g}.${r.a}`, m: Number(r.m), novas });
 }));
 
 app.post('/api/academias', logado, soGestor, rota(async (req, res) => {

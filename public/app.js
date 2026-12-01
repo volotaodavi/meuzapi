@@ -55,13 +55,15 @@ let pararTela = null; // limpa timers e atalhos ao trocar de tela
 let aoPulsar = null;  // a tela aberta se redesenha quando algo muda no servidor
 
 // Pulso: pergunta ao servidor "mudou algo?" a cada 2,5 s (20 s com a aba escondida) e na volta à aba.
-let ultimoPulso = null, pulsando = false;
+let ultimoPulso = null, pulsando = false, ultimaMsg = null;
 async function pulsar() {
   if (pulsando || !EU) return;
   pulsando = true;
   try {
-    const { v } = await api('GET', '/api/pulso');
-    if (ultimoPulso !== null && v !== ultimoPulso) {
+    const { v, m, novas = [] } = await api('GET', `/api/pulso${ultimaMsg !== null ? `?desde=${ultimaMsg}` : ''}`);
+    if (ultimaMsg !== null && novas.length && veConversas()) avisarMensagens(novas);
+    ultimaMsg = Math.max(ultimaMsg || 0, Number(m) || 0, ...novas.map((x) => x.id)); // nunca volta: sem aviso repetido
+    if (v !== ultimoPulso) { // inclui o 1º pulso: pega o que chegou enquanto a tela abria
       await carregarAcademias().catch(() => {});
       if (aoPulsar) await aoPulsar().catch(() => {});
     }
@@ -70,7 +72,7 @@ async function pulsar() {
 }
 function iniciarPulso() {
   const ciclo = () => setTimeout(async () => { await pulsar(); ciclo(); }, document.hidden ? 20000 : 2500);
-  ciclo();
+  pulsar().finally(ciclo);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) pulsar(); });
   window.addEventListener('focus', pulsar);
 }
@@ -118,29 +120,114 @@ $('#bt-tema').onclick = () => {
   try { localStorage.setItem('mz-tema', document.documentElement.dataset.theme); } catch {}
 };
 
-// ---------- Avisos: alguém precisa de atendente ----------
-let ultimoTotalHumano = null;
-function bip() {
+// ---------- Avisos: som, notificação do computador e título piscando ----------
+// Preferências ficam neste navegador (cada atendente escolhe as suas).
+const PREF_PADRAO = { som: true, mensagens: false, volume: 0.6 };
+const prefs = (() => { try { return { ...PREF_PADRAO, ...JSON.parse(localStorage.getItem('mz-avisos') || '{}') }; } catch { return { ...PREF_PADRAO }; } })();
+const salvarPrefs = () => { try { localStorage.setItem('mz-avisos', JSON.stringify(prefs)); } catch {} };
+
+let audioCtx = null;
+const tocar = (notas, op = {}) => {
+  const vol = op.volume ?? prefs.volume;
+  if (!op.forcar && !prefs.som) return;
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    [0, 0.18].forEach((t) => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.frequency.value = 880; g.gain.value = 0.08;
-      o.connect(g); g.connect(ctx.destination);
-      o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.12);
-    });
+    audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t0 = audioCtx.currentTime;
+    for (const [freq, ini, dur, v] of notas) {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0, t0 + ini);
+      g.gain.linearRampToValueAtTime(v * vol, t0 + ini + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + ini + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t0 + ini); o.stop(t0 + ini + dur + 0.02);
+    }
+  } catch {}
+};
+// Alerta (precisa de humano / horário): três notas subindo, chama atenção sem assustar
+const somAlerta = (op) => tocar([[784, 0, 0.18, 0.22], [988, 0.16, 0.18, 0.22], [1319, 0.32, 0.32, 0.22]], op);
+// Mensagem nova: "plim" curto e discreto
+const somMensagem = (op) => tocar([[1046, 0, 0.12, 0.12], [1568, 0.08, 0.2, 0.09]], op);
+
+// O navegador só libera áudio depois do primeiro clique na página
+document.addEventListener('pointerdown', () => { try { audioCtx ||= new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {} }, { once: true });
+
+function notificar(titulo, corpo, destino, tag) {
+  if (!('Notification' in window) || Notification.permission !== 'granted' || !document.hidden) return;
+  try {
+    const n = new Notification(titulo, { body: corpo, icon: '/logo.svg', tag, renotify: true });
+    n.onclick = () => { window.focus(); if (destino) location.hash = destino; n.close(); };
   } catch {}
 }
+
+// Título da aba pisca enquanto houver novidade e a aba estiver escondida
+let tituloBase = 'MeuZapi | Painel', piscaTimer = null, piscaTexto = '';
+function piscarTitulo(texto) {
+  piscaTexto = texto;
+  if (piscaTimer || !document.hidden) return;
+  let alt = false;
+  piscaTimer = setInterval(() => { alt = !alt; document.title = alt ? piscaTexto : tituloBase; }, 1000);
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && piscaTimer) { clearInterval(piscaTimer); piscaTimer = null; document.title = tituloBase; }
+});
+
+let ultimoTotalHumano = null, ultimoPorAcademia = {};
 function avisarHumano() {
   const total = ACADEMIAS.reduce((s, a) => s + (a.precisa_humano || 0) + (a.consultas_pendentes || 0), 0);
-  document.title = total ? `(${total}) MeuZapi | atender` : 'MeuZapi | Painel';
+  tituloBase = total ? `(${total}) MeuZapi | atender` : 'MeuZapi | Painel';
+  if (!piscaTimer) document.title = tituloBase;
   if (ultimoTotalHumano !== null && total > ultimoTotalHumano) {
-    bip();
-    if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
-      new Notification('MeuZapi: cliente esperando a equipe', { body: 'Uma conversa precisa de atendente ou de confirmação de horário.', icon: '/logo.svg' });
-    }
+    const n = (x) => (x.precisa_humano || 0) + (x.consultas_pendentes || 0);
+    const a = ACADEMIAS.find((x) => n(x) > (ultimoPorAcademia[x.id] || 0)) || ACADEMIAS.find((x) => n(x) > 0);
+    somAlerta();
+    notificar('MeuZapi: cliente esperando a equipe', 'Uma conversa precisa de atendente ou de confirmação de horário.', a ? `#/a/${a.id}/atendimentos` : null, 'mz-humano');
+    piscarTitulo(`🔔 (${total}) Precisa de você`);
   }
   ultimoTotalHumano = total;
+  ultimoPorAcademia = Object.fromEntries(ACADEMIAS.map((x) => [x.id, (x.precisa_humano || 0) + (x.consultas_pendentes || 0)]));
+}
+
+// Mensagens novas de clientes (vindas do pulso)
+let conversaAberta = null; // { academia, lead } da tela de atendimento
+function avisarMensagens(novas) {
+  const fora = novas.filter((m) => document.hidden || !(conversaAberta && conversaAberta.lead === m.lead_id));
+  if (!fora.length || !prefs.mensagens) return;
+  somMensagem();
+  const m = fora[0]; // mais recente
+  const nome = m.nome || telefone(m.telefone);
+  notificar(fora.length > 1 ? `${fora.length} mensagens novas` : nome, fora.length > 1 ? `${nome}: ${m.texto}` : m.texto, `#/a/${m.academia_id}/atendimentos/${m.lead_id}`, `mz-lead-${m.lead_id}`);
+  piscarTitulo(`💬 ${nome} mandou mensagem`);
+}
+
+function abrirAvisos() {
+  const suporta = 'Notification' in window;
+  const estado = !suporta ? 'Este navegador não mostra notificações.' : Notification.permission === 'granted' ? '✓ Ativadas neste computador.' : Notification.permission === 'denied' ? 'Bloqueadas. Libere no cadeado ao lado do endereço do site e recarregue.' : 'Ainda não ativadas.';
+  dialogo(`<form method="dialog" id="f-avisos">
+    <h2>Som e notificações</h2>
+    <p class="suave">Vale para este navegador. Funciona com o painel aberto em alguma aba, mesmo minimizado.</p>
+    <div class="campo"><span>Notificações do computador</span>
+      <p class="peq-txt" id="estado-notif">${estado}</p>
+      ${suporta && Notification.permission === 'default' ? '<button type="button" class="btn peq" id="bt-permitir">Ativar notificações</button>' : ''}</div>
+    <label class="check"><input type="checkbox" name="som" ${prefs.som ? 'checked' : ''}><span>Tocar som</span></label>
+    <label class="campo"><span>Volume</span><input type="range" name="volume" min="0.1" max="1" step="0.1" value="${prefs.volume}"></label>
+    <div class="campo"><span>Avisar quando</span>
+      <label class="check"><input type="radio" name="mensagens" value="nao" ${prefs.mensagens ? '' : 'checked'}><span>Só o que precisa de mim (atendente ou confirmar horário)</span></label>
+      <label class="check"><input type="radio" name="mensagens" value="sim" ${prefs.mensagens ? 'checked' : ''}><span>Também toda mensagem nova de cliente</span></label></div>
+    <div class="acoes"><button type="button" class="btn neutro" id="bt-testar-som">Testar som</button><button class="btn">Salvar</button></div>
+  </form>`, (d) => {
+    const f = $('#f-avisos', d);
+    const ler = () => ({ som: f.som.checked, volume: Number(f.volume.value), mensagens: f.mensagens.value === 'sim' });
+    $('#bt-testar-som', d).onclick = () => { const v = ler().volume; somAlerta({ forcar: true, volume: v }); setTimeout(() => somMensagem({ forcar: true, volume: v }), 900); };
+    if ($('#bt-permitir', d)) $('#bt-permitir', d).onclick = async () => {
+      const r = await Notification.requestPermission();
+      $('#estado-notif', d).textContent = r === 'granted' ? '✓ Ativadas neste computador.' : 'Não foram permitidas. Libere no cadeado ao lado do endereço do site.';
+      $('#bt-permitir', d).remove();
+      if (r === 'granted') { try { new Notification('MeuZapi', { body: 'Pronto! Você vai ser avisado por aqui.', icon: '/logo.svg' }); } catch {} }
+    };
+    f.onsubmit = (e) => { e.preventDefault(); Object.assign(prefs, ler()); salvarPrefs(); d.close(); toast('Avisos salvos'); };
+  });
 }
 
 // ---------- Lista lateral ----------
@@ -251,7 +338,7 @@ document.addEventListener('keydown', (e) => {
 // ---------- Roteador ----------
 async function rotear() {
   if (pararTela) { pararTela(); pararTela = null; }
-  aoPulsar = null;
+  aoPulsar = null; conversaAberta = null;
   carregarAcademias().catch(() => {}); // lista lateral sempre atual
   const h = location.hash || '#/';
   const m = h.match(/^#\/a\/(\d+)\/(\w+)(?:\/(\d+))?/);
@@ -700,6 +787,7 @@ async function telaTestar(a, C) {
 // ---------- Atendimentos (CRM) ----------
 async function telaAtendimentos(a, C, leadInicial) {
   const rapidas = a.config?.respostas_rapidas || [];
+  let vivo = true;
   const st = { leads: [], filtro: 'todos', busca: '', modo: 'fila', sel: leadInicial ? Number(leadInicial) : null, lead: null };
   const FILTROS = [['todos', 'Todas'], ['humano', 'Precisa de humano'], ['robo', 'Com o robô'], ['agendado', 'Agendados'], ['ganho', 'Matriculados']];
   const passa = (l) => {
@@ -835,7 +923,7 @@ async function telaAtendimentos(a, C, leadInicial) {
       },
     });
     if (rascunho) comp.preencher(rascunho);
-    $('#bt-fechar-conv', area).onclick = () => { st.sel = null; st.lead = null; desenharConversa(); desenharFila(); history.replaceState(null, '', `#/a/${a.id}/atendimentos`); };
+    $('#bt-fechar-conv', area).onclick = () => { st.sel = null; st.lead = null; conversaAberta = null; desenharConversa(); desenharFila(); history.replaceState(null, '', `#/a/${a.id}/atendimentos`); };
     $('#bt-ficha', area).onclick = () => crm.classList.toggle('ficha-aberta');
     $$('[data-robo]', area).forEach((b) => (b.onclick = () => alternarRobo(b)));
     $$('[data-etapa]', area).forEach((b) => (b.onclick = () => mudarEtapa(b.dataset.etapa, b)));
@@ -852,8 +940,13 @@ async function telaAtendimentos(a, C, leadInicial) {
   };
 
   const carregarLead = async (manterRascunho) => {
-    if (!st.sel) { st.lead = null; return desenharConversa(); }
-    st.lead = await api('GET', `/api/academias/${a.id}/leads/${st.sel}`);
+    if (!st.sel) { st.lead = null; conversaAberta = null; return desenharConversa(); }
+    const pedido = st.sel;
+    conversaAberta = null;
+    const lead = await api('GET', `/api/academias/${a.id}/leads/${pedido}`);
+    if (!vivo || st.sel !== pedido) return; // usuário já foi para outra conversa ou tela
+    st.lead = lead;
+    conversaAberta = { academia: a.id, lead: pedido };
     desenharConversa(manterRascunho);
   };
   const abrir = async (id) => {
@@ -916,7 +1009,7 @@ async function telaAtendimentos(a, C, leadInicial) {
       if (assinatura(novo) !== assinatura(st.lead)) { st.lead = novo; desenharConversa(true); }
     }
   };
-  pararTela = () => { document.removeEventListener('keydown', teclas); };
+  pararTela = () => { vivo = false; document.removeEventListener('keydown', teclas); };
 }
 
 // ---------- Agenda ----------
@@ -1107,6 +1200,13 @@ function telaConta(C) {
 }
 
 // ---------- Início ----------
+// Sino destacado até o atendente ativar as notificações do computador
+function marcarSino() {
+  const pendente = veConversas() && 'Notification' in window && Notification.permission === 'default';
+  $('#bt-avisos').textContent = pendente ? '🔔 Ativar avisos' : '🔔 Avisos';
+  $('#bt-avisos').classList.toggle('chamar', pendente);
+}
+$('#bt-avisos').onclick = (e) => { e.preventDefault(); abrirAvisos(); };
 $('#sair').onclick = async (e) => { e.preventDefault(); await fetch('/api/logout', { method: 'POST' }); location.replace('/entrar'); };
 window.addEventListener('hashchange', rotear);
 
@@ -1118,4 +1218,5 @@ window.addEventListener('hashchange', rotear);
   await carregarAcademias();
   rotear();
   iniciarPulso();
+  marcarSino();
 })();
