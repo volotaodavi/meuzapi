@@ -292,3 +292,28 @@
   .beneficio:hover { transform: none; }
 }
 .vitrine .chip { z-index: 3; }
+
+/* ============ Rodapé legal e páginas de documentos ============ */
+.rodape-legal { background: #0B1F1C; color: rgba(255, 255, 255, .78); font-size: .92rem; }
+.rodape-legal .dentro { max-width: 1120px; margin: 0 auto; padding: 48px 20px 28px; display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 32px; }
+.rodape-legal .marca { color: #fff; text-decoration: none; font-size: 1.2rem; }
+.rodape-legal p { margin: .8rem 0 0; line-height: 1.6; }
+.rodape-legal b { color: #fff; }
+.rodape-legal nav { display: flex; flex-direction: column; gap: .55rem; }
+.rodape-legal nav b { margin-bottom: .2rem; font-size: .85rem; letter-spacing: .02em; }
+.rodape-legal a { color: rgba(255, 255, 255, .78); text-decoration: none; }
+.rodape-legal a:hover { color: #25D366; }
+.rodape-legal .linha-final { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-top: 18px; padding-bottom: 28px; border-top: 1px solid rgba(255, 255, 255, .12); font-size: .82rem; color: rgba(255, 255, 255, .6); grid-template-columns: none; }
+.documento { max-width: 780px; margin: 0 auto; padding: 48px 20px 72px; line-height: 1.7; }
+.documento h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); margin-bottom: 1rem; }
+.documento h2 { font-size: 1.2rem; margin: 2.2rem 0 .6rem; scroll-margin-top: 80px; }
+.documento ul { padding-left: 1.2rem; } .documento li { margin-bottom: .4rem; }
+.documento p { max-width: none; }
+.tabela-legal { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 1rem 0; display: block; overflow-x: auto; }
+.tabela-legal th, .tabela-legal td { border: 1px solid var(--linha); padding: .6rem .7rem; vertical-align: top; text-align: left; }
+.tabela-legal th { background: var(--painel-2); }
+.aceite { display: flex; gap: .6em; align-items: flex-start; font-size: .9rem; margin: .5rem 0 1rem; cursor: pointer; }
+.aceite input { accent-color: var(--verde); width: 1.1em; height: 1.1em; margin-top: .2em; flex: none; }
+@media (max-width: 860px) { .rodape-legal .dentro { grid-template-columns: 1fr 1fr; } .rodape-legal .empresa { grid-column: 1 / -1; } }
+@media (max-width: 480px) { .rodape-legal .dentro { grid-template-columns: 1fr; } }
+.rodape-legal p, .rodape-legal span { color: rgba(255, 255, 255, .78); }

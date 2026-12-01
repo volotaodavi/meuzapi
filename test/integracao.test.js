@@ -187,7 +187,8 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
 
   // Credenciamento: pedido público -> admin aprova -> parceiro entra
   assert.equal((await chamar('POST', '/api/credenciamento', { nome: 'Rita', email: 'x' })).s, 400);
-  assert.equal((await chamar('POST', '/api/credenciamento', { nome: 'Rita Souza', email: 'rita@parceira.com', telefone: '(21) 99999-0000', empresa: 'Rita Marketing', carteira: '3 a 10' })).s, 201);
+  assert.equal((await chamar('POST', '/api/credenciamento', { nome: 'Sem Aceite', email: 'sa@x.com', telefone: '21999990000' })).s, 400, 'exige aceite');
+  assert.equal((await chamar('POST', '/api/credenciamento', { nome: 'Rita Souza', email: 'rita@parceira.com', telefone: '(21) 99999-0000', empresa: 'Rita Marketing', carteira: '3 a 10', aceite: 'sim' })).s, 201);
   assert.equal((await chamar('GET', '/api/credenciamentos', null, par.cookie)).s, 403, 'parceiro não vê pedidos');
   const pedidos = (await chamar('GET', '/api/credenciamentos', null, adm.cookie)).j;
   const pedido = pedidos.find((p) => p.email === 'rita@parceira.com');
@@ -241,9 +242,10 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   const tokConv = conv.j.link.split('/').pop();
   assert.equal((await chamar('GET', `/api/convites/${tokConv}`)).j.academia, 'Academia da Rita');
   assert.equal((await chamar('POST', `/api/convites/${tokConv}`, { senha: '123' })).s, 400);
-  const aceito = await chamar('POST', `/api/convites/${tokConv}`, { senha: 'camila12345' });
+  assert.equal((await chamar('POST', `/api/convites/${tokConv}`, { senha: 'camila12345' })).s, 400, 'exige aceite dos termos');
+  const aceito = await chamar('POST', `/api/convites/${tokConv}`, { senha: 'camila12345', aceite: true });
   assert.equal(aceito.s, 201);
-  assert.equal((await chamar('POST', `/api/convites/${tokConv}`, { senha: 'camila12345' })).s, 404, 'convite só funciona uma vez');
+  assert.equal((await chamar('POST', `/api/convites/${tokConv}`, { senha: 'camila12345', aceite: true })).s, 404, 'convite só funciona uma vez');
   const eq = aceito.cookie;
   assert.equal((await chamar('GET', '/api/eu', null, eq)).j.papel, 'academia');
   assert.equal((await chamar('GET', `/api/academias/${acR.j.id}/leads`, null, eq)).s, 200, 'equipe vê as conversas');
@@ -266,6 +268,10 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   assert.equal((await chamar('PATCH', `/api/academias/${acH.j.id}/handle`, { handle: 'ft' }, parNovo)).s, 400);
   assert.equal((await chamar('PATCH', `/api/academias/${acH.j.id}/handle`, { handle: 'forcatotal' }, parNovo)).j.handle, 'forcatotal');
   assert.ok((await chamar('POST', '/api/academias', { nome: 'Academia Sem Arroba' }, parNovo)).j.handle.length >= 3, '@ automático');
+
+  // Páginas legais
+  for (const pg of ['/privacidade', '/termos', '/seguranca', '/cookies', '/robots.txt', '/sitemap.xml', '/empresa.js']) assert.equal((await fetch(`${B}${pg}`)).status, 200, pg);
+  assert.ok((await db.q1("SELECT aceite_em FROM credenciamentos WHERE email = 'rita@parceira.com'")).aceite_em, 'aceite registrado');
 
   // Painel estático
   assert.equal((await fetch(`${B}/`)).status, 200);

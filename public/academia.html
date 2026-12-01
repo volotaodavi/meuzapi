@@ -7,9 +7,7 @@
 <meta name="theme-color" content="#075E54">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
+<link rel="preload" href="/fontes/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="description" content="Acesso da equipe da academia na MeuZapi.">
 <link rel="stylesheet" href="/estilo.css">
 <link rel="stylesheet" href="/portal.css">
@@ -59,5 +57,17 @@ f.addEventListener('submit', async (e) => {
   } catch (err) { mostrarErro(err.message); } finally { b.disabled = false; }
 });
 </script>
+<footer class="rodape-legal"><div class="dentro">
+  <div class="empresa">
+    <a class="marca" href="/"><img src="/logo.svg" width="26" height="26" alt=""> MeuZapi</a>
+    <p><b data-e="razao">MeuZapi Tecnologia e Soluções</b><br><span data-e="cnpj">CNPJ em registro</span><br><span data-e="endereco">Maricá, RJ, Brasil</span></p>
+  </div>
+  <nav aria-label="Institucional"><b>MeuZapi</b><a href="/#como-funciona">Como funciona</a><a href="/credenciamento">Seja parceiro</a><a href="/entrar">Entrar</a></nav>
+  <nav aria-label="Legal"><b>Legal</b><a href="/termos">Termos de Uso</a><a href="/privacidade">Política de Privacidade</a><a href="/seguranca">Segurança</a><a href="/cookies">Cookies</a></nav>
+  <nav aria-label="LGPD"><b>Seus dados (LGPD)</b><a href="/privacidade#direitos">Seus direitos</a><a href="/privacidade#encarregado">Encarregado de dados (DPO)</a><a href="https://www.gov.br/anpd" rel="noopener" target="_blank">ANPD</a></nav>
+</div>
+<div class="dentro linha-final"><span>© 2026 <span data-e="razao">MeuZapi Tecnologia e Soluções</span>. Todos os direitos reservados.</span><span>WhatsApp é marca da Meta Platforms, Inc. A MeuZapi não é afiliada à Meta.</span></div>
+</footer>
+<script src="/empresa.js"></script>
 </body>
 </html>

@@ -433,6 +433,7 @@ app.post('/api/credenciamento', rota(async (req, res) => {
   const b = req.body || {};
   const txt = (v, max = 200) => String(v || '').trim().slice(0, max);
   const pedido = { nome: txt(b.nome), email: txt(b.email).toLowerCase(), telefone: txt(b.telefone, 30), empresa: txt(b.empresa), cidade: txt(b.cidade), carteira: txt(b.carteira, 50), mensagem: txt(b.mensagem, 2000) };
+  if (b.aceite !== 'sim' && b.aceite !== true) throw new Erro(400, 'Para enviar, aceite os Termos de Uso e a Política de Privacidade');
   if (txt(b.site)) return res.json({ ok: true }); // campo-isca: robôs de spam preenchem, pessoas não veem
   if (!pedido.nome || !/^\S+@\S+\.\S+$/.test(pedido.email) || pedido.telefone.replace(/\D/g, '').length < 10) throw new Erro(400, 'Preencha nome, e-mail e WhatsApp com DDD');
   const chave = [`cred:${req.ip}`];
@@ -440,7 +441,7 @@ app.post('/api/credenciamento', rota(async (req, res) => {
   await registrarFalha(chave); // conta como uso (máx. 8 pedidos a cada 15 min por IP)
   const ja = await db.q1("SELECT id FROM credenciamentos WHERE email = $1 AND status = 'pendente'", [pedido.email]);
   if (!ja) {
-    await db.q(`INSERT INTO credenciamentos (nome, email, telefone, empresa, cidade, carteira, mensagem) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+    await db.q(`INSERT INTO credenciamentos (nome, email, telefone, empresa, cidade, carteira, mensagem, aceite_em) VALUES ($1,$2,$3,$4,$5,$6,$7,now())`,
       [pedido.nome, pedido.email, pedido.telefone, pedido.empresa, pedido.cidade, pedido.carteira, pedido.mensagem]);
   }
   res.status(201).json({ ok: true });
@@ -460,8 +461,8 @@ app.post('/api/credenciamentos/:cid/:acao', logado, soAdmin, rota(async (req, re
   }
   if (req.params.acao !== 'aprovar') throw new Erro(400, 'Ação inválida');
   const senha = A.token(5);
-  const p = await db.q1('INSERT INTO parceiros (nome, email, senha_hash) VALUES ($1, $2, $3) ON CONFLICT (email) DO NOTHING RETURNING id, nome, email',
-    [c.nome, c.email, await A.hashSenha(senha)]);
+  const p = await db.q1('INSERT INTO parceiros (nome, email, senha_hash, termos_aceitos_em) VALUES ($1, $2, $3, $4) ON CONFLICT (email) DO NOTHING RETURNING id, nome, email',
+    [c.nome, c.email, await A.hashSenha(senha), c.aceite_em]);
   if (!p) throw new Erro(409, 'Já existe um parceiro com esse e-mail');
   await db.q("UPDATE credenciamentos SET status = 'aprovado', parceiro_id = $2 WHERE id = $1", [c.id, p.id]);
   res.json({ ...p, senha_inicial: senha, telefone: c.telefone });
@@ -532,11 +533,12 @@ app.post('/api/convites/:token', rota(async (req, res) => {
   const c = await conviteValido(req.params.token);
   const senha = String(req.body.senha || '');
   if (senha.length < 8) throw new Erro(400, 'A senha precisa ter pelo menos 8 caracteres');
+  if (req.body.aceite !== true) throw new Erro(400, 'Para criar o acesso, aceite os Termos de Uso e a Política de Privacidade');
   const nome = String(req.body.nome || c.nome).trim().slice(0, 120) || c.nome;
   const p = await db.transacao(async (cx) => {
     const { rows: [usado] } = await cx.query('UPDATE convites SET usado_em = now() WHERE token = $1 AND usado_em IS NULL RETURNING token', [c.token]);
     if (!usado) throw new Erro(409, 'Este convite já foi usado');
-    const { rows: [novo] } = await cx.query(`INSERT INTO parceiros (nome, email, senha_hash, papel, academia_id) VALUES ($1, $2, $3, 'academia', $4)
+    const { rows: [novo] } = await cx.query(`INSERT INTO parceiros (nome, email, senha_hash, papel, academia_id, termos_aceitos_em) VALUES ($1, $2, $3, 'academia', $4, now())
       ON CONFLICT (email) DO NOTHING RETURNING id, nome, email, papel, senha_hash`, [nome, c.email, await A.hashSenha(senha), c.academia_id]);
     if (!novo) throw new Erro(409, 'Esse e-mail já tem acesso à MeuZapi. Use o login normal.');
     return novo;

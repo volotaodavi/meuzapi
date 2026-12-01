@@ -120,6 +120,10 @@ CREATE TABLE IF NOT EXISTS credenciamentos (
 );
 ALTER TABLE credenciamentos ENABLE ROW LEVEL SECURITY;
 
+-- Registro do aceite dos Termos e da Política de Privacidade (LGPD)
+ALTER TABLE credenciamentos ADD COLUMN IF NOT EXISTS aceite_em TIMESTAMPTZ;
+ALTER TABLE parceiros ADD COLUMN IF NOT EXISTS termos_aceitos_em TIMESTAMPTZ;
+
 -- Freio contra chute de senha (por e-mail e por IP)
 CREATE TABLE IF NOT EXISTS login_falhas (
   chave TEXT PRIMARY KEY,

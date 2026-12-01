@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Segurança | MeuZapi</title>
+<meta name="description" content="Medidas de segurança da MeuZapi para proteger dados de parceiros, academias e seus clientes.">
+<meta name="theme-color" content="#075E54">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="preload" href="/fontes/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/portal.css">
+</head>
+<body class="portal">
+<header class="barra-topo"><div class="dentro">
+  <a class="marca" href="/"><img src="/logo.svg" width="30" height="30" alt=""> MeuZapi</a>
+  <nav><a class="btn claro peq" href="/entrar">Entrar</a></nav>
+</div></header>
+<main class="documento">
+<p class="suave peq-txt">Última atualização: 1 de dezembro de 2026</p>
+<h1>Segurança</h1>
+
+<p>Proteger as conversas das academias e os dados dos seus clientes é parte do produto. Estas são as medidas que adotamos hoje:</p>
+<ul>
+<li><b>Conexão criptografada (HTTPS)</b> em todo o site e painel, com HSTS.</li>
+<li><b>Senhas protegidas</b> com algoritmo de derivação lento (scrypt). Ninguém da MeuZapi vê sua senha.</li>
+<li><b>Sessão segura</b>: cookie assinado, inacessível a scripts, que expira em 7 dias e cai quando a senha é trocada.</li>
+<li><b>Proteção contra tentativas de invasão</b>: bloqueio temporário após várias senhas erradas.</li>
+<li><b>Acesso separado por papel</b>: cada equipe só vê a própria academia; parceiros veem relatórios, não conversas.</li>
+<li><b>Banco de dados fechado</b>: sem acesso público direto às tabelas.</li>
+<li><b>Servidor do WhatsApp sem portas abertas na internet</b>, ligado ao painel por túnel criptografado.</li>
+<li><b>Chaves e senhas de sistema fora do código</b> e longe do navegador.</li>
+<li><b>Proteção contra envio de dados para endereços internos</b> nas integrações.</li>
+<li><b>Cópias de segurança</b> diárias do banco de dados.</li>
+</ul>
+
+<h2>Incidentes</h2>
+<p>Se ocorrer um incidente de segurança que possa causar risco ou dano relevante, comunicaremos a ANPD e as pessoas afetadas, conforme o art. 48 da LGPD, com as medidas tomadas.</p>
+
+<h2>Encontrou uma falha?</h2>
+<p>Agradecemos avisos responsáveis. Escreva para <a data-e="emailEncarregado" href="#"></a> com os detalhes e não divulgue antes de corrigirmos.</p>
+
+</main>
+<footer class="rodape-legal"><div class="dentro">
+  <div class="empresa">
+    <a class="marca" href="/"><img src="/logo.svg" width="26" height="26" alt=""> MeuZapi</a>
+    <p><b data-e="razao">MeuZapi Tecnologia e Soluções</b><br><span data-e="cnpj">CNPJ em registro</span><br><span data-e="endereco">Maricá, RJ, Brasil</span></p>
+  </div>
+  <nav aria-label="Institucional"><b>MeuZapi</b><a href="/#como-funciona">Como funciona</a><a href="/credenciamento">Seja parceiro</a><a href="/entrar">Entrar</a></nav>
+  <nav aria-label="Legal"><b>Legal</b><a href="/termos">Termos de Uso</a><a href="/privacidade">Política de Privacidade</a><a href="/seguranca">Segurança</a><a href="/cookies">Cookies</a></nav>
+  <nav aria-label="LGPD"><b>Seus dados (LGPD)</b><a href="/privacidade#direitos">Seus direitos</a><a href="/privacidade#encarregado">Encarregado de dados (DPO)</a><a href="https://www.gov.br/anpd" rel="noopener" target="_blank">ANPD</a></nav>
+</div>
+<div class="dentro linha-final"><span>© 2026 <span data-e="razao">MeuZapi Tecnologia e Soluções</span>. Todos os direitos reservados.</span><span>WhatsApp é marca da Meta Platforms, Inc. A MeuZapi não é afiliada à Meta.</span></div>
+</footer>
+<script src="/empresa.js"></script>
+</body>
+</html>

@@ -7,9 +7,7 @@
 <meta name="description" content="Cadastre-se para ser parceiro MeuZapi e leve atendimento com IA no WhatsApp para as academias da sua carteira.">
 <meta name="theme-color" content="#075E54">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
+<link rel="preload" href="/fontes/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:site_name" content="MeuZapi">
 <meta property="og:type" content="website">
 <meta property="og:title" content="MeuZapi | IA no WhatsApp para academias">
@@ -50,9 +48,11 @@
       </div>
       <label class="campo"><span>Conte um pouco sobre você (opcional)</span><textarea name="mensagem" rows="3" maxlength="2000" placeholder="Ex.: tenho uma agência de marketing e atendo 5 academias na região."></textarea></label>
       <label class="isca" aria-hidden="true">Site <input type="text" name="site" tabindex="-1" autocomplete="off"></label>
+      <label class="aceite"><input type="checkbox" name="aceite" value="sim" required><span>Li e concordo com os <a href="/termos" target="_blank">Termos de Uso</a> e a <a href="/privacidade" target="_blank">Política de Privacidade</a>.</span></label>
+
       <p id="erro" class="aviso-caixa erro oculto" role="alert"></p>
       <button class="btn" style="width:100%">Enviar pedido de credenciamento</button>
-      <p class="suave peq-txt" style="margin:1rem 0 0">Usamos seus dados só para analisar o credenciamento e falar com você.</p>
+      <p class="suave peq-txt" style="margin:1rem 0 0">Usamos seus dados só para analisar o credenciamento e falar com você. Veja seus direitos na <a href="/privacidade#direitos">Política de Privacidade</a>.</p>
     </form>
     <div id="ok" class="sucesso oculto" role="status">
       <div class="ok">✓</div>
@@ -76,5 +76,17 @@ f.addEventListener('submit', async (e) => {
   } catch (err) { erro.textContent = err.message; erro.classList.remove('oculto'); } finally { b.disabled = false; }
 });
 </script>
+<footer class="rodape-legal"><div class="dentro">
+  <div class="empresa">
+    <a class="marca" href="/"><img src="/logo.svg" width="26" height="26" alt=""> MeuZapi</a>
+    <p><b data-e="razao">MeuZapi Tecnologia e Soluções</b><br><span data-e="cnpj">CNPJ em registro</span><br><span data-e="endereco">Maricá, RJ, Brasil</span></p>
+  </div>
+  <nav aria-label="Institucional"><b>MeuZapi</b><a href="/#como-funciona">Como funciona</a><a href="/credenciamento">Seja parceiro</a><a href="/entrar">Entrar</a></nav>
+  <nav aria-label="Legal"><b>Legal</b><a href="/termos">Termos de Uso</a><a href="/privacidade">Política de Privacidade</a><a href="/seguranca">Segurança</a><a href="/cookies">Cookies</a></nav>
+  <nav aria-label="LGPD"><b>Seus dados (LGPD)</b><a href="/privacidade#direitos">Seus direitos</a><a href="/privacidade#encarregado">Encarregado de dados (DPO)</a><a href="https://www.gov.br/anpd" rel="noopener" target="_blank">ANPD</a></nav>
+</div>
+<div class="dentro linha-final"><span>© 2026 <span data-e="razao">MeuZapi Tecnologia e Soluções</span>. Todos os direitos reservados.</span><span>WhatsApp é marca da Meta Platforms, Inc. A MeuZapi não é afiliada à Meta.</span></div>
+</footer>
+<script src="/empresa.js"></script>
 </body>
 </html>
