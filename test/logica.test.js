@@ -63,6 +63,8 @@ test('montarPedidoGemini junta mensagens seguidas e começa pelo usuário', () =
 test('interpretarGemini: JSON ok, erro e lixo', () => {
   const ok = L.interpretarGemini({ candidates: [{ content: { parts: [{ text: '```json\n{"resposta":"Oi","acao":"transbordo","motivo":"pediu desconto"}\n```' }] } }] });
   assert.deepEqual([ok.resposta, ok.acao, ok.motivo], ['Oi', 'transbordo', 'pediu desconto']);
+  const solto = L.interpretarGemini({ candidates: [{ content: { parts: [{ text: 'Claro! {"pensamento":"x","resposta":"Tem sim","acao":"nenhuma","motivo":"dúvida"} ok' }] } }] });
+  assert.deepEqual([solto.resposta, solto.motivo], ['Tem sim', 'dúvida']);
   const erro = L.interpretarGemini({ error: { message: '429 quota' } });
   assert.equal(erro.acao, 'transbordo');
   assert.ok(erro.motivo.includes('limite de uso'));

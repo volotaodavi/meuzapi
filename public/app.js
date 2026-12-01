@@ -305,10 +305,13 @@ function compositor(el, { placeholder, rapidas = [], aoEnviar }) {
     const texto = ta.value.trim();
     if (!texto || bt.disabled) return;
     bt.disabled = true;
+    ta.value = ''; crescer(); // limpa já: a conversa é redesenhada logo depois e não pode herdar o texto enviado
     try {
       await aoEnviar(texto);
-      ta.value = ''; crescer();
-    } catch (e) { toast(e.message, true); } finally { bt.disabled = false; ta.focus(); }
+    } catch (e) {
+      toast(e.message, true);
+      if (!ta.value) { ta.value = texto; crescer(); } // falhou: devolve o texto para tentar de novo
+    } finally { bt.disabled = false; ta.focus(); }
   };
   ta.addEventListener('input', () => { crescer(); if (ta.value.startsWith('/') && !ta.value.includes('\n')) abrirMenu(); else fecharMenu(); });
   ta.addEventListener('keydown', (e) => {

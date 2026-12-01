@@ -223,7 +223,9 @@ function interpretarGemini(resp) {
     return { resposta: FALLBACK, acao: 'transbordo', motivo: erro ? `IA indisponível${tipo ? ` (${tipo})` : ''}` : 'IA não respondeu' };
   }
   try {
-    const j = JSON.parse(texto.replace(/^```(json)?/i, '').replace(/```$/, '').trim());
+    // Às vezes a IA manda texto ou bloco de código em volta do JSON: pega só o objeto
+    const ini = texto.indexOf('{'), fim = texto.lastIndexOf('}');
+    const j = JSON.parse(ini >= 0 && fim > ini ? texto.slice(ini, fim + 1) : texto);
     return {
       resposta: String(j.resposta || FALLBACK),
       acao: ['agendar', 'transbordo'].includes(j.acao) ? j.acao : 'nenhuma',
