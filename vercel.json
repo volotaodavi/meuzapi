@@ -9,11 +9,11 @@
   "rewrites": [
     {
       "source": "/@:handle",
-      "destination": "/academia.html"
+      "destination": "/academia"
     },
     {
       "source": "/convite/:token",
-      "destination": "/convite.html"
+      "destination": "/convite"
     },
     {
       "source": "/api/(.*)",
