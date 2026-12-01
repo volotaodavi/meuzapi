@@ -20,11 +20,18 @@ class Erro extends Error {
 const rota = (fn) => (req, res, next) => db.garantirSchema().then(() => fn(req, res, next)).catch(next);
 const urlPublica = (req) => (process.env.PUBLIC_URL || `${req.get('x-forwarded-proto') || req.protocol}://${req.get('host')}`).replace(/\/$/, '');
 const slug = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'academia';
-const semSegredos = (a) => {
+// Parceiro nunca vê nada técnico (chave da IA, integrações); o admin vê mascarado.
+const ehAdmin = (req) => req.parceiro?.papel === 'admin';
+const semSegredos = (a, req) => {
   if (!a) return a;
   const { webhook_token, ...resto } = a;
   const config = { ...(a.config || {}) };
-  if (config.gemini_key) config.gemini_key = '••••' + String(config.gemini_key).slice(-4);
+  if (ehAdmin(req)) {
+    if (config.gemini_key) config.gemini_key = '••••' + String(config.gemini_key).slice(-4);
+  } else {
+    delete config.gemini_key;
+    delete config.webhook_url;
+  }
   return { ...resto, config };
 };
 
@@ -139,7 +146,7 @@ app.get('/api/academias', logado, rota(async (req, res) => {
       (SELECT count(*)::int FROM agendamentos g WHERE g.academia_id = a.id AND g.status = 'confirmado' AND g.inicio > now()) AS proximos_agendamentos
     FROM academias a JOIN parceiros p ON p.id = a.parceiro_id
     WHERE $1 OR a.parceiro_id = $2 ORDER BY a.criado_em DESC`, [admin, req.parceiro.id]);
-  res.json(rows.map(semSegredos));
+  res.json(rows.map((a) => semSegredos(a, req)));
 }));
 
 app.post('/api/academias', logado, rota(async (req, res) => {
@@ -149,20 +156,25 @@ app.post('/api/academias', logado, rota(async (req, res) => {
   const a = await db.q1(`INSERT INTO academias (parceiro_id, nome, instancia, webhook_token, config)
     VALUES ($1, $2, $3, $4, $5) RETURNING *`,
   [req.parceiro.id, nome, `${slug(nome)}-${A.token(3)}`, A.token(24), config]);
-  res.status(201).json(semSegredos(a));
+  res.status(201).json(semSegredos(a, req));
 }));
 
 app.get('/api/academias/:id', logado, rota(async (req, res) => {
   const a = await minhaAcademia(req);
-  res.json(semSegredos({ ...a, config: L.normalizarConfig(a.config) }));
+  res.json(semSegredos({ ...a, config: L.normalizarConfig(a.config) }, req));
 }));
 
 // Salva a configuração do assistente (o robô usa a partir da próxima mensagem).
 app.put('/api/academias/:id', logado, rota(async (req, res) => {
   const a = await minhaAcademia(req);
   const nova = L.normalizarConfig(req.body.config || {});
-  // Chave do Gemini: "••••xxxx" significa "manter a atual"; vazio remove.
-  if (String(nova.gemini_key || '').startsWith('••••')) nova.gemini_key = a.config?.gemini_key || '';
+  // Chave do Gemini: "••••xxxx" significa "manter a atual"; vazio remove. Parceiro não mexe nisso.
+  if (!ehAdmin(req) || String(nova.gemini_key || '').startsWith('••••')) nova.gemini_key = a.config?.gemini_key || '';
+  if (!ehAdmin(req)) nova.webhook_url = a.config?.webhook_url || '';
+  nova.respostas_rapidas = nova.respostas_rapidas
+    .filter((r) => r && String(r.texto || '').trim())
+    .slice(0, 60)
+    .map((r) => ({ atalho: slug(r.atalho || r.texto).slice(0, 20), texto: String(r.texto).trim().slice(0, 1000) }));
   const ag = nova.agenda;
   ag.inicio = Math.min(23, Math.max(0, Number(ag.inicio) || 0));
   ag.fim = Math.min(24, Math.max(ag.inicio + 1, Number(ag.fim) || 0));
@@ -170,12 +182,12 @@ app.put('/api/academias/:id', logado, rota(async (req, res) => {
   ag.dias = (ag.dias || []).map(Number).filter((d) => d >= 0 && d <= 6);
   ag.tipos = (ag.tipos || []).filter((t) => L.TIPOS[t]);
   nova.webhook_url = String(nova.webhook_url || '').trim();
-  if (nova.webhook_url) {
+  if (nova.webhook_url && ehAdmin(req) && nova.webhook_url !== a.config?.webhook_url) {
     try { nova.webhook_url = await conferirUrlExterna(nova.webhook_url); } catch (e) { throw new Erro(400, `Webhook de integração: ${e.message}`); }
   }
   const nome = String(req.body.nome || nova.dados.nome || a.nome).trim();
   const r = await db.q1('UPDATE academias SET nome = $2, config = $3, atualizado_em = now() WHERE id = $1 RETURNING *', [a.id, nome, nova]);
-  res.json(semSegredos(r));
+  res.json(semSegredos(r, req));
 }));
 
 // Ativar / suspender (ex.: academia não pagou) — dados ficam guardados.
@@ -184,7 +196,7 @@ app.post('/api/academias/:id/status', logado, rota(async (req, res) => {
   const status = req.body.status;
   if (!['ativa', 'suspensa', 'configurando'].includes(status)) throw new Erro(400, 'Status inválido');
   const r = await db.q1('UPDATE academias SET status = $2, atualizado_em = now() WHERE id = $1 RETURNING *', [a.id, status]);
-  res.json(semSegredos(r));
+  res.json(semSegredos(r, req));
 }));
 
 // Excluir de vez (pede o nome da academia como confirmação).
@@ -249,8 +261,10 @@ app.post('/api/academias/:id/testar', logado, rota(async (req, res) => {
     .map((m) => ({ direcao: m.direcao, texto: m.texto.slice(0, 1000) }));
   if (!historico.length) throw new Erro(400, 'Escreva uma mensagem para testar');
   let rascunho = req.body.config;
-  if (rascunho && String(rascunho.gemini_key || '').startsWith('••••')) rascunho = { ...rascunho, gemini_key: a.config?.gemini_key };
-  res.json(await motor.simularConversa(a, rascunho, historico));
+  if (rascunho && (!ehAdmin(req) || String(rascunho.gemini_key || '').startsWith('••••'))) rascunho = { ...rascunho, gemini_key: a.config?.gemini_key };
+  const r = await motor.simularConversa(a, rascunho, historico);
+  if (!ehAdmin(req)) delete r.simulado;
+  res.json(r);
 }));
 
 // ---------- CRM ----------
@@ -280,12 +294,12 @@ const ETAPAS = ['novo', 'em_atendimento', 'agendado', 'humano', 'ganho', 'perdid
 app.patch('/api/academias/:id/leads/:lid', logado, rota(async (req, res) => {
   const a = await minhaAcademia(req);
   const l = await meuLead(req, a);
-  const { etapa, bot_ativo, nome, objetivo } = req.body;
+  const { etapa, bot_ativo, nome, objetivo, notas } = req.body;
   if (etapa != null && !ETAPAS.includes(etapa)) throw new Erro(400, 'Etapa inválida');
   const r = await db.q1(`UPDATE leads SET etapa = COALESCE($2, etapa), bot_ativo = COALESCE($3, bot_ativo),
      pausado_em = CASE WHEN $3 IS NULL THEN pausado_em WHEN $3 THEN NULL ELSE now() END,
-     nome = COALESCE($4, nome), objetivo = COALESCE($5, objetivo), atualizado_em = now() WHERE id = $1 RETURNING *`,
-  [l.id, etapa ?? null, typeof bot_ativo === 'boolean' ? bot_ativo : null, nome ?? null, objetivo ?? null]);
+     nome = COALESCE($4, nome), objetivo = COALESCE($5, objetivo), notas = COALESCE($6, notas), atualizado_em = now() WHERE id = $1 RETURNING *`,
+  [l.id, etapa ?? null, typeof bot_ativo === 'boolean' ? bot_ativo : null, nome ?? null, objetivo ?? null, typeof notas === 'string' ? notas.slice(0, 5000) : null]);
   if (bot_ativo === true) {
     await db.q("INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto) VALUES ($1, $2, 'saida', 'sistema', $3)",
       [a.id, l.id, `🤖 Robô reativado por ${req.parceiro.nome}`]);
@@ -303,7 +317,8 @@ app.post('/api/academias/:id/leads/:lid/enviar', logado, rota(async (req, res) =
   try {
     await evo.enviarTexto(a.instancia, l.telefone, texto);
   } catch (e) {
-    throw new Erro(502, `Não foi possível enviar: ${e.message}`);
+    console.error('[envio painel]', e.message);
+    throw new Erro(502, motor.motivoFalhaEnvio(e));
   }
   await db.q("INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto) VALUES ($1, $2, 'saida', 'humano', $3)", [a.id, l.id, texto]);
   await db.q("UPDATE leads SET bot_ativo = false, pausado_em = now(), etapa = CASE WHEN etapa IN ('novo','em_atendimento') THEN 'humano' ELSE etapa END, atualizado_em = now() WHERE id = $1", [l.id]);
@@ -358,6 +373,73 @@ app.post('/api/whatsapp/webhook/:token', rota(async (req, res) => {
   if (!msg) return res.json({ ignorada: true });
   const r = await motor.processarEntrada(a, msg);
   res.json({ status: r.status, acao: r.acao, enviado: r.enviado });
+}));
+
+// ---------- Visão geral da academia (números + passos para ficar pronta) ----------
+app.get('/api/academias/:id/resumo', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const n = await db.q1(`SELECT
+      (SELECT count(*)::int FROM leads WHERE academia_id = $1) AS contatos,
+      (SELECT count(*)::int FROM leads WHERE academia_id = $1 AND criado_em > now() - interval '7 days') AS contatos_7d,
+      (SELECT count(DISTINCT lead_id)::int FROM mensagens WHERE academia_id = $1 AND direcao = 'entrada' AND criado_em > date_trunc('day', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo') AS conversas_hoje,
+      (SELECT count(*)::int FROM leads WHERE academia_id = $1 AND etapa = 'humano') AS precisa_humano,
+      (SELECT count(*)::int FROM agendamentos WHERE academia_id = $1 AND status = 'confirmado' AND inicio > now()) AS agendados,
+      (SELECT count(*)::int FROM agendamentos WHERE academia_id = $1 AND status = 'compareceu' AND inicio > now() - interval '30 days') AS compareceram_30d,
+      (SELECT count(*)::int FROM leads WHERE academia_id = $1 AND etapa = 'ganho' AND atualizado_em > now() - interval '30 days') AS matriculas_30d,
+      (SELECT count(*)::int FROM mensagens WHERE academia_id = $1 AND autor = 'ia' AND criado_em > now() - interval '7 days') AS respostas_ia_7d`, [a.id]);
+  const c = L.normalizarConfig(a.config);
+  let whatsapp = 'desconhecido';
+  try { whatsapp = (await evo.estado(a.instancia))?.instance?.state || 'desconhecido'; } catch (e) { whatsapp = e.status === 404 ? 'nao_criada' : 'servidor_indisponivel'; }
+  res.json({
+    numeros: n,
+    passos: {
+      dados: !!(c.dados.endereco && c.dados.funcionamento),
+      precos: c.planos.some((p) => p && p.nome),
+      perguntas: c.faq.filter((f) => f && f.pergunta && f.resposta).length >= 3,
+      whatsapp: whatsapp === 'open',
+      robo: a.status === 'ativa',
+    },
+    whatsapp,
+  });
+}));
+
+// ---------- Credenciamento de parceiros (portal público) ----------
+app.post('/api/credenciamento', rota(async (req, res) => {
+  const b = req.body || {};
+  const txt = (v, max = 200) => String(v || '').trim().slice(0, max);
+  const pedido = { nome: txt(b.nome), email: txt(b.email).toLowerCase(), telefone: txt(b.telefone, 30), empresa: txt(b.empresa), cidade: txt(b.cidade), carteira: txt(b.carteira, 50), mensagem: txt(b.mensagem, 2000) };
+  if (txt(b.site)) return res.json({ ok: true }); // campo-isca: robôs de spam preenchem, pessoas não veem
+  if (!pedido.nome || !/^\S+@\S+\.\S+$/.test(pedido.email) || pedido.telefone.replace(/\D/g, '').length < 10) throw new Erro(400, 'Preencha nome, e-mail e WhatsApp com DDD');
+  const chave = [`cred:${req.ip}`];
+  if (await travado(chave)) throw new Erro(429, 'Recebemos vários pedidos deste local. Tente de novo mais tarde.');
+  await registrarFalha(chave); // conta como uso (máx. 8 pedidos a cada 15 min por IP)
+  const ja = await db.q1("SELECT id FROM credenciamentos WHERE email = $1 AND status = 'pendente'", [pedido.email]);
+  if (!ja) {
+    await db.q(`INSERT INTO credenciamentos (nome, email, telefone, empresa, cidade, carteira, mensagem) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+      [pedido.nome, pedido.email, pedido.telefone, pedido.empresa, pedido.cidade, pedido.carteira, pedido.mensagem]);
+  }
+  res.status(201).json({ ok: true });
+}));
+
+app.get('/api/credenciamentos', logado, soAdmin, rota(async (_req, res) => {
+  res.json(await db.q("SELECT * FROM credenciamentos ORDER BY (status = 'pendente') DESC, criado_em DESC LIMIT 200"));
+}));
+
+app.post('/api/credenciamentos/:cid/:acao', logado, soAdmin, rota(async (req, res) => {
+  const c = await db.q1('SELECT * FROM credenciamentos WHERE id = $1', [req.params.cid]);
+  if (!c) throw new Erro(404, 'Pedido não encontrado');
+  if (c.status !== 'pendente') throw new Erro(409, 'Esse pedido já foi respondido');
+  if (req.params.acao === 'recusar') {
+    await db.q("UPDATE credenciamentos SET status = 'recusado' WHERE id = $1", [c.id]);
+    return res.json({ ok: true });
+  }
+  if (req.params.acao !== 'aprovar') throw new Erro(400, 'Ação inválida');
+  const senha = A.token(5);
+  const p = await db.q1('INSERT INTO parceiros (nome, email, senha_hash) VALUES ($1, $2, $3) ON CONFLICT (email) DO NOTHING RETURNING id, nome, email',
+    [c.nome, c.email, await A.hashSenha(senha)]);
+  if (!p) throw new Erro(409, 'Já existe um parceiro com esse e-mail');
+  await db.q("UPDATE credenciamentos SET status = 'aprovado', parceiro_id = $2 WHERE id = $1", [c.id, p.id]);
+  res.json({ ...p, senha_inicial: senha, telefone: c.telefone });
 }));
 
 // ---------- VPS avisa o endereço atual do túnel ----------

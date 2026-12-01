@@ -1,6 +1,6 @@
 # MeuZapi
 
-Atendimento com IA no WhatsApp para academias, com **portal de parceiros**. O parceiro entra por um link, cadastra as academias da carteira dele, configura tudo (preços, perguntas frequentes, jeito de falar, agenda), conecta o WhatsApp lendo o QR Code e acompanha os atendimentos num CRM. Ele não instala nada.
+Atendimento com IA no WhatsApp para academias, com **portal de entrada** (`/`), **credenciamento de parceiros** (`/credenciamento`) e **painel** (`/entrar`). O parceiro entra por um link, cadastra as academias da carteira dele, configura tudo (preços, perguntas frequentes, jeito de falar, agenda), conecta o WhatsApp lendo o QR Code e acompanha os atendimentos num CRM. Ele não instala nada.
 
 - **Manual do parceiro** (quem usa o painel): [MANUAL-PARCEIRO.md](MANUAL-PARCEIRO.md)
 - **Operação** (só você): [OPERACAO.md](OPERACAO.md)

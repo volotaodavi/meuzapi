@@ -1,0 +1,67 @@
+/* Páginas públicas da MeuZapi: portal de entrada, login e credenciamento. Usa os tokens de estilo.css. */
+.portal { background: var(--painel); }
+.portal .barra-topo { position: sticky; top: 0; z-index: 10; background: var(--verde-escuro); color: #fff; }
+.portal .barra-topo .dentro { max-width: 1120px; margin: 0 auto; padding: .8rem 20px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.portal .barra-topo a.marca { color: #fff; text-decoration: none; }
+.portal .barra-topo nav { display: flex; gap: .5rem; align-items: center; }
+.portal .barra-topo nav a.link { color: #fff; text-decoration: none; font-weight: 600; padding: .4em .7em; opacity: .9; }
+.portal .barra-topo .btn.claro { color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .7); }
+.secao { max-width: 1120px; margin: 0 auto; padding: 64px 20px; }
+
+/* Capa: título à esquerda, conversa ao vivo à direita */
+.capa { background: var(--verde-escuro); color: #fff; }
+.capa .secao { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; padding-top: 48px; padding-bottom: 72px; }
+.capa h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); line-height: 1.05; letter-spacing: -.035em; font-weight: 800; margin-bottom: .45em; }
+.capa h1 em { font-style: normal; color: var(--verde-vivo); }
+.capa .apoio { font-size: 1.12rem; opacity: .92; max-width: 34ch; margin-bottom: 1.6rem; }
+.capa .botoes .btn { padding: .8em 1.4em; font-size: 1rem; }
+.capa .btn.vivo { background: var(--verde-vivo); color: #053d36; }
+.capa .btn.claro { color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .7); }
+
+.celular { justify-self: center; width: min(360px, 100%); border-radius: 34px; background: #111B21; padding: 10px; box-shadow: 0 30px 80px rgba(7, 94, 84, .35); }
+.celular .tela { border-radius: 26px; overflow: hidden; background: #EFEAE2; background-image: radial-gradient(rgba(7, 94, 84, .07) 1.2px, transparent 1.4px); background-size: 22px 22px; color: #111B21; }
+.celular .cab { background: #075E54; color: #fff; display: flex; align-items: center; gap: .6rem; padding: .7rem .9rem; }
+.celular .cab .avatar { width: 34px; height: 34px; background: var(--verde-vivo); font-size: .8rem; }
+.celular .cab small { display: block; opacity: .8; font-size: .72rem; }
+.celular .msgs { height: 400px; padding: .9rem .7rem; display: flex; flex-direction: column; gap: .35rem; overflow: hidden; justify-content: flex-end; }
+.celular .balao { font-size: .9rem; max-width: 82%; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s; }
+.celular .balao.in { opacity: 1; transform: none; }
+.celular .balao.dele { background: #fff; }
+.celular .balao.meu { background: #D9FDD3; }
+.celular .selo { align-self: center; font-size: .72rem; background: #fff; color: #1E88E5; font-weight: 700; padding: .2em .7em; border-radius: 10px; opacity: 0; transition: opacity .35s; }
+.celular .selo.in { opacity: 1; }
+
+/* Seções */
+.secao h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); letter-spacing: -.02em; font-weight: 800; }
+.passos-portal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: p; margin: 2rem 0 0; padding: 0; }
+.passos-portal li { list-style: none; background: var(--painel-2); border: 1px solid var(--linha); border-radius: 16px; padding: 1.3rem; counter-increment: p; }
+.passos-portal li::before { content: counter(p); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--verde); color: #fff; font-weight: 800; margin-bottom: .8rem; }
+.passos-portal h3 { font-size: 1.05rem; }
+.passos-portal p { color: var(--suave); margin: 0; }
+.recursos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 32px; margin-top: 1.5rem; }
+.recursos div { padding: 1rem 0; border-top: 1px solid var(--linha); }
+.recursos b { display: block; margin-bottom: .2rem; }
+.recursos span { color: var(--suave); }
+.faixa-parceiro { background: var(--verde-claro); }
+.faixa-parceiro .secao { display: grid; grid-template-columns: 1.2fr .8fr; gap: 32px; align-items: center; }
+.faixa-parceiro ul { padding-left: 1.1rem; margin: 0 0 1.2rem; }
+.faixa-parceiro li { margin-bottom: .35rem; }
+.rodape-portal { border-top: 1px solid var(--linha); }
+.rodape-portal .secao { padding: 24px 20px; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; color: var(--suave); font-size: .9rem; }
+
+/* Login e credenciamento */
+.cartao-central { min-height: calc(100vh - 62px); display: grid; place-items: center; padding: 32px 16px; background: linear-gradient(var(--verde-escuro) 0 200px, var(--fundo) 200px); }
+.cartao-central .caixa { width: min(440px, 100%); background: var(--painel); border-radius: 18px; padding: 2rem; box-shadow: var(--sombra-alta); }
+.cartao-central .caixa.larga { width: min(720px, 100%); }
+.form-cred .linha > * { flex: 1 1 220px; }
+.isca { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.sucesso { text-align: center; padding: 1rem 0; }
+.sucesso .ok { width: 64px; height: 64px; border-radius: 50%; background: var(--verde-vivo); color: #fff; display: grid; place-items: center; font-size: 2rem; margin: 0 auto 1rem; }
+
+@media (max-width: 860px) {
+  .capa { background: var(--verde-escuro); }
+  .capa .secao { grid-template-columns: 1fr; padding-bottom: 48px; }
+  .passos-portal, .faixa-parceiro .secao { grid-template-columns: 1fr; }
+  .portal .barra-topo nav a.link { display: none; }
+  .secao { padding: 48px 16px; }
+}

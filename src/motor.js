@@ -6,6 +6,14 @@ const ia = require('./ia');
 const evo = require('./evolution');
 const { conferirUrlExterna } = require('./rede');
 
+// Explica a falha de envio em palavras simples para o atendente.
+function motivoFalhaEnvio(e) {
+  const m = String(e?.message || '');
+  if (e?.status === 404 || /does not exist|not exist|Connection Closed|close/i.test(m)) return 'A resposta não chegou ao cliente: o WhatsApp da academia está desconectado. Reconecte na aba WhatsApp e responda por aqui.';
+  if (/não respondeu|não conectado|indispon/i.test(m)) return 'A resposta não chegou ao cliente: o servidor do WhatsApp está fora do ar no momento. Tente responder por aqui em alguns minutos.';
+  return 'A resposta não chegou ao cliente. Confira a conexão na aba WhatsApp e responda por aqui.';
+}
+
 const chaveIA = (academia) => academia.config?.gemini_key || process.env.GEMINI_API_KEY;
 
 async function ocupados(academiaId, cliente = db) {
@@ -130,7 +138,7 @@ async function responder(academia, lead, msg) {
   const cfg = L.normalizarConfig(academia.config);
   const livres = L.horariosLivres(await ocupados(academia.id), cfg.agenda);
   const corpo = L.montarPedidoGemini(L.montarPrompt(cfg), lead, historico, livres);
-  const dec = L.interpretarGemini(await ia.chamarGemini(corpo, chaveIA(academia)));
+  const dec = L.corrigirDecisao(L.interpretarGemini(await ia.chamarGemini(corpo, chaveIA(academia))), msg.texto, cfg);
   const r = await aplicarDecisao(academia, lead.id, dec);
 
   let enviado = true;
@@ -139,7 +147,8 @@ async function responder(academia, lead, msg) {
   } catch (e) {
     enviado = false;
     await db.q("INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto) VALUES ($1, $2, 'saida', 'sistema', $3)",
-      [academia.id, lead.id, `⚠️ Resposta não foi entregue no WhatsApp: ${e.message}`]);
+      [academia.id, lead.id, `⚠️ ${motivoFalhaEnvio(e)}`]);
+    console.error(`[envio] academia ${academia.id}:`, e.message); // detalhe técnico só no registro interno
   }
 
   if (r.agendamento) await emitirEvento(academia, 'agendou', { lead: resumoLead(r.lead), agendamento: { tipo: r.agendamento.tipo, inicio: L.fmt(new Date(r.agendamento.inicio)) } });
@@ -156,7 +165,8 @@ async function simularConversa(academia, configRascunho, historico) {
   const corpo = L.montarPedidoGemini(L.montarPrompt(cfg), { nome: null }, historico.slice(-20), livres);
   const chave = cfg.gemini_key || process.env.GEMINI_API_KEY;
   const bruto = await ia.chamarGemini(corpo, chave);
-  const dec = L.interpretarGemini(bruto);
+  const ultima = [...historico].reverse().find((m) => m.direcao === 'entrada');
+  const dec = L.corrigirDecisao(L.interpretarGemini(bruto), ultima?.texto, cfg);
   let observacao = null;
   if (dec.acao === 'agendar') {
     const pedido = dec.agendamento && L.parseLocal(dec.agendamento.inicio);
@@ -168,4 +178,4 @@ async function simularConversa(academia, configRascunho, historico) {
   return { ...dec, observacao, simulado: ia.modoSimulado(chave) };
 }
 
-module.exports = { processarEntrada, simularConversa, aplicarDecisao, emitirEvento, ocupados };
+module.exports = { motivoFalhaEnvio, processarEntrada, simularConversa, aplicarDecisao, emitirEvento, ocupados };

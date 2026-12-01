@@ -12,24 +12,28 @@
 <div class="app" id="app">
   <aside class="lateral">
     <header>
-      <div class="marca"><img src="/logo.svg" width="30" height="30" alt=""> MeuZapi</div>
-      <div class="acoes">
+      <a class="marca" href="#/" style="color:inherit;text-decoration:none"><img src="/logo.svg" width="30" height="30" alt=""> MeuZapi</a>
+      <div class="botoes" style="gap:0">
         <button class="icone" id="bt-nova" title="Cadastrar academia" aria-label="Cadastrar academia">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M19 11h-6V5h-2v6H5v2h6v6h2v-6h6z"/></svg>
         </button>
-        <button class="icone" id="bt-tema" title="Mudar tema claro/escuro" aria-label="Mudar tema claro/escuro">
+        <button class="icone" id="bt-atalhos" title="Atalhos do teclado (?)" aria-label="Atalhos do teclado">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm-9 3h2v2h-2zm0 3h2v2h-2zM8 8h2v2H8zm0 3h2v2H8zm-1 2H5v-2h2zm0-3H5V8h2zm9 7H8v-2h8zm0-4h-2v-2h2zm0-3h-2V8h2zm3 3h-2v-2h2zm0-3h-2V8h2z"/></svg>
+        </button>
+        <button class="icone" id="bt-tema" title="Tema claro/escuro" aria-label="Mudar tema claro/escuro">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
         </button>
       </div>
     </header>
+    <div class="busca-lateral"><input type="search" id="busca-academia" placeholder="Buscar academia (Ctrl K)" aria-label="Buscar academia"></div>
     <nav class="lista" id="lista-academias" aria-label="Academias"></nav>
     <div class="rodape-lateral">
       <span id="quem" class="suave"></span>
-      <span>
+      <nav>
         <a href="#/parceiros" id="link-parceiros" class="oculto">Parceiros</a>
         <a href="#/conta">Minha conta</a>
         <a href="#" id="sair">Sair</a>
-      </span>
+      </nav>
     </div>
   </aside>
   <main class="principal" id="principal"></main>

@@ -74,6 +74,25 @@ CREATE TABLE IF NOT EXISTS ajustes (
   atualizado_em TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Anotações do atendente sobre o contato
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS notas TEXT;
+
+-- Pedidos de credenciamento de novos parceiros (portal público)
+CREATE TABLE IF NOT EXISTS credenciamentos (
+  id          SERIAL PRIMARY KEY,
+  nome        TEXT NOT NULL,
+  email       TEXT NOT NULL,
+  telefone    TEXT NOT NULL,
+  empresa     TEXT,
+  cidade      TEXT,
+  carteira    TEXT,              -- quantas academias atende / pretende atender
+  mensagem    TEXT,
+  status      TEXT NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente','aprovado','recusado')),
+  parceiro_id INT REFERENCES parceiros(id) ON DELETE SET NULL,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE credenciamentos ENABLE ROW LEVEL SECURITY;
+
 -- Freio contra chute de senha (por e-mail e por IP)
 CREATE TABLE IF NOT EXISTS login_falhas (
   chave TEXT PRIMARY KEY,

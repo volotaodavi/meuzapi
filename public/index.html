@@ -3,40 +3,113 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MeuZapi — Entrar</title>
+<title>MeuZapi — Atendimento com IA no WhatsApp para academias</title>
+<meta name="description" content="A MeuZapi responde os alunos no WhatsApp, tira dúvidas e agenda aula experimental sozinha. Seja um parceiro e leve para as academias da sua carteira.">
 <meta name="theme-color" content="#075E54">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/portal.css">
 </head>
-<body>
-<main class="login">
-  <div class="marca">
-    <img src="/logo.svg" width="34" height="34" alt="">
-    MeuZapi
+<body class="portal">
+<header class="barra-topo"><div class="dentro">
+  <a class="marca" href="/"><img src="/logo.svg" width="30" height="30" alt=""> MeuZapi</a>
+  <nav>
+    <a class="link" href="#como-funciona">Como funciona</a>
+    <a class="link" href="#parceiros">Parceiros</a>
+    <a class="btn claro peq" href="/entrar">Entrar</a>
+  </nav>
+</div></header>
+
+<section class="capa">
+  <div class="secao">
+    <div>
+      <h1>A academia responde no WhatsApp <em>na hora</em> — e já marca a aula experimental.</h1>
+      <p class="apoio">A MeuZapi tira dúvidas de preço e horário, agenda a visita e chama a recepção só quando precisa. Tudo organizado num painel simples.</p>
+      <div class="botoes">
+        <a class="btn vivo" href="/credenciamento">Quero ser parceiro</a>
+        <a class="btn claro" href="/entrar">Já sou parceiro</a>
+      </div>
+    </div>
+    <div class="celular" aria-label="Exemplo de conversa no WhatsApp">
+      <div class="tela">
+        <div class="cab"><div class="avatar">FT</div><div><b>Academia Força Total</b><small>online</small></div></div>
+        <div class="msgs" id="demo"></div>
+      </div>
+    </div>
   </div>
-  <form class="caixa" id="form">
-    <h1>Entrar no painel</h1>
-    <p class="suave">Atendimento com IA no WhatsApp para academias.</p>
-    <label class="campo"><span>E-mail</span><input type="email" name="email" autocomplete="username" required autofocus></label>
-    <label class="campo"><span>Senha</span><input type="password" name="senha" autocomplete="current-password" required></label>
-    <p id="erro" class="aviso-caixa erro oculto" role="alert"></p>
-    <button class="btn" style="width:100%;justify-content:center">Entrar</button>
-    <p class="suave" style="margin:1rem 0 0;font-size:.85rem">Ainda não tem acesso? Peça ao administrador da MeuZapi.</p>
-  </form>
-</main>
+</section>
+
+<section class="secao" id="como-funciona">
+  <h2>Pronto em uma tarde</h2>
+  <p class="suave">Sem instalar nada. O parceiro configura tudo pelo navegador.</p>
+  <ol class="passos-portal">
+    <li><h3>Conte sobre a academia</h3><p>Preços, horários, modalidades e as perguntas que os alunos mais fazem.</p></li>
+    <li><h3>Conecte o WhatsApp</h3><p>Leia um QR Code com o celular da academia, como no WhatsApp Web.</p></li>
+    <li><h3>Ligue o robô</h3><p>Ele responde na hora, marca aula experimental e passa para a equipe quando precisa.</p></li>
+  </ol>
+</section>
+
+<section class="secao" style="padding-top:0">
+  <h2>O que a academia ganha</h2>
+  <div class="recursos">
+    <div><b>Resposta em segundos, 24 horas</b><span>Ninguém fica esperando — nem no domingo à noite.</span></div>
+    <div><b>Agenda que não lota duas vezes</b><span>Aula experimental e avaliação marcadas sem conflito de horário.</span></div>
+    <div><b>Humano quando importa</b><span>Desconto, reclamação ou cancelamento vão direto para a equipe.</span></div>
+    <div><b>CRM com funil</b><span>Novos, agendados, matriculados: cada contato no seu lugar.</span></div>
+    <div><b>Atendimento rápido</b><span>Respostas prontas com "/" e atalhos de teclado para a recepção.</span></div>
+    <div><b>Jeito da academia</b><span>Nome da atendente, tom de voz e frases da casa.</span></div>
+  </div>
+</section>
+
+<section class="faixa-parceiro" id="parceiros">
+  <div class="secao">
+    <div>
+      <h2>Seja um parceiro MeuZapi</h2>
+      <p>Para agências, consultores e quem já atende academias. Você cadastra as academias da sua carteira, configura e acompanha tudo num só painel.</p>
+      <ul>
+        <li>Painel próprio com todas as suas academias</li>
+        <li>Configuração guiada, passo a passo</li>
+        <li>Suspenda ou reative uma academia quando quiser</li>
+      </ul>
+      <a class="btn" href="/credenciamento">Fazer meu credenciamento</a>
+    </div>
+    <div class="numeros" style="margin:0">
+      <div class="numero"><b>24h</b><span>atendimento no WhatsApp</span></div>
+      <div class="numero"><b>1 horário</b><span>por pessoa, sem conflito na agenda</span></div>
+    </div>
+  </div>
+</section>
+
+<footer class="rodape-portal"><div class="secao">
+  <span>© MeuZapi</span>
+  <span><a href="/entrar">Entrar</a> · <a href="/credenciamento">Credenciamento de parceiros</a></span>
+</div></footer>
+
 <script>
-fetch('/api/eu').then((r) => { if (r.ok) location.replace('/app'); });
-const f = document.getElementById('form'), erro = document.getElementById('erro');
-f.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const b = f.querySelector('button'); b.disabled = true; erro.classList.add('oculto');
-  try {
-    const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.erro || 'Não foi possível entrar');
-    location.replace('/app');
-  } catch (err) { erro.textContent = err.message; erro.classList.remove('oculto'); } finally { b.disabled = false; }
-});
+// Uma única animação: a conversa de exemplo, em ciclo.
+const roteiro = [
+  ['meu', 'Boa tarde! Quanto custa a academia?'],
+  ['dele', 'Boa tarde! Tudo bem? Aqui é a Bia, da Força Total 😊 O plano mensal sai R$ 99,90. Qual é o seu objetivo?'],
+  ['meu', 'Quero emagrecer. Dá pra fazer uma aula teste?'],
+  ['dele', 'Claro! Tenho terça às 7h, 18h ou 19h. Qual fica melhor?'],
+  ['meu', '19h'],
+  ['dele', 'Prontinho, Ana! Aula experimental marcada pra terça às 19h. Te esperamos! 💪'],
+  ['selo', '📅 Agendado no CRM'],
+];
+const demo = document.getElementById('demo');
+const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rodar() {
+  demo.innerHTML = '';
+  roteiro.forEach(([tipo, txt], i) => {
+    const el = document.createElement('div');
+    el.className = tipo === 'selo' ? 'selo' : `balao ${tipo}`;
+    el.textContent = txt;
+    demo.append(el);
+    setTimeout(() => el.classList.add('in'), parado ? 0 : 600 + i * 1400);
+  });
+  if (!parado) setTimeout(rodar, 600 + roteiro.length * 1400 + 4000);
+}
+rodar();
 </script>
 </body>
 </html>

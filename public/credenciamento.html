@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeuZapi — Credenciamento de parceiros</title>
+<meta name="description" content="Cadastre-se para ser parceiro MeuZapi e leve atendimento com IA no WhatsApp para as academias da sua carteira.">
+<meta name="theme-color" content="#075E54">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/portal.css">
+</head>
+<body class="portal">
+<header class="barra-topo"><div class="dentro">
+  <a class="marca" href="/"><img src="/logo.svg" width="30" height="30" alt=""> MeuZapi</a>
+  <nav><a class="btn claro peq" href="/entrar">Entrar</a></nav>
+</div></header>
+<main class="cartao-central">
+  <div class="caixa larga">
+    <form id="form" class="form-cred">
+      <h1>Credenciamento de parceiros</h1>
+      <p class="suave">Preencha seus dados. Avaliamos o pedido e enviamos seu acesso pelo WhatsApp ou e-mail.</p>
+      <div class="linha">
+        <label class="campo"><span>Seu nome</span><input type="text" name="nome" required maxlength="120" autocomplete="name"></label>
+        <label class="campo"><span>Empresa ou agência (opcional)</span><input type="text" name="empresa" maxlength="120" autocomplete="organization"></label>
+      </div>
+      <div class="linha">
+        <label class="campo"><span>E-mail</span><input type="email" name="email" required autocomplete="email"></label>
+        <label class="campo"><span>WhatsApp com DDD</span><input type="tel" name="telefone" required placeholder="(21) 99999-0000" autocomplete="tel"></label>
+      </div>
+      <div class="linha">
+        <label class="campo"><span>Cidade</span><input type="text" name="cidade" maxlength="80" placeholder="Maricá – RJ"></label>
+        <div class="campo"><span>Quantas academias você atende ou pretende atender?</span>
+          <div class="opcoes">
+            <label><input type="radio" name="carteira" value="1 a 2" checked><span>1 a 2</span></label>
+            <label><input type="radio" name="carteira" value="3 a 10"><span>3 a 10</span></label>
+            <label><input type="radio" name="carteira" value="mais de 10"><span>Mais de 10</span></label>
+          </div></div>
+      </div>
+      <label class="campo"><span>Conte um pouco sobre você (opcional)</span><textarea name="mensagem" rows="3" maxlength="2000" placeholder="Ex.: tenho uma agência de marketing e atendo 5 academias na região."></textarea></label>
+      <label class="isca" aria-hidden="true">Site <input type="text" name="site" tabindex="-1" autocomplete="off"></label>
+      <p id="erro" class="aviso-caixa erro oculto" role="alert"></p>
+      <button class="btn" style="width:100%">Enviar pedido de credenciamento</button>
+      <p class="suave peq-txt" style="margin:1rem 0 0">Usamos seus dados só para analisar o credenciamento e falar com você.</p>
+    </form>
+    <div id="ok" class="sucesso oculto" role="status">
+      <div class="ok">✓</div>
+      <h1>Pedido recebido!</h1>
+      <p class="suave" style="margin:0 auto">Vamos analisar e enviar seu acesso em breve pelo WhatsApp ou e-mail que você informou.</p>
+      <p style="margin-top:1.5rem"><a class="btn neutro" href="/">Voltar ao início</a></p>
+    </div>
+  </div>
+</main>
+<script>
+const f = document.getElementById('form'), erro = document.getElementById('erro');
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const b = f.querySelector('button'); b.disabled = true; erro.classList.add('oculto');
+  try {
+    const r = await fetch('/api/credenciamento', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erro || 'Não foi possível enviar. Tente de novo.');
+    f.classList.add('oculto');
+    document.getElementById('ok').classList.remove('oculto');
+  } catch (err) { erro.textContent = err.message; erro.classList.remove('oculto'); } finally { b.disabled = false; }
+});
+</script>
+</body>
+</html>

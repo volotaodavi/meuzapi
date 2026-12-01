@@ -4,28 +4,33 @@
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const iniciais = (n) => esc(String(n || '?').trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?');
-const hora = (d) => new Date(d).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
-const dataHora = (d) => new Date(d).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
-const telefone = (t) => { const s = String(t || ''); return s.length >= 12 ? `+${s.slice(0, 2)} (${s.slice(2, 4)}) ${s.slice(4, -4)}-${s.slice(-4)}` : s; };
+const iniciais = (n) => esc(String(n || '?').replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?');
+const TZ = { timeZone: 'America/Sao_Paulo' };
+const hora = (d) => new Date(d).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', ...TZ });
+const dataHora = (d) => new Date(d).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', ...TZ });
+const diaLongo = (d) => new Date(d).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', ...TZ });
+const chaveDia = (d) => new Date(d).toLocaleDateString('pt-BR', TZ);
+const quando = (d) => (chaveDia(d) === chaveDia(Date.now()) ? hora(d) : new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', ...TZ }));
+const telefone = (t) => { const s = String(t || ''); if (s.includes('@')) return 'contato do WhatsApp'; return s.length >= 12 ? `+${s.slice(0, 2)} (${s.slice(2, 4)}) ${s.slice(4, -4)}-${s.slice(-4)}` : s; };
+const digitando = () => { const a = document.activeElement; return a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
 
-const ETAPAS = [
-  ['novo', 'Novos'], ['em_atendimento', 'Em atendimento'], ['agendado', 'Agendados'],
-  ['humano', 'Precisa de humano'], ['ganho', 'Matriculados'], ['perdido', 'Perdidos'],
-];
+const ETAPAS = [['novo', 'Novos'], ['em_atendimento', 'Em atendimento'], ['agendado', 'Agendados'], ['humano', 'Precisa de humano'], ['ganho', 'Matriculados'], ['perdido', 'Perdidos']];
+const NOME_ETAPA = Object.fromEntries(ETAPAS);
 const STATUS = { ativa: 'Robô ligado', suspensa: 'Suspensa', configurando: 'Configurando' };
 const TIPOS = { aula_experimental: 'Aula experimental', avaliacao_fisica: 'Avaliação física' };
 const ACOES = { nenhuma: 'Respondeu', agendar: 'Agendou', transbordo: 'Chamou atendente' };
 const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const ABAS = [['geral', 'Visão geral'], ['atendimentos', 'Atendimentos'], ['agenda', 'Agenda'], ['testar', 'Testar robô'], ['whatsapp', 'WhatsApp'], ['configurar', 'Configurar']];
+const ICONE_ENVIAR = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>';
 
 let EU = null;
 let ACADEMIAS = [];
-let pararAtualizacao = null; // limpa timers ao trocar de tela
+let pararTela = null; // limpa timers e atalhos ao trocar de tela
 
 // ---------- Utilidades ----------
 async function api(metodo, caminho, corpo) {
   const r = await fetch(caminho, { method: metodo, headers: corpo ? { 'Content-Type': 'application/json' } : {}, body: corpo ? JSON.stringify(corpo) : undefined });
-  if (r.status === 401 && caminho !== '/api/login') { location.replace('/'); throw new Error('Sessão expirada'); }
+  if (r.status === 401) { location.replace('/entrar'); throw new Error('Sessão expirada'); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.erro || `Erro ${r.status}`);
   return j;
@@ -36,67 +41,97 @@ function toast(msg, erro = false) {
   t.textContent = msg;
   t.className = `show${erro ? ' erro' : ''}`;
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => (t.className = ''), 3500);
+  toast.t = setTimeout(() => (t.className = ''), 3200);
 }
 
-// Botão que mostra "carregando" e trata erro sozinho
 async function comBotao(botao, fn) {
-  botao.disabled = true;
-  try { return await fn(); } catch (e) { toast(e.message, true); } finally { botao.disabled = false; }
+  if (botao) botao.disabled = true;
+  try { return await fn(); } catch (e) { toast(e.message, true); } finally { if (botao) botao.disabled = false; }
 }
 
 function dialogo(html, aoAbrir) {
   const d = $('#dialogo');
   d.innerHTML = html;
-  d.showModal();
+  if (!d.open) d.showModal();
   $$('[data-fechar]', d).forEach((b) => (b.onclick = () => d.close()));
   if (aoAbrir) aoAbrir(d);
   return d;
 }
 
-// ---------- Tema ----------
-function aplicarTema() {
-  let t = null;
-  try { t = localStorage.getItem('mz-tema'); } catch {}
-  if (t) document.documentElement.dataset.theme = t;
+function copiar(texto) {
+  navigator.clipboard?.writeText(texto).then(() => toast('Copiado'), () => toast('Não consegui copiar', true));
 }
+
+// ---------- Tema ----------
+try { const t = localStorage.getItem('mz-tema'); if (t) document.documentElement.dataset.theme = t; } catch {}
 $('#bt-tema').onclick = () => {
   const escuro = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = escuro ? 'light' : 'dark';
   try { localStorage.setItem('mz-tema', document.documentElement.dataset.theme); } catch {}
 };
 
+// ---------- Avisos: alguém precisa de atendente ----------
+let ultimoTotalHumano = null;
+function bip() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.18].forEach((t) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 880; g.gain.value = 0.08;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.12);
+    });
+  } catch {}
+}
+function avisarHumano() {
+  const total = ACADEMIAS.reduce((s, a) => s + (a.precisa_humano || 0), 0);
+  document.title = total ? `(${total}) MeuZapi — atender` : 'MeuZapi — Painel';
+  if (ultimoTotalHumano !== null && total > ultimoTotalHumano) {
+    bip();
+    if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+      new Notification('MeuZapi: cliente esperando atendente', { body: 'Uma conversa foi para "Precisa de humano".', icon: '/logo.svg' });
+    }
+  }
+  ultimoTotalHumano = total;
+}
+
 // ---------- Lista lateral ----------
+let buscaAcademia = '';
 async function carregarAcademias() {
   ACADEMIAS = await api('GET', '/api/academias');
   desenharLista();
+  avisarHumano();
 }
 
 function desenharLista() {
   const sel = location.hash.match(/^#\/a\/(\d+)/)?.[1];
   const el = $('#lista-academias');
+  const lista = ACADEMIAS.filter((a) => !buscaAcademia || a.nome.toLowerCase().includes(buscaAcademia));
   if (!ACADEMIAS.length) {
-    el.innerHTML = '<div class="vazio" style="padding:2rem 1rem"><p>Nenhuma academia ainda.</p><button class="btn" id="bt-primeira">Cadastrar academia</button></div>';
-    $('#bt-primeira').onclick = novaAcademia;
-    return;
+    el.innerHTML = '<div class="vazio" style="padding:2rem 1rem"><p>Nenhuma academia ainda.</p><button class="btn" data-nova>Cadastrar academia</button></div>';
+  } else if (!lista.length) {
+    el.innerHTML = '<p class="suave" style="padding:1rem">Nenhuma academia com esse nome.</p>';
+  } else {
+    el.innerHTML = lista.map((a) => `
+      <a class="item ${String(a.id) === sel ? 'sel' : ''}" href="#/a/${a.id}/${a.status === 'configurando' ? 'geral' : 'atendimentos'}">
+        <div class="avatar">${iniciais(a.nome)}</div>
+        <div class="meio">
+          <div class="titulo"><span>${esc(a.nome)}</span></div>
+          <div class="sub"><span class="pilula ${a.status}">${STATUS[a.status]}</span> ${a.total_leads} contatos${EU.papel === 'admin' && a.parceiro_id !== EU.id ? ` · ${esc(a.parceiro_nome)}` : ''}</div>
+        </div>
+        ${a.precisa_humano ? `<span class="contador alerta" title="Conversas esperando atendente">${a.precisa_humano}</span>` : ''}
+      </a>`).join('');
   }
-  el.innerHTML = ACADEMIAS.map((a) => `
-    <a class="item ${String(a.id) === sel ? 'sel' : ''}" href="#/a/${a.id}/${a.status === 'configurando' ? 'configurar' : 'atendimentos'}">
-      <div class="avatar">${iniciais(a.nome)}</div>
-      <div class="meio">
-        <div class="titulo">${esc(a.nome)}</div>
-        <div class="sub"><span class="pilula ${a.status}">${STATUS[a.status]}</span> ${a.total_leads} contatos${EU.papel === 'admin' && a.parceiro_id !== EU.id ? ` · ${esc(a.parceiro_nome)}` : ''}</div>
-      </div>
-      ${a.precisa_humano ? `<span class="contador alerta" title="Conversas esperando atendente">${a.precisa_humano}</span>` : ''}
-    </a>`).join('');
+  $$('[data-nova]', el).forEach((b) => (b.onclick = novaAcademia));
 }
+$('#busca-academia').oninput = (e) => { buscaAcademia = e.target.value.trim().toLowerCase(); desenharLista(); };
 
 function novaAcademia() {
   dialogo(`<form method="dialog" id="f-nova">
       <h2>Cadastrar academia</h2>
       <label class="campo"><span>Nome da academia</span><input type="text" name="nome" required maxlength="80" autofocus placeholder="Ex.: Academia Força Total"></label>
-      <p class="suave">Depois você preenche preços, perguntas frequentes e horários, e conecta o WhatsApp.</p>
-      <div class="acoes"><button type="button" class="btn claro" data-fechar>Cancelar</button><button class="btn">Cadastrar</button></div>
+      <p class="suave">Depois é só seguir os passos da visão geral: dados, preços, perguntas, WhatsApp e ligar o robô.</p>
+      <div class="acoes"><button type="button" class="btn neutro" data-fechar>Cancelar</button><button class="btn">Cadastrar</button></div>
     </form>`, (d) => {
     $('#f-nova', d).onsubmit = (e) => {
       e.preventDefault();
@@ -104,105 +139,265 @@ function novaAcademia() {
         const a = await api('POST', '/api/academias', { nome: new FormData(e.target).get('nome') });
         d.close();
         await carregarAcademias();
-        location.hash = `#/a/${a.id}/configurar`;
-        toast('Academia cadastrada. Agora é só preencher os passos.');
+        location.hash = `#/a/${a.id}/configurar/0`;
+        toast('Academia cadastrada');
       });
     };
   });
 }
 $('#bt-nova').onclick = novaAcademia;
+window.novaAcademia = novaAcademia;
+
+// ---------- Atalhos globais ----------
+const ATALHOS_GERAIS = [
+  ['Ctrl K', 'Buscar academia'],
+  ['Alt 1…6', 'Trocar de aba (visão geral, atendimentos, agenda…)'],
+  ['?', 'Mostrar os atalhos'],
+];
+const ATALHOS_ATENDIMENTO = [
+  ['J  ou  ↓', 'Próxima conversa'],
+  ['K  ou  ↑', 'Conversa anterior'],
+  ['R  ou  Enter', 'Responder (vai para o campo de mensagem)'],
+  ['/', 'No campo de mensagem: respostas rápidas'],
+  ['Enter', 'Enviar mensagem'],
+  ['Shift Enter', 'Pular linha sem enviar'],
+  ['P', 'Pausar robô / devolver ao robô'],
+  ['M', 'Marcar como matriculado'],
+  ['X', 'Marcar como perdido'],
+  ['N', 'Escrever nota do contato'],
+  ['H', 'Ver só quem precisa de atendente'],
+  ['F', 'Buscar conversa'],
+  ['Esc', 'Sair do campo / fechar'],
+];
+function mostrarAtalhos() {
+  const linhas = (l) => l.map(([k, d]) => `<dt>${k.split('  ').map((x) => x.split(' ').map((t) => (t === 'ou' ? 'ou' : `<kbd>${esc(t)}</kbd>`)).join(' ')).join(' ')}</dt><dd>${esc(d)}</dd>`).join('');
+  dialogo(`<h2>Atalhos do teclado</h2>
+    <h3 class="suave">Atendimentos</h3><dl class="lista-atalhos">${linhas(ATALHOS_ATENDIMENTO)}</dl>
+    <h3 class="suave" style="margin-top:1rem">Geral</h3><dl class="lista-atalhos">${linhas(ATALHOS_GERAIS)}</dl>
+    <div class="acoes"><button class="btn" data-fechar>Entendi</button></div>`);
+}
+$('#bt-atalhos').onclick = mostrarAtalhos;
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    const b = $('#busca-conversa') || $('#busca-academia');
+    if (b) { if (b.offsetParent === null) location.hash = '#/'; b.focus(); b.select(); }
+    return;
+  }
+  if (e.altKey && /^[1-6]$/.test(e.key)) {
+    const m = location.hash.match(/^#\/a\/(\d+)/);
+    if (m) { e.preventDefault(); location.hash = `#/a/${m[1]}/${ABAS[Number(e.key) - 1][0]}`; }
+    return;
+  }
+  if (e.key === '?' && !digitando() && !$('#dialogo').open) { e.preventDefault(); mostrarAtalhos(); }
+  if (e.key === 'Escape' && digitando() && !$('#dialogo').open) document.activeElement.blur();
+});
 
 // ---------- Roteador ----------
 async function rotear() {
-  if (pararAtualizacao) { pararAtualizacao(); pararAtualizacao = null; }
-  carregarAcademias().catch(() => {}); // mantém a lista lateral sempre atual
+  if (pararTela) { pararTela(); pararTela = null; }
+  carregarAcademias().catch(() => {}); // lista lateral sempre atual
   const h = location.hash || '#/';
-  const m = h.match(/^#\/a\/(\d+)\/(\w+)/);
+  const m = h.match(/^#\/a\/(\d+)\/(\w+)(?:\/(\d+))?/);
   $('#app').classList.toggle('com-academia', !!m || h.startsWith('#/parceiros') || h.startsWith('#/conta'));
   desenharLista();
   const P = $('#principal');
   try {
     if (m) {
       const a = await api('GET', `/api/academias/${m[1]}`);
-      P.innerHTML = topoAcademia(a, m[2]) + '<div class="conteudo" id="conteudo"></div>';
-      const telas = { configurar: telaConfigurar, whatsapp: telaWhatsApp, testar: telaTestar, atendimentos: telaAtendimentos, agenda: telaAgenda };
-      await (telas[m[2]] || telaAtendimentos)(a, $('#conteudo'));
+      const aba = ABAS.some(([k]) => k === m[2]) ? m[2] : 'geral';
+      const cheia = aba === 'atendimentos';
+      P.innerHTML = topoAcademia(a, aba) + `<div class="conteudo${cheia ? ' cheio' : ''}" id="conteudo"></div>`;
+      const telas = { geral: telaGeral, configurar: telaConfigurar, whatsapp: telaWhatsApp, testar: telaTestar, atendimentos: telaAtendimentos, agenda: telaAgenda };
+      await telas[aba](a, $('#conteudo'), m[3]);
     } else if (h.startsWith('#/parceiros')) {
-      P.innerHTML = '<div class="topo"><a class="icone voltar" href="#/" aria-label="Voltar">←</a><span class="nome">Parceiros</span></div><div class="conteudo" id="conteudo"></div>';
+      P.innerHTML = '<div class="topo"><div class="ident"><a class="icone voltar" href="#/" aria-label="Voltar">←</a><span class="nome">Parceiros</span></div></div><div class="conteudo" id="conteudo"></div>';
       await telaParceiros($('#conteudo'));
     } else if (h.startsWith('#/conta')) {
-      P.innerHTML = '<div class="topo"><a class="icone voltar" href="#/" aria-label="Voltar">←</a><span class="nome">Minha conta</span></div><div class="conteudo" id="conteudo"></div>';
+      P.innerHTML = '<div class="topo"><div class="ident"><a class="icone voltar" href="#/" aria-label="Voltar">←</a><span class="nome">Minha conta</span></div></div><div class="conteudo" id="conteudo"></div>';
       telaConta($('#conteudo'));
     } else {
-      P.innerHTML = `<div class="conteudo"><div class="vazio">
-        <img src="/logo.svg" width="72" height="72" alt="">
-        <h2>Olá, ${esc(EU.nome.split(' ')[0])}!</h2>
-        <p style="margin:0 auto 1.5rem">Escolha uma academia ao lado ou cadastre uma nova para colocar o robô para atender no WhatsApp.</p>
-        <button class="btn" onclick="novaAcademia()">Cadastrar academia</button>
-      </div></div>`;
+      await telaInicio(P);
     }
   } catch (e) {
     P.innerHTML = `<div class="conteudo"><div class="aviso-caixa erro">${esc(e.message)}</div></div>`;
   }
 }
 
+async function telaInicio(P) {
+  const humano = ACADEMIAS.filter((a) => a.precisa_humano);
+  let cred = '';
+  if (EU.papel === 'admin') {
+    const pend = (await api('GET', '/api/credenciamentos').catch(() => [])).filter((c) => c.status === 'pendente').length;
+    if (pend) cred = `<a class="numero alerta" href="#/parceiros"><b>${pend}</b><span>pedido${pend > 1 ? 's' : ''} de credenciamento esperando você</span></a>`;
+  }
+  P.innerHTML = `<div class="conteudo"><div class="largo">
+    <h1 style="margin-top:.5rem">Olá, ${esc(EU.nome.split(' ')[0])}!</h1>
+    <p class="suave">${ACADEMIAS.length ? 'Escolha uma academia ao lado ou veja o que precisa de atenção agora.' : 'Cadastre a primeira academia para colocar o robô para atender no WhatsApp.'}</p>
+    <div class="numeros">
+      ${cred}
+      <div class="numero"><b>${ACADEMIAS.length}</b><span>academia${ACADEMIAS.length === 1 ? '' : 's'}</span></div>
+      <div class="numero"><b>${ACADEMIAS.filter((a) => a.status === 'ativa').length}</b><span>com robô ligado</span></div>
+      <div class="numero ${humano.length ? 'alerta' : ''}"><b>${humano.reduce((s, a) => s + a.precisa_humano, 0)}</b><span>conversas esperando atendente</span></div>
+      <div class="numero"><b>${ACADEMIAS.reduce((s, a) => s + (a.proximos_agendamentos || 0), 0)}</b><span>agendamentos marcados</span></div>
+    </div>
+    ${humano.length ? `<div class="folha" style="margin:0 0 1rem;max-width:none"><h2>Precisa de atendente agora</h2>${humano.map((a) => `<a class="item" href="#/a/${a.id}/atendimentos" style="border-radius:8px"><div class="avatar peq">${iniciais(a.nome)}</div><div class="meio"><div class="titulo">${esc(a.nome)}</div></div><span class="contador alerta">${a.precisa_humano}</span></a>`).join('')}</div>` : ''}
+    <div class="botoes"><button class="btn" data-nova>Cadastrar academia</button>
+      ${'Notification' in window && Notification.permission === 'default' ? '<button class="btn neutro" id="bt-notif">Avisar no computador quando precisar de atendente</button>' : ''}
+      <button class="btn neutro" onclick="mostrarAtalhos()">Ver atalhos do teclado</button></div>
+  </div></div>`;
+  $$('[data-nova]', P).forEach((b) => (b.onclick = novaAcademia));
+  if ($('#bt-notif', P)) $('#bt-notif', P).onclick = (e) => Notification.requestPermission().then((r) => { if (r === 'granted') { toast('Pronto! Vamos avisar aqui no computador'); e.target.remove(); } });
+}
+window.mostrarAtalhos = mostrarAtalhos;
+
 function topoAcademia(a, aba) {
-  const abas = [['atendimentos', 'Atendimentos'], ['agenda', 'Agenda'], ['testar', 'Testar robô'], ['whatsapp', 'WhatsApp'], ['configurar', 'Configurar']];
+  const humano = ACADEMIAS.find((x) => x.id === a.id)?.precisa_humano || 0;
   return `<div class="topo">
-    <a class="icone voltar" href="#/" aria-label="Voltar para a lista">←</a>
-    <div class="avatar" style="width:40px;height:40px">${iniciais(a.nome)}</div>
-    <div><div class="nome">${esc(a.nome)}</div><span class="pilula ${a.status}">${STATUS[a.status]}</span></div>
-    <nav class="abas">${abas.map(([k, t]) => `<a href="#/a/${a.id}/${k}" class="${k === aba ? 'sel' : ''}">${t}</a>`).join('')}</nav>
+    <div class="ident">
+      <a class="icone voltar" href="#/" aria-label="Voltar para a lista">←</a>
+      <div class="avatar peq">${iniciais(a.nome)}</div>
+      <div style="min-width:0"><div class="nome">${esc(a.nome)}</div><span class="pilula ${a.status}">${STATUS[a.status]}</span></div>
+    </div>
+    <nav class="abas">${ABAS.map(([k, t], i) => `<a href="#/a/${a.id}/${k}" class="${k === aba ? 'sel' : ''}" title="Alt+${i + 1}">${t}${k === 'atendimentos' && humano ? `<span class="contador alerta">${humano}</span>` : ''}</a>`).join('')}</nav>
   </div>`;
 }
 
-// ---------- Configurar (assistente em passos) ----------
-const PASSOS = ['Dados', 'Planos', 'Perguntas', 'Jeito de falar', 'Agenda', 'Avançado'];
+// ---------- Campo de mensagem (Enter envia, Shift+Enter pula linha, "/" respostas rápidas) ----------
+function compositor(el, { placeholder, rapidas = [], aoEnviar }) {
+  el.className = 'compositor';
+  el.innerHTML = `<textarea rows="1" placeholder="${esc(placeholder)}" aria-label="Mensagem"></textarea>
+    <button class="enviar" type="button" aria-label="Enviar (Enter)">${ICONE_ENVIAR}</button>`;
+  const ta = $('textarea', el), bt = $('.enviar', el);
+  let menu = null, opcoes = [], selI = 0;
+  const crescer = () => { ta.style.height = 'auto'; ta.style.height = `${Math.min(ta.scrollHeight, 160)}px`; };
+  const fecharMenu = () => { menu?.remove(); menu = null; };
+  const inserir = (r) => { ta.value = r.texto; fecharMenu(); crescer(); ta.focus(); };
+  const abrirMenu = () => {
+    const termo = ta.value.slice(1).toLowerCase();
+    opcoes = rapidas.filter((r) => r.atalho.includes(termo) || r.texto.toLowerCase().includes(termo)).slice(0, 8);
+    selI = Math.min(selI, Math.max(0, opcoes.length - 1));
+    if (!menu) { menu = document.createElement('div'); menu.className = 'rapidas'; el.append(menu); }
+    menu.innerHTML = opcoes.length
+      ? opcoes.map((r, i) => `<button type="button" class="${i === selI ? 'sel' : ''}" data-i="${i}"><b>/${esc(r.atalho)}</b><span>${esc(r.texto.slice(0, 90))}</span></button>`).join('')
+      : `<div class="vazio-r">${rapidas.length ? 'Nenhuma resposta rápida com esse nome.' : 'Nenhuma resposta rápida ainda. Crie em Configurar → Atendimento humano.'}</div>`;
+    $$('button', menu).forEach((b) => (b.onmousedown = (ev) => { ev.preventDefault(); inserir(opcoes[+b.dataset.i]); }));
+  };
+  const enviar = async () => {
+    const texto = ta.value.trim();
+    if (!texto || bt.disabled) return;
+    bt.disabled = true;
+    try {
+      await aoEnviar(texto);
+      ta.value = ''; crescer();
+    } catch (e) { toast(e.message, true); } finally { bt.disabled = false; ta.focus(); }
+  };
+  ta.addEventListener('input', () => { crescer(); if (ta.value.startsWith('/') && !ta.value.includes('\n')) abrirMenu(); else fecharMenu(); });
+  ta.addEventListener('keydown', (e) => {
+    if (menu && opcoes.length) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); selI = (selI + 1) % opcoes.length; abrirMenu(); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); selI = (selI - 1 + opcoes.length) % opcoes.length; abrirMenu(); return; }
+      if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); inserir(opcoes[selI]); return; }
+    }
+    if (e.key === 'Escape' && menu) { e.preventDefault(); e.stopPropagation(); fecharMenu(); return; }
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); enviar(); }
+  });
+  ta.addEventListener('blur', () => setTimeout(fecharMenu, 150));
+  bt.onclick = enviar;
+  return { ta, focar: () => ta.focus(), preencher: (t) => { ta.value = t; crescer(); ta.focus(); } };
+}
 
-async function telaConfigurar(a, C) {
+// ---------- Visão geral ----------
+async function telaGeral(a, C) {
+  const r = await api('GET', `/api/academias/${a.id}/resumo`);
+  const n = r.numeros, p = r.passos;
+  const itens = [
+    [p.dados, 'Endereço e horário de funcionamento', `#/a/${a.id}/configurar/0`],
+    [p.precos, 'Planos e preços', `#/a/${a.id}/configurar/1`],
+    [p.perguntas, 'Pelo menos 3 perguntas frequentes', `#/a/${a.id}/configurar/2`],
+    [null, 'Testar o robô (preço, agendamento e desconto)', `#/a/${a.id}/testar`],
+    [p.whatsapp, 'Conectar o WhatsApp da academia', `#/a/${a.id}/whatsapp`],
+    [p.robo, 'Ligar o robô', `#/a/${a.id}/whatsapp`],
+  ];
+  const feitos = itens.filter(([ok]) => ok).length;
+  const total = itens.filter(([ok]) => ok !== null).length;
+  C.innerHTML = `<div class="largo">
+    <div class="numeros">
+      <a class="numero ${n.precisa_humano ? 'alerta' : ''}" href="#/a/${a.id}/atendimentos"><b>${n.precisa_humano}</b><span>esperando atendente</span></a>
+      <a class="numero" href="#/a/${a.id}/atendimentos"><b>${n.conversas_hoje}</b><span>conversas hoje</span></a>
+      <div class="numero"><b>${n.contatos_7d}</b><span>contatos novos em 7 dias</span></div>
+      <a class="numero" href="#/a/${a.id}/agenda"><b>${n.agendados}</b><span>agendamentos marcados</span></a>
+      <div class="numero"><b>${n.matriculas_30d}</b><span>matrículas em 30 dias</span></div>
+      <div class="numero"><b>${n.respostas_ia_7d}</b><span>respostas do robô em 7 dias</span></div>
+    </div>
+    <div class="folha" style="max-width:none">
+      <h2>${feitos === total ? 'Tudo pronto! O robô está atendendo.' : 'Deixe a academia pronta'}</h2>
+      <div class="barra" aria-label="${feitos} de ${total} passos"><i style="width:${Math.round((feitos / total) * 100)}%"></i></div>
+      <ul class="prontidao">${itens.map(([ok, txt, link]) => `<li class="${ok ? 'feito' : ''}"><span class="marca-ok">${ok ? '✓' : ok === null ? '•' : ''}</span><span class="txt">${txt}</span>${ok ? '' : `<a class="btn peq ${ok === null ? 'neutro' : ''}" href="${link}">${ok === null ? 'Abrir' : 'Fazer agora'}</a>`}</li>`).join('')}</ul>
+    </div>
+    <p class="suave peq-txt" style="text-align:center">Dica: aperte <kbd>?</kbd> para ver os atalhos do teclado.</p>
+  </div>`;
+}
+
+// ---------- Configurar (passo a passo) ----------
+function passosConfig() {
+  const p = [['Dados', passoDados], ['Planos', passoPlanos], ['Perguntas', passoPerguntas], ['Personalidade', passoPersonalidade], ['Atendimento humano', passoHumano], ['Agenda', passoAgenda]];
+  if (EU.papel === 'admin') p.push(['Integrações', passoIntegracoes]);
+  return p;
+}
+
+async function telaConfigurar(a, C, passoInicial) {
   const c = structuredClone(a.config);
-  let passo = 0;
+  const PASSOS = passosConfig();
+  let passo = Math.min(Number(passoInicial) || 0, PASSOS.length - 1);
   let mudou = false;
 
   const desenhar = () => {
     C.innerHTML = `
-      <div class="passos" role="tablist">${PASSOS.map((p, i) => `<button type="button" role="tab" class="${i === passo ? 'sel' : ''}" data-p="${i}"><b>${i + 1}</b>${p}</button>`).join('')}</div>
-      <form class="folha" id="f-config" autocomplete="off">${[passoDados, passoPlanos, passoPerguntas, passoFala, passoAgenda, passoAvancado][passo](c)}</form>
+      <div class="passos" role="tablist">${PASSOS.map(([t], i) => `<button type="button" role="tab" class="${i === passo ? 'sel' : ''}" data-p="${i}"><b>${i + 1}</b>${t}</button>`).join('')}</div>
+      <form class="folha" id="f-config" autocomplete="off">${PASSOS[passo][1](c)}</form>
       <div class="barra-salvar">
-        <span class="suave" id="aviso-salvar">${mudou ? 'Alterações ainda não salvas' : 'O robô usa a configuração salva a partir da próxima mensagem.'}</span>
+        <span class="suave peq-txt" id="aviso-salvar">${mudou ? 'Alterações ainda não salvas' : 'O robô usa o que estiver salvo a partir da próxima mensagem.'}</span>
         <span class="botoes">
-          ${passo > 0 ? '<button class="btn claro" id="bt-ant">Voltar</button>' : ''}
-          <button class="btn" id="bt-salvar">${passo < PASSOS.length - 1 ? 'Salvar e continuar' : 'Salvar'}</button>
+          ${passo > 0 ? '<button class="btn neutro" id="bt-ant">Voltar</button>' : ''}
+          <button class="btn" id="bt-salvar">${passo < PASSOS.length - 1 ? 'Salvar e continuar' : 'Salvar e testar o robô'}</button>
         </span>
       </div>`;
     $$('.passos button', C).forEach((b) => (b.onclick = () => { ler(); passo = +b.dataset.p; desenhar(); }));
     if ($('#bt-ant', C)) $('#bt-ant', C).onclick = () => { ler(); passo--; desenhar(); };
-    $('#bt-salvar', C).onclick = (e) => comBotao(e.target, async () => {
+    $('#bt-salvar', C).onclick = (e) => comBotao(e.currentTarget, async () => {
       ler();
       const r = await api('PUT', `/api/academias/${a.id}`, { config: c, nome: c.dados.nome || a.nome });
       Object.assign(c, r.config);
       mudou = false;
-      toast('Configuração salva');
+      toast('Salvo');
       carregarAcademias();
-      if (passo < PASSOS.length - 1) { passo++; desenhar(); } else location.hash = `#/a/${a.id}/testar`;
+      if (passo < PASSOS.length - 1) { passo++; desenhar(); window.scrollTo(0, 0); } else location.hash = `#/a/${a.id}/testar`;
     });
     const f = $('#f-config', C);
     f.oninput = () => { mudou = true; $('#aviso-salvar', C).textContent = 'Alterações ainda não salvas'; };
     f.onsubmit = (e) => e.preventDefault();
-    $$('[data-add]', f).forEach((b) => (b.onclick = () => { ler(); c[b.dataset.add].push(b.dataset.add === 'planos' ? { nome: '', preco: '', detalhe: '' } : { pergunta: '', resposta: '' }); mudou = true; desenhar(); }));
+    $$('[data-add]', f).forEach((b) => (b.onclick = () => {
+      ler();
+      const novo = { planos: { nome: '', preco: '', detalhe: '' }, faq: { pergunta: '', resposta: '' }, respostas_rapidas: { atalho: '', texto: '' } }[b.dataset.add];
+      c[b.dataset.add].push(novo); mudou = true; desenhar();
+      const campos = $$(`[data-k^="${b.dataset.add}.${c[b.dataset.add].length - 1}."]`, C);
+      campos[0]?.focus();
+    }));
     $$('[data-del]', f).forEach((b) => (b.onclick = () => { ler(); const [lista, i] = b.dataset.del.split(':'); c[lista].splice(+i, 1); mudou = true; desenhar(); }));
   };
 
-  // Lê o formulário do passo atual para o objeto c
   const ler = () => {
     const f = $('#f-config', C);
     if (!f) return;
     $$('[data-k]', f).forEach((el) => {
       const caminho = el.dataset.k.split('.');
       let alvo = c;
-      while (caminho.length > 1) alvo = alvo[caminho.shift()];
+      while (caminho.length > 1) { const k = caminho.shift(); alvo[k] ??= {}; alvo = alvo[k]; }
       const k = caminho[0];
       if (el.type === 'checkbox') alvo[k] = el.checked;
+      else if (el.type === 'radio') { if (el.checked) alvo[k] = el.value; }
       else if (el.type === 'number') alvo[k] = Number(el.value);
       else alvo[k] = el.value;
     });
@@ -211,19 +406,21 @@ async function telaConfigurar(a, C) {
     if ($('[data-extras]', f)) c.transbordo.extras = $('[data-extras]', f).value.split('\n').map((s) => s.trim()).filter(Boolean);
   };
 
-  pararAtualizacao = () => { if (mudou) toast('Alterações não salvas foram descartadas'); };
+  pararTela = () => { if (mudou) toast('Alterações não salvas foram descartadas'); };
   desenhar();
 }
 
 const campo = (rotulo, k, v, extra = '', ajuda = '') => `<label class="campo"><span>${rotulo}</span><input type="text" data-k="${k}" value="${esc(v)}" ${extra}>${ajuda ? `<small>${ajuda}</small>` : ''}</label>`;
-const area = (rotulo, k, v, ajuda = '', linhas = 3) => `<label class="campo"><span>${rotulo}</span><textarea data-k="${k}" rows="${linhas}">${esc(v)}</textarea>${ajuda ? `<small>${ajuda}</small>` : ''}</label>`;
+const area = (rotulo, k, v, ajuda = '', linhas = 3, ph = '') => `<label class="campo"><span>${rotulo}</span><textarea data-k="${k}" rows="${linhas}" placeholder="${esc(ph)}">${esc(v)}</textarea>${ajuda ? `<small>${ajuda}</small>` : ''}</label>`;
+const escolha = (rotulo, k, atual, opcoes) => `<div class="campo"><span>${rotulo}</span><div class="opcoes">${opcoes.map(([v, n]) => `<label><input type="radio" name="${k}" data-k="${k}" value="${v}" ${String(atual) === String(v) ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div></div>`;
+const remover = (lista, i, rot) => `<button type="button" class="icone" style="color:var(--alerta)" data-del="${lista}:${i}" aria-label="Remover ${rot}">✕</button>`;
 
 function passoDados(c) {
   return `<h2>Dados da academia</h2><p class="suave">O robô usa estas informações para responder os clientes.</p>
     ${campo('Nome da academia', 'dados.nome', c.dados.nome, 'required maxlength="80"')}
-    ${campo('Endereço', 'dados.endereco', c.dados.endereco, '', 'Com ponto de referência, se ajudar. Ex.: Rua das Flores, 10 — ao lado da padaria')}
-    ${campo('Horário de funcionamento', 'dados.funcionamento', c.dados.funcionamento, '', 'Ex.: segunda a sexta 6h às 22h, sábado 8h às 14h')}
-    ${campo('Telefone ou Instagram para contato', 'dados.contato', c.dados.contato)}`;
+    ${campo('Endereço', 'dados.endereco', c.dados.endereco, 'placeholder="Rua das Flores, 10 — Centro"', 'Com ponto de referência, se ajudar.')}
+    ${campo('Horário de funcionamento', 'dados.funcionamento', c.dados.funcionamento, 'placeholder="seg a sex 6h às 22h, sáb 8h às 14h"')}
+    ${campo('Telefone ou Instagram para contato', 'dados.contato', c.dados.contato, 'placeholder="@academia"')}`;
 }
 
 function passoPlanos(c) {
@@ -233,68 +430,84 @@ function passoPlanos(c) {
         <input type="text" data-k="planos.${i}.nome" value="${esc(p.nome)}" placeholder="Plano (ex.: Mensal)" aria-label="Nome do plano">
         <input type="text" data-k="planos.${i}.preco" value="${esc(p.preco)}" placeholder="Preço (ex.: 99,90)" aria-label="Preço">
         <input type="text" data-k="planos.${i}.detalhe" value="${esc(p.detalhe)}" placeholder="Detalhe (ex.: no cartão)" aria-label="Detalhe">
-        <button type="button" class="icone" style="color:var(--alerta)" data-del="planos:${i}" aria-label="Remover plano">✕</button>
+        ${remover('planos', i, 'plano')}
       </div>`).join('') || '<p class="suave">Nenhum plano ainda.</p>'}
-    <button type="button" class="btn claro peq" data-add="planos">Adicionar plano</button>
-    <hr style="border:0;border-top:1px solid var(--linha);margin:1.5rem 0">
-    ${area('Modalidades', 'modalidades', c.modalidades, 'Ex.: musculação, funcional, spinning, muay thai (terça e quinta 19h)')}
-    ${area('Regras da aula experimental', 'experimental', c.experimental, 'Ex.: grátis, 1 por pessoa, trazer documento com foto')}
-    ${area('Regras da avaliação física', 'avaliacao', c.avaliacao, 'Ex.: grátis para novos alunos, dura 40 minutos')}`;
+    <button type="button" class="btn claro peq" data-add="planos">+ Adicionar plano</button>
+    <hr class="separador">
+    ${area('Modalidades', 'modalidades', c.modalidades, '', 3, 'musculação, funcional, spinning, muay thai (ter e qui 19h)')}
+    ${area('Regras da aula experimental', 'experimental', c.experimental, '', 2, 'grátis, 1 por pessoa, trazer documento')}
+    ${area('Regras da avaliação física', 'avaliacao', c.avaliacao, '', 2, 'grátis para novos alunos, dura 40 minutos')}`;
 }
 
 function passoPerguntas(c) {
   return `<h2>Perguntas frequentes</h2>
-    <p class="suave">Escreva as dúvidas que os clientes mais mandam e a resposta certa. O robô responde exatamente com isso.</p>
+    <p class="suave">As dúvidas que os clientes mais mandam e a resposta certa. O robô usa essas respostas com as palavras dele.</p>
     ${c.faq.map((f, i) => `<div class="par">
         <textarea data-k="faq.${i}.pergunta" rows="2" placeholder="Pergunta (ex.: Tem estacionamento?)" aria-label="Pergunta">${esc(f.pergunta)}</textarea>
         <textarea data-k="faq.${i}.resposta" rows="2" placeholder="Resposta (ex.: Sim, gratuito para alunos)" aria-label="Resposta">${esc(f.resposta)}</textarea>
-        <button type="button" class="icone" style="color:var(--alerta)" data-del="faq:${i}" aria-label="Remover pergunta">✕</button>
+        ${remover('faq', i, 'pergunta')}
       </div>`).join('') || '<p class="suave">Nenhuma pergunta ainda. Comece pelas 3 mais comuns.</p>'}
-    <button type="button" class="btn claro peq" data-add="faq">Adicionar pergunta</button>`;
+    <button type="button" class="btn claro peq" data-add="faq">+ Adicionar pergunta</button>`;
 }
 
-function passoFala(c) {
+function passoPersonalidade(c) {
+  const p = c.persona || {};
+  return `<h2>Personalidade do atendimento</h2>
+    <p class="suave">Como o robô se apresenta e conversa. Quanto mais parecido com a recepção da academia, melhor.</p>
+    ${campo('Nome da atendente virtual (opcional)', 'persona.nome', p.nome, 'maxlength="30" placeholder="Ex.: Bia"', 'Se preencher, o robô se apresenta com esse nome.')}
+    ${area('Mensagem de boas-vindas (opcional)', 'persona.boas_vindas', p.boas_vindas, 'A ideia que o robô usa no primeiro contato.', 2, 'Bem-vindo à família Força Total! Aqui a gente treina junto 💪')}
+    ${escolha('Tom de voz', 'tom', c.tom, [['simpatico', 'Simpático e animado'], ['descontraido', 'Descontraído'], ['formal', 'Profissional']])}
+    ${escolha('Emojis', 'persona.emojis', p.emojis || 'poucos', [['nenhum', 'Nenhum'], ['poucos', 'Poucos'], ['bastante', 'Bastante']])}
+    ${escolha('Tamanho das respostas', 'persona.tamanho', p.tamanho || 'curtas', [['curtas', 'Curtas, estilo WhatsApp'], ['medias', 'Mais explicadas']])}
+    ${area('Frases e expressões da academia', 'frases', c.frases, 'Ex.: terminar com "Bora treinar? 💪", chamar os alunos de "atleta".', 3)}`;
+}
+
+function passoHumano(c) {
   const t = c.transbordo;
   const ck = (k, txt) => `<label class="check"><input type="checkbox" data-k="transbordo.${k}" ${t[k] ? 'checked' : ''}><span>${txt}</span></label>`;
-  return `<h2>Jeito de falar</h2>
-    <label class="campo"><span>Tom de voz</span><select data-k="tom">
-      ${[['simpatico', 'Simpático e animado'], ['descontraido', 'Descontraído, com humor'], ['formal', 'Educado e profissional']].map(([v, n]) => `<option value="${v}" ${c.tom === v ? 'selected' : ''}>${n}</option>`).join('')}
-    </select></label>
-    ${area('Frases e expressões da academia', 'frases', c.frases, 'Ex.: Sempre terminar com "Bora treinar? 💪". Chamar os alunos de "atleta".', 4)}
-    <h2 style="margin-top:1.5rem">Quando chamar um atendente</h2>
-    <p class="suave">Nesses casos o robô avisa o cliente, para de responder naquela conversa e ela vai para "Precisa de humano".</p>
+  return `<h2>Quando chamar um atendente</h2>
+    <p class="suave">Nesses casos o robô avisa o cliente, para de responder naquela conversa e ela vai para "Precisa de humano". Cumprimentos como "oi" e "boa tarde" nunca chamam atendente.</p>
     ${ck('desconto', 'Pediu desconto ou quer negociar preço')}
     ${ck('reclamacao', 'Fez uma reclamação')}
     ${ck('cancelamento', 'Falou de cancelamento, cobrança ou boleto')}
     ${ck('pessoa', 'Pediu para falar com uma pessoa')}
-    ${ck('desconhecido', 'Perguntou algo que não está cadastrado aqui')}
+    ${ck('desconhecido', 'Perguntou algo específico que não está cadastrado')}
     <label class="campo" style="margin-top:1rem"><span>Outros casos (um por linha)</span>
-      <textarea data-extras rows="3" placeholder="Ex.: tem lesão ou problema de saúde">${esc((t.extras || []).join('\n'))}</textarea></label>
-    <label class="campo"><span>Devolver a conversa ao robô sozinho depois de</span>
-      <select data-k="devolver_robo_horas">${[[0, 'Nunca (só quando o atendente clicar)'], [2, '2 horas'], [12, '12 horas'], [24, '24 horas']].map(([v, n]) => `<option value="${v}" ${Number(c.devolver_robo_horas) === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
+      <textarea data-extras rows="2" placeholder="Ex.: tem lesão ou problema de saúde">${esc((t.extras || []).join('\n'))}</textarea></label>
+    ${escolha('Devolver a conversa ao robô sozinho depois de', 'devolver_robo_horas', Number(c.devolver_robo_horas) || 0, [[0, 'Nunca'], [2, '2 horas'], [12, '12 horas'], [24, '24 horas']])}
+    <hr class="separador">
+    <h2>Respostas rápidas</h2>
+    <p class="suave">Mensagens prontas para o atendente. Na conversa, digite <kbd>/</kbd> e o nome do atalho (ex.: <b>/preco</b>) e aperte Enter.</p>
+    ${c.respostas_rapidas.map((r, i) => `<div class="par atalho">
+        <input type="text" data-k="respostas_rapidas.${i}.atalho" value="${esc(r.atalho)}" placeholder="atalho (ex.: preco)" aria-label="Atalho" maxlength="20">
+        <textarea data-k="respostas_rapidas.${i}.texto" rows="2" placeholder="Texto que será enviado" aria-label="Texto da resposta">${esc(r.texto)}</textarea>
+        ${remover('respostas_rapidas', i, 'resposta rápida')}
+      </div>`).join('') || '<p class="suave">Nenhuma ainda. Sugestões: /preco, /endereco, /horario, /pix, /obrigado.</p>'}
+    <button type="button" class="btn claro peq" data-add="respostas_rapidas">+ Adicionar resposta rápida</button>`;
 }
 
 function passoAgenda(c) {
   const g = c.agenda;
-  return `<h2>Agenda</h2><p class="suave">Horários em que o robô pode marcar aula experimental ou avaliação. Cada horário recebe 1 pessoa.</p>
+  return `<h2>Agenda</h2><p class="suave">Horários em que o robô pode marcar. Cada horário recebe 1 pessoa — o sistema nunca marca duas no mesmo horário.</p>
     <div class="campo"><span>O robô pode agendar</span><div data-tipos>
       ${Object.entries(TIPOS).map(([v, n]) => `<label class="check"><input type="checkbox" value="${v}" ${(g.tipos || []).includes(v) ? 'checked' : ''}><span>${n}</span></label>`).join('')}
     </div></div>
-    <div class="campo"><span>Dias da semana</span><div class="dias" data-dias>
+    <div class="campo"><span>Dias da semana</span><div class="opcoes" data-dias>
       ${DIAS.map((d, i) => `<label><input type="checkbox" value="${i}" ${(g.dias || []).includes(i) ? 'checked' : ''}><span>${d}</span></label>`).join('')}
     </div></div>
     <div class="linha">
       <label class="campo"><span>Primeiro horário</span><input type="number" min="0" max="23" data-k="agenda.inicio" value="${esc(g.inicio)}"><small>hora cheia, ex.: 6</small></label>
       <label class="campo"><span>Último horário termina às</span><input type="number" min="1" max="24" data-k="agenda.fim" value="${esc(g.fim)}"><small>ex.: 21</small></label>
-      <label class="campo"><span>Duração (minutos)</span><input type="number" min="15" max="240" step="5" data-k="agenda.duracao" value="${esc(g.duracao)}"></label>
+      <label class="campo"><span>Duração (min)</span><input type="number" min="15" max="240" step="5" data-k="agenda.duracao" value="${esc(g.duracao)}"></label>
       <label class="campo"><span>Antecedência mínima (min)</span><input type="number" min="0" max="1440" step="15" data-k="agenda.antecedencia_min" value="${esc(g.antecedencia_min)}"></label>
     </div>`;
 }
 
-function passoAvancado(c) {
-  return `<h2>Avançado</h2>
-    ${campo('Chave própria do Gemini (opcional)', 'gemini_key', c.gemini_key || '', 'autocomplete="off" spellcheck="false"', 'Deixe vazio para usar a chave da MeuZapi. Com chave própria, a cota grátis da IA é só desta academia. Pegue em aistudio.google.com/apikey.')}
-    ${campo('Avisar outro sistema (webhook, opcional)', 'webhook_url', c.webhook_url || '', 'type="url" placeholder="https://..."', 'Quando alguém agenda, é matriculado ou precisa de atendente, a MeuZapi avisa este endereço. Serve para ligar com Google Agenda, planilhas ou o sistema da academia pelo n8n.')}`;
+function passoIntegracoes(c) {
+  return `<h2>Integrações <span class="pilula">só administrador</span></h2>
+    <p class="suave">O parceiro não vê esta tela.</p>
+    ${campo('Chave própria do Gemini', 'gemini_key', c.gemini_key || '', 'autocomplete="off" spellcheck="false"', 'Vazio = usa a chave da MeuZapi.')}
+    ${campo('Webhook de eventos', 'webhook_url', c.webhook_url || '', 'type="url" placeholder="https://..."', 'Recebe agendou, matriculou e precisa_humano.')}`;
 }
 
 // ---------- WhatsApp ----------
@@ -306,9 +519,7 @@ async function telaWhatsApp(a, C) {
     </div>
     <div class="folha"><h2>Robô</h2>
       <p>${a.status === 'ativa' ? 'O robô está <b>ligado</b> e responde as mensagens que chegam.' : a.status === 'suspensa' ? 'A academia está <b>suspensa</b>: as mensagens chegam no painel, mas o robô não responde.' : 'O robô ainda está <b>desligado</b>. Configure, teste e ligue quando estiver pronto.'}</p>
-      ${a.status === 'ativa'
-        ? '<button class="btn perigo" data-status="suspensa">Desligar robô / suspender</button>'
-        : '<button class="btn" data-status="ativa">Ligar robô</button>'}
+      ${a.status === 'ativa' ? '<button class="btn perigo" data-status="suspensa">Desligar robô</button>' : '<button class="btn" data-status="ativa">Ligar robô</button>'}
     </div>`;
   $$('[data-status]', C).forEach((b) => (b.onclick = () => comBotao(b, async () => {
     if (b.dataset.status === 'suspensa' && !confirm('Desligar o robô desta academia? As conversas ficam guardadas e dá para religar depois.')) return;
@@ -319,235 +530,377 @@ async function telaWhatsApp(a, C) {
   })));
 
   let timer = null, tentativas = 0;
-  const desenharEstado = (estado, erro) => {
-    const nomes = { open: 'Conectado', connecting: 'Aguardando leitura do QR Code', qrcode: 'Aguardando leitura do QR Code', gerando: 'Gerando QR Code…', close: 'Desconectado', nao_criada: 'Ainda não conectado', servidor_indisponivel: 'Servidor do WhatsApp fora do ar', desconhecido: 'Desconhecido' };
-    $('#estado', C).innerHTML = `<span class="bolinha ${estado}"></span><span>${nomes[estado] || estado}</span>`;
+  const NOMES = { open: 'Conectado', connecting: 'Aguardando leitura do QR Code', qrcode: 'Aguardando leitura do QR Code', gerando: 'Gerando QR Code…', close: 'Desconectado', nao_criada: 'Ainda não conectado', servidor_indisponivel: 'Servidor do WhatsApp fora do ar', desconhecido: 'Verificando…' };
+  const desenharEstado = (estado) => {
+    $('#estado', C).innerHTML = `<span class="bolinha ${estado}"></span><span>${NOMES[estado] || esc(estado)}</span>`;
     const bt = $('#botoes-zap', C);
     if (estado === 'open') {
-      $('#area-qr', C).innerHTML = '<div class="aviso-caixa ok">WhatsApp conectado. As mensagens que chegarem neste número aparecem em Atendimentos.</div>';
-      bt.innerHTML = '<button class="btn claro" id="bt-desc">Desconectar este número</button>';
-      $('#bt-desc', C).onclick = (e) => comBotao(e.target, async () => {
+      $('#area-qr', C).innerHTML = '<div class="aviso-caixa ok">WhatsApp conectado. As mensagens deste número aparecem em Atendimentos.</div>';
+      bt.innerHTML = '<button class="btn neutro" id="bt-desc">Desconectar este número</button>';
+      $('#bt-desc', C).onclick = (e) => comBotao(e.currentTarget, async () => {
         if (!confirm('Desconectar o WhatsApp? O robô para de receber mensagens até ler o QR Code de novo.')) return;
         await api('POST', `/api/academias/${a.id}/whatsapp/desconectar`);
         verificar();
       });
     } else if (estado === 'servidor_indisponivel') {
-      $('#area-qr', C).innerHTML = `<div class="aviso-caixa erro">Não foi possível falar com o servidor do WhatsApp. Avise o administrador da MeuZapi.<br><small class="suave">${esc(erro || '')}</small></div>`;
-      bt.innerHTML = '<button class="btn claro" id="bt-tentar">Tentar de novo</button>';
+      $('#area-qr', C).innerHTML = '<div class="aviso-caixa erro">Não foi possível falar com o servidor do WhatsApp. Tente de novo em alguns minutos ou avise o administrador da MeuZapi.</div>';
+      bt.innerHTML = '<button class="btn neutro" id="bt-tentar">Tentar de novo</button>';
       $('#bt-tentar', C).onclick = verificar;
     } else if (!['qrcode', 'gerando'].includes(estado)) {
       $('#area-qr', C).innerHTML = `<ol class="instrucoes">
-          <li>Use um <b>chip só da academia</b> (o WhatsApp pode bloquear números que usam robô).</li>
-          <li>Clique em <b>Conectar WhatsApp</b>: vai aparecer um QR Code.</li>
+          <li>Use um <b>chip só da academia</b> — o WhatsApp pode bloquear números que usam robô.</li>
+          <li>Clique em <b>Conectar WhatsApp</b> e aguarde o QR Code.</li>
           <li>No celular da academia: WhatsApp → <b>Aparelhos conectados</b> → <b>Conectar um aparelho</b> → aponte para o QR Code.</li>
         </ol>`;
       bt.innerHTML = '<button class="btn" id="bt-con">Conectar WhatsApp</button>';
-      $('#bt-con', C).onclick = (e) => comBotao(e.target, conectar);
+      $('#bt-con', C).onclick = (e) => comBotao(e.currentTarget, conectar);
     }
   };
-
   const conectar = async () => {
     const r = await api('POST', `/api/academias/${a.id}/whatsapp/conectar`);
     if (r.estado === 'open') return desenharEstado('open');
     desenharEstado(r.estado);
     $('#area-qr', C).innerHTML = r.qrcode
-      ? `<p>Leia com o celular da academia: WhatsApp → Aparelhos conectados → Conectar um aparelho.</p><div class="qr"><img src="${esc(r.qrcode)}" alt="QR Code para conectar o WhatsApp"></div>${r.codigo_pareamento ? `<p class="suave">Ou use o código: <b>${esc(r.codigo_pareamento)}</b></p>` : ''}<p class="suave">O QR Code muda a cada 40 segundos, esta tela atualiza sozinha.</p>`
+      ? `<p>Leia com o celular da academia: WhatsApp → Aparelhos conectados → Conectar um aparelho.</p><div class="qr"><img src="${esc(r.qrcode)}" alt="QR Code para conectar o WhatsApp"></div>${r.codigo_pareamento ? `<p class="suave">Ou use o código: <b>${esc(r.codigo_pareamento)}</b></p>` : ''}<p class="suave peq-txt">O QR Code muda a cada 40 segundos — esta tela atualiza sozinha.</p>`
       : '<p class="suave">Gerando QR Code…</p>';
     $('#botoes-zap', C).innerHTML = '';
     tentativas = 0;
     agendar(r.estado === 'gerando' ? 2000 : 4000, true);
   };
-
   const verificar = async () => {
-    try {
-      const r = await api('GET', `/api/academias/${a.id}/whatsapp`);
-      desenharEstado(r.estado, r.erro);
-      return r.estado;
-    } catch (e) { desenharEstado('servidor_indisponivel', e.message); }
+    try { const r = await api('GET', `/api/academias/${a.id}/whatsapp`); desenharEstado(r.estado); } catch { desenharEstado('servidor_indisponivel'); }
   };
-
-  // Enquanto mostra QR: confere se conectou; a cada ~40s pede QR novo
   const agendar = (ms, comQr) => {
     clearTimeout(timer);
     timer = setTimeout(async () => {
       const r = await api('GET', `/api/academias/${a.id}/whatsapp`).catch(() => ({}));
-      if (r.estado === 'open') { desenharEstado('open'); toast('WhatsApp conectado!'); return; }
+      if (r.estado === 'open') { desenharEstado('open'); toast('WhatsApp conectado!'); carregarAcademias(); return; }
       tentativas++;
-      if (comQr && tentativas >= 10) return desenharEstado('close'); // ~40s sem leitura: volta ao botão
+      if (comQr && tentativas >= 30) return desenharEstado('close');
       if (comQr && tentativas % 10 === 0) return conectar();
       agendar(4000, comQr);
     }, ms);
   };
-  pararAtualizacao = () => clearTimeout(timer);
+  pararTela = () => clearTimeout(timer);
   verificar();
 }
 
 // ---------- Testar robô ----------
 async function telaTestar(a, C) {
   const conversa = [];
-  C.innerHTML = `<div style="max-width:820px;margin:0 auto">
-    <p class="suave">Converse como se fosse um cliente. Nada é gravado e nada vai para o WhatsApp. Ao lado de cada resposta aparece o que o robô decidiu e por quê.</p>
-    <div class="chat">
-      <div class="cab"><div class="avatar">${iniciais(a.nome)}</div><div><b>${esc(a.nome)}</b><div style="font-size:.8rem;opacity:.85">conversa de teste</div></div>
-        <button class="btn claro peq" id="bt-limpar" style="margin-left:auto;color:#fff;box-shadow:inset 0 0 0 1.5px #fff">Recomeçar</button></div>
-      <div class="msgs" id="msgs"><div class="sistema">Mande um "oi", pergunte o preço, peça um desconto ou tente agendar.</div></div>
-      <form id="f-teste"><input type="text" name="t" placeholder="Digite como se fosse o cliente" autocomplete="off" required aria-label="Mensagem de teste">
-        <button class="enviar" aria-label="Enviar"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></form>
+  C.innerHTML = `<div style="max-width:880px;margin:0 auto">
+    <p class="suave">Converse como se fosse um cliente. Nada é gravado e nada vai para o WhatsApp. Embaixo de cada resposta aparece o que o robô decidiu e por quê.</p>
+    <div class="chat" style="border-radius:var(--raio);overflow:hidden;border:1px solid var(--linha);height:min(640px,calc(100vh - 230px))">
+      <div class="cab"><div class="avatar peq">${iniciais(a.nome)}</div><div><b>${esc(a.config?.persona?.nome || a.nome)}</b><div class="suave peq-txt">conversa de teste</div></div>
+        <div class="acoes"><button class="btn neutro peq" id="bt-limpar">Recomeçar</button></div></div>
+      <div class="msgs" id="msgs"><div class="sistema">Escolha um exemplo abaixo ou escreva como se fosse o cliente.</div></div>
+      <div class="sugestoes">${['Boa tarde!', 'Quanto custa?', 'Quero agendar uma aula experimental', 'Tem desconto pra pagar à vista?'].map((s) => `<button type="button">${s}</button>`).join('')}</div>
+      <div id="comp"></div>
     </div></div>`;
   const msgs = $('#msgs', C);
   const add = (html) => { msgs.insertAdjacentHTML('beforeend', html); msgs.scrollTop = msgs.scrollHeight; };
-  $('#bt-limpar', C).onclick = () => { conversa.length = 0; msgs.innerHTML = '<div class="sistema">Conversa reiniciada.</div>'; };
-  $('#f-teste', C).onsubmit = async (e) => {
-    e.preventDefault();
-    const input = e.target.t;
-    const texto = input.value.trim();
-    if (!texto) return;
-    input.value = '';
+  const enviar = async (texto) => {
     conversa.push({ direcao: 'entrada', texto });
-    add(`<div class="balao meu">${esc(texto)}<span class="hora">${hora(new Date())}</span></div><div class="digitando" id="dig">digitando…</div>`);
+    add(`<div class="balao meu">${esc(texto)}<span class="hora">${hora(Date.now())}</span></div><div class="digitando" id="dig">digitando…</div>`);
     try {
       const r = await api('POST', `/api/academias/${a.id}/testar`, { historico: conversa });
       conversa.push({ direcao: 'saida', texto: r.resposta });
       $('#dig', C)?.remove();
-      add(`<div class="balao dele">${esc(r.resposta)}<span class="hora">${hora(new Date())}</span></div>
-        <div class="porque ${r.acao}" style="align-self:flex-start"><b>${ACOES[r.acao]}</b><span>${esc(r.motivo || '')}</span></div>
+      add(`<div class="balao dele">${esc(r.resposta)}<span class="hora">${hora(Date.now())}</span></div>
+        <div class="porque esq ${r.acao}"><b>${ACOES[r.acao]}</b><span>${esc(r.motivo || '')}</span></div>
         ${r.observacao ? `<div class="sistema">${esc(r.observacao)}</div>` : ''}
-        ${r.simulado && conversa.length === 2 ? '<div class="sistema">IA em modo simulado (sem chave do Gemini): as respostas são de exemplo.</div>' : ''}`);
+        ${r.simulado && conversa.length === 2 ? '<div class="sistema">IA em modo simulado (só o administrador vê este aviso).</div>' : ''}`);
     } catch (err) {
       $('#dig', C)?.remove();
       conversa.pop();
       add(`<div class="sistema" style="color:var(--alerta)">${esc(err.message)}</div>`);
     }
   };
-  $('#f-teste input', C).focus();
+  const comp = compositor($('#comp', C), { placeholder: 'Escreva como se fosse o cliente (Enter envia)', aoEnviar: enviar });
+  $$('.sugestoes button', C).forEach((b) => (b.onclick = () => enviar(b.textContent)));
+  $('#bt-limpar', C).onclick = () => { conversa.length = 0; msgs.innerHTML = '<div class="sistema">Conversa reiniciada.</div>'; comp.focar(); };
+  comp.focar();
 }
 
-// ---------- Atendimentos (funil) ----------
-async function telaAtendimentos(a, C) {
-  const carregar = async () => {
-    const leads = await api('GET', `/api/academias/${a.id}/leads`);
-    if (!leads.length) {
-      C.innerHTML = `<div class="vazio"><h2>Nenhuma conversa ainda</h2>
-        <p style="margin:0 auto 1rem">${a.status !== 'ativa' ? 'Conecte o WhatsApp e ligue o robô para começar a receber mensagens.' : 'Quando alguém mandar mensagem para o WhatsApp da academia, a conversa aparece aqui.'}</p>
-        <a class="btn" href="#/a/${a.id}/${a.status !== 'ativa' ? 'whatsapp' : 'testar'}">${a.status !== 'ativa' ? 'Conectar WhatsApp' : 'Testar o robô'}</a></div>`;
+// ---------- Atendimentos (CRM) ----------
+async function telaAtendimentos(a, C, leadInicial) {
+  const rapidas = a.config?.respostas_rapidas || [];
+  const st = { leads: [], filtro: 'todos', busca: '', modo: 'fila', sel: leadInicial ? Number(leadInicial) : null, lead: null };
+  const FILTROS = [['todos', 'Todas'], ['humano', 'Precisa de humano'], ['robo', 'Com o robô'], ['agendado', 'Agendados'], ['ganho', 'Matriculados']];
+  const passa = (l) => {
+    if (st.filtro === 'humano' && l.etapa !== 'humano') return false;
+    if (st.filtro === 'robo' && !l.bot_ativo) return false;
+    if (st.filtro === 'agendado' && !(l.etapa === 'agendado' || l.proximo_agendamento)) return false;
+    if (st.filtro === 'ganho' && l.etapa !== 'ganho') return false;
+    if (st.busca) { const b = st.busca; return (l.nome || '').toLowerCase().includes(b) || String(l.telefone).includes(b.replace(/\D/g, '') || '§') || (l.ultima_mensagem || '').toLowerCase().includes(b); }
+    return true;
+  };
+  const visiveis = () => st.leads.filter(passa).sort((x, y) => (y.etapa === 'humano') - (x.etapa === 'humano') || new Date(y.atualizado_em) - new Date(x.atualizado_em));
+
+  C.innerHTML = `<div class="crm" id="crm">
+      <section class="fila" aria-label="Conversas">
+        <div class="ferramentas">
+          <div class="linha" style="flex-wrap:nowrap;align-items:center"><input type="search" id="busca-conversa" placeholder="Buscar nome, telefone ou mensagem (F)" aria-label="Buscar conversa">
+            <button class="icone" id="bt-modo" title="Ver como funil" aria-label="Alternar entre fila e funil" style="flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 4h5v16H3zM10 4h5v10h-5zM17 4h4v6h-4z"/></svg></button></div>
+          <div class="filtros" id="filtros"></div>
+        </div>
+        <div class="lista" id="lista-leads"></div>
+        <div class="rodape-lateral"><span class="suave peq-txt" id="contagem"></span><a class="peq-txt" href="/api/academias/${a.id}/exportar.csv">Baixar planilha</a></div>
+      </section>
+      <div id="area-conversa" style="display:contents"></div>
+    </div>`;
+  const crm = $('#crm', C);
+
+  const desenharFiltros = () => {
+    const n = (f) => st.leads.filter((l) => (f === 'humano' ? l.etapa === 'humano' : false)).length;
+    $('#filtros', C).innerHTML = FILTROS.map(([k, t]) => `<button class="${st.filtro === k ? 'sel' : ''}" data-f="${k}">${t}${k === 'humano' && n('humano') ? `<span class="contador alerta">${n('humano')}</span>` : ''}</button>`).join('');
+    $$('[data-f]', C).forEach((b) => (b.onclick = () => { st.filtro = b.dataset.f; desenharFiltros(); desenharFila(); }));
+  };
+
+  const desenharFila = () => {
+    const vs = visiveis();
+    $('#contagem', C).textContent = `${vs.length} de ${st.leads.length} conversas`;
+    $('#lista-leads', C).innerHTML = vs.length ? vs.map((l) => `
+      <div class="item ${l.id === st.sel ? 'sel' : ''}" data-lead="${l.id}" tabindex="-1">
+        <div class="avatar peq" ${l.etapa === 'humano' ? 'style="background:var(--alerta)"' : ''}>${iniciais(l.nome || '?')}</div>
+        <div class="meio"><div class="titulo"><span>${esc(l.nome || telefone(l.telefone))}</span><time>${quando(l.atualizado_em)}</time></div>
+          <div class="sub">${esc(l.ultima_mensagem || '')}</div>
+          <div class="robo suave">${l.etapa === 'humano' ? '<span class="pilula humano">precisa de humano</span>' : l.bot_ativo ? '🤖 robô' : '🙋 atendente'}${l.proximo_agendamento ? ` · 📅 ${dataHora(l.proximo_agendamento)}` : ''}</div></div>
+      </div>`).join('') : `<div class="vazio"><p>${st.leads.length ? 'Nenhuma conversa neste filtro.' : a.status !== 'ativa' ? 'Conecte o WhatsApp e ligue o robô para começar a receber mensagens.' : 'Quando alguém mandar mensagem, a conversa aparece aqui.'}</p></div>`;
+    $$('[data-lead]', C).forEach((el) => (el.onclick = () => abrir(Number(el.dataset.lead))));
+  };
+
+  const desenharFunil = () => {
+    crm.className = 'crm';
+    crm.innerHTML = `<div class="funil">${ETAPAS.map(([k, n]) => {
+      const doEtapa = st.leads.filter((l) => l.etapa === k);
+      return `<section class="coluna" data-etapa="${k}"><h3>${n}<span class="contador ${k === 'humano' && doEtapa.length ? 'alerta' : ''}">${doEtapa.length}</span></h3>
+        <div class="lista">${doEtapa.map((l) => `<div class="item" data-lead="${l.id}"><div class="avatar peq">${iniciais(l.nome || '?')}</div><div class="meio"><div class="titulo"><span>${esc(l.nome || telefone(l.telefone))}</span></div><div class="sub">${esc(l.ultima_mensagem || '')}</div></div></div>`).join('')}</div></section>`;
+    }).join('')}</div>`;
+    crm.style.display = 'block';
+    crm.insertAdjacentHTML('afterbegin', '<div style="padding:1rem 1.25rem 0"><button class="btn neutro peq" id="bt-voltar-fila">← Voltar para a fila de conversas</button></div>');
+    $('#bt-voltar-fila', C).onclick = () => { history.replaceState(null, '', `#/a/${a.id}/atendimentos${st.sel ? `/${st.sel}` : ''}`); rotear(); };
+    $$('[data-lead]', C).forEach((el) => (el.onclick = () => { history.replaceState(null, '', `#/a/${a.id}/atendimentos/${el.dataset.lead}`); rotear(); }));
+  };
+
+  // Conversa + ficha do contato
+  let comp = null;
+  const desenharConversa = (manterRascunho) => {
+    const area = $('#area-conversa', C);
+    const l = st.lead;
+    if (!l) {
+      crm.className = 'crm sem-ficha';
+      area.innerHTML = `<div class="sem-conversa"><div><svg width="56" height="56" viewBox="0 0 24 24" fill="currentColor" opacity=".35"><path d="M12 2C6.5 2 2 6 2 11c0 2.6 1.2 4.9 3.2 6.5L4 22l4.8-2.3c1 .3 2.1.4 3.2.4 5.5 0 10-4 10-9S17.5 2 12 2z"/></svg>
+        <h2 style="margin-top:.5rem">Escolha uma conversa</h2><p>Use <kbd>J</kbd> <kbd>K</kbd> para navegar, <kbd>H</kbd> para ver quem precisa de atendente e <kbd>?</kbd> para todos os atalhos.</p></div></div>`;
       return;
     }
-    C.innerHTML = `<div class="linha" style="margin-bottom:.75rem;justify-content:space-between">
-        <span class="suave" style="flex:none">${leads.length} contatos</span>
-        <a class="btn claro peq" style="flex:none" href="/api/academias/${a.id}/exportar.csv">Baixar planilha</a></div>
-      <div class="funil">${ETAPAS.map(([k, n]) => {
-        const doEtapa = leads.filter((l) => l.etapa === k);
-        return `<section class="coluna" data-etapa="${k}"><h3>${n}<span class="contador ${k === 'humano' && doEtapa.length ? 'alerta' : ''}">${doEtapa.length}</span></h3>
-          <div class="lista">${doEtapa.map((l) => `<div class="item" tabindex="0" role="button" data-lead="${l.id}">
-            <div class="avatar">${iniciais(l.nome || l.telefone)}</div>
-            <div class="meio"><div class="titulo">${esc(l.nome || telefone(l.telefone))}</div>
-              <div class="sub">${esc(l.ultima_mensagem || '')}</div>
-              <div class="robo suave">${l.bot_ativo ? '🤖 robô atendendo' : '🙋 atendente'}${l.proximo_agendamento ? ` · 📅 ${dataHora(l.proximo_agendamento)}` : ''}</div></div>
-          </div>`).join('')}</div></section>`;
-      }).join('')}</div>`;
-    $$('[data-lead]', C).forEach((el) => {
-      el.onclick = () => abrirConversa(a, el.dataset.lead, carregar);
-      el.onkeydown = (e) => { if (e.key === 'Enter') el.click(); };
-    });
-  };
-  await carregar();
-  const t = setInterval(() => { if (!$('.gaveta-fundo')) carregar().catch(() => {}); }, 15000);
-  pararAtualizacao = () => clearInterval(t);
-}
-
-async function abrirConversa(a, leadId, aoMudar) {
-  const fundo = document.createElement('div');
-  fundo.className = 'gaveta-fundo';
-  document.body.append(fundo);
-  const fechar = () => { fundo.remove(); clearInterval(t); aoMudar(); };
-  fundo.onclick = (e) => { if (e.target === fundo) fechar(); };
-  document.addEventListener('keydown', function esc_(e) { if (e.key === 'Escape') { fechar(); document.removeEventListener('keydown', esc_); } });
-
-  const desenhar = async () => {
-    const l = await api('GET', `/api/academias/${a.id}/leads/${leadId}`);
+    const rascunho = manterRascunho && comp ? comp.ta.value : '';
+    crm.className = 'crm com-conversa';
     const linhas = [];
+    let diaAnt = '';
     for (const m of l.mensagens) {
+      const d = chaveDia(m.criado_em);
+      if (d !== diaAnt) { linhas.push(`<div class="dia">${d === chaveDia(Date.now()) ? 'Hoje' : esc(diaLongo(m.criado_em))}</div>`); diaAnt = d; }
       if (m.autor === 'sistema') { linhas.push(`<div class="sistema">${esc(m.texto)}</div>`); continue; }
       const cls = m.direcao === 'entrada' ? 'dele' : m.autor === 'humano' ? 'humano' : 'meu';
       linhas.push(`<div class="balao ${cls}">${m.autor === 'humano' ? '<span class="autor">Atendente</span>' : ''}${esc(m.texto)}<span class="hora">${hora(m.criado_em)}</span></div>`);
-      if (m.autor === 'ia' && m.acao) linhas.push(`<div class="porque ${m.acao}"><b>${ACOES[m.acao] || m.acao}</b><span>${esc(m.motivo || '')}</span></div>`);
+      if (m.autor === 'ia' && m.acao) linhas.push(`<div class="porque ${m.acao}"><b>${ACOES[m.acao] || esc(m.acao)}</b><span>${esc(m.motivo || '')}</span></div>`);
     }
-    fundo.innerHTML = `<div class="gaveta" role="dialog" aria-label="Conversa">
-      <div class="chat">
-        <div class="cab"><button class="icone" id="bt-fechar" aria-label="Fechar">✕</button><div class="avatar">${iniciais(l.nome || l.telefone)}</div>
-          <div style="min-width:0"><b>${esc(l.nome || 'Sem nome')}</b><div style="font-size:.8rem;opacity:.85">${esc(telefone(l.telefone))}${l.objetivo ? ` · ${esc(l.objetivo)}` : ''}</div></div></div>
-        <div class="controles">
-          <select id="sel-etapa" aria-label="Etapa do funil">${ETAPAS.map(([k, n]) => `<option value="${k}" ${l.etapa === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
-          ${l.bot_ativo
-            ? '<button class="btn claro peq" id="bt-robo" data-v="false">Pausar robô</button><span class="suave robo">🤖 robô atendendo</span>'
-            : '<button class="btn peq" id="bt-robo" data-v="true">Devolver ao robô</button><span class="suave robo">🙋 atendente cuidando</span>'}
+    const ag = l.agendamentos.filter((g) => g.status === 'confirmado');
+    area.innerHTML = `
+      <section class="chat" aria-label="Conversa">
+        <div class="cab">
+          <button class="icone voltar" id="bt-fechar-conv" aria-label="Voltar para a lista" style="display:grid">←</button>
+          <div class="avatar peq">${iniciais(l.nome || '?')}</div>
+          <div class="quem-cab"><b>${esc(l.nome || 'Sem nome')}</b><div class="suave peq-txt">${esc(telefone(l.telefone))} · ${esc(NOME_ETAPA[l.etapa] || l.etapa)}</div></div>
+          <div class="acoes">
+            ${l.bot_ativo ? '<button class="btn neutro peq" data-robo="false" title="Pausar robô (P)">⏸<span class="rot"> Pausar robô</span></button>' : '<button class="btn peq" data-robo="true" title="Devolver ao robô (P)">🤖<span class="rot"> Devolver ao robô</span></button>'}
+            <button class="icone" id="bt-ficha" title="Ficha do contato" aria-label="Ficha do contato"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg></button>
+          </div>
         </div>
-        ${l.agendamentos.filter((g) => g.status === 'confirmado').map((g) => `<div class="sistema" style="margin:.5rem auto 0">📅 ${TIPOS[g.tipo]} — ${dataHora(g.inicio)}</div>`).join('')}
         <div class="msgs" id="msgs">${linhas.join('')}</div>
-        <form id="f-resp"><input type="text" name="t" placeholder="Responder como atendente (o robô pausa)" autocomplete="off" required aria-label="Resposta">
-          <button class="enviar" aria-label="Enviar"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></form>
-      </div></div>`;
-    const msgs = $('#msgs', fundo);
+        <div id="comp"></div>
+      </section>
+      <aside class="ficha" aria-label="Ficha do contato">
+        <div class="topo-ficha"><div class="avatar">${iniciais(l.nome || '?')}</div>
+          <input type="text" id="f-nome" value="${esc(l.nome || '')}" placeholder="Nome" aria-label="Nome" style="text-align:center;font-weight:700;border-color:transparent">
+          <div class="suave peq-txt">${esc(telefone(l.telefone))}</div></div>
+        <h3>Etapa</h3>
+        <select id="sel-etapa" aria-label="Etapa do funil (E)">${ETAPAS.map(([k, n]) => `<option value="${k}" ${l.etapa === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
+        <div class="acoes-rapidas" style="margin-top:.5rem">
+          <button class="btn peq" data-etapa="ganho" title="M">🎉 Matriculado</button>
+          <button class="btn neutro peq" data-etapa="perdido" title="X">Perdido</button>
+        </div>
+        <h3>Objetivo</h3>
+        <input type="text" id="f-objetivo" value="${esc(l.objetivo || '')}" placeholder="Ex.: emagrecer" aria-label="Objetivo">
+        <h3>Agendamentos</h3>
+        ${ag.length ? ag.map((g) => `<div class="sistema" style="text-align:left;margin-bottom:.3rem">📅 ${TIPOS[g.tipo]}<br><b>${dataHora(g.inicio)}</b></div>`).join('') : '<p class="suave peq-txt">Nenhum agendamento.</p>'}
+        <h3>Notas <span class="suave">(N)</span></h3>
+        <textarea id="f-notas" placeholder="Anotações do atendente sobre este contato">${esc(l.notas || '')}</textarea>
+        <p class="suave peq-txt" id="notas-status"></p>
+      </aside>`;
+    const msgs = $('#msgs', area);
     msgs.scrollTop = msgs.scrollHeight;
-    $('#bt-fechar', fundo).onclick = fechar;
-    $('#sel-etapa', fundo).onchange = (e) => api('PATCH', `/api/academias/${a.id}/leads/${leadId}`, { etapa: e.target.value }).then(() => toast('Etapa atualizada'), (err) => toast(err.message, true));
-    $('#bt-robo', fundo).onclick = (e) => comBotao(e.target, async () => {
-      await api('PATCH', `/api/academias/${a.id}/leads/${leadId}`, { bot_ativo: e.target.dataset.v === 'true' });
-      toast(e.target.dataset.v === 'true' ? 'Conversa devolvida ao robô' : 'Robô pausado nesta conversa');
-      await desenhar();
+    comp = compositor($('#comp', area), {
+      placeholder: rapidas.length ? 'Mensagem  ·  "/" respostas rápidas' : 'Mensagem (o robô pausa nesta conversa)',
+      rapidas,
+      aoEnviar: async (texto) => { await api('POST', `/api/academias/${a.id}/leads/${l.id}/enviar`, { texto }); toast('Enviado no WhatsApp'); await carregarLead(true); recarregar(); },
     });
-    $('#f-resp', fundo).onsubmit = (e) => {
-      e.preventDefault();
-      const texto = e.target.t.value.trim();
-      comBotao(e.submitter, async () => {
-        await api('POST', `/api/academias/${a.id}/leads/${leadId}/enviar`, { texto });
-        toast('Mensagem enviada no WhatsApp');
-        await desenhar();
-      });
+    if (rascunho) comp.preencher(rascunho);
+    $('#bt-fechar-conv', area).onclick = () => { st.sel = null; st.lead = null; desenharConversa(); desenharFila(); history.replaceState(null, '', `#/a/${a.id}/atendimentos`); };
+    $('#bt-ficha', area).onclick = () => crm.classList.toggle('ficha-aberta');
+    $$('[data-robo]', area).forEach((b) => (b.onclick = () => alternarRobo(b)));
+    $$('[data-etapa]', area).forEach((b) => (b.onclick = () => mudarEtapa(b.dataset.etapa, b)));
+    $('#sel-etapa', area).onchange = (e) => mudarEtapa(e.target.value);
+    const salvarCampo = (campoNome, valor) => api('PATCH', `/api/academias/${a.id}/leads/${l.id}`, { [campoNome]: valor }).then((r) => { Object.assign(l, r); recarregar(); }, (e) => toast(e.message, true));
+    $('#f-nome', area).onchange = (e) => salvarCampo('nome', e.target.value.trim()).then(() => toast('Nome salvo'));
+    $('#f-objetivo', area).onchange = (e) => salvarCampo('objetivo', e.target.value.trim()).then(() => toast('Objetivo salvo'));
+    let tNotas;
+    $('#f-notas', area).oninput = (e) => {
+      $('#notas-status', area).textContent = 'Salvando…';
+      clearTimeout(tNotas);
+      tNotas = setTimeout(() => salvarCampo('notas', e.target.value).then(() => ($('#notas-status', area).textContent = 'Nota salva')), 700);
     };
   };
-  await desenhar().catch((e) => { toast(e.message, true); fechar(); });
-  const t = setInterval(() => { if (!document.activeElement || document.activeElement.name !== 't' || !document.activeElement.value) desenhar().catch(() => {}); }, 10000);
+
+  const carregarLead = async (manterRascunho) => {
+    if (!st.sel) { st.lead = null; return desenharConversa(); }
+    st.lead = await api('GET', `/api/academias/${a.id}/leads/${st.sel}`);
+    desenharConversa(manterRascunho);
+  };
+  const abrir = async (id) => {
+    st.sel = id;
+    history.replaceState(null, '', `#/a/${a.id}/atendimentos/${id}`);
+    desenharFila();
+    await carregarLead().catch((e) => toast(e.message, true));
+  };
+  const alternarRobo = async (b) => comBotao(b, async () => {
+    const ligar = !st.lead.bot_ativo;
+    await api('PATCH', `/api/academias/${a.id}/leads/${st.lead.id}`, { bot_ativo: ligar });
+    toast(ligar ? 'Conversa devolvida ao robô' : 'Robô pausado nesta conversa');
+    await carregarLead(true); recarregar();
+  });
+  const mudarEtapa = async (etapa, b) => comBotao(b, async () => {
+    await api('PATCH', `/api/academias/${a.id}/leads/${st.lead.id}`, { etapa });
+    toast(`Marcado como ${NOME_ETAPA[etapa]}`);
+    await carregarLead(true); recarregar();
+  });
+  const recarregar = async () => {
+    st.leads = await api('GET', `/api/academias/${a.id}/leads`);
+    if (st.modo === 'fila') { desenharFiltros(); desenharFila(); }
+    carregarAcademias().catch(() => {});
+  };
+
+  $('#busca-conversa', C).oninput = (e) => { st.busca = e.target.value.trim().toLowerCase(); desenharFila(); };
+  $('#busca-conversa', C).onkeydown = (e) => { if (e.key === 'Enter') { const p = visiveis()[0]; if (p) { abrir(p.id); e.target.blur(); } } };
+  $('#bt-modo', C).onclick = () => { st.modo = 'funil'; desenharFunil(); };
+
+  // Atalhos do atendente
+  const teclas = (e) => {
+    if (digitando() || e.ctrlKey || e.metaKey || e.altKey || $('#dialogo').open || st.modo !== 'fila') return;
+    const vs = visiveis();
+    const i = vs.findIndex((l) => l.id === st.sel);
+    const k = e.key.toLowerCase();
+    if (k === 'j' || e.key === 'ArrowDown') { e.preventDefault(); const p = vs[Math.min(i + 1, vs.length - 1)]; if (p) abrir(p.id); }
+    else if (k === 'k' || e.key === 'ArrowUp') { e.preventDefault(); const p = vs[Math.max(i - 1, 0)]; if (p) abrir(p.id); }
+    else if ((k === 'r' || e.key === 'Enter') && st.lead) { e.preventDefault(); comp?.focar(); }
+    else if (k === 'p' && st.lead) { e.preventDefault(); alternarRobo($('[data-robo]', C)); }
+    else if (k === 'm' && st.lead) { e.preventDefault(); mudarEtapa('ganho'); }
+    else if (k === 'x' && st.lead) { e.preventDefault(); mudarEtapa('perdido'); }
+    else if (k === 'n' && st.lead) { e.preventDefault(); crm.classList.add('ficha-aberta'); $('#f-notas', C)?.focus(); }
+    else if (k === 'e' && st.lead) { e.preventDefault(); $('#sel-etapa', C)?.focus(); }
+    else if (k === 'h') { e.preventDefault(); st.filtro = st.filtro === 'humano' ? 'todos' : 'humano'; desenharFiltros(); desenharFila(); }
+    else if (k === 'f' || e.key === '/') { e.preventDefault(); $('#busca-conversa', C).focus(); }
+  };
+  document.addEventListener('keydown', teclas);
+
+  st.leads = await api('GET', `/api/academias/${a.id}/leads`);
+  desenharFiltros(); desenharFila();
+  if (st.sel) await carregarLead().catch(() => { st.sel = null; desenharConversa(); }); else desenharConversa();
+
+  // Atualiza sozinho (sem atrapalhar quem está digitando)
+  const t = setInterval(async () => {
+    if (st.modo !== 'fila') return;
+    try {
+      await recarregar();
+      if (st.sel && !(comp && document.activeElement === comp.ta && comp.ta.value)) {
+        const antes = st.lead?.mensagens.length;
+        const novo = await api('GET', `/api/academias/${a.id}/leads/${st.sel}`);
+        if (novo.mensagens.length !== antes) { st.lead = novo; desenharConversa(true); }
+      }
+    } catch {}
+  }, 8000);
+  pararTela = () => { clearInterval(t); document.removeEventListener('keydown', teclas); };
 }
 
 // ---------- Agenda ----------
 async function telaAgenda(a, C) {
   const lista = await api('GET', `/api/academias/${a.id}/agendamentos`);
   if (!lista.length) {
-    C.innerHTML = '<div class="vazio"><h2>Nenhum agendamento</h2><p style="margin:0 auto">Quando o robô marcar uma aula experimental ou avaliação, ela aparece aqui.</p></div>';
+    C.innerHTML = '<div class="vazio"><h2>Nenhum agendamento</h2><p>Quando o robô marcar uma aula experimental ou avaliação, ela aparece aqui.</p></div>';
     return;
   }
-  C.innerHTML = `<div class="folha" style="max-width:960px"><h2>Agenda</h2><div style="overflow-x:auto"><table>
-    <thead><tr><th>Quando</th><th>O quê</th><th>Quem</th><th>Situação</th></tr></thead>
-    <tbody>${lista.map((g) => `<tr>
-      <td>${dataHora(g.inicio)}</td><td>${TIPOS[g.tipo]}</td>
-      <td>${esc(g.nome || 'Sem nome')}<br><small class="suave">${esc(telefone(g.telefone))}</small></td>
-      <td><select data-ag="${g.id}" aria-label="Situação">${[['confirmado', 'Confirmado'], ['compareceu', 'Compareceu'], ['faltou', 'Faltou'], ['cancelado', 'Cancelado']].map(([v, n]) => `<option value="${v}" ${g.status === v ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
-    </tr>`).join('')}</tbody></table></div></div>`;
-  $$('[data-ag]', C).forEach((s) => (s.onchange = () => api('PATCH', `/api/academias/${a.id}/agendamentos/${s.dataset.ag}`, { status: s.value }).then(() => toast('Agendamento atualizado'), (e) => toast(e.message, true))));
+  const dias = {};
+  for (const g of lista) (dias[chaveDia(g.inicio)] ||= []).push(g);
+  C.innerHTML = `<div class="largo" style="max-width:880px">${Object.values(dias).map((gs) => `
+    <section class="agenda-dia"><h3>${chaveDia(gs[0].inicio) === chaveDia(Date.now()) ? 'Hoje' : esc(diaLongo(gs[0].inicio))}</h3>
+      ${gs.map((g) => `<div class="cartao-ag">
+        <span class="hora-g">${hora(g.inicio)}</span>
+        <div class="quem"><b>${esc(g.nome || 'Sem nome')}</b><div class="suave peq-txt">${TIPOS[g.tipo]} · ${esc(telefone(g.telefone))}</div></div>
+        <a class="btn neutro peq" href="#/a/${a.id}/atendimentos/${g.lead_id}">Conversa</a>
+        <select data-ag="${g.id}" aria-label="Situação">${[['confirmado', 'Confirmado'], ['compareceu', 'Compareceu'], ['faltou', 'Faltou'], ['cancelado', 'Cancelado']].map(([v, n]) => `<option value="${v}" ${g.status === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      </div>`).join('')}
+    </section>`).join('')}</div>`;
+  $$('[data-ag]', C).forEach((s) => (s.onchange = () => api('PATCH', `/api/academias/${a.id}/agendamentos/${s.dataset.ag}`, { status: s.value }).then(() => toast('Agendamento atualizado'), (e) => { toast(e.message, true); telaAgenda(a, C); })));
 }
 
-// ---------- Parceiros (admin) ----------
+// ---------- Parceiros e credenciamento (admin) ----------
 async function telaParceiros(C) {
-  const ps = await api('GET', '/api/parceiros');
-  C.innerHTML = `<div class="folha"><h2>Cadastrar parceiro</h2>
-      <form id="f-par" class="linha">
+  const [ps, creds] = await Promise.all([api('GET', '/api/parceiros'), api('GET', '/api/credenciamentos')]);
+  const pend = creds.filter((c) => c.status === 'pendente');
+  C.innerHTML = `<div class="largo" style="max-width:960px">
+    <div class="folha" style="max-width:none"><h2>Pedidos de credenciamento ${pend.length ? `<span class="contador alerta">${pend.length}</span>` : ''}</h2>
+      <p class="suave">Quem se inscreve em <b>${esc(location.origin)}/credenciamento</b> aparece aqui.</p>
+      ${creds.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Quem</th><th>Contato</th><th>Carteira</th><th></th></tr></thead><tbody>
+        ${creds.map((c) => `<tr><td><b>${esc(c.nome)}</b>${c.empresa ? `<br><span class="suave peq-txt">${esc(c.empresa)}${c.cidade ? ` · ${esc(c.cidade)}` : ''}</span>` : ''}${c.mensagem ? `<br><span class="peq-txt">${esc(c.mensagem)}</span>` : ''}</td>
+          <td>${esc(c.email)}<br><span class="suave peq-txt">${esc(c.telefone)}</span></td><td>${esc(c.carteira || '—')}</td>
+          <td>${c.status === 'pendente' ? `<span class="botoes"><button class="btn peq" data-cred="${c.id}" data-acao="aprovar">Aprovar</button><button class="btn neutro peq" data-cred="${c.id}" data-acao="recusar">Recusar</button></span>` : `<span class="pilula ${c.status === 'aprovado' ? 'ativa' : 'suspensa'}">${c.status}</span>`}</td></tr>`).join('')}
+      </tbody></table></div>` : '<p class="suave">Nenhum pedido ainda.</p>'}
+    </div>
+    <div class="folha" style="max-width:none"><h2>Cadastrar parceiro direto</h2>
+      <form id="f-par" class="linha" style="align-items:flex-end">
         <label class="campo"><span>Nome</span><input type="text" name="nome" required></label>
         <label class="campo"><span>E-mail</span><input type="email" name="email" required></label>
         <label class="campo"><span>Senha inicial</span><input type="text" name="senha" minlength="8" placeholder="em branco = gerar"></label>
         <div class="campo" style="flex:0 0 auto"><button class="btn">Cadastrar</button></div>
-      </form><div id="nova-senha"></div></div>
-    <div class="folha"><h2>Parceiros</h2><div style="overflow-x:auto"><table>
+      </form></div>
+    <div class="folha" style="max-width:none"><h2>Parceiros</h2><div style="overflow-x:auto"><table>
       <thead><tr><th>Nome</th><th>E-mail</th><th>Academias</th><th>Situação</th></tr></thead>
       <tbody>${ps.map((p) => `<tr><td>${esc(p.nome)}${p.papel === 'admin' ? ' <span class="pilula">admin</span>' : ''}</td><td>${esc(p.email)}</td><td>${p.academias}</td>
-        <td>${p.id === EU.id ? '<span class="suave">você</span>' : `<button class="btn peq ${p.ativo ? 'claro' : ''}" data-par="${p.id}" data-ativo="${!p.ativo}">${p.ativo ? 'Desativar' : 'Reativar'}</button>`}</td></tr>`).join('')}</tbody>
-    </table></div></div>`;
+        <td>${p.id === EU.id ? '<span class="suave">você</span>' : `<button class="btn peq ${p.ativo ? 'neutro' : ''}" data-par="${p.id}" data-ativo="${!p.ativo}">${p.ativo ? 'Desativar' : 'Reativar'}</button>`}</td></tr>`).join('')}</tbody>
+    </table></div></div></div>`;
+
+  const mostrarAcesso = (r, tel) => {
+    const msg = `Olá, ${r.nome.split(' ')[0]}! Seu acesso de parceiro MeuZapi está liberado 🎉\n\nPainel: ${location.origin}/entrar\nE-mail: ${r.email}\nSenha: ${r.senha_inicial}\n\nNo primeiro acesso, troque a senha em "Minha conta".`;
+    const num = String(tel || '').replace(/\D/g, '');
+    dialogo(`<h2>Acesso liberado</h2><p>Envie estes dados para <b>${esc(r.nome)}</b>. A senha não aparece de novo.</p>
+      <pre style="white-space:pre-wrap;background:var(--painel-2);padding:1rem;border-radius:10px;font:inherit">${esc(msg)}</pre>
+      <div class="acoes"><button class="btn neutro" id="bt-copiar">Copiar</button>
+        ${num.length >= 10 ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${num.length <= 11 ? '55' : ''}${num}?text=${encodeURIComponent(msg)}">Enviar no WhatsApp</a>` : ''}
+        <button class="btn neutro" data-fechar>Fechar</button></div>`, (d) => ($('#bt-copiar', d).onclick = () => copiar(msg)));
+  };
+  $$('[data-cred]', C).forEach((b) => (b.onclick = () => comBotao(b, async () => {
+    if (b.dataset.acao === 'recusar' && !confirm('Recusar este pedido?')) return;
+    const r = await api('POST', `/api/credenciamentos/${b.dataset.cred}/${b.dataset.acao}`);
+    await telaParceiros(C);
+    if (b.dataset.acao === 'aprovar') mostrarAcesso(r, r.telefone);
+  })));
   $('#f-par', C).onsubmit = (e) => {
     e.preventDefault();
     comBotao(e.submitter, async () => {
       const r = await api('POST', '/api/parceiros', Object.fromEntries(new FormData(e.target)));
       await telaParceiros(C);
-      $('#nova-senha', C).innerHTML = `<div class="aviso-caixa ok">Parceiro cadastrado. Envie para ${esc(r.nome)}:<br>Endereço: <b>${esc(location.origin)}</b><br>E-mail: <b>${esc(r.email)}</b><br>Senha: <b>${esc(r.senha_inicial)}</b><br><small class="suave">Esta senha não aparece de novo. Peça para trocar em "Minha conta".</small></div>`;
+      mostrarAcesso(r);
     });
   };
   $$('[data-par]', C).forEach((b) => (b.onclick = () => comBotao(b, async () => {
@@ -571,15 +924,14 @@ function telaConta(C) {
 }
 
 // ---------- Início ----------
-$('#sair').onclick = async (e) => { e.preventDefault(); await fetch('/api/logout', { method: 'POST' }); location.replace('/'); };
+$('#sair').onclick = async (e) => { e.preventDefault(); await fetch('/api/logout', { method: 'POST' }); location.replace('/entrar'); };
 window.addEventListener('hashchange', rotear);
-window.novaAcademia = novaAcademia;
 
 (async () => {
-  aplicarTema();
   try { EU = await api('GET', '/api/eu'); } catch { return; }
   $('#quem').textContent = EU.nome;
   if (EU.papel === 'admin') $('#link-parceiros').classList.remove('oculto');
   await carregarAcademias();
   rotear();
+  setInterval(() => carregarAcademias().catch(() => {}), 15000);
 })();

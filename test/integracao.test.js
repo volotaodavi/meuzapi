@@ -36,7 +36,7 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   });
   const db = require('../src/db');
   await db.garantirSchema();
-  await db.q('TRUNCATE parceiros, academias, leads, mensagens, agendamentos, ajustes RESTART IDENTITY CASCADE');
+  await db.q('TRUNCATE parceiros, academias, leads, mensagens, agendamentos, ajustes, login_falhas, credenciamentos RESTART IDENTITY CASCADE');
   const app = require('../src/app');
   const srv = app.listen(0);
   const B = `http://127.0.0.1:${srv.address().port}`;
@@ -75,7 +75,7 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   };
   const salvo = await chamar('PUT', `/api/academias/${id}`, { config }, par.cookie);
   assert.equal(salvo.s, 200);
-  assert.equal(salvo.j.config.gemini_key, '••••lado', 'chave mascarada');
+  assert.equal(salvo.j.config.gemini_key, undefined, 'parceiro não vê a chave');
 
   // Outro parceiro não enxerga
   await chamar('POST', '/api/parceiros', { nome: 'Outro', email: 'outro@x.com', senha: 'outro12345' }, adm.cookie);
@@ -87,7 +87,7 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   const sim = await chamar('POST', `/api/academias/${id}/testar`, { historico: [{ direcao: 'entrada', texto: 'quero agendar uma aula' }] }, par.cookie);
   assert.equal(sim.s, 200);
   assert.ok(sim.j.resposta.includes('horários'));
-  assert.equal(sim.j.simulado, true);
+  assert.equal(sim.j.simulado, undefined, 'parceiro não vê detalhes técnicos da IA');
 
   // Conectar WhatsApp -> cria instância e devolve QR
   const qr = await chamar('POST', `/api/academias/${id}/whatsapp/conectar`, null, par.cookie);
@@ -171,10 +171,36 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   assert.equal((await chamar('DELETE', `/api/academias/${id}`, { confirmacao: 'Academia Força Total' }, par.cookie)).s, 200);
   assert.equal((await chamar('GET', '/api/academias', null, par.cookie)).j.length, 0);
 
+  // Parceiro não vê nem altera nada técnico
+  const ac2pre = await chamar('POST', '/api/academias', { nome: 'Academia Pré' }, par.cookie);
+  const vista = (await chamar('GET', `/api/academias/${ac2pre.j.id}`, null, par.cookie)).j;
+  assert.equal(vista.config.gemini_key, undefined);
+  assert.equal(vista.config.webhook_url, undefined);
+  await chamar('PUT', `/api/academias/${ac2pre.j.id}`, { config: { webhook_url: 'https://exemplo.com/x', gemini_key: 'roubada', respostas_rapidas: [{ atalho: 'Preço', texto: 'O mensal é R$ 99,90' }] } }, par.cookie);
+  const salvo2 = await db.q1('SELECT config FROM academias WHERE id = $1', [ac2pre.j.id]);
+  assert.equal(salvo2.config.webhook_url, '');
+  assert.notEqual(salvo2.config.gemini_key, 'roubada');
+  assert.deepEqual(salvo2.config.respostas_rapidas, [{ atalho: 'preco', texto: 'O mensal é R$ 99,90' }]);
+  const resumo = (await chamar('GET', `/api/academias/${ac2pre.j.id}/resumo`, null, par.cookie)).j;
+  assert.equal(typeof resumo.numeros.contatos, 'number');
+  assert.equal(resumo.passos.precos, false);
+
+  // Credenciamento: pedido público -> admin aprova -> parceiro entra
+  assert.equal((await chamar('POST', '/api/credenciamento', { nome: 'Rita', email: 'x' })).s, 400);
+  assert.equal((await chamar('POST', '/api/credenciamento', { nome: 'Rita Souza', email: 'rita@parceira.com', telefone: '(21) 99999-0000', empresa: 'Rita Marketing', carteira: '3 a 10' })).s, 201);
+  assert.equal((await chamar('GET', '/api/credenciamentos', null, par.cookie)).s, 403, 'parceiro não vê pedidos');
+  const pedidos = (await chamar('GET', '/api/credenciamentos', null, adm.cookie)).j;
+  const pedido = pedidos.find((p) => p.email === 'rita@parceira.com');
+  assert.equal(pedido.status, 'pendente');
+  const aprov = await chamar('POST', `/api/credenciamentos/${pedido.id}/aprovar`, null, adm.cookie);
+  assert.equal(aprov.s, 200);
+  assert.equal((await chamar('POST', '/api/login', { email: 'rita@parceira.com', senha: aprov.j.senha_inicial })).j.papel, 'parceiro');
+  assert.equal((await chamar('POST', `/api/credenciamentos/${pedido.id}/aprovar`, null, adm.cookie)).s, 409);
+
   // Segurança: webhook interno recusado (SSRF)
   const ac2 = await chamar('POST', '/api/academias', { nome: 'Academia Dois' }, par.cookie);
   for (const ruim of ['https://localhost/x', 'https://127.0.0.1/x', 'https://10.0.0.5/x', 'http://exemplo.com', 'https://user:pw@exemplo.com']) {
-    assert.equal((await chamar('PUT', `/api/academias/${ac2.j.id}`, { config: { webhook_url: ruim } }, par.cookie)).s, 400, ruim);
+    assert.equal((await chamar('PUT', `/api/academias/${ac2.j.id}`, { config: { webhook_url: ruim } }, adm.cookie)).s, 400, ruim); // só o admin mexe em integrações
   }
   // Túnel: só aceita trycloudflare
   const infra = (url) => fetch(`${B}/api/infra/endereco`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-infra-key': 'infra-teste' }, body: JSON.stringify({ url }) });

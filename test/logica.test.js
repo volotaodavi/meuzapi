@@ -43,7 +43,7 @@ test('montarPrompt usa dados, FAQ, frases e regras de transbordo da config', () 
   assert.ok(p.includes('Bora treinar!'));
   assert.ok(p.includes('problema de saúde ou lesão'));
   assert.ok(!p.includes('pedir desconto'));
-  assert.ok(p.includes('AVALIAÇÃO FÍSICA') && !p.includes('AULA EXPERIMENTAL'));
+  assert.ok(p.includes('avaliação física') && !p.includes('Aula experimental:'));
   assert.ok(p.includes('"motivo"'));
 });
 
@@ -56,7 +56,7 @@ test('montarPedidoGemini junta mensagens seguidas e começa pelo usuário', () =
   ], ['2026-12-01 10:00'], AGORA);
   assert.deepEqual(corpo.contents.map((c) => c.role), ['user', 'model']);
   assert.equal(corpo.contents[0].parts[0].text, 'a\nb');
-  assert.ok(corpo.systemInstruction.parts[0].text.includes('HOJE: 2026-12-01 08:10 (terça)'));
+  assert.ok(corpo.systemInstruction.parts[0].text.includes('HOJE: 2026-12-01 08:10 (terça, manhã'));
   assert.equal(corpo.generationConfig.responseMimeType, 'application/json');
 });
 
@@ -68,6 +68,29 @@ test('interpretarGemini: JSON ok, erro e lixo', () => {
   assert.ok(erro.motivo.includes('429'));
   assert.equal(L.interpretarGemini({ candidates: [{ content: { parts: [{ text: 'texto solto' }] } }] }).acao, 'nenhuma');
   assert.equal(L.interpretarGemini({ candidates: [{ content: { parts: [{ text: '{"resposta":"x","acao":"hackear"}' }] } }] }).acao, 'nenhuma');
+});
+
+test('cumprimento puro nunca vira transbordo (rede de segurança)', () => {
+  for (const s of ['boa tarde', 'Oi', 'oii tudo bem?', 'Bom dia!', 'olá, tudo bem', 'e aí 👋', 'boa noite, como vai?']) assert.ok(L.ehSaudacao(s), s);
+  for (const s of ['boa tarde, tem desconto?', 'quero cancelar', 'quanto custa?']) assert.ok(!L.ehSaudacao(s), s);
+  const tarde = new Date('2026-12-01T17:00:00Z'); // 14h em Brasília
+  const errada = { resposta: 'Vou chamar alguém', acao: 'transbordo', motivo: 'não entendi' };
+  const r = L.corrigirDecisao(errada, 'boa tarde', { dados: { nome: 'Força Total' }, persona: { nome: 'Bia' } }, tarde);
+  assert.equal(r.acao, 'nenhuma');
+  assert.ok(r.resposta.startsWith('Boa tarde!') && r.resposta.includes('Bia') && r.resposta.includes('Força Total'));
+  // pedido real de desconto continua indo para humano
+  assert.equal(L.corrigirDecisao({ ...errada, motivo: 'pediu desconto' }, 'tem desconto?', {}, tarde).acao, 'transbordo');
+  // IA fora do ar continua indo para humano (regra do projeto)
+  assert.equal(L.corrigirDecisao({ ...errada, motivo: 'IA indisponível (429)' }, 'oi', {}, tarde).acao, 'transbordo');
+});
+
+test('prompt humanizado: persona, período do dia e regras do que NÃO é transbordo', () => {
+  const p = L.montarPrompt({ dados: { nome: 'X' }, persona: { nome: 'Bia', boas_vindas: 'Bem-vindo à família X!', emojis: 'nenhum' } });
+  assert.ok(p.includes('Bia, atendente') && p.includes('Bem-vindo à família X!') && p.includes('Não use emojis'));
+  assert.ok(p.includes('NUNCA chame atendente por causa de: cumprimentos'));
+  const corpo = L.montarPedidoGemini(p, {}, [{ direcao: 'entrada', texto: 'oi' }], [], new Date('2026-12-01T22:30:00Z'));
+  assert.ok(corpo.systemInstruction.parts[0].text.includes('noite (boa noite)'));
+  assert.ok(corpo.systemInstruction.parts[0].text.includes('PRIMEIRO CONTATO: sim'));
 });
 
 test('definirEtapa', () => {

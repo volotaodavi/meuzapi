@@ -31,9 +31,11 @@ const CONFIG_PADRAO = {
   faq: [],
   frases: '',
   tom: 'simpatico',
+  persona: { nome: '', boas_vindas: '', emojis: 'poucos', tamanho: 'curtas' },
   transbordo: { desconto: true, reclamacao: true, cancelamento: true, pessoa: true, desconhecido: true, extras: [] },
   agenda: { inicio: 6, fim: 21, duracao: 60, dias: [1, 2, 3, 4, 5, 6], tipos: ['aula_experimental', 'avaliacao_fisica'], antecedencia_min: 60 },
   devolver_robo_horas: 0,
+  respostas_rapidas: [],
 };
 
 // Junta a config salva com os padrões (campos faltando não quebram nada).
@@ -43,6 +45,8 @@ function normalizarConfig(c = {}) {
     ...p,
     ...c,
     dados: { ...p.dados, ...(c.dados || {}) },
+    persona: { ...p.persona, ...(c.persona || {}) },
+    respostas_rapidas: Array.isArray(c.respostas_rapidas) ? c.respostas_rapidas : [],
     transbordo: { ...p.transbordo, ...(c.transbordo || {}) },
     agenda: { ...p.agenda, ...(c.agenda || {}) },
     planos: Array.isArray(c.planos) ? c.planos : [],
@@ -82,70 +86,96 @@ function rotuloHorario(s) {
 }
 
 const TONS = {
-  simpatico: 'Seja simpática, acolhedora e direta, como uma recepcionista animada. Frases curtas. No máximo 1 emoji por mensagem.',
-  formal: 'Seja educada e profissional, sem gírias e sem emojis. Frases curtas.',
-  descontraido: 'Seja descontraída e bem-humorada, use linguagem leve do dia a dia. Frases curtas. Até 2 emojis por mensagem.',
+  simpatico: 'Simpática, acolhedora e animada, como uma recepcionista que gosta do que faz.',
+  descontraido: 'Descontraída e bem-humorada, com linguagem leve do dia a dia (sem exagerar nas gírias).',
+  formal: 'Educada e profissional, sem gírias.',
+};
+const EMOJIS = {
+  nenhum: 'Não use emojis.',
+  poucos: 'Use no máximo 1 emoji por mensagem, e nem toda mensagem precisa ter.',
+  bastante: 'Pode usar até 2 emojis por mensagem quando combinar.',
+};
+const TAMANHOS = {
+  curtas: 'Mensagens curtas: 1 a 3 frases, como no WhatsApp. Uma pergunta por vez.',
+  medias: 'Mensagens de até 4 ou 5 frases quando precisar explicar algo. Uma pergunta por vez.',
 };
 
 // Monta as instruções da IA a partir do que o parceiro preencheu no painel.
 function montarPrompt(configBruta) {
   const c = normalizarConfig(configBruta);
   const d = c.dados;
-  const linhas = [];
-  linhas.push(`Você é a atendente virtual da academia "${d.nome || 'Academia'}" no WhatsApp. ${TONS[c.tom] || TONS.simpatico}`);
-  linhas.push('', 'INFORMAÇÕES DA ACADEMIA:');
-  if (d.endereco) linhas.push(`- Endereço: ${d.endereco}`);
-  if (d.funcionamento) linhas.push(`- Funcionamento: ${d.funcionamento}`);
-  if (c.planos.length) linhas.push(`- Planos: ${c.planos.filter((p) => p && p.nome).map((p) => `${p.nome}${p.preco ? ` R$ ${p.preco}` : ''}${p.detalhe ? ` (${p.detalhe})` : ''}`).join(' | ')}`);
-  if (c.modalidades) linhas.push(`- Modalidades: ${c.modalidades}`);
+  const pe = c.persona;
+  const quem = pe.nome ? `${pe.nome}, atendente` : 'a atendente';
+  const L = [];
+  L.push(`Você é ${quem} da academia "${d.nome || 'Academia'}" e conversa com as pessoas pelo WhatsApp.`,
+    `Jeito: ${TONS[c.tom] || TONS.simpatico} ${EMOJIS[pe.emojis] || EMOJIS.poucos} ${TAMANHOS[pe.tamanho] || TAMANHOS.curtas}`,
+    'Converse como uma pessoa de verdade: use o nome do cliente quando souber, responda ao que ele disse antes de perguntar algo, varie as frases (não repita a mesma abertura), e nunca diga que é um robô ou IA a menos que perguntem diretamente.');
+
+  L.push('', 'INFORMAÇÕES DA ACADEMIA (sua única fonte de verdade):');
+  if (d.endereco) L.push(`- Endereço: ${d.endereco}`);
+  if (d.funcionamento) L.push(`- Funcionamento: ${d.funcionamento}`);
+  if (d.contato) L.push(`- Contato: ${d.contato}`);
+  if (c.planos.length) L.push(`- Planos: ${c.planos.filter((p) => p && p.nome).map((p) => `${p.nome}${p.preco ? ` R$ ${p.preco}` : ''}${p.detalhe ? ` (${p.detalhe})` : ''}`).join(' | ')}`);
+  if (c.modalidades) L.push(`- Modalidades: ${c.modalidades}`);
   const tipos = (c.agenda.tipos || []).filter((t) => TIPOS[t]);
-  if (tipos.includes('aula_experimental') && c.experimental) linhas.push(`- Aula experimental: ${c.experimental}`);
-  if (tipos.includes('avaliacao_fisica') && c.avaliacao) linhas.push(`- Avaliação física: ${c.avaliacao}`);
+  if (tipos.includes('aula_experimental') && c.experimental) L.push(`- Aula experimental: ${c.experimental}`);
+  if (tipos.includes('avaliacao_fisica') && c.avaliacao) L.push(`- Avaliação física: ${c.avaliacao}`);
   const faq = c.faq.filter((f) => f && f.pergunta && f.resposta);
   if (faq.length) {
-    linhas.push('', 'PERGUNTAS FREQUENTES (responda exatamente com estas informações):');
-    for (const f of faq) linhas.push(`- P: ${f.pergunta}\n  R: ${f.resposta}`);
+    L.push('', 'PERGUNTAS FREQUENTES (use estas respostas, com suas palavras):');
+    for (const f of faq) L.push(`- P: ${f.pergunta}\n  R: ${f.resposta}`);
   }
-  if (c.frases) linhas.push('', `FRASES E JEITO DE FALAR QUE A ACADEMIA GOSTA:\n${c.frases}`);
+  if (c.frases) L.push('', `FRASES E EXPRESSÕES QUE A ACADEMIA GOSTA:\n${c.frases}`);
 
-  linhas.push('', 'SEU OBJETIVO:',
-    '1. Tirar dúvidas usando SOMENTE as informações acima.',
-    '2. Descobrir o nome e o objetivo da pessoa (emagrecer, ganhar massa, condicionamento, saúde...).');
+  L.push('', 'COMO CONDUZIR A CONVERSA:');
+  if (pe.boas_vindas) L.push(`- No primeiro contato, cumprimente usando esta ideia de boas-vindas: "${pe.boas_vindas}"`);
+  L.push('- Se a pessoa só cumprimentar ("oi", "boa tarde", "tudo bem?"), cumprimente de volta com calor (use bom dia/boa tarde/boa noite conforme o horário de HOJE), apresente-se e pergunte como pode ajudar ou qual o objetivo dela.',
+    '- Tire dúvidas usando só as informações acima. Depois de responder, puxe a conversa para o objetivo da pessoa (emagrecer, ganhar massa, saúde, condicionamento...).');
   if (tipos.length) {
-    linhas.push(`3. Convidar para ${tipos.map((t) => TIPOS[t].toUpperCase()).join(' ou ')} e agendar.`,
-      '   - Só ofereça horários da lista HORÁRIOS LIVRES (ofereça 2 ou 3 opções por vez).',
-      '   - Só marque (acao "agendar") depois que a pessoa confirmar um horário específico da lista.');
+    L.push(`- Quando fizer sentido, convide para ${tipos.map((t) => TIPOS[t]).join(' ou ')}. Ofereça 2 ou 3 horários da lista HORÁRIOS LIVRES, escritos de forma natural (ex.: "terça às 10h").`,
+      '- Só use acao "agendar" quando a pessoa CONFIRMAR um horário específico que está na lista.');
   }
+
   const t = c.transbordo;
   const regras = [];
-  if (t.desconto) regras.push('pedir desconto, negociar preço ou condição especial');
-  if (t.reclamacao) regras.push('reclamar de algo');
-  if (t.cancelamento) regras.push('falar de cancelamento, cobrança, boleto ou assunto financeiro');
-  if (t.pessoa) regras.push('pedir para falar com uma pessoa/atendente');
-  if (t.desconhecido) regras.push('perguntar algo que NÃO está nas informações acima');
+  if (t.desconto) regras.push('pede desconto, negocia preço ou quer condição especial');
+  if (t.reclamacao) regras.push('faz uma reclamação ou está insatisfeita');
+  if (t.cancelamento) regras.push('quer cancelar, ou fala de cobrança, boleto, pagamento atrasado ou reembolso');
+  if (t.pessoa) regras.push('pede claramente para falar com uma pessoa, atendente, dono ou gerente');
+  if (t.desconhecido) regras.push('faz uma pergunta ESPECÍFICA sobre a academia cuja resposta não está nas informações acima, e você já tentou ajudar (ex.: "vocês têm piscina?" sem essa informação)');
   for (const e of t.extras || []) if (String(e).trim()) regras.push(String(e).trim());
   if (regras.length) {
-    linhas.push('', 'CHAME UM ATENDENTE HUMANO (acao "transbordo") quando a pessoa:', ...regras.map((r) => `- ${r}`),
-      'Nesse caso, diga com gentileza que vai chamar alguém da equipe e não tente resolver sozinha.');
+    L.push('', 'CHAME UM ATENDENTE (acao "transbordo") SOMENTE quando a pessoa:', ...regras.map((r) => `- ${r}`),
+      'Ao chamar, avise com gentileza que alguém da equipe vai continuar a conversa em instantes.');
   }
-  linhas.push('', 'Nunca invente preços, promoções, horários ou informações. Nunca prometa resultados físicos.',
-    '', 'RESPONDA SEMPRE neste JSON, sem nada fora dele:',
+  L.push('', 'NUNCA chame atendente por causa de: cumprimentos, "tudo bem?", agradecimentos, emojis, mensagens curtas, conversa casual, ou dúvidas que você consegue responder. Em caso de dúvida, pergunte o que a pessoa precisa em vez de chamar alguém.',
+    'Nunca invente preços, promoções, horários ou informações. Nunca prometa resultados físicos.');
+
+  L.push('', 'EXEMPLOS:',
+    'Cliente: "boa tarde" -> {"resposta":"Boa tarde! Tudo bem? Aqui é da academia 😊 Como posso te ajudar?","acao":"nenhuma","motivo":"cumprimento"}',
+    'Cliente: "quanto custa?" -> responda com os planos cadastrados e pergunte o objetivo da pessoa; acao "nenhuma".',
+    'Cliente: "consegue fazer mais barato?" -> {"resposta":"Entendo! Vou chamar alguém da equipe pra ver isso com você, só um instante.","acao":"transbordo","motivo":"pediu desconto"}');
+
+  L.push('', 'RESPONDA SEMPRE neste JSON, sem nada fora dele:',
     '{',
     '  "resposta": "texto que será enviado ao cliente",',
     '  "acao": "nenhuma" | "agendar" | "transbordo",',
-    '  "motivo": "em poucas palavras, por que escolheu essa ação (ex.: pediu desconto; confirmou horário; dúvida respondida)",',
+    '  "motivo": "em poucas palavras, por que escolheu essa ação",',
     '  "nome": "nome do cliente se ele disse, senão null",',
     '  "objetivo": "objetivo do cliente se ele disse, senão null",',
     '  "agendamento": { "tipo": "aula_experimental" | "avaliacao_fisica", "inicio": "AAAA-MM-DD HH:mm" } ou null',
     '}');
-  return linhas.join('\n');
+  return L.join('\n');
 }
+
+const periodo = (h) => (h < 12 ? 'manhã (bom dia)' : h < 18 ? 'tarde (boa tarde)' : 'noite (boa noite)');
 
 // Monta o corpo da chamada ao Gemini (generateContent).
 function montarPedidoGemini(prompt, lead, historico, livres, agora = new Date()) {
   const p = parede(agora);
   const contexto = [
-    `HOJE: ${fmt(agora)} (${DIAS_NOME[p.getUTCDay()]})`,
+    `HOJE: ${fmt(agora)} (${DIAS_NOME[p.getUTCDay()]}, ${periodo(p.getUTCHours())})`,
+    `PRIMEIRO CONTATO: ${historico.filter((m) => m.direcao === 'saida').length ? 'não' : 'sim'}`,
     `CLIENTE: nome=${lead.nome || 'desconhecido'}; objetivo=${lead.objetivo || 'desconhecido'}`,
     'HORÁRIOS LIVRES (formato AAAA-MM-DD HH:mm):',
     ...(livres.length ? livres.map((h) => `- ${h} (${rotuloHorario(h)})`) : ['- nenhum horário livre nos próximos dias']),
@@ -192,6 +222,22 @@ function interpretarGemini(resp) {
   }
 }
 
+// Rede de segurança: cumprimento puro nunca chama atendente (a IA às vezes exagera).
+const SAUDACAO = /^\s*(oi+|ol[aá]|opa|e a[ií]|eae|bom dia|boa tarde|boa noite|tudo (bem|bom|certo)|td bem|blz|beleza|al[oô]|hey|hello)[\s!.,?😊🙂👋]*((tudo (bem|bom|certo)|td bem|como vai|como est[aá]s?)[\s!.,?😊🙂👋]*)?$/i;
+function ehSaudacao(texto) {
+  return SAUDACAO.test(String(texto || '').normalize('NFC'));
+}
+
+function corrigirDecisao(dec, ultimaMensagem, configBruta, agora = new Date()) {
+  if (dec.acao !== 'transbordo' || !ehSaudacao(ultimaMensagem) || /IA (indispon|não respondeu)/.test(dec.motivo || '')) return dec;
+  const c = normalizarConfig(configBruta);
+  const h = parede(agora).getUTCHours();
+  const cumprimento = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const quem = c.persona.nome ? `Aqui é ${c.persona.nome}, da ${c.dados.nome || 'academia'}` : `Aqui é da ${c.dados.nome || 'academia'}`;
+  const emoji = c.persona.emojis === 'nenhum' ? '' : ' 😊';
+  return { ...dec, acao: 'nenhuma', agendamento: null, motivo: 'cumprimento (corrigido pelo sistema)', resposta: `${cumprimento}! Tudo bem? ${quem}${emoji} Como posso te ajudar?` };
+}
+
 // Etapas do funil: novo -> em_atendimento -> agendado -> humano -> ganho | perdido
 function definirEtapa(etapaAtual, acao, agendou) {
   if (['ganho', 'perdido'].includes(etapaAtual)) return etapaAtual; // fechados só mudam à mão
@@ -220,4 +266,5 @@ function extrairMensagemEvolution(b) {
 module.exports = {
   CONFIG_PADRAO, TIPOS, fmt, parseLocal, normalizarConfig, horariosLivres, rotuloHorario,
   montarPrompt, montarPedidoGemini, interpretarGemini, definirEtapa, extrairMensagemEvolution, FALLBACK,
+  ehSaudacao, corrigirDecisao,
 };
