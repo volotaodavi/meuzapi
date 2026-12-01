@@ -84,13 +84,17 @@ app.post('/api/logout', (_req, res) => { A.encerrarSessao(res); res.json({ ok: t
 // Exige sessão válida, conta ativa e senha não trocada desde o login.
 const logado = rota(async (req, _res, next) => {
   const s = A.lerSessao(req);
-  const p = s && await db.q1('SELECT id, nome, email, papel, ativo, senha_hash FROM parceiros WHERE id = $1', [s.id]);
+  const p = s && await db.q1('SELECT id, nome, email, papel, ativo, academia_id, senha_hash FROM parceiros WHERE id = $1', [s.id]);
   if (!p || !p.ativo || !A.chaveIgual(s.v, A.versaoSenha(p.senha_hash))) throw new Erro(401, 'Faça login novamente');
   delete p.senha_hash;
   req.parceiro = p;
   next();
 });
 const soAdmin = (req, _res, next) => (req.parceiro.papel === 'admin' ? next() : next(new Erro(403, 'Só o administrador pode fazer isso')));
+// Parceiro gerencia academias, mas NUNCA vê conversas, contatos ou agenda (privacidade da academia).
+const podeVerConversas = (req) => ['admin', 'academia'].includes(req.parceiro.papel);
+const soConversas = (req, _res, next) => (podeVerConversas(req) ? next() : next(new Erro(403, 'As conversas são só da equipe da academia. O parceiro vê o relatório.')));
+const soGestor = (req, _res, next) => (['admin', 'parceiro'].includes(req.parceiro.papel) ? next() : next(new Erro(403, 'Só o parceiro responsável pode fazer isso')));
 
 app.get('/api/eu', logado, (req, res) => res.json(req.parceiro));
 
@@ -108,7 +112,7 @@ app.post('/api/eu/senha', logado, rota(async (req, res) => {
 app.get('/api/parceiros', logado, soAdmin, rota(async (_req, res) => {
   res.json(await db.q(`SELECT p.id, p.nome, p.email, p.papel, p.ativo, p.criado_em,
     (SELECT count(*)::int FROM academias a WHERE a.parceiro_id = p.id) AS academias
-    FROM parceiros p ORDER BY p.criado_em`));
+    FROM parceiros p WHERE p.papel <> 'academia' ORDER BY p.criado_em`));
 }));
 
 app.post('/api/parceiros', logado, soAdmin, rota(async (req, res) => {
@@ -134,7 +138,9 @@ app.patch('/api/parceiros/:id', logado, soAdmin, rota(async (req, res) => {
 // ---------- Academias ----------
 async function minhaAcademia(req) {
   const a = await db.q1('SELECT * FROM academias WHERE id = $1', [req.params.id]);
-  if (!a || (req.parceiro.papel !== 'admin' && a.parceiro_id !== req.parceiro.id)) throw new Erro(404, 'Academia não encontrada');
+  const p = req.parceiro;
+  const dono = p.papel === 'admin' || (p.papel === 'parceiro' && a?.parceiro_id === p.id) || (p.papel === 'academia' && a?.id === p.academia_id);
+  if (!a || !dono) throw new Erro(404, 'Academia não encontrada');
   return a;
 }
 
@@ -145,11 +151,11 @@ app.get('/api/academias', logado, rota(async (req, res) => {
       (SELECT count(*)::int FROM leads l WHERE l.academia_id = a.id AND l.etapa = 'humano') AS precisa_humano,
       (SELECT count(*)::int FROM agendamentos g WHERE g.academia_id = a.id AND g.status = 'confirmado' AND g.inicio > now()) AS proximos_agendamentos
     FROM academias a JOIN parceiros p ON p.id = a.parceiro_id
-    WHERE $1 OR a.parceiro_id = $2 ORDER BY a.criado_em DESC`, [admin, req.parceiro.id]);
+    WHERE $1 OR a.parceiro_id = $2 OR a.id = $3 ORDER BY a.criado_em DESC`, [admin, req.parceiro.papel === 'parceiro' ? req.parceiro.id : -1, req.parceiro.academia_id || -1]);
   res.json(rows.map((a) => semSegredos(a, req)));
 }));
 
-app.post('/api/academias', logado, rota(async (req, res) => {
+app.post('/api/academias', logado, soGestor, rota(async (req, res) => {
   const nome = String(req.body.nome || '').trim();
   if (!nome) throw new Erro(400, 'Informe o nome da academia');
   const config = L.normalizarConfig({ dados: { nome } });
@@ -191,7 +197,7 @@ app.put('/api/academias/:id', logado, rota(async (req, res) => {
 }));
 
 // Ativar / suspender (ex.: academia não pagou) — dados ficam guardados.
-app.post('/api/academias/:id/status', logado, rota(async (req, res) => {
+app.post('/api/academias/:id/status', logado, soGestor, rota(async (req, res) => {
   const a = await minhaAcademia(req);
   const status = req.body.status;
   if (!['ativa', 'suspensa', 'configurando'].includes(status)) throw new Erro(400, 'Status inválido');
@@ -200,7 +206,7 @@ app.post('/api/academias/:id/status', logado, rota(async (req, res) => {
 }));
 
 // Excluir de vez (pede o nome da academia como confirmação).
-app.delete('/api/academias/:id', logado, rota(async (req, res) => {
+app.delete('/api/academias/:id', logado, soGestor, rota(async (req, res) => {
   const a = await minhaAcademia(req);
   if (String(req.body.confirmacao || '').trim() !== a.nome) throw new Erro(400, 'Digite o nome exato da academia para confirmar');
   await evo.apagar(a.instancia).catch(() => {});
@@ -268,7 +274,7 @@ app.post('/api/academias/:id/testar', logado, rota(async (req, res) => {
 }));
 
 // ---------- CRM ----------
-app.get('/api/academias/:id/leads', logado, rota(async (req, res) => {
+app.get('/api/academias/:id/leads', logado, soConversas, rota(async (req, res) => {
   const a = await minhaAcademia(req);
   res.json(await db.q(`SELECT l.*,
       (SELECT texto FROM mensagens m WHERE m.lead_id = l.id ORDER BY criado_em DESC, id DESC LIMIT 1) AS ultima_mensagem,
@@ -282,7 +288,7 @@ async function meuLead(req, a) {
   return l;
 }
 
-app.get('/api/academias/:id/leads/:lid', logado, rota(async (req, res) => {
+app.get('/api/academias/:id/leads/:lid', logado, soConversas, rota(async (req, res) => {
   const a = await minhaAcademia(req);
   const l = await meuLead(req, a);
   l.mensagens = await db.q('SELECT * FROM mensagens WHERE lead_id = $1 ORDER BY criado_em, id', [l.id]);
@@ -291,7 +297,7 @@ app.get('/api/academias/:id/leads/:lid', logado, rota(async (req, res) => {
 }));
 
 const ETAPAS = ['novo', 'em_atendimento', 'agendado', 'humano', 'ganho', 'perdido'];
-app.patch('/api/academias/:id/leads/:lid', logado, rota(async (req, res) => {
+app.patch('/api/academias/:id/leads/:lid', logado, soConversas, rota(async (req, res) => {
   const a = await minhaAcademia(req);
   const l = await meuLead(req, a);
   const { etapa, bot_ativo, nome, objetivo, notas } = req.body;
@@ -309,7 +315,7 @@ app.patch('/api/academias/:id/leads/:lid', logado, rota(async (req, res) => {
 }));
 
 // Atendente responde pelo painel -> chega no WhatsApp e o robô pausa nessa conversa.
-app.post('/api/academias/:id/leads/:lid/enviar', logado, rota(async (req, res) => {
+app.post('/api/academias/:id/leads/:lid/enviar', logado, soConversas, rota(async (req, res) => {
   const a = await minhaAcademia(req);
   const l = await meuLead(req, a);
   const texto = String(req.body.texto || '').trim();
@@ -325,13 +331,13 @@ app.post('/api/academias/:id/leads/:lid/enviar', logado, rota(async (req, res) =
   res.json({ ok: true });
 }));
 
-app.get('/api/academias/:id/agendamentos', logado, rota(async (req, res) => {
+app.get('/api/academias/:id/agendamentos', logado, soConversas, rota(async (req, res) => {
   const a = await minhaAcademia(req);
   res.json(await db.q(`SELECT g.*, l.nome, l.telefone FROM agendamentos g JOIN leads l ON l.id = g.lead_id
     WHERE g.academia_id = $1 AND g.inicio > now() - interval '7 days' ORDER BY g.inicio`, [a.id]));
 }));
 
-app.patch('/api/academias/:id/agendamentos/:gid', logado, rota(async (req, res) => {
+app.patch('/api/academias/:id/agendamentos/:gid', logado, soConversas, rota(async (req, res) => {
   const a = await minhaAcademia(req);
   const status = req.body.status;
   if (!['confirmado', 'compareceu', 'faltou', 'cancelado'].includes(status)) throw new Erro(400, 'Status inválido');
@@ -352,7 +358,7 @@ app.patch('/api/academias/:id/agendamentos/:gid', logado, rota(async (req, res) 
 }));
 
 // Exporta contatos em CSV (abre no Excel / Google Planilhas).
-app.get('/api/academias/:id/exportar.csv', logado, rota(async (req, res) => {
+app.get('/api/academias/:id/exportar.csv', logado, soConversas, rota(async (req, res) => {
   const a = await minhaAcademia(req);
   const rows = await db.q(`SELECT l.nome, l.telefone, l.objetivo, l.etapa, l.criado_em,
       (SELECT min(inicio) FROM agendamentos g WHERE g.lead_id = l.id AND g.status = 'confirmado') AS agendamento
@@ -398,6 +404,7 @@ app.get('/api/academias/:id/resumo', logado, rota(async (req, res) => {
       perguntas: c.faq.filter((f) => f && f.pergunta && f.resposta).length >= 3,
       whatsapp: whatsapp === 'open',
       robo: a.status === 'ativa',
+      equipe: !!(await db.q1("SELECT 1 FROM parceiros WHERE academia_id = $1 AND papel = 'academia' AND ativo", [a.id])),
     },
     whatsapp,
   });
@@ -442,6 +449,113 @@ app.post('/api/credenciamentos/:cid/:acao', logado, soAdmin, rota(async (req, re
   res.json({ ...p, senha_inicial: senha, telefone: c.telefone });
 }));
 
+// ---------- Equipe da academia (link de convite próprio) ----------
+app.get('/api/academias/:id/equipe', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const membros = await db.q("SELECT id, nome, email, ativo, criado_em FROM parceiros WHERE academia_id = $1 AND papel = 'academia' ORDER BY criado_em", [a.id]);
+  const convites = await db.q('SELECT token, nome, email, criado_em, expira_em FROM convites WHERE academia_id = $1 AND usado_em IS NULL AND expira_em > now() ORDER BY criado_em DESC', [a.id]);
+  res.json({ membros, convites: convites.map((c) => ({ ...c, link: `${urlPublica(req)}/convite/${c.token}` })) });
+}));
+
+app.post('/api/academias/:id/convites', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const nome = String(req.body.nome || '').trim().slice(0, 120);
+  const email = String(req.body.email || '').trim().toLowerCase().slice(0, 200);
+  if (!nome || !/^\S+@\S+\.\S+$/.test(email)) throw new Erro(400, 'Informe nome e e-mail de quem vai atender');
+  if (await db.q1('SELECT 1 FROM parceiros WHERE email = $1', [email])) throw new Erro(409, 'Esse e-mail já tem acesso à MeuZapi');
+  const token = A.token(24);
+  await db.q('INSERT INTO convites (token, academia_id, nome, email, criado_por) VALUES ($1, $2, $3, $4, $5)', [token, a.id, nome, email, req.parceiro.id]);
+  res.status(201).json({ link: `${urlPublica(req)}/convite/${token}`, nome, email, academia: a.nome });
+}));
+
+app.delete('/api/academias/:id/convites/:token', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  await db.q('DELETE FROM convites WHERE token = $1 AND academia_id = $2', [req.params.token, a.id]);
+  res.json({ ok: true });
+}));
+
+app.patch('/api/academias/:id/equipe/:uid', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  if (Number(req.params.uid) === req.parceiro.id) throw new Erro(400, 'Você não pode tirar o próprio acesso');
+  const m = await db.q1("UPDATE parceiros SET ativo = $3 WHERE id = $1 AND academia_id = $2 AND papel = 'academia' RETURNING id, nome, ativo", [req.params.uid, a.id, !!req.body.ativo]);
+  if (!m) throw new Erro(404, 'Pessoa não encontrada');
+  res.json(m);
+}));
+
+// Público: quem recebeu o link vê de qual academia é e cria a senha
+async function conviteValido(token) {
+  const c = await db.q1(`SELECT c.*, a.nome AS academia FROM convites c JOIN academias a ON a.id = c.academia_id
+    WHERE c.token = $1 AND c.usado_em IS NULL AND c.expira_em > now()`, [String(token || '')]);
+  if (!c) throw new Erro(404, 'Este convite não vale mais. Peça um link novo para quem te convidou.');
+  return c;
+}
+app.get('/api/convites/:token', rota(async (req, res) => {
+  const c = await conviteValido(req.params.token);
+  res.json({ nome: c.nome, email: c.email, academia: c.academia });
+}));
+app.post('/api/convites/:token', rota(async (req, res) => {
+  const c = await conviteValido(req.params.token);
+  const senha = String(req.body.senha || '');
+  if (senha.length < 8) throw new Erro(400, 'A senha precisa ter pelo menos 8 caracteres');
+  const nome = String(req.body.nome || c.nome).trim().slice(0, 120) || c.nome;
+  const p = await db.transacao(async (cx) => {
+    const { rows: [usado] } = await cx.query('UPDATE convites SET usado_em = now() WHERE token = $1 AND usado_em IS NULL RETURNING token', [c.token]);
+    if (!usado) throw new Erro(409, 'Este convite já foi usado');
+    const { rows: [novo] } = await cx.query(`INSERT INTO parceiros (nome, email, senha_hash, papel, academia_id) VALUES ($1, $2, $3, 'academia', $4)
+      ON CONFLICT (email) DO NOTHING RETURNING id, nome, email, papel, senha_hash`, [nome, c.email, await A.hashSenha(senha), c.academia_id]);
+    if (!novo) throw new Erro(409, 'Esse e-mail já tem acesso à MeuZapi. Use o login normal.');
+    return novo;
+  });
+  A.criarSessao(res, p, req);
+  res.status(201).json({ ok: true });
+}));
+
+// ---------- Relatório do parceiro: quantas academias, quais e qual está com problema ----------
+app.get('/api/relatorio', logado, soGestor, rota(async (req, res) => {
+  const admin = req.parceiro.papel === 'admin';
+  const rows = await db.q(`SELECT a.id, a.nome, a.status, a.config, a.instancia, p.nome AS parceiro_nome,
+      (SELECT count(*)::int FROM parceiros u WHERE u.academia_id = a.id AND u.papel = 'academia' AND u.ativo) AS equipe,
+      (SELECT count(*)::int FROM mensagens m WHERE m.academia_id = a.id AND m.direcao = 'entrada' AND m.criado_em > now() - interval '7 days') AS mensagens_7d,
+      (SELECT count(*)::int FROM leads l WHERE l.academia_id = a.id AND l.criado_em > now() - interval '30 days') AS contatos_30d,
+      (SELECT count(*)::int FROM agendamentos g WHERE g.academia_id = a.id AND g.criado_em > now() - interval '30 days') AS agendamentos_30d,
+      (SELECT count(*)::int FROM leads l WHERE l.academia_id = a.id AND l.etapa = 'humano') AS esperando,
+      (SELECT count(*)::int FROM mensagens m WHERE m.academia_id = a.id AND m.autor = 'sistema' AND m.texto LIKE '⚠️%' AND m.criado_em > now() - interval '24 hours') AS falhas_envio_24h,
+      (SELECT count(*)::int FROM mensagens m WHERE m.academia_id = a.id AND m.autor = 'ia' AND m.motivo LIKE 'IA %' AND m.criado_em > now() - interval '24 hours') AS falhas_ia_24h,
+      (SELECT max(criado_em) FROM mensagens m WHERE m.academia_id = a.id) AS ultima_atividade
+    FROM academias a JOIN parceiros p ON p.id = a.parceiro_id
+    WHERE $1 OR a.parceiro_id = $2 ORDER BY a.nome`, [admin, req.parceiro.id]);
+  // Estado do WhatsApp de cada academia (em paralelo, sem travar se a VPS estiver fora)
+  const estados = await Promise.all(rows.map((a) => evo.estado(a.instancia).then((e) => e?.instance?.state || 'desconhecido', (e) => (e.status === 404 ? 'nao_criada' : 'servidor_indisponivel'))));
+  const academias = rows.map((a, i) => {
+    const c = L.normalizarConfig(a.config);
+    const problemas = [];
+    const w = estados[i];
+    if (a.status === 'suspensa') problemas.push({ nivel: 'info', texto: 'Academia suspensa' });
+    else {
+      if (w === 'servidor_indisponivel') problemas.push({ nivel: 'erro', texto: 'Servidor do WhatsApp fora do ar' });
+      else if (w !== 'open') problemas.push({ nivel: 'erro', texto: 'WhatsApp desconectado' });
+      if (a.status !== 'ativa') problemas.push({ nivel: 'aviso', texto: 'Robô desligado' });
+      if (a.falhas_envio_24h) problemas.push({ nivel: 'erro', texto: `${a.falhas_envio_24h} resposta(s) não entregue(s) em 24h` });
+      if (a.falhas_ia_24h) problemas.push({ nivel: 'aviso', texto: `IA indisponível ${a.falhas_ia_24h} vez(es) em 24h` });
+      if (!c.planos.some((p) => p && p.nome) || !c.dados.endereco) problemas.push({ nivel: 'aviso', texto: 'Configuração incompleta' });
+      if (!a.equipe) problemas.push({ nivel: 'aviso', texto: 'Nenhuma pessoa da equipe com acesso' });
+    }
+    const { config, instancia, ...resto } = a;
+    return { ...resto, whatsapp: w, problemas, situacao: a.status === 'suspensa' ? 'suspensa' : problemas.some((p) => p.nivel === 'erro') ? 'erro' : problemas.some((p) => p.nivel === 'aviso') ? 'atencao' : 'ok' };
+  });
+  res.json({
+    totais: {
+      academias: academias.length,
+      ok: academias.filter((a) => a.situacao === 'ok').length,
+      atencao: academias.filter((a) => a.situacao === 'atencao').length,
+      erro: academias.filter((a) => a.situacao === 'erro').length,
+      mensagens_7d: academias.reduce((s, a) => s + a.mensagens_7d, 0),
+      agendamentos_30d: academias.reduce((s, a) => s + a.agendamentos_30d, 0),
+    },
+    academias,
+  });
+}));
+
 // ---------- VPS avisa o endereço atual do túnel ----------
 app.post('/api/infra/endereco', rota(async (req, res) => {
   if (!A.chaveIgual(req.get('x-infra-key'), process.env.INFRA_KEY)) throw new Erro(401, 'chave inválida');
@@ -456,6 +570,7 @@ app.post('/api/infra/endereco', rota(async (req, res) => {
 }));
 
 // ---------- Painel (arquivos estáticos) ----------
+app.get('/convite/:token', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'convite.html')));
 app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
 
 // Erros
@@ -463,7 +578,7 @@ app.use('/api', (_req, _res, next) => next(new Erro(404, 'Rota não encontrada')
 app.use((err, _req, res, _next) => {
   const status = err.status || (err.type === 'entity.parse.failed' ? 400 : 500);
   if (status >= 500) console.error(err);
-  res.status(status).json({ erro: status >= 500 && !err.status ? 'Erro interno — tente de novo em instantes' : err.message });
+  res.status(status).json({ erro: status >= 500 && !err.status ? 'Erro interno. Tente de novo em instantes' : err.message });
 });
 
 module.exports = app;

@@ -291,3 +291,32 @@ dialog .acoes { display: flex; justify-content: flex-end; gap: .5rem; margin-top
   .balao { max-width: 88%; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ============ Relatório, equipe e refinamentos (v3) ============ */
+:root { --fundo: #F5F6F8; --raio: 14px; }
+.lateral > header { background: var(--painel); color: var(--tinta); border-bottom: 1px solid var(--linha); }
+.lateral > header .marca { color: var(--verde-escuro); }
+:root[data-theme="dark"] .lateral > header .marca { color: var(--tinta); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lateral > header .marca { color: var(--tinta); } }
+h1 { font-size: 1.8rem; font-weight: 800; letter-spacing: -.03em; }
+.folha, .numero, .tabela-cartao { box-shadow: 0 1px 2px rgba(11, 20, 26, .04), 0 4px 16px rgba(11, 20, 26, .03); }
+.numero b { font-size: 2.1rem; }
+.cabecalho-pagina { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin: .25rem 0 1.25rem; }
+.cabecalho-pagina h1 { margin-bottom: .15em; }
+.cabecalho-pagina p { margin: 0; }
+.tabela-cartao { background: var(--painel); border: 1px solid var(--linha); border-radius: var(--raio); overflow-x: auto; }
+table.relatorio th { padding: .8rem 1rem; background: var(--painel-2); }
+table.relatorio td { padding: .85rem 1rem; }
+table.relatorio tbody tr { cursor: pointer; transition: background .12s; }
+table.relatorio tbody tr:hover, table.relatorio tbody tr:focus-visible { background: var(--painel-2); outline: none; }
+table.relatorio tbody tr:last-child td { border-bottom: 0; }
+table.relatorio .num { text-align: right; font-variant-numeric: tabular-nums; }
+.celula-nome { display: flex; align-items: center; gap: .7rem; min-width: 180px; }
+.pilula.ok { background: #D9FDD3; color: #075E54; }
+.problema { display: inline-block; font-size: .78rem; font-weight: 600; padding: .15em .6em; border-radius: 6px; margin: .1rem .25rem .1rem 0; background: var(--painel-2); color: var(--suave); }
+.problema.erro { background: var(--alerta-claro); color: var(--alerta); }
+.problema.aviso { background: #FFF2CC; color: #7A5300; }
+.linha-equipe { display: flex; align-items: center; gap: .75rem; padding: .7rem 0; border-bottom: 1px solid var(--linha); }
+.linha-equipe:last-child { border-bottom: 0; }
+.linha-equipe .meio { flex: 1; min-width: 0; }
+.caixa-msg { white-space: pre-wrap; background: var(--painel-2); padding: 1rem; border-radius: 10px; font: inherit; }

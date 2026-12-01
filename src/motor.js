@@ -78,7 +78,7 @@ async function aplicarDecisao(academia, leadId, dec) {
         if (opcoes) {
           texto = `Poxa, esse horário não está mais disponível. Tenho estes: ${opcoes}. Qual fica melhor?`;
           acao = 'nenhuma';
-          motivo = `horário pedido (${dec.agendamento?.inicio || '?'}) indisponível — ofereci outros`;
+          motivo = `horário pedido (${dec.agendamento?.inicio || '?'}) indisponível, ofereci outros`;
         } else {
           texto = 'Poxa, a agenda dos próximos dias está cheia. Vou pedir pra equipe te chamar, tá bom?';
           acao = 'transbordo';

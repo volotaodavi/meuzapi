@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeuZapi | Convite da equipe</title>
+<meta name="theme-color" content="#075E54">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/portal.css">
+</head>
+<body class="portal">
+<header class="barra-topo"><div class="dentro">
+  <a class="marca" href="/"><img src="/logo.svg" width="30" height="30" alt=""> MeuZapi</a>
+</div></header>
+<main class="cartao-central">
+  <form class="caixa" id="form">
+    <p class="suave" id="carregando">Abrindo seu convite…</p>
+    <div id="conteudo" class="oculto">
+      <h1 id="titulo">Bem-vindo à equipe</h1>
+      <p class="suave" id="sub"></p>
+      <label class="campo"><span>Seu nome</span><input type="text" name="nome" required maxlength="120" autocomplete="name"></label>
+      <label class="campo"><span>E-mail de acesso</span><input type="email" name="email" disabled></label>
+      <label class="campo"><span>Crie sua senha</span><input type="password" name="senha" minlength="8" required autocomplete="new-password"><small>Pelo menos 8 caracteres</small></label>
+      <button class="btn" style="width:100%">Criar acesso e entrar</button>
+    </div>
+    <p id="erro" class="aviso-caixa erro oculto" role="alert"></p>
+  </form>
+</main>
+<script>
+const token = location.pathname.split('/').pop();
+const f = document.getElementById('form'), erro = document.getElementById('erro');
+const mostrarErro = (m) => { erro.textContent = m; erro.classList.remove('oculto'); };
+fetch(`/api/convites/${encodeURIComponent(token)}`).then(async (r) => {
+  const j = await r.json().catch(() => ({}));
+  document.getElementById('carregando').remove();
+  if (!r.ok) return mostrarErro(j.erro || 'Convite inválido');
+  document.getElementById('titulo').textContent = `Bem-vindo à equipe da ${j.academia}`;
+  document.getElementById('sub').textContent = 'Você vai atender as conversas do WhatsApp da academia pelo painel da MeuZapi.';
+  f.nome.value = j.nome; f.email.value = j.email;
+  document.getElementById('conteudo').classList.remove('oculto');
+  f.senha.focus();
+});
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const b = f.querySelector('button'); b.disabled = true; erro.classList.add('oculto');
+  try {
+    const r = await fetch(`/api/convites/${encodeURIComponent(token)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nome: f.nome.value, senha: f.senha.value }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erro || 'Não foi possível criar o acesso');
+    location.replace('/app');
+  } catch (err) { mostrarErro(err.message); } finally { b.disabled = false; }
+});
+</script>
+</body>
+</html>

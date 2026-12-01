@@ -1,115 +1,335 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MeuZapi — Atendimento com IA no WhatsApp para academias</title>
-<meta name="description" content="A MeuZapi responde os alunos no WhatsApp, tira dúvidas e agenda aula experimental sozinha. Seja um parceiro e leve para as academias da sua carteira.">
-<meta name="theme-color" content="#075E54">
+<title>MeuZapi: IA no WhatsApp para academias</title>
+<meta name="description" content="A MeuZapi responde os alunos no WhatsApp 24h, tira dúvidas, agenda aula experimental e chama a equipe quando precisa. Seja parceiro e leve para as academias da sua carteira.">
+<meta name="theme-color" content="#F5F9F6">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/estilo.css">
 <link rel="stylesheet" href="/portal.css">
 </head>
-<body class="portal">
+<body class="portal landing">
 <header class="barra-topo"><div class="dentro">
   <a class="marca" href="/"><img src="/logo.svg" width="30" height="30" alt=""> MeuZapi</a>
-  <nav>
+  <nav aria-label="Principal">
     <a class="link" href="#como-funciona">Como funciona</a>
+    <a class="link" href="#simulador">Simulador</a>
     <a class="link" href="#parceiros">Parceiros</a>
     <a class="btn claro peq" href="/entrar">Entrar</a>
+    <a class="btn vivo peq" href="/credenciamento">Quero ser parceiro</a>
   </nav>
 </div></header>
 
+<main>
+<!-- Capa -->
 <section class="capa">
   <div class="secao">
     <div>
-      <h1>A academia responde no WhatsApp <em>na hora</em> — e já marca a aula experimental.</h1>
-      <p class="apoio">A MeuZapi tira dúvidas de preço e horário, agenda a visita e chama a recepção só quando precisa. Tudo organizado num painel simples.</p>
-      <div class="botoes">
-        <a class="btn vivo" href="/credenciamento">Quero ser parceiro</a>
-        <a class="btn claro" href="/entrar">Já sou parceiro</a>
+      <span class="etiqueta"><i></i> IA no WhatsApp de academias</span>
+      <h1>Nenhum aluno <em>no vácuo</em>. Nem às 23h de domingo.</h1>
+      <p class="apoio">A MeuZapi responde o WhatsApp da academia, tira dúvida de preço e horário, marca a aula experimental e chama alguém da equipe quando o papo pede gente.</p>
+      <div class="acao">
+        <a class="btn vivo grande" href="/credenciamento">Quero ser parceiro
+          <svg class="seta" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <small>Já é parceiro? <a href="/entrar">Entrar no painel</a></small>
       </div>
+      <ul class="fatos">
+        <li><b>24h</b><span>respondendo, todo dia</span></li>
+        <li><b>1</b><span>pessoa por horário na agenda</span></li>
+        <li><b>0</b><span>coisa pra instalar</span></li>
+      </ul>
     </div>
-    <div class="celular" aria-label="Exemplo de conversa no WhatsApp">
-      <div class="tela">
+
+    <div class="vitrine" aria-label="Exemplo de atendimento da MeuZapi">
+      <div class="chip hora">
+        <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <div><b>Respondeu na hora</b><span>sem ninguém no celular</span></div>
+      </div>
+      <div class="janela">
         <div class="cab"><div class="avatar">FT</div><div><b>Academia Força Total</b><small>online</small></div></div>
-        <div class="msgs" id="demo"></div>
+        <div class="corpo">
+          <div class="b ele">Vocês abrem domingo? <time>23:47</time></div>
+          <div class="b ia">Oi! Domingo a gente abre das 8h às 12h 😊 Quer aproveitar e marcar uma aula experimental? <time>23:47</time></div>
+          <div class="b ele">Quero! Segunda às 7h dá? <time>23:48</time></div>
+          <div class="b ia">Marcado! Segunda, 7h. Te espero lá 💪 <time>23:48</time></div>
+        </div>
+      </div>
+      <div class="chip agenda">
+        <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+        <div><b>Aula experimental marcada</b><span>Seg, 7h. Já está no CRM</span></div>
+      </div>
+      <div class="chip humano">
+        <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
+        <div><b>Pediu desconto?</b><span>Vai pra recepção, com o motivo</span></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="secao" id="como-funciona">
-  <h2>Pronto em uma tarde</h2>
-  <p class="suave">Sem instalar nada. O parceiro configura tudo pelo navegador.</p>
-  <ol class="passos-portal">
-    <li><h3>Conte sobre a academia</h3><p>Preços, horários, modalidades e as perguntas que os alunos mais fazem.</p></li>
-    <li><h3>Conecte o WhatsApp</h3><p>Leia um QR Code com o celular da academia, como no WhatsApp Web.</p></li>
-    <li><h3>Ligue o robô</h3><p>Ele responde na hora, marca aula experimental e passa para a equipe quando precisa.</p></li>
+<!-- Modalidades -->
+<section class="faixa" aria-label="Modalidades atendidas">
+  <p>Serve pra academia de tudo quanto é tipo</p>
+  <div class="trilho">
+    <ul>
+      <li>Musculação</li><li>Crossfit</li><li>Pilates</li><li>Funcional</li><li>Natação</li><li>Luta</li><li>Dança</li><li>Yoga</li>
+      <li aria-hidden="true">Musculação</li><li aria-hidden="true">Crossfit</li><li aria-hidden="true">Pilates</li><li aria-hidden="true">Funcional</li><li aria-hidden="true">Natação</li><li aria-hidden="true">Luta</li><li aria-hidden="true">Dança</li><li aria-hidden="true">Yoga</li>
+    </ul>
+  </div>
+</section>
+
+<!-- Benefícios -->
+<section class="secao" aria-labelledby="t-beneficios">
+  <div class="cabeca">
+    <h2 id="t-beneficios">A recepção para de viver no celular.</h2>
+    <p>O robô segura o repetitivo. A equipe fica com o que só gente resolve.</p>
+  </div>
+  <div class="beneficios">
+    <article class="beneficio">
+      <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/><path d="M12 8v4l2.5 1.5"/></svg></span>
+      <h3>Responde 24h</h3>
+      <p>Madrugada, feriado, domingo. A pergunta chega, a resposta sai em segundos.</p>
+    </article>
+    <article class="beneficio">
+      <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg></span>
+      <h3>Agenda sem bagunça</h3>
+      <p>Marca aula experimental só em horário livre. 1 pessoa por horário, sem encaixe duplo.</p>
+    </article>
+    <article class="beneficio">
+      <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1.2-3.5 3.6-5.5 6.5-5.5s5.3 2 6.5 5.5"/><path d="M17 4.5a3.5 3.5 0 0 1 0 7M19 14.8c1.3.9 2.2 2.6 2.7 5.2"/></svg></span>
+      <h3>Chama humano na hora certa</h3>
+      <p>Desconto, reclamação ou cancelamento vão direto pra equipe, com o motivo anotado.</p>
+    </article>
+    <article class="beneficio">
+      <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+      <h3>Pronto em uma tarde</h3>
+      <p>Sem instalar nada. É navegador e um QR Code lido no celular da academia.</p>
+    </article>
+  </div>
+</section>
+
+<!-- Como funciona: conversa ao vivo -->
+<section class="ao-vivo" id="como-funciona" aria-labelledby="t-como">
+  <div class="secao">
+    <div class="celular" aria-label="Exemplo animado de conversa no WhatsApp" role="img">
+      <div class="tela">
+        <div class="cab"><div class="avatar">FT</div><div><b>Academia Força Total</b><small id="status">online</small></div></div>
+        <div class="msgs" id="demo" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div>
+      <span class="etiqueta"><i></i> Como funciona</span>
+      <h2 id="t-como">Do "quanto custa?" até a aula marcada. Sozinho.</h2>
+      <p>Uma conversa comum de academia. Repara no que o robô faz em cada mensagem.</p>
+      <ol class="etapas" id="etapas">
+        <li><span class="n">1</span><div><b>Entende a pergunta</b><span>Preço, horário, modalidade, estacionamento. Do jeito que o aluno escreve.</span></div></li>
+        <li><span class="n">2</span><div><b>Responde com os dados da casa</b><span>Preços e planos que o parceiro cadastrou. Nada inventado.</span></div></li>
+        <li><span class="n">3</span><div><b>Oferece só horário livre</b><span>A agenda manda. A IA não tem a palavra final.</span></div></li>
+        <li><span class="n">4</span><div><b>Marca e registra no CRM</b><span>O contato muda de etapa no funil e a equipe vê tudo.</span></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- Setup -->
+<section class="secao" aria-labelledby="t-tarde">
+  <div class="cabeca">
+    <h2 id="t-tarde">Configura em uma tarde. Sério.</h2>
+    <p>O parceiro faz tudo pelo navegador. A academia só empresta o celular por um minuto.</p>
+  </div>
+  <ol class="tarde">
+    <li><h3>Conta sobre a academia</h3><p>Preços, horários, modalidades e as perguntas que todo mundo faz.</p></li>
+    <li><h3>Conecta o WhatsApp</h3><p>Lê um QR Code com o celular da academia, igual WhatsApp Web.</p></li>
+    <li><h3>Liga o robô</h3><p>Ele começa a responder. Você acompanha tudo pelo painel.</p></li>
   </ol>
 </section>
 
-<section class="secao" style="padding-top:0">
-  <h2>O que a academia ganha</h2>
-  <div class="recursos">
-    <div><b>Resposta em segundos, 24 horas</b><span>Ninguém fica esperando — nem no domingo à noite.</span></div>
-    <div><b>Agenda que não lota duas vezes</b><span>Aula experimental e avaliação marcadas sem conflito de horário.</span></div>
-    <div><b>Humano quando importa</b><span>Desconto, reclamação ou cancelamento vão direto para a equipe.</span></div>
-    <div><b>CRM com funil</b><span>Novos, agendados, matriculados: cada contato no seu lugar.</span></div>
-    <div><b>Atendimento rápido</b><span>Respostas prontas com "/" e atalhos de teclado para a recepção.</span></div>
-    <div><b>Jeito da academia</b><span>Nome da atendente, tom de voz e frases da casa.</span></div>
+<!-- Painel / CRM -->
+<section class="painel-sec" aria-labelledby="t-painel">
+  <div class="secao" style="padding-top:0">
+    <div>
+      <span class="etiqueta"><i></i> Painel</span>
+      <h2 id="t-painel">Tudo num painel. Inclusive quem precisa de você.</h2>
+      <p>Fila de conversas, funil de vendas e um selo vermelho que não deixa ninguém esquecido.</p>
+      <ul class="lista-ok">
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Quando a equipe assume, o robô pausa naquela conversa.</li>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Respostas prontas com "/" para a recepção ir rápido.</li>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Novos, agendados, matriculados: cada contato no seu lugar.</li>
+      </ul>
+    </div>
+
+    <div class="crm-mock" role="img" aria-label="Exemplo do painel: fila de conversas com uma marcada como precisa de humano e o funil de vendas">
+      <div class="barra-jan"><i></i><i></i><i></i><span>Atendimentos · Força Total</span></div>
+      <div class="grade">
+        <div class="fila-m">
+          <h4>Conversas</h4>
+          <div class="conv sel"><div class="avatar" style="background:#D93025">MR</div><div class="meio"><b>Marcos R.</b><small>Consegue um desconto no anual?</small></div><span class="selo-humano">Precisa de humano</span></div>
+          <div class="conv"><div class="avatar">AN</div><div class="meio"><b>Ana P.</b><small>Prontinho! Terça às 19h.</small></div><span class="selo-robo">Robô</span></div>
+          <div class="conv"><div class="avatar" style="background:#1E88E5">JL</div><div class="meio"><b>Júlia L.</b><small>Tem pilates de manhã?</small></div><span class="selo-robo">Robô</span></div>
+          <div class="conv"><div class="avatar" style="background:#7B5EA7">RS</div><div class="meio"><b>Rafael S.</b><small>Qual o horário de sábado?</small></div><span class="selo-robo">Robô</span></div>
+        </div>
+        <div class="funil">
+          <h4>Funil</h4>
+          <div class="colunas">
+            <div class="col"><b>Novos <span>2</span></b><div class="card">Júlia L.<span>pilates</span></div><div class="card">Rafael S.<span>horários</span></div></div>
+            <div class="col"><b>Humano <span>1</span></b><div class="card alerta">Marcos R.<span>desconto</span></div></div>
+            <div class="col terceira"><b>Agendados <span>1</span></b><div class="card">Ana P.<span>ter, 19h</span></div></div>
+          </div>
+          <div class="motivo"><b>Motivo:</b> pediu desconto. O robô pausou e avisou a recepção.</div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="faixa-parceiro" id="parceiros">
-  <div class="secao">
-    <div>
-      <h2>Seja um parceiro MeuZapi</h2>
-      <p>Para agências, consultores e quem já atende academias. Você cadastra as academias da sua carteira, configura e acompanha tudo num só painel.</p>
-      <ul>
-        <li>Painel próprio com todas as suas academias</li>
-        <li>Configuração guiada, passo a passo</li>
-        <li>Suspenda ou reative uma academia quando quiser</li>
-      </ul>
-      <a class="btn" href="/credenciamento">Fazer meu credenciamento</a>
+<!-- Simulador -->
+<section class="simulador" id="simulador" aria-labelledby="t-sim">
+  <div class="secao" style="padding-top:0">
+    <div class="cabeca">
+      <h2 id="t-sim">Quanto tempo a recepção gasta no WhatsApp?</h2>
+      <p>Mexe nos controles. É conta de padaria, mas assusta.</p>
     </div>
-    <div class="numeros" style="margin:0">
-      <div class="numero"><b>24h</b><span>atendimento no WhatsApp</span></div>
-      <div class="numero"><b>1 horário</b><span>por pessoa, sem conflito na agenda</span></div>
+    <div class="caixa-sim">
+      <div class="controles">
+        <label>
+          <span class="rot">Mensagens por dia que a recepção responde <output id="o-msgs" for="msgs">60</output></span>
+          <input type="range" id="msgs" min="10" max="300" step="5" value="60">
+          <span class="limites" aria-hidden="true"><span>10</span><span>300</span></span>
+        </label>
+        <label>
+          <span class="rot">Minutos por resposta <output id="o-min" for="min">2 min</output></span>
+          <input type="range" id="min" min="1" max="5" step="1" value="2">
+          <span class="limites" aria-hidden="true"><span>1 min</span><span>5 min</span></span>
+        </label>
+      </div>
+      <div class="resultado" aria-live="polite">
+        <span class="tag">Estimativa</span>
+        <div class="grande"><span id="horas">60</span><small>h/mês</small></div>
+        <p>de recepção liberadas por mês, se o robô assumir essas respostas.</p>
+        <p class="conta" id="conta">60 mensagens × 2 min × 30 dias ÷ 60</p>
+      </div>
     </div>
   </div>
 </section>
+
+<!-- FAQ -->
+<section class="faq" aria-labelledby="t-faq">
+  <div class="secao" style="padding-top:0">
+    <div class="cabeca">
+      <h2 id="t-faq">Perguntas que sempre aparecem</h2>
+      <p>Ficou outra dúvida? Faz o credenciamento e a gente conversa.</p>
+    </div>
+    <div>
+      <details>
+        <summary>Precisa instalar alguma coisa?</summary>
+        <p>Não. O parceiro configura tudo pelo navegador. A academia só lê um QR Code com o celular, igual entrar no WhatsApp Web.</p>
+      </details>
+      <details>
+        <summary>Funciona com o número que a academia já usa?</summary>
+        <p>Sim. O robô atende no próprio WhatsApp da academia, conectado pelo QR Code. O aluno não precisa salvar número novo.</p>
+      </details>
+      <details>
+        <summary>Quando o robô chama um humano?</summary>
+        <p>Quando o assunto pede gente: desconto, negociação, reclamação, cancelamento ou quando o aluno pede para falar com alguém. A conversa vai para "Precisa de humano" com o motivo, e o robô pausa ali.</p>
+      </details>
+      <details>
+        <summary>É seguro? E os dados dos alunos?</summary>
+        <p>Cada academia só enxerga os próprios contatos, a conexão com o banco é criptografada e o acesso ao painel é por login. O robô usa só o que o parceiro cadastrou para responder.</p>
+      </details>
+      <details>
+        <summary>Como eu viro parceiro?</summary>
+        <p>Preenche o credenciamento em /credenciamento. A gente analisa e manda seu acesso por WhatsApp ou e-mail. Aí é cadastrar as academias da sua carteira.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- CTA parceiros -->
+<section class="cta-parceiro" id="parceiros" aria-labelledby="t-parceiro">
+  <div class="bloco">
+    <div>
+      <h2 id="t-parceiro">Você atende academias? Leva a MeuZapi junto.</h2>
+      <p>Para agências, consultores e quem já vive no meio fitness. Você cadastra as academias da sua carteira, configura e acompanha tudo num painel só.</p>
+      <a class="btn vivo grande" href="/credenciamento">Quero ser parceiro
+        <svg class="seta" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <ul>
+      <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Painel próprio com todas as suas academias</li>
+      <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Configuração guiada, passo a passo</li>
+      <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Suspende ou reativa uma academia quando quiser</li>
+    </ul>
+  </div>
+</section>
+</main>
 
 <footer class="rodape-portal"><div class="secao">
+  <a class="marca" href="/" style="text-decoration:none"><img src="/logo.svg" width="24" height="24" alt=""> MeuZapi</a>
+  <nav aria-label="Rodapé"><a href="/entrar">Entrar</a><a href="/credenciamento">Credenciamento de parceiros</a></nav>
   <span>© MeuZapi</span>
-  <span><a href="/entrar">Entrar</a> · <a href="/credenciamento">Credenciamento de parceiros</a></span>
 </div></footer>
 
 <script>
-// Uma única animação: a conversa de exemplo, em ciclo.
+// Uma única animação orquestrada: a conversa no celular e as etapas ao lado andam juntas.
 const roteiro = [
-  ['meu', 'Boa tarde! Quanto custa a academia?'],
-  ['dele', 'Boa tarde! Tudo bem? Aqui é a Bia, da Força Total 😊 O plano mensal sai R$ 99,90. Qual é o seu objetivo?'],
-  ['meu', 'Quero emagrecer. Dá pra fazer uma aula teste?'],
-  ['dele', 'Claro! Tenho terça às 7h, 18h ou 19h. Qual fica melhor?'],
-  ['meu', '19h'],
-  ['dele', 'Prontinho, Ana! Aula experimental marcada pra terça às 19h. Te esperamos! 💪'],
-  ['selo', '📅 Agendado no CRM'],
+  ['meu', 'Boa tarde! Quanto custa a academia?', 0],
+  ['dele', 'Boa tarde! Aqui é a Bia, da Força Total 😊 O plano mensal sai R$ 99,90. Qual é o seu objetivo?', 1],
+  ['meu', 'Quero emagrecer. Dá pra fazer uma aula teste?', 1],
+  ['dele', 'Claro! Tenho terça às 7h, 18h ou 19h. Qual fica melhor?', 2],
+  ['meu', '19h', 2],
+  ['dele', 'Prontinho, Ana! Aula experimental marcada pra terça às 19h. Te esperamos! 💪', 3],
+  ['selo', '📅 Agendado no CRM', 3],
 ];
 const demo = document.getElementById('demo');
+const status = document.getElementById('status');
+const etapas = [...document.querySelectorAll('#etapas li')];
 const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let timers = [];
+function marcar(n) { etapas.forEach((li, i) => { li.classList.toggle('ativa', i === n); li.classList.toggle('feita', i < n); }); }
 function rodar() {
-  demo.innerHTML = '';
-  roteiro.forEach(([tipo, txt], i) => {
+  timers.forEach(clearTimeout); timers = [];
+  demo.innerHTML = ''; marcar(-1); status.textContent = 'online';
+  const els = roteiro.map(([tipo, txt]) => {
     const el = document.createElement('div');
     el.className = tipo === 'selo' ? 'selo' : `balao ${tipo}`;
-    el.textContent = txt;
-    demo.append(el);
-    setTimeout(() => el.classList.add('in'), parado ? 0 : 600 + i * 1400);
+    el.textContent = txt; demo.append(el); return el;
   });
-  if (!parado) setTimeout(rodar, 600 + roteiro.length * 1400 + 4000);
+  if (parado) { els.forEach((el) => el.classList.add('in')); etapas.forEach((li) => li.classList.add('feita')); return; }
+  const digitando = document.createElement('div');
+  digitando.className = 'digitando'; digitando.innerHTML = '<i></i><i></i><i></i>';
+  let t = 700;
+  roteiro.forEach(([tipo, , etapa], i) => {
+    if (tipo === 'dele') {
+      timers.push(setTimeout(() => { demo.append(digitando); digitando.classList.add('in'); status.textContent = 'digitando…'; }, t));
+      t += 1100;
+    }
+    timers.push(setTimeout(() => {
+      digitando.classList.remove('in'); status.textContent = 'online';
+      els[i].classList.add('in'); demo.append(els[i]); marcar(etapa);
+    }, t));
+    t += tipo === 'meu' ? 1300 : 1600;
+  });
+  timers.push(setTimeout(rodar, t + 4000));
 }
-rodar();
+// Só começa quando aparece na tela.
+const celular = document.querySelector('.celular');
+if ('IntersectionObserver' in window && !parado) {
+  const io = new IntersectionObserver((ents) => { if (ents[0].isIntersecting) { rodar(); io.disconnect(); } }, { threshold: .3 });
+  io.observe(celular);
+} else rodar();
+
+// Simulador: mensagens × minutos × 30 dias ÷ 60
+const msgs = document.getElementById('msgs'), min = document.getElementById('min');
+function trilho(el) { el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min)) * 100 + '%'); }
+function calcular() {
+  const m = +msgs.value, mi = +min.value, h = Math.round(m * mi * 30 / 60);
+  document.getElementById('o-msgs').textContent = m;
+  document.getElementById('o-min').textContent = mi + ' min';
+  document.getElementById('horas').textContent = h.toLocaleString('pt-BR');
+  document.getElementById('conta').textContent = `${m} mensagens × ${mi} min × 30 dias ÷ 60`;
+  trilho(msgs); trilho(min);
+}
+msgs.addEventListener('input', calcular); min.addEventListener('input', calcular); calcular();
 </script>
 </body>
 </html>

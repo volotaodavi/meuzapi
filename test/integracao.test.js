@@ -113,7 +113,7 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   const hora = /(\d\d)h\)/.exec(enviados.at(-1).text)[1];
   const r2 = await zap('m2', `pode ser às ${hora}h`);
   assert.equal(r2.j.acao, 'agendar');
-  let ags = await chamar('GET', `/api/academias/${id}/agendamentos`, null, par.cookie);
+  let ags = await chamar('GET', `/api/academias/${id}/agendamentos`, null, adm.cookie);
   assert.equal(ags.j.length, 1);
 
   // A IA "insiste" num horário já ocupado -> servidor recusa e oferece outros
@@ -132,29 +132,29 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   const livre = L.horariosLivres(await motor.ocupados(id), academia.config.agenda)[5];
   const [x, y] = await Promise.all([pedir(livre), motor.aplicarDecisao(academia, lead1.id, { resposta: 'ok', acao: 'agendar', agendamento: { tipo: 'aula_experimental', inicio: livre } })]);
   assert.equal([x.agendamento, y.agendamento].filter(Boolean).length, 1, 'nunca 2 pessoas no mesmo horário');
-  ags = await chamar('GET', `/api/academias/${id}/agendamentos`, null, par.cookie);
+  ags = await chamar('GET', `/api/academias/${id}/agendamentos`, null, adm.cookie);
   assert.equal(ags.j.length, 2);
 
   // Desconto -> humano + robô pausado + motivo registrado
   const r4 = await zap('m4', 'tem desconto à vista?', '5521990000003');
   assert.equal(r4.j.acao, 'transbordo');
   assert.equal((await zap('m5', 'alô?', '5521990000003')).j.status, 'humano_atendendo');
-  const leads = (await chamar('GET', `/api/academias/${id}/leads`, null, par.cookie)).j;
+  const leads = (await chamar('GET', `/api/academias/${id}/leads`, null, adm.cookie)).j;
   const l3 = leads.find((l) => l.telefone === '5521990000003');
   assert.equal(l3.etapa, 'humano');
   assert.equal(l3.bot_ativo, false);
-  const conversa = (await chamar('GET', `/api/academias/${id}/leads/${l3.id}`, null, par.cookie)).j;
+  const conversa = (await chamar('GET', `/api/academias/${id}/leads/${l3.id}`, null, adm.cookie)).j;
   assert.ok(conversa.mensagens.some((m) => m.acao === 'transbordo' && m.motivo));
 
   // Atendente responde pelo painel -> vai pro WhatsApp; depois devolve ao robô
   const n = enviados.length;
-  assert.equal((await chamar('POST', `/api/academias/${id}/leads/${l3.id}/enviar`, { texto: 'Oi! Aqui é o Pedro, temos 10% no anual.' }, par.cookie)).s, 200);
+  assert.equal((await chamar('POST', `/api/academias/${id}/leads/${l3.id}/enviar`, { texto: 'Oi! Aqui é o Pedro, temos 10% no anual.' }, adm.cookie)).s, 200);
   assert.equal(enviados.length, n + 1);
-  await chamar('PATCH', `/api/academias/${id}/leads/${l3.id}`, { bot_ativo: true }, par.cookie);
+  await chamar('PATCH', `/api/academias/${id}/leads/${l3.id}`, { bot_ativo: true }, adm.cookie);
   assert.equal((await zap('m6', 'e o horário de funcionamento?', '5521990000003')).j.status, 'respondida');
 
   // CSV
-  const csv = await fetch(`${B}/api/academias/${id}/exportar.csv`, { headers: { cookie: par.cookie } });
+  const csv = await fetch(`${B}/api/academias/${id}/exportar.csv`, { headers: { cookie: adm.cookie } });
   assert.ok((await csv.text()).includes('5521990000001'));
 
   // VPS avisa endereço do túnel
@@ -211,7 +211,7 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   const tokAc2 = (await db.q1('SELECT webhook_token FROM academias WHERE id = $1', [ac2.j.id])).webhook_token;
   await chamar('POST', `/api/academias/${ac2.j.id}/status`, { status: 'ativa' }, par.cookie);
   await chamar('POST', `/api/whatsapp/webhook/${tokAc2}`, { event: 'messages.upsert', data: { key: { remoteJid: '5521900000077@s.whatsapp.net', id: 'f1' }, pushName: '=HYPERLINK("http://x")', message: { conversation: 'oi' } } });
-  const csv2 = await (await fetch(`${B}/api/academias/${ac2.j.id}/exportar.csv`, { headers: { cookie: par.cookie } })).text();
+  const csv2 = await (await fetch(`${B}/api/academias/${ac2.j.id}/exportar.csv`, { headers: { cookie: adm.cookie } })).text();
   assert.ok(csv2.includes(`"'=HYPERLINK`), 'nome com fórmula foi neutralizado');
 
   // Trocar a senha derruba as outras sessões, mas mantém a atual
@@ -224,6 +224,37 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   // Chute de senha trava depois de 8 erros
   for (let i = 0; i < 8; i++) await chamar('POST', '/api/login', { email: 'outro@x.com', senha: 'errada' + i });
   assert.equal((await chamar('POST', '/api/login', { email: 'outro@x.com', senha: 'outro12345' })).s, 429);
+
+  await db.q('DELETE FROM login_falhas'); // o teste anterior travou este IP de propósito
+  // Papéis: parceiro NÃO vê conversas; equipe da academia entra por convite e vê só a própria
+  const ac3 = await chamar('POST', '/api/academias', { nome: 'Academia Três' }, adm.cookie);
+  const parNovo = (await chamar('POST', '/api/login', { email: 'rita@parceira.com', senha: aprov.j.senha_inicial })).cookie;
+  const acR = await chamar('POST', '/api/academias', { nome: 'Academia da Rita' }, parNovo);
+  for (const rota of ['leads', 'agendamentos', 'exportar.csv']) {
+    assert.equal((await chamar('GET', `/api/academias/${acR.j.id}/${rota}`, null, parNovo)).s, 403, `parceiro não vê ${rota}`);
+  }
+  const rel = await chamar('GET', '/api/relatorio', null, parNovo);
+  assert.equal(rel.j.totais.academias, 1);
+  assert.ok(rel.j.academias[0].problemas.some((p) => p.texto.includes('equipe')));
+  const conv = await chamar('POST', `/api/academias/${acR.j.id}/convites`, { nome: 'Camila', email: 'camila@academia.com' }, parNovo);
+  assert.equal(conv.s, 201);
+  const tokConv = conv.j.link.split('/').pop();
+  assert.equal((await chamar('GET', `/api/convites/${tokConv}`)).j.academia, 'Academia da Rita');
+  assert.equal((await chamar('POST', `/api/convites/${tokConv}`, { senha: '123' })).s, 400);
+  const aceito = await chamar('POST', `/api/convites/${tokConv}`, { senha: 'camila12345' });
+  assert.equal(aceito.s, 201);
+  assert.equal((await chamar('POST', `/api/convites/${tokConv}`, { senha: 'camila12345' })).s, 404, 'convite só funciona uma vez');
+  const eq = aceito.cookie;
+  assert.equal((await chamar('GET', '/api/eu', null, eq)).j.papel, 'academia');
+  assert.equal((await chamar('GET', `/api/academias/${acR.j.id}/leads`, null, eq)).s, 200, 'equipe vê as conversas');
+  assert.equal((await chamar('GET', `/api/academias/${ac3.j.id}`, null, eq)).s, 404, 'equipe não vê outra academia');
+  assert.equal((await chamar('GET', '/api/academias', null, eq)).j.length, 1);
+  assert.equal((await chamar('POST', '/api/academias', { nome: 'X' }, eq)).s, 403, 'equipe não cria academia');
+  assert.equal((await chamar('POST', `/api/academias/${acR.j.id}/status`, { status: 'suspensa' }, eq)).s, 403, 'equipe não suspende');
+  assert.equal((await chamar('GET', '/api/relatorio', null, eq)).s, 403);
+  assert.equal((await chamar('GET', `/api/academias/${acR.j.id}/equipe`, null, parNovo)).j.membros.length, 1);
+  const parceiros = (await chamar('GET', '/api/parceiros', null, adm.cookie)).j;
+  assert.ok(!parceiros.some((p) => p.email === 'camila@academia.com'), 'equipe não aparece como parceiro');
 
   // Painel estático
   assert.equal((await fetch(`${B}/`)).status, 200);

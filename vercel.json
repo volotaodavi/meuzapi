@@ -8,6 +8,10 @@
   },
   "rewrites": [
     {
+      "source": "/convite/:token",
+      "destination": "/convite.html"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api"
     }

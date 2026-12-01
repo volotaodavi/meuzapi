@@ -1,5 +1,11 @@
 # Manual do Parceiro MeuZapi
 
+**Quem vê o quê**
+| Pessoa | Vê | Não vê |
+|---|---|---|
+| Parceiro | Relatório das suas academias (quantas, quais, qual está com erro), configuração, WhatsApp, teste do robô e equipe | Conversas, contatos e agenda das academias |
+| Equipe da academia (entra pelo link de convite) | Atendimentos, agenda, configuração e WhatsApp da própria academia | Outras academias |
+
 Com a MeuZapi você coloca um robô com IA pra atender o WhatsApp das academias da sua carteira: ele tira dúvidas, agenda aula experimental ou avaliação física e chama um atendente quando precisa. Tudo é feito pelo navegador, no computador ou no celular, sem instalar nada.
 
 **Você vai precisar de:**
@@ -28,6 +34,9 @@ Preencha um passo de cada vez e clique em **Salvar e continuar**. Dá para volta
 5. **Atendimento humano:** quando chamar um atendente (desconto, reclamação, cancelamento…) e as **respostas rápidas** da equipe (ex.: `/preco`, `/endereco`, `/pix`). Cumprimentos como "oi" e "boa tarde" nunca chamam atendente.
 6. **Agenda:** o que o robô pode marcar, dias, primeiro e último horário, duração e antecedência. Cada horário recebe **1 pessoa**.
 
+## 3.1 Dar acesso à equipe da academia
+Aba **Equipe** → nome e e-mail de quem vai atender → **Gerar link de acesso** → **Enviar no WhatsApp**. A pessoa abre o link, cria a senha e já cai no atendimento. O link vale 7 dias e funciona uma vez. Dá para tirar o acesso a qualquer momento.
+
 ## 4. Testar o robô (antes de ligar)
 Na aba **Testar robô**, converse como se fosse um cliente. Nada vai para o WhatsApp e nada fica gravado.
 
@@ -36,7 +45,7 @@ Teste pelo menos isto:
 - "Quero agendar uma aula": deve oferecer horários livres;
 - "Tem desconto?": deve chamar um atendente.
 
-Embaixo de cada resposta aparece **o que o robô decidiu e por quê** (ex.: 🔴 *Chamou atendente — pediu desconto*). Se não gostar de alguma resposta, ajuste a configuração e teste de novo.
+Embaixo de cada resposta aparece **o que o robô decidiu e por quê** (ex.: 🔴 *Chamou atendente: pediu desconto*). Se não gostar de alguma resposta, ajuste a configuração e teste de novo.
 
 ## 5. Conectar o WhatsApp
 1. Aba **WhatsApp** → **Conectar WhatsApp**. Aparece um QR Code.
@@ -46,10 +55,12 @@ Embaixo de cada resposta aparece **o que o robô decidiu e por quê** (ex.: 🔴
 ## 6. Ligar o robô
 Ainda na aba **WhatsApp**, clique em **Ligar robô**. A partir daí, toda mensagem que chegar no número da academia é respondida.
 
-## 7. Acompanhar os atendimentos
+## 7. Atendimentos (equipe da academia)
+O parceiro acompanha pelo **relatório** na tela inicial. As conversas ficam só com a equipe da academia.
+
 Aba **Atendimentos**: à esquerda a fila de conversas (quem **precisa de humano** aparece primeiro, em vermelho), no meio a conversa e à direita a ficha do contato.
 
-- **Filtros:** Todas, Precisa de humano, Com o robô, Agendados, Matriculados — e busca por nome, telefone ou mensagem.
+- **Filtros:** Todas, Precisa de humano, Com o robô, Agendados, Matriculados, e busca por nome, telefone ou mensagem.
 - **Responder:** escreva embaixo e aperte **Enter** (Shift+Enter pula linha). A mensagem sai pelo WhatsApp e **o robô pausa nessa conversa**.
 - **Respostas rápidas:** digite **/** no campo de mensagem, escolha com as setas e aperte Enter.
 - **Devolver ao robô:** botão 🤖 no topo da conversa.

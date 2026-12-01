@@ -74,6 +74,28 @@ CREATE TABLE IF NOT EXISTS ajustes (
   atualizado_em TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Equipe da academia: usuário que atende só a própria academia (papel 'academia')
+ALTER TABLE parceiros ADD COLUMN IF NOT EXISTS academia_id INT REFERENCES academias(id) ON DELETE CASCADE;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'parceiros_papel_v2') THEN
+    ALTER TABLE parceiros DROP CONSTRAINT IF EXISTS parceiros_papel_check;
+    ALTER TABLE parceiros ADD CONSTRAINT parceiros_papel_v2 CHECK (papel IN ('admin','parceiro','academia'));
+  END IF;
+END $$;
+
+-- Convites: link próprio para a equipe da academia criar a senha
+CREATE TABLE IF NOT EXISTS convites (
+  token       TEXT PRIMARY KEY,
+  academia_id INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  nome        TEXT NOT NULL,
+  email       TEXT NOT NULL,
+  criado_por  INT REFERENCES parceiros(id) ON DELETE SET NULL,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expira_em   TIMESTAMPTZ NOT NULL DEFAULT now() + interval '7 days',
+  usado_em    TIMESTAMPTZ
+);
+ALTER TABLE convites ENABLE ROW LEVEL SECURITY;
+
 -- Anotações do atendente sobre o contato
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS notas TEXT;
 
