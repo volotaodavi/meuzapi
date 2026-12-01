@@ -1,9 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap');
 
 /* ============ Tokens ============ */
 :root {
   --verde-escuro: #075E54;
-  --verde: #128C7E;
+  --verde: #0E7B6F;
   --verde-vivo: #25D366;
   --verde-claro: #D9FDD3;
   --fundo: #F0F2F5;
@@ -19,7 +18,7 @@
   --alerta: #E53935;
   --alerta-claro: #FDECEA;
   --aviso: #F2A100;
-  --azul: #1E88E5;
+  --azul: #1565C0;
   --raio: 12px;
   --sombra: 0 1px 2px rgba(11, 20, 26, .08);
   --sombra-alta: 0 12px 40px rgba(11, 20, 26, .18);
@@ -327,3 +326,7 @@ table.relatorio .num { text-align: right; font-variant-numeric: tabular-nums; }
 .cartao-link { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .link-grande { font-size: 1.15rem; word-break: break-all; }
 .link-grande b { color: var(--verde); }
+
+/* Modo escuro: texto escuro sobre o verde (contraste AA), como no WhatsApp */
+:root[data-theme="dark"] .btn:not(.neutro):not(.claro):not(.perigo), :root[data-theme="dark"] .enviar, :root[data-theme="dark"] .avatar { color: #06261F; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn:not(.neutro):not(.claro):not(.perigo), :root:not([data-theme="light"]) .enviar, :root:not([data-theme="light"]) .avatar { color: #06261F; } }

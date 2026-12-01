@@ -105,6 +105,13 @@ const soGestor = (req, _res, next) => (['admin', 'parceiro'].includes(req.parcei
 
 app.get('/api/eu', logado, (req, res) => res.json(req.parceiro));
 
+// Páginas públicas checam se já há sessão sem gerar erro 401 no console
+app.get('/api/sessao', rota(async (req, res) => {
+  const s = A.lerSessao(req);
+  const p = s && await db.q1('SELECT ativo, senha_hash FROM parceiros WHERE id = $1', [s.id]);
+  res.json({ logado: !!(p && p.ativo && A.chaveIgual(s.v, A.versaoSenha(p.senha_hash))) });
+}));
+
 app.post('/api/eu/senha', logado, rota(async (req, res) => {
   const { atual, nova } = req.body;
   const p = await db.q1('SELECT senha_hash FROM parceiros WHERE id = $1', [req.parceiro.id]);
@@ -598,6 +605,7 @@ app.post('/api/infra/endereco', rota(async (req, res) => {
 }));
 
 // ---------- Painel (arquivos estáticos) ----------
+app.get('/favicon.ico', (_req, res) => res.redirect(301, '/logo.svg'));
 app.get(/^\/@[A-Za-z0-9._-]+\/?$/, (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'academia.html')));
 app.get('/convite/:token', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'convite.html')));
 app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
