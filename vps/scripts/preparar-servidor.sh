@@ -2,12 +2,13 @@
 # Prepara um servidor Ubuntu novo para a MeuZapi: fuso horário, memória extra (swap), Docker e atualizações.
 # Uso (uma vez só):  bash ~/meuzapi/vps/scripts/preparar-servidor.sh
 set -euo pipefail
+export PATH="$PATH:/usr/sbin:/sbin"   # Debian: comandos de administrador ficam em /sbin
 
 echo "==> Fuso horário de Brasília"
 sudo timedatectl set-timezone America/Sao_Paulo
 
 echo "==> Memória extra em disco (swap de 2 GB) — essencial em máquinas de 1 GB"
-if ! swapon --show | grep -q '/swapfile'; then
+if ! sudo swapon --show | grep -q '/swapfile'; then   # sudo: no Debian o swapon só existe para o admin
   sudo fallocate -l 2G /swapfile
   sudo chmod 600 /swapfile
   sudo mkswap /swapfile >/dev/null
