@@ -111,6 +111,25 @@ async function aplicarDecisao(academia, leadId, dec) {
   });
 }
 
+// Material da academia para a IA: pouco texto vai inteiro; muito texto, só os trechos que batem com a conversa.
+const MATERIAL_INTEIRO = 6000;
+async function buscarMaterial(academiaId, historico) {
+  try {
+    const docs = await db.q('SELECT titulo, conteudo FROM conhecimento WHERE academia_id = $1 ORDER BY id', [academiaId]);
+    if (!docs.length) return [];
+    if (docs.reduce((n, d) => n + d.conteudo.length, 0) <= MATERIAL_INTEIRO) return docs;
+    const pergunta = historico.filter((m) => m.direcao === 'entrada').slice(-3).map((m) => m.texto).join(' ');
+    const termos = L.termosBusca(pergunta);
+    if (!termos) return [];
+    return await db.q(`SELECT titulo, conteudo FROM conhecimento_trechos
+      WHERE academia_id = $1 AND busca @@ to_tsquery('portuguese', $2)
+      ORDER BY ts_rank(busca, to_tsquery('portuguese', $2)) DESC LIMIT 4`, [academiaId, termos]);
+  } catch (e) {
+    console.error('[material]', e.message);
+    return []; // sem material a IA segue com o que já sabe; nunca derruba o atendimento
+  }
+}
+
 const temMaisNova = async (leadId, msgId) =>
   !!(await db.q1("SELECT 1 FROM mensagens WHERE lead_id = $1 AND direcao = 'entrada' AND id > $2 LIMIT 1", [leadId, msgId]));
 
@@ -160,7 +179,8 @@ async function responder(academia, lead, msg) {
   const cfg = L.normalizarConfig(academia.config);
   const livres = L.horariosLivres(await ocupados(academia.id), cfg.agenda);
   const pendente = await db.q1("SELECT inicio FROM consultas WHERE lead_id = $1 AND status = 'pendente' ORDER BY id DESC LIMIT 1", [lead.id]);
-  const corpo = L.montarPedidoGemini(L.montarPrompt(cfg), { ...lead, aguardando: pendente && L.rotuloHorario(L.fmt(new Date(pendente.inicio))) }, historico, livres);
+  const material = await buscarMaterial(academia.id, historico);
+  const corpo = L.montarPedidoGemini(L.montarPrompt(cfg), { ...lead, material, aguardando: pendente && L.rotuloHorario(L.fmt(new Date(pendente.inicio))) }, historico, livres);
   const dec = L.revisarAgendamento(L.corrigirDecisao(L.interpretarGemini(await ia.chamarGemini(corpo, chaveIA(academia))), msg.texto, cfg), livres, cfg);
   // Chegou mensagem nova enquanto a IA pensava: descarta esta resposta; a mais nova responde tudo
   if (msg.id && await temMaisNova(lead.id, msg.id)) return { status: 'agrupada', lead };
@@ -188,7 +208,8 @@ const resumoLead = (l) => ({ id: l.id, telefone: l.telefone, nome: l.nome, etapa
 async function simularConversa(academia, configRascunho, historico) {
   const cfg = L.normalizarConfig(configRascunho || academia.config);
   const livres = L.horariosLivres(await ocupados(academia.id), cfg.agenda);
-  const corpo = L.montarPedidoGemini(L.montarPrompt(cfg), { nome: null }, historico.slice(-20), livres);
+  const material = await buscarMaterial(academia.id, historico);
+  const corpo = L.montarPedidoGemini(L.montarPrompt(cfg), { nome: null, material }, historico.slice(-20), livres);
   const chave = cfg.gemini_key || process.env.GEMINI_API_KEY;
   const bruto = await ia.chamarGemini(corpo, chave);
   const ultima = [...historico].reverse().find((m) => m.direcao === 'entrada');
@@ -256,4 +277,4 @@ async function retomarConversa(academia, leadId) {
   return responder(academia, lead, { texto: ult.texto });
 }
 
-module.exports = { retomarConversa, responderConsulta, motivoFalhaEnvio, processarEntrada, simularConversa, aplicarDecisao, emitirEvento, ocupados };
+module.exports = { buscarMaterial, retomarConversa, responderConsulta, motivoFalhaEnvio, processarEntrada, simularConversa, aplicarDecisao, emitirEvento, ocupados };

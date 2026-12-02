@@ -201,6 +201,17 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   assert.ok(enviados.at(-1).text.includes('não vai ter vaga, conferi aqui') && enviados.at(-1).text.includes('Mas consigo'));
   await db.q('UPDATE academias SET config = $2 WHERE id = $1', [id, acCfg]);
 
+  // Material da IA: salva, fatia, busca e só a própria academia vê
+  const doc = await chamar('POST', `/api/academias/${id}/conhecimento`, { titulo: 'Regulamento', conteudo: 'Toalha é obrigatória na musculação.\n\nA piscina abre às 7h.' }, adm.cookie);
+  assert.equal(doc.s, 201);
+  assert.equal((await chamar('POST', `/api/academias/${id}/conhecimento`, { titulo: 'x', conteudo: '' }, adm.cookie)).s, 400);
+  const motorM = require('../src/motor');
+  assert.equal((await motorM.buscarMaterial(id, [{ direcao: 'entrada', texto: 'oi' }]))[0].titulo, 'Regulamento', 'pouco material vai inteiro');
+  await chamar('PUT', `/api/academias/${id}/conhecimento/${doc.j.id}`, { titulo: 'Regulamento', conteudo: `Toalha é obrigatória.\n\n${'Regra geral de convivência. '.repeat(300)}\n\nA piscina aquecida abre às 7h.` }, adm.cookie);
+  const achou = await motorM.buscarMaterial(id, [{ direcao: 'entrada', texto: 'que horas abre a piscina?' }]);
+  assert.ok(achou.length && achou[0].conteudo.includes('piscina'), 'muito material: busca o trecho certo');
+  assert.equal((await chamar('GET', `/api/academias/${id}/conhecimento`, null, adm.cookie)).j.length, 1);
+
   // Cliente manda 3 mensagens seguidas: robô responde UMA vez só, lendo todas
   process.env.AGRUPAR_MS = '400';
   const nAg = enviados.length;

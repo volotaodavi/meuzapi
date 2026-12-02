@@ -159,3 +159,25 @@ CREATE INDEX IF NOT EXISTS consultas_lead ON consultas (lead_id);
 ALTER TABLE consultas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS personal BOOLEAN;
 CREATE INDEX IF NOT EXISTS mensagens_academia_id ON mensagens (academia_id, id DESC);
+
+-- Material da academia (regulamento, aulas, políticas) que a IA consulta para responder
+CREATE TABLE IF NOT EXISTS conhecimento (
+  id            SERIAL PRIMARY KEY,
+  academia_id   INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  titulo        TEXT NOT NULL,
+  conteudo      TEXT NOT NULL,
+  atualizado_em TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS conhecimento_academia ON conhecimento (academia_id);
+CREATE TABLE IF NOT EXISTS conhecimento_trechos (
+  id          SERIAL PRIMARY KEY,
+  academia_id INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  doc_id      INT NOT NULL REFERENCES conhecimento(id) ON DELETE CASCADE,
+  titulo      TEXT NOT NULL,
+  conteudo    TEXT NOT NULL,
+  busca       tsvector GENERATED ALWAYS AS (to_tsvector('portuguese', titulo || ' ' || conteudo)) STORED
+);
+CREATE INDEX IF NOT EXISTS conhecimento_trechos_busca ON conhecimento_trechos USING gin (busca);
+CREATE INDEX IF NOT EXISTS conhecimento_trechos_academia ON conhecimento_trechos (academia_id);
+ALTER TABLE conhecimento ENABLE ROW LEVEL SECURITY;
+ALTER TABLE conhecimento_trechos ENABLE ROW LEVEL SECURITY;

@@ -316,6 +316,56 @@ app.post('/api/academias/:id/testar', logado, rota(async (req, res) => {
   res.json(r);
 }));
 
+// ---------- Material da academia (base de conhecimento da IA) ----------
+const LIMITE_DOCS = 20, LIMITE_TEXTO = 30000;
+function lerDoc(body) {
+  const titulo = String(body.titulo || '').trim().slice(0, 120);
+  const conteudo = String(body.conteudo || '').trim();
+  if (!titulo) throw new Erro(400, 'Dê um título ao material');
+  if (!conteudo) throw new Erro(400, 'Cole o texto do material');
+  if (conteudo.length > LIMITE_TEXTO) throw new Erro(400, `Texto muito grande: até ${LIMITE_TEXTO.toLocaleString('pt-BR')} caracteres por material. Divida em partes.`);
+  return { titulo, conteudo };
+}
+async function gravarTrechos(c, academiaId, doc) {
+  await c.query('DELETE FROM conhecimento_trechos WHERE doc_id = $1', [doc.id]);
+  for (const t of L.fatiar(doc.conteudo)) {
+    await c.query('INSERT INTO conhecimento_trechos (academia_id, doc_id, titulo, conteudo) VALUES ($1, $2, $3, $4)', [academiaId, doc.id, doc.titulo, t]);
+  }
+}
+app.get('/api/academias/:id/conhecimento', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  res.json(await db.q('SELECT id, titulo, conteudo, atualizado_em FROM conhecimento WHERE academia_id = $1 ORDER BY id', [a.id]));
+}));
+app.post('/api/academias/:id/conhecimento', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const d = lerDoc(req.body);
+  const doc = await db.transacao(async (c) => {
+    const { rows: [n] } = await c.query('SELECT count(*)::int AS n FROM conhecimento WHERE academia_id = $1', [a.id]);
+    if (n.n >= LIMITE_DOCS) throw new Erro(400, `Limite de ${LIMITE_DOCS} materiais por academia`);
+    const { rows: [doc] } = await c.query('INSERT INTO conhecimento (academia_id, titulo, conteudo) VALUES ($1, $2, $3) RETURNING *', [a.id, d.titulo, d.conteudo]);
+    await gravarTrechos(c, a.id, doc);
+    return doc;
+  });
+  res.status(201).json(doc);
+}));
+app.put('/api/academias/:id/conhecimento/:did', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const d = lerDoc(req.body);
+  const doc = await db.transacao(async (c) => {
+    const { rows: [doc] } = await c.query('UPDATE conhecimento SET titulo = $3, conteudo = $4, atualizado_em = now() WHERE id = $1 AND academia_id = $2 RETURNING *', [req.params.did, a.id, d.titulo, d.conteudo]);
+    if (!doc) throw new Erro(404, 'Material não encontrado');
+    await gravarTrechos(c, a.id, doc);
+    return doc;
+  });
+  res.json(doc);
+}));
+app.delete('/api/academias/:id/conhecimento/:did', logado, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const r = await db.q('DELETE FROM conhecimento WHERE id = $1 AND academia_id = $2 RETURNING id', [req.params.did, a.id]);
+  if (!r.length) throw new Erro(404, 'Material não encontrado');
+  res.json({ ok: true });
+}));
+
 // ---------- CRM ----------
 app.get('/api/academias/:id/leads', logado, soConversas, rota(async (req, res) => {
   const a = await minhaAcademia(req);

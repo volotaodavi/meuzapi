@@ -503,7 +503,7 @@ async function telaGeral(a, C) {
 
 // ---------- Configurar (passo a passo) ----------
 function passosConfig() {
-  const p = [['Dados', passoDados], ['Planos', passoPlanos], ['Perguntas', passoPerguntas], ['Personalidade', passoPersonalidade], ['Atendimento humano', passoHumano], ['Agenda', passoAgenda]];
+  const p = [['Dados', passoDados], ['Planos', passoPlanos], ['Perguntas', passoPerguntas], ['Material da IA', passoMaterial, ligarMaterial], ['Personalidade', passoPersonalidade], ['Atendimento humano', passoHumano], ['Agenda', passoAgenda]];
   if (EU.papel === 'admin') p.push(['Integrações', passoIntegracoes]);
   return p;
 }
@@ -537,7 +537,8 @@ async function telaConfigurar(a, C, passoInicial) {
       if (passo < PASSOS.length - 1) { passo++; desenhar(); window.scrollTo(0, 0); } else location.hash = `#/a/${a.id}/testar`;
     });
     const f = $('#f-config', C);
-    f.oninput = () => { mudou = true; $('#aviso-salvar', C).textContent = 'Alterações ainda não salvas'; };
+    if (PASSOS[passo][2]) PASSOS[passo][2](a, f); // passo com carregamento próprio (ex.: material)
+    f.oninput = (e) => { if (e.target.closest('[data-proprio]')) return; mudou = true; $('#aviso-salvar', C).textContent = 'Alterações ainda não salvas'; };
     f.onsubmit = (e) => e.preventDefault();
     $$('[data-add]', f).forEach((b) => (b.onclick = () => {
       ler();
@@ -609,6 +610,42 @@ function passoPerguntas(c) {
         ${remover('faq', i, 'pergunta')}
       </div>`).join('') || '<p class="suave">Nenhuma pergunta ainda. Comece pelas 3 mais comuns.</p>'}
     <button type="button" class="btn claro peq" data-add="faq">+ Adicionar pergunta</button>`;
+}
+
+// Material da IA: textos da academia que o robô consulta (salvos na hora, fora do formulário)
+function passoMaterial() {
+  return `<h2>Material da IA</h2>
+    <p class="suave">Cole aqui regulamento, grade de aulas, regras de trancamento, o que levar no primeiro dia… O robô consulta esse material para responder. Cada material é salvo na hora.</p>
+    <div data-proprio id="material"><p class="suave">Carregando…</p></div>`;
+}
+async function ligarMaterial(a, f) {
+  const box = $('#material', f);
+  const docs = await api('GET', `/api/academias/${a.id}/conhecimento`).catch((e) => { box.innerHTML = `<p class="aviso-caixa erro">${esc(e.message)}</p>`; return null; });
+  if (!docs) return;
+  const cartao = (d) => `<div class="folha material-doc" data-doc="${d.id || ''}" style="max-width:none;padding:1rem;margin-bottom:.75rem">
+      <label class="campo"><span>Título</span><input type="text" data-t value="${esc(d.titulo || '')}" maxlength="120" placeholder="Ex.: Regulamento, Grade de aulas"></label>
+      <label class="campo"><span>Texto</span><textarea data-c rows="7" placeholder="Cole o texto aqui">${esc(d.conteudo || '')}</textarea>
+        <small>${d.id ? `Salvo ${esc(quando(d.atualizado_em))}` : 'Ainda não salvo'} · até 30.000 caracteres</small></label>
+      <div class="botoes"><button type="button" class="btn peq" data-salvar-doc>Salvar material</button>${d.id ? '<button type="button" class="btn neutro peq" data-apagar-doc>Remover</button>' : ''}</div>
+    </div>`;
+  const desenhar = (lista) => {
+    box.innerHTML = (lista.length ? lista.map(cartao).join('') : '<p class="suave">Nenhum material ainda. Sem material, o robô usa só Dados, Planos e Perguntas.</p>')
+      + (lista.length < 20 ? '<button type="button" class="btn claro peq" id="bt-novo-doc">+ Adicionar material</button>' : '');
+    $('#bt-novo-doc', box)?.addEventListener('click', () => { lista.push({ titulo: '', conteudo: '' }); desenhar(lista); $$('[data-t]', box).pop()?.focus(); });
+    $$('[data-doc]', box).forEach((el, i) => {
+      $('[data-salvar-doc]', el).onclick = (e) => comBotao(e.currentTarget, async () => {
+        const corpo = { titulo: $('[data-t]', el).value, conteudo: $('[data-c]', el).value };
+        const salvo = el.dataset.doc ? await api('PUT', `/api/academias/${a.id}/conhecimento/${el.dataset.doc}`, corpo) : await api('POST', `/api/academias/${a.id}/conhecimento`, corpo);
+        lista[i] = salvo; desenhar(lista); toast('Material salvo. O robô já usa na próxima mensagem.');
+      });
+      $('[data-apagar-doc]', el)?.addEventListener('click', (e) => comBotao(e.currentTarget, async () => {
+        if (!confirm('Remover este material? O robô deixa de usá-lo.')) return;
+        await api('DELETE', `/api/academias/${a.id}/conhecimento/${el.dataset.doc}`);
+        lista.splice(i, 1); desenhar(lista); toast('Material removido');
+      }));
+    });
+  };
+  desenhar(docs);
 }
 
 function passoPersonalidade(c) {

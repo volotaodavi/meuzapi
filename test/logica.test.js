@@ -134,3 +134,12 @@ test('agendamento: semana inteira visível, horário fora da agenda vira oferta 
   const normal = { resposta: 'Temos planos a partir de R$ 99', acao: 'nenhuma' };
   assert.equal(L.revisarAgendamento(normal, livres, {}), normal);
 });
+
+test('base de conhecimento: fatia por parágrafo, busca por OU e entra no contexto da IA', () => {
+  const t = L.fatiar(`${'a'.repeat(1300)}\n\nb\n\nc`);
+  assert.deepEqual(t.map((x) => x.length), [1200, 100, 4]);
+  assert.equal(L.termosBusca('Tem piscina pra criança? é'), 'tem | piscina | pra | criança');
+  assert.equal(L.termosBusca('??'), '');
+  const corpo = L.montarPedidoGemini('P', { material: [{ titulo: 'Regulamento', conteudo: 'Toalha obrigatória.' }] }, [{ direcao: 'entrada', texto: 'oi' }], [], AGORA);
+  assert.match(corpo.systemInstruction.parts[0].text, /MATERIAL DA ACADEMIA[\s\S]*\[1\] Regulamento\nToalha obrigatória\./);
+});
