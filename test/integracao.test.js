@@ -234,6 +234,22 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   assert.ok(resumoM.equipe && resumoM.equipe.n > 0, 'equipe respondeu o Pedro');
   assert.ok(resumoM.esperando.some((x) => x.telefone === '5521990000088'), 'freado espera a equipe');
 
+  // Lembretes: desligados por padrão; ligados, cada um sai uma vez só; só a VPS (com a chave) dispara
+  assert.equal((await chamar('POST', '/api/infra/lembretes', {})).s, 401);
+  const lLem = await db.q1("SELECT id FROM leads WHERE telefone = '5521990000088'");
+  await db.q(`INSERT INTO agendamentos (academia_id, lead_id, tipo, inicio, fim, criado_em) VALUES
+    ($1, $2, 'aula_experimental', now() + interval '20 hours', now() + interval '21 hours', now() - interval '3 days'),
+    ($1, $2, 'avaliacao_fisica', now() - interval '3 hours', now() - interval '2 hours', now() - interval '3 days')`, [id, lLem.id]);
+  const lembrar = () => fetch(`${B}/api/infra/lembretes`, { method: 'POST', headers: { 'x-infra-key': 'infra-teste' } }).then((r) => r.json());
+  assert.equal((await lembrar()).enviados, 0, 'academia não ligou');
+  const cfgL = (await db.q1('SELECT config FROM academias WHERE id = $1', [id])).config;
+  await db.q('UPDATE academias SET config = $2 WHERE id = $1', [id, { ...cfgL, lembretes: { ativo: true } }]);
+  const nL = enviados.length;
+  assert.equal((await lembrar()).enviados, 2, '24h antes + depois da aula');
+  assert.ok(enviados.slice(nL).some((e) => /Passando para lembrar/.test(e.text)) && enviados.slice(nL).some((e) => /Como foi sua avaliação física/.test(e.text)));
+  assert.equal((await lembrar()).enviados, 0, 'nunca repete');
+  await db.q('UPDATE academias SET config = $2 WHERE id = $1', [id, cfgL]);
+
   // Material da IA: salva, fatia, busca e só a própria academia vê
   const doc = await chamar('POST', `/api/academias/${id}/conhecimento`, { titulo: 'Regulamento', conteudo: 'Toalha é obrigatória na musculação.\n\nA piscina abre às 7h.' }, adm.cookie);
   assert.equal(doc.s, 201);

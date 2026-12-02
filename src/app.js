@@ -776,6 +776,12 @@ app.post('/api/infra/endereco', rota(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// ---------- VPS dispara os lembretes da aula (a cada 10 min) ----------
+app.post('/api/infra/lembretes', rota(async (req, res) => {
+  if (!A.chaveIgual(req.get('x-infra-key'), process.env.INFRA_KEY)) throw new Erro(401, 'chave inválida');
+  res.json(await motor.enviarLembretes());
+}));
+
 // ---------- Painel (arquivos estáticos) ----------
 app.get('/favicon.ico', (_req, res) => res.redirect(301, '/logo.svg'));
 app.get(/^\/@[A-Za-z0-9._-]+\/?$/, (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'academia.html')));

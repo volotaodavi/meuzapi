@@ -1,6 +1,7 @@
 #!/bin/sh
 # Descobre o endereço atual do túnel da Cloudflare e avisa a MeuZapi.
 # Repete a cada 30s; reenvia quando muda e, por segurança, a cada ~10 min.
+# Também dispara os lembretes automáticos da aula a cada ~10 min.
 [ -z "$MEUZAPI_URL" ] || [ -z "$INFRA_KEY" ] && { echo "Defina MEUZAPI_URL e INFRA_KEY no .env"; sleep 300; exit 1; }
 ultimo=""
 voltas=0
@@ -18,6 +19,11 @@ while true; do
     else
       echo "$(date '+%F %T') não consegui avisar a MeuZapi em $MEUZAPI_URL (vou tentar de novo)"
     fi
+  fi
+  # A cada ~10 min (deslocado do aviso de endereço): pede à MeuZapi para mandar os lembretes da aula
+  if [ $((voltas % 20)) -eq 10 ]; then
+    curl -sf -m 50 -X POST "${MEUZAPI_URL%/}/api/infra/lembretes" -H "x-infra-key: $INFRA_KEY" >/dev/null \
+      || echo "$(date '+%F %T') lembretes: MeuZapi não respondeu (tento de novo em 10 min)"
   fi
   sleep 30
 done

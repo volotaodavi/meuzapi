@@ -731,7 +731,16 @@ function passoAgenda(c) {
       <label class="campo"><span>Duração (min)</span><input type="number" min="15" max="240" step="5" data-k="agenda.duracao" value="${esc(g.duracao)}"></label>
       <label class="campo"><span>Antecedência mínima (min)</span><input type="number" min="0" max="1440" step="15" data-k="agenda.antecedencia_min" value="${esc(g.antecedencia_min)}"></label>
     </div>
-    <label class="check" style="margin-top:.75rem"><input type="checkbox" data-k="agenda.confirmar_equipe" ${g.confirmar_equipe ? 'checked' : ''}><span><b>Confirmar cada horário com a equipe antes de marcar</b><br><small class="suave">O robô responde "só um minutinho, vou conferir na agenda" e o pedido aparece no painel com os botões: tem vaga com personal, tem vaga sem personal ou não tem vaga. O cliente recebe a resposta na hora.</small></span></label>`;
+    <label class="check" style="margin-top:.75rem"><input type="checkbox" data-k="agenda.confirmar_equipe" ${g.confirmar_equipe ? 'checked' : ''}><span><b>Confirmar cada horário com a equipe antes de marcar</b><br><small class="suave">O robô responde "só um minutinho, vou conferir na agenda" e o pedido aparece no painel com os botões: tem vaga com personal, tem vaga sem personal ou não tem vaga. O cliente recebe a resposta na hora.</small></span></label>
+    <hr class="separador">
+    <h2>Lembretes automáticos</h2>
+    <p class="suave">O robô manda sozinho, pelo WhatsApp da academia. Reduz falta na aula experimental.</p>
+    <label class="check"><input type="checkbox" data-k="lembretes.ativo" ${c.lembretes?.ativo ? 'checked' : ''}><span><b>Ligar lembretes</b></span></label>
+    <div style="padding-left:1.7rem">
+      <label class="check"><input type="checkbox" data-k="lembretes.h24" ${c.lembretes?.h24 !== false ? 'checked' : ''}><span>1 dia antes <small class="suave">(só para quem marcou com mais de 1 dia de antecedência)</small></span></label>
+      <label class="check"><input type="checkbox" data-k="lembretes.h2" ${c.lembretes?.h2 !== false ? 'checked' : ''}><span>2 horas antes</span></label>
+      <label class="check"><input type="checkbox" data-k="lembretes.pos" ${c.lembretes?.pos !== false ? 'checked' : ''}><span>Depois da aula: "Como foi?" e convite para os planos</span></label>
+    </div>`;
 }
 
 function passoIntegracoes(c) {

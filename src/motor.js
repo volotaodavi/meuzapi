@@ -292,4 +292,41 @@ async function retomarConversa(academia, leadId) {
   return responder(academia, lead, { texto: ult.texto });
 }
 
-module.exports = { buscarMaterial, retomarConversa, responderConsulta, motivoFalhaEnvio, processarEntrada, simularConversa, aplicarDecisao, emitirEvento, ocupados };
+// Lembretes da aula (chamado pela VPS a cada 10 min). Cada lembrete é "reservado" com um UPDATE
+// condicional antes do envio: duas execuções ao mesmo tempo nunca mandam o mesmo lembrete duas vezes.
+const LEMBRETES = [
+  // 24h antes, só se marcou com mais de 26h de antecedência (quem marcou ontem à noite não recebe "amanhã" na hora)
+  { qual: 'h24', col: 'lembrete_24h_em', quando: "g.inicio BETWEEN now() + interval '3 hours' AND now() + interval '24 hours' AND g.inicio - g.criado_em > interval '26 hours'" },
+  { qual: 'h2', col: 'lembrete_2h_em', quando: "g.inicio BETWEEN now() + interval '10 minutes' AND now() + interval '2 hours' AND g.inicio - g.criado_em > interval '3 hours'" },
+  { qual: 'pos', col: 'pos_aula_em', quando: "g.fim + interval '1 hour' <= now() AND g.fim > now() - interval '20 hours'", status: "('confirmado', 'compareceu')" },
+];
+async function enviarLembretes() {
+  const academias = await db.q("SELECT * FROM academias WHERE status = 'ativa' AND (config->'lembretes'->>'ativo')::boolean IS TRUE");
+  const feito = { enviados: 0, falhas: 0 };
+  for (const a of academias) {
+    const cfg = L.normalizarConfig(a.config);
+    for (const t of LEMBRETES) {
+      if (cfg.lembretes[t.qual] === false) continue;
+      const lista = await db.q(`SELECT g.id, g.tipo, g.inicio, l.id AS lead_id, l.nome, l.telefone FROM agendamentos g JOIN leads l ON l.id = g.lead_id
+        WHERE g.academia_id = $1 AND g.${t.col} IS NULL AND g.status IN ${t.status || "('confirmado')"} AND l.etapa <> 'perdido' AND ${t.quando}
+        ORDER BY g.inicio LIMIT 50`, [a.id]);
+      for (const g of lista) {
+        const reservado = await db.q(`UPDATE agendamentos SET ${t.col} = now() WHERE id = $1 AND ${t.col} IS NULL RETURNING id`, [g.id]);
+        if (!reservado.length) continue; // outra execução já pegou
+        const texto = L.textoLembrete(t.qual, g, cfg);
+        try {
+          await evo.enviarTexto(a.instancia, g.telefone, texto);
+          await db.q("INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto, acao, motivo) VALUES ($1, $2, 'saida', 'ia', $3, 'nenhuma', $4)",
+            [a.id, g.lead_id, texto, `lembrete automático (${t.qual === 'h24' ? '24h antes' : t.qual === 'h2' ? '2h antes' : 'depois da aula'})`]);
+          feito.enviados++;
+        } catch (e) {
+          feito.falhas++;
+          console.error(`[lembrete] academia ${a.id}:`, e.message); // não reenvia: melhor faltar um lembrete que duplicar
+        }
+      }
+    }
+  }
+  return feito;
+}
+
+module.exports = { enviarLembretes, buscarMaterial, retomarConversa, responderConsulta, motivoFalhaEnvio, processarEntrada, simularConversa, aplicarDecisao, emitirEvento, ocupados };

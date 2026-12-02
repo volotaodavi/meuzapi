@@ -187,3 +187,8 @@ ALTER TABLE leads ADD COLUMN IF NOT EXISTS etiquetas TEXT[] NOT NULL DEFAULT '{}
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS atendente_id INT REFERENCES parceiros(id) ON DELETE SET NULL;
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS atribuido_em TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS leads_atendente ON leads (atendente_id) WHERE atendente_id IS NOT NULL;
+
+-- Lembretes automáticos (cada um só sai uma vez: a marca é gravada antes de enviar)
+ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS lembrete_24h_em TIMESTAMPTZ;
+ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS lembrete_2h_em TIMESTAMPTZ;
+ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS pos_aula_em TIMESTAMPTZ;

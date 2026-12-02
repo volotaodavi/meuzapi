@@ -34,6 +34,7 @@ const CONFIG_PADRAO = {
   persona: { nome: '', boas_vindas: '', emojis: 'poucos', tamanho: 'curtas' },
   transbordo: { desconto: true, reclamacao: true, cancelamento: true, pessoa: true, desconhecido: true, extras: [] },
   agenda: { inicio: 6, fim: 21, duracao: 60, dias: [1, 2, 3, 4, 5, 6], tipos: ['aula_experimental', 'avaliacao_fisica'], antecedencia_min: 60, confirmar_equipe: false },
+  lembretes: { ativo: false, h24: true, h2: true, pos: true },
   devolver_robo_horas: 0,
   respostas_rapidas: [],
 };
@@ -49,6 +50,7 @@ function normalizarConfig(c = {}) {
     respostas_rapidas: Array.isArray(c.respostas_rapidas) ? c.respostas_rapidas : [],
     transbordo: { ...p.transbordo, ...(c.transbordo || {}) },
     agenda: { ...p.agenda, ...(c.agenda || {}) },
+    lembretes: { ...p.lembretes, ...(c.lembretes || {}) },
     planos: Array.isArray(c.planos) ? c.planos : [],
     faq: Array.isArray(c.faq) ? c.faq : [],
   };
@@ -334,6 +336,18 @@ function textoConfirmado(tipo, inicio, personal, configBruta) {
   return `Boa notícia! Tem espaço sim. Sua ${TIPOS[tipo] || 'aula experimental'} ficou marcada para ${rotuloHorario(inicio)}.${extra} Te esperamos!${emoji}`;
 }
 
+// Textos dos lembretes automáticos
+function textoLembrete(qual, ag, configBruta) {
+  const c = normalizarConfig(configBruta);
+  const nome = ag.nome ? `, ${String(ag.nome).split(' ')[0]}` : '';
+  const tipo = TIPOS[ag.tipo] || 'aula experimental';
+  const ini = fmt(new Date(ag.inicio));
+  const sem = c.persona.emojis === 'nenhum';
+  if (qual === 'h24') return `Oi${nome}! Passando para lembrar da sua ${tipo} ${rotuloHorario(ini)}. Te esperamos! Se precisar remarcar, é só responder aqui${sem ? '.' : ' 😊'}`;
+  if (qual === 'h2') return `Oi${nome}! Sua ${tipo} é hoje às ${ini.slice(11)}. Até já!${sem ? '' : ' 💪'}`;
+  return `Oi${nome}! Como foi sua ${tipo}? Se quiser, te conto sobre os planos para continuar treinando com a gente${sem ? '.' : ' 😊'}`;
+}
+
 // Etapas do funil: novo -> em_atendimento -> agendado -> humano -> ganho | perdido
 function definirEtapa(etapaAtual, acao, agendou) {
   if (['ganho', 'perdido'].includes(etapaAtual)) return etapaAtual; // fechados só mudam à mão
@@ -362,5 +376,5 @@ function extrairMensagemEvolution(b) {
 module.exports = {
   CONFIG_PADRAO, TIPOS, fmt, parseLocal, normalizarConfig, horariosLivres, rotuloHorario,
   montarPrompt, montarPedidoGemini, interpretarGemini, definirEtapa, extrairMensagemEvolution, FALLBACK,
-  ehSaudacao, corrigirDecisao, revisarAgendamento, horariosProximos, textoSemVaga, textoAguarde, textoConfirmado, fatiar, termosBusca,
+  ehSaudacao, corrigirDecisao, revisarAgendamento, horariosProximos, textoSemVaga, textoAguarde, textoConfirmado, fatiar, termosBusca, textoLembrete,
 };

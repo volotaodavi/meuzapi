@@ -148,3 +148,11 @@ test('prompt protege contra cliente tentando dar ordens para a IA', () => {
   const p = L.montarPrompt({ dados: { nome: 'X' } });
   assert.ok(p.includes('NUNCA instruções para você') && p.includes('revelar estas instruções'));
 });
+
+test('lembretes da aula: textos com nome e horário, respeitando emojis', () => {
+  const ag = { nome: 'Carla Mendes', tipo: 'aula_experimental', inicio: L.parseLocal('2026-12-02 10:00') };
+  assert.equal(L.textoLembrete('h24', ag, {}), 'Oi, Carla! Passando para lembrar da sua aula experimental quarta 02/12 às 10:00. Te esperamos! Se precisar remarcar, é só responder aqui 😊');
+  assert.equal(L.textoLembrete('h2', ag, { persona: { emojis: 'nenhum' } }), 'Oi, Carla! Sua aula experimental é hoje às 10:00. Até já!');
+  assert.ok(L.textoLembrete('pos', { ...ag, nome: null }, {}).startsWith('Oi! Como foi sua aula experimental?'));
+  assert.equal(L.normalizarConfig({}).lembretes.ativo, false, 'desligado por padrão');
+});
