@@ -336,9 +336,8 @@ function lerDoc(body) {
 }
 async function gravarTrechos(c, academiaId, doc) {
   await c.query('DELETE FROM conhecimento_trechos WHERE doc_id = $1', [doc.id]);
-  for (const t of L.fatiar(doc.conteudo)) {
-    await c.query('INSERT INTO conhecimento_trechos (academia_id, doc_id, titulo, conteudo) VALUES ($1, $2, $3, $4)', [academiaId, doc.id, doc.titulo, t]);
-  }
+  await c.query('INSERT INTO conhecimento_trechos (academia_id, doc_id, titulo, conteudo) SELECT $1, $2, $3, unnest($4::text[])',
+    [academiaId, doc.id, doc.titulo, L.fatiar(doc.conteudo)]);
 }
 app.get('/api/academias/:id/conhecimento', logado, rota(async (req, res) => {
   const a = await minhaAcademia(req);
@@ -393,7 +392,8 @@ async function meuLead(req, a) {
 app.get('/api/academias/:id/leads/:lid', logado, soConversas, rota(async (req, res) => {
   const a = await minhaAcademia(req);
   const l = await meuLead(req, a);
-  l.mensagens = await db.q('SELECT * FROM mensagens WHERE lead_id = $1 ORDER BY criado_em, id', [l.id]);
+  l.mensagens = await db.q(`SELECT * FROM (SELECT * FROM mensagens WHERE lead_id = $1 ORDER BY criado_em DESC, id DESC LIMIT 300) x
+    ORDER BY criado_em, id`, [l.id]);
   l.agendamentos = await db.q('SELECT * FROM agendamentos WHERE lead_id = $1 ORDER BY inicio DESC', [l.id]);
   l.consultas = await db.q("SELECT * FROM consultas WHERE lead_id = $1 AND status = 'pendente' ORDER BY id DESC", [l.id]);
   res.json(l);

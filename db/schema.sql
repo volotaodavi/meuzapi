@@ -65,6 +65,9 @@ CREATE TABLE IF NOT EXISTS agendamentos (
 CREATE INDEX IF NOT EXISTS agendamentos_academia ON agendamentos (academia_id, inicio);
 CREATE INDEX IF NOT EXISTS agendamentos_lead ON agendamentos (lead_id);
 CREATE INDEX IF NOT EXISTS mensagens_academia ON mensagens (academia_id);
+-- Consultas frequentes: freio da IA, métricas e contagens do dia (por academia e data)
+CREATE INDEX IF NOT EXISTS mensagens_academia_criado ON mensagens (academia_id, criado_em DESC);
+CREATE INDEX IF NOT EXISTS mensagens_lead_recente ON mensagens (lead_id, criado_em DESC, id DESC);
 CREATE INDEX IF NOT EXISTS leads_academia_atualizado ON leads (academia_id, atualizado_em DESC);
 
 -- Endereço atual do Evolution/n8n na VPS (o túnel avisa sozinho quando muda)
@@ -192,3 +195,9 @@ CREATE INDEX IF NOT EXISTS leads_atendente ON leads (atendente_id) WHERE atenden
 ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS lembrete_24h_em TIMESTAMPTZ;
 ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS lembrete_2h_em TIMESTAMPTZ;
 ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS pos_aula_em TIMESTAMPTZ;
+
+-- Índices da revisão: espera da equipe, pulso, cascatas
+CREATE INDEX IF NOT EXISTS leads_bot_pausado ON leads (academia_id) WHERE NOT bot_ativo;
+CREATE INDEX IF NOT EXISTS agendamentos_academia_id ON agendamentos (academia_id, id DESC);
+CREATE INDEX IF NOT EXISTS conhecimento_trechos_doc ON conhecimento_trechos (doc_id);
+CREATE INDEX IF NOT EXISTS parceiros_academia ON parceiros (academia_id) WHERE academia_id IS NOT NULL;

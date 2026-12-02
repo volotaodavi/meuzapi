@@ -1,4 +1,5 @@
 const fs = require('fs');
+const crypto = require('crypto');
 const path = require('path');
 const { Pool } = require('pg');
 
@@ -13,34 +14,61 @@ const pool = new Pool({
   // sem ele, a conexão continua criptografada, mas sem checar o certificado.
   ssl: local ? false : process.env.DB_CA ? { ca: process.env.DB_CA.replace(/\\n/g, '\n') } : { rejectUnauthorized: false },
   idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 5000, // banco ocupado: falha rápido em vez de esperar até o limite da Vercel
 });
+// Conexão ociosa derrubada pelo pooler (comum em serverless) não pode derrubar a função
+pool.on('error', (e) => console.error('[banco ocioso]', e.message));
 
 const q = (sql, params) => pool.query(sql, params).then((r) => r.rows);
 const q1 = (sql, params) => q(sql, params).then((r) => r[0] || null);
 
-// Cria/atualiza as tabelas uma vez por instância (idempotente).
+// Cria/atualiza as tabelas só quando o schema.sql mudou (marca = resumo do arquivo).
+// Caminho rápido: 1 SELECT. Caminho lento: uma instância por vez, com limite de espera por travas.
 let pronto;
 function garantirSchema() {
-  if (!pronto) {
-    const sql = fs.readFileSync(path.join(__dirname, '..', 'db', 'schema.sql'), 'utf8');
-    pronto = pool.query(sql).catch((e) => { pronto = null; throw e; });
-  }
+  if (!pronto) pronto = aplicarSchema().catch((e) => { pronto = null; throw e; });
   return pronto;
 }
-
-async function transacao(fn) {
+async function aplicarSchema() {
+  const sql = fs.readFileSync(path.join(__dirname, '..', 'db', 'schema.sql'), 'utf8');
+  const marca = crypto.createHash('sha256').update(sql).digest('hex').slice(0, 16);
+  const atual = async (c) => (await c.query("SELECT valor FROM ajustes WHERE chave = 'schema_marca'").catch(() => ({ rows: [] }))).rows[0]?.valor;
+  if (await atual(pool) === marca) return;
   const c = await pool.connect();
   try {
     await c.query('BEGIN');
-    const r = await fn(c);
+    await c.query("SET LOCAL lock_timeout = '5s'");
+    await c.query("SET LOCAL statement_timeout = '60s'");
+    await c.query('SELECT pg_advisory_xact_lock(727001)'); // outra instância já está aplicando? espera ela
+    if (await atual(c) !== marca) {
+      await c.query(sql);
+      await c.query(`INSERT INTO ajustes (chave, valor) VALUES ('schema_marca', $1)
+        ON CONFLICT (chave) DO UPDATE SET valor = EXCLUDED.valor, atualizado_em = now()`, [marca]);
+    }
     await c.query('COMMIT');
-    return r;
   } catch (e) {
     await c.query('ROLLBACK').catch(() => {});
     throw e;
   } finally {
     c.release();
   }
+}
+
+async function transacao(fn) {
+  const c = await pool.connect();
+  let r;
+  try {
+    await c.query('BEGIN');
+    r = await fn(c);
+    await c.query('COMMIT');
+  } catch (e) {
+    let quebrada = false;
+    await c.query('ROLLBACK').catch(() => { quebrada = true; });
+    c.release(quebrada); // conexão com defeito não volta para o pool
+    throw e;
+  }
+  c.release();
+  return r;
 }
 
 async function ajuste(chave) {
