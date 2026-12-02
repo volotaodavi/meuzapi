@@ -201,6 +201,17 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   assert.ok(enviados.at(-1).text.includes('não vai ter vaga, conferi aqui') && enviados.at(-1).text.includes('Mas consigo'));
   await db.q('UPDATE academias SET config = $2 WHERE id = $1', [id, acCfg]);
 
+  // Freio: mesmo contato recebendo respostas demais em 10 min -> humano (corta laço com outro robô)
+  process.env.IA_LIMITE_CONVERSA_10MIN = '2';
+  await zap('f1', 'oi', '5521990000088');
+  await zap('f2', 'quanto custa?', '5521990000088');
+  const freada = await zap('f3', 'e o horário?', '5521990000088');
+  delete process.env.IA_LIMITE_CONVERSA_10MIN;
+  assert.equal(freada.j.acao, 'transbordo');
+  const lf = await db.q1("SELECT bot_ativo, etapa FROM leads WHERE telefone = '5521990000088'");
+  assert.deepEqual([lf.bot_ativo, lf.etapa], [false, 'humano']);
+  assert.ok(await db.q1("SELECT 1 FROM mensagens m JOIN leads l ON l.id = m.lead_id WHERE l.telefone = '5521990000088' AND m.motivo LIKE 'IA pausada:%'"));
+
   // Material da IA: salva, fatia, busca e só a própria academia vê
   const doc = await chamar('POST', `/api/academias/${id}/conhecimento`, { titulo: 'Regulamento', conteudo: 'Toalha é obrigatória na musculação.\n\nA piscina abre às 7h.' }, adm.cookie);
   assert.equal(doc.s, 201);

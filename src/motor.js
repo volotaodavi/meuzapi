@@ -130,6 +130,18 @@ async function buscarMaterial(academiaId, historico) {
   }
 }
 
+// Freio da IA: protege a cota da academia e corta laço com outro robô respondendo sozinho
+async function freioIA(academiaId, leadId) {
+  const porMinuto = Number(process.env.IA_LIMITE_MINUTO) || 30;
+  const porConversa = Number(process.env.IA_LIMITE_CONVERSA_10MIN) || 15;
+  const r = await db.q1(`SELECT
+      (SELECT count(*) FROM mensagens WHERE academia_id = $1 AND autor = 'ia' AND criado_em > now() - interval '1 minute')::int AS minuto,
+      (SELECT count(*) FROM mensagens WHERE lead_id = $2 AND autor = 'ia' AND criado_em > now() - interval '10 minutes')::int AS conversa`, [academiaId, leadId]);
+  if (r.minuto >= porMinuto) return 'muitas conversas no mesmo minuto';
+  if (r.conversa >= porConversa) return 'conversa longa demais em pouco tempo (pode ser outro robô respondendo)';
+  return null;
+}
+
 const temMaisNova = async (leadId, msgId) =>
   !!(await db.q1("SELECT 1 FROM mensagens WHERE lead_id = $1 AND direcao = 'entrada' AND id > $2 LIMIT 1", [leadId, msgId]));
 
@@ -181,7 +193,10 @@ async function responder(academia, lead, msg) {
   const pendente = await db.q1("SELECT inicio FROM consultas WHERE lead_id = $1 AND status = 'pendente' ORDER BY id DESC LIMIT 1", [lead.id]);
   const material = await buscarMaterial(academia.id, historico);
   const corpo = L.montarPedidoGemini(L.montarPrompt(cfg), { ...lead, material, aguardando: pendente && L.rotuloHorario(L.fmt(new Date(pendente.inicio))) }, historico, livres);
-  const dec = L.revisarAgendamento(L.corrigirDecisao(L.interpretarGemini(await ia.chamarGemini(corpo, chaveIA(academia))), msg.texto, cfg), livres, cfg);
+  const freio = await freioIA(academia.id, lead.id);
+  const dec = freio
+    ? { resposta: L.FALLBACK, acao: 'transbordo', motivo: `IA pausada: ${freio}` }
+    : L.revisarAgendamento(L.corrigirDecisao(L.interpretarGemini(await ia.chamarGemini(corpo, chaveIA(academia))), msg.texto, cfg), livres, cfg);
   // Chegou mensagem nova enquanto a IA pensava: descarta esta resposta; a mais nova responde tudo
   if (msg.id && await temMaisNova(lead.id, msg.id)) return { status: 'agrupada', lead };
   const r = await aplicarDecisao(academia, lead.id, dec);
