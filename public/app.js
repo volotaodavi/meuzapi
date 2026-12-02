@@ -454,6 +454,22 @@ function compositor(el, { placeholder, rapidas = [], aoEnviar }) {
 }
 
 // ---------- Visão geral ----------
+// "12 s", "8 min", "2 h 5 min"
+const duracao = (s) => (s < 1 ? 'na hora' : s < 60 ? `${s} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h${Math.round((s % 3600) / 60) ? ` ${Math.round((s % 3600) / 60)} min` : ''}`);
+function blocoAtendimento(a, m) {
+  if (!m || (!m.robo && !m.equipe && !m.esperando_total)) return '';
+  const desde = (d) => duracao(Math.max(0, Math.round((Date.now() - new Date(d)) / 1000)));
+  const lento = (d) => Date.now() - new Date(d) > 15 * 60e3;
+  return `<div class="folha atendimento" style="max-width:none">
+    <div class="tempos">
+      <div><span class="suave peq-txt">Robô responde em</span><b>${m.robo ? duracao(m.robo.mediana_s) : 'sem dados'}</b><small class="suave">${m.robo ? `metade das vezes, ou menos · ${m.robo.n} respostas em 7 dias` : 'nos últimos 7 dias'}</small></div>
+      <div><span class="suave peq-txt">Equipe responde em</span><b>${m.equipe ? duracao(m.equipe.mediana_s) : 'sem dados'}</b><small class="suave">${m.equipe ? `metade das vezes, ou menos · ${m.equipe.n} respostas em 7 dias` : 'nos últimos 7 dias'}</small></div>
+      <div><span class="suave peq-txt">Sem resposta da equipe</span><b class="${m.esperando_total ? 'alerta-txt' : ''}">${m.esperando_total}</b><small class="suave">${m.esperando_total ? 'robô pausado e ninguém respondeu ainda' : 'ninguém esperando'}</small></div>
+    </div>
+    ${m.esperando.length ? `<ul class="esperando">${m.esperando.map((x) => `<li><a href="#/a/${a.id}/atendimentos/${x.id}"><b>${esc(x.nome || telefone(x.telefone))}</b><span class="${lento(x.desde) ? 'alerta-txt' : 'suave'}">esperando há ${desde(x.desde)}</span></a></li>`).join('')}</ul>` : ''}
+  </div>`;
+}
+
 async function telaGeral(a, C) {
   const r = await api('GET', `/api/academias/${a.id}/resumo`);
   const n = r.numeros, p = r.passos;
@@ -479,6 +495,7 @@ async function telaGeral(a, C) {
       <div class="numero"><b>${n.matriculas_30d}</b><span>matrículas em 30 dias</span></div>
       <div class="numero"><b>${n.respostas_ia_7d}</b><span>respostas do robô em 7 dias</span></div>
     </div>
+    ${blocoAtendimento(a, r.atendimento)}
     <div id="consultas-geral"></div>
     <div class="folha cartao-link" style="max-width:none">
       <div><span class="suave peq-txt">Link da academia</span><div class="link-grande">${esc(location.host)}/<b>@${esc(a.handle || '')}</b></div></div>

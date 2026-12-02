@@ -228,6 +228,12 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   assert.ok(convAt.mensagens.some((m) => m.autor === 'sistema' && m.texto.startsWith('📌 Conversa atribuída a')));
   assert.equal((await chamar('GET', `/api/academias/${id}/leads`, null, adm.cookie)).j.find((x) => x.id === lEt.id).atendente_nome, atend[0].nome);
 
+  // Métricas: robô e equipe com tempo de resposta; quem espera a equipe aparece
+  const resumoM = (await chamar('GET', `/api/academias/${id}/resumo`, null, adm.cookie)).j.atendimento;
+  assert.ok(resumoM.robo && resumoM.robo.n > 0 && resumoM.robo.mediana_s >= 0);
+  assert.ok(resumoM.equipe && resumoM.equipe.n > 0, 'equipe respondeu o Pedro');
+  assert.ok(resumoM.esperando.some((x) => x.telefone === '5521990000088'), 'freado espera a equipe');
+
   // Material da IA: salva, fatia, busca e só a própria academia vê
   const doc = await chamar('POST', `/api/academias/${id}/conhecimento`, { titulo: 'Regulamento', conteudo: 'Toalha é obrigatória na musculação.\n\nA piscina abre às 7h.' }, adm.cookie);
   assert.equal(doc.s, 201);

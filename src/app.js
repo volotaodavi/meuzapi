@@ -536,6 +536,38 @@ app.post('/api/whatsapp/webhook/:token', rota(async (req, res) => {
 }));
 
 // ---------- Visão geral da academia (números + passos para ficar pronta) ----------
+// Tempo de resposta (mediana, 7 dias) contado da 1ª mensagem de cada sequência do cliente,
+// separado por quem respondeu primeiro (robô ou equipe), e quem está esperando a equipe agora.
+async function metricasAtendimento(academiaId, comNomes) {
+  const tempos = await db.q(`WITH m AS (
+      SELECT id, lead_id, direcao, criado_em, lag(direcao) OVER (PARTITION BY lead_id ORDER BY criado_em, id) AS ant
+      FROM mensagens WHERE academia_id = $1 AND autor <> 'sistema' AND criado_em > now() - interval '7 days'),
+    ini AS (
+      SELECT id, lead_id, criado_em, lead(criado_em) OVER (PARTITION BY lead_id ORDER BY criado_em, id) AS proxima
+      FROM m WHERE direcao = 'entrada' AND ant IS DISTINCT FROM 'entrada')
+    SELECT q.autor, count(*)::int AS n,
+      percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM r.criado_em - i.criado_em)) AS mediana_s
+    FROM ini i CROSS JOIN (VALUES ('ia'), ('humano')) q(autor) CROSS JOIN LATERAL (
+      SELECT criado_em FROM mensagens x WHERE x.lead_id = i.lead_id AND x.direcao = 'saida' AND x.autor = q.autor
+        AND (x.criado_em, x.id) > (i.criado_em, i.id) AND (i.proxima IS NULL OR x.criado_em < i.proxima)
+      ORDER BY x.criado_em, x.id LIMIT 1) r
+    GROUP BY q.autor`, [academiaId]);
+  const de = (autor) => tempos.find((t) => t.autor === autor);
+  // Esperando a equipe: robô pausado e nenhum humano respondeu depois da última mensagem do cliente
+  const esperando = await db.q(`SELECT l.id, l.nome, l.telefone, e.criado_em AS desde
+    FROM leads l CROSS JOIN LATERAL (
+      SELECT id, criado_em FROM mensagens x WHERE x.lead_id = l.id AND x.direcao = 'entrada' ORDER BY x.criado_em DESC, x.id DESC LIMIT 1) e
+    WHERE l.academia_id = $1 AND NOT l.bot_ativo AND l.etapa NOT IN ('ganho', 'perdido')
+      AND NOT EXISTS (SELECT 1 FROM mensagens h WHERE h.lead_id = l.id AND h.autor = 'humano' AND (h.criado_em, h.id) > (e.criado_em, e.id))
+    ORDER BY e.criado_em LIMIT 6`, [academiaId]);
+  return {
+    robo: de('ia') ? { mediana_s: Math.round(de('ia').mediana_s), n: de('ia').n } : null,
+    equipe: de('humano') ? { mediana_s: Math.round(de('humano').mediana_s), n: de('humano').n } : null,
+    esperando_total: esperando.length,
+    esperando: comNomes ? esperando : [],
+  };
+}
+
 app.get('/api/academias/:id/resumo', logado, rota(async (req, res) => {
   const a = await minhaAcademia(req);
   const n = await db.q1(`SELECT
@@ -562,6 +594,7 @@ app.get('/api/academias/:id/resumo', logado, rota(async (req, res) => {
       equipe: !!(await db.q1("SELECT 1 FROM parceiros WHERE academia_id = $1 AND papel = 'academia' AND ativo", [a.id])),
     },
     whatsapp,
+    atendimento: await metricasAtendimento(a.id, podeVerConversas(req)),
   });
 }));
 
