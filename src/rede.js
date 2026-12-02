@@ -10,8 +10,15 @@ function ipPrivado(ip) {
       || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
   }
   const v = ip.toLowerCase();
-  if (v.startsWith('::ffff:')) return ipPrivado(v.slice(7));
-  return v === '::1' || v === '::' || v.startsWith('fc') || v.startsWith('fd') || v.startsWith('fe80');
+  // IPv4 embutido em IPv6 (::ffff:1.2.3.4 ou ::ffff:7f00:1, NAT64 64:ff9b::, 6to4 2002:): confere o IPv4 de dentro
+  const emb = /^(?:::ffff:(?:0:)?|64:ff9b::|::)([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(v);
+  if (emb) { const a = parseInt(emb[1], 16), b = parseInt(emb[2], 16); return ipPrivado(`${a >> 8}.${a & 255}.${b >> 8}.${b & 255}`); }
+  const pont = /^(?:::ffff:(?:0:)?|64:ff9b::|::)(\d+\.\d+\.\d+\.\d+)$/.exec(v);
+  if (pont) return ipPrivado(pont[1]);
+  if (v.startsWith('64:ff9b:') || v.startsWith('2002:') || v.startsWith('::ffff:')) return true; // formas raras: bloqueia
+  // Só aceita endereço público global (2000::/3); bloqueia loopback, local, link-local, multicast e documentação
+  if (!/^[23][0-9a-f]{0,3}:/.test(v) || v.startsWith('2001:db8') || v.startsWith('2001:0db8')) return true;
+  return false;
 }
 
 // Lança erro com mensagem amigável se o endereço não for seguro.

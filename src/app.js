@@ -133,7 +133,7 @@ app.post('/api/parceiros', logado, soAdmin, rota(async (req, res) => {
   const nome = String(req.body.nome || '').trim();
   const email = String(req.body.email || '').trim().toLowerCase();
   if (!nome || !/^\S+@\S+\.\S+$/.test(email)) throw new Erro(400, 'Informe nome e e-mail válidos');
-  const senha = String(req.body.senha || '') || A.token(5);
+  const senha = String(req.body.senha || '') || A.token(9);
   if (senha.length < 8) throw new Erro(400, 'A senha precisa ter pelo menos 8 caracteres');
   const p = await db.q1('INSERT INTO parceiros (nome, email, senha_hash) VALUES ($1, $2, $3) ON CONFLICT (email) DO NOTHING RETURNING id, nome, email, papel, ativo',
     [nome, email, await A.hashSenha(senha)]);
@@ -272,7 +272,7 @@ app.get('/api/academias/:id/whatsapp', logado, rota(async (req, res) => {
     const e = await evo.estado(a.instancia);
     res.json({ estado: e?.instance?.state || 'desconhecido' });
   } catch (e) {
-    res.json({ estado: e.status === 404 ? 'nao_criada' : 'servidor_indisponivel', erro: e.message });
+    res.json({ estado: e.status === 404 ? 'nao_criada' : 'servidor_indisponivel', ...(ehAdmin(req) ? { erro: e.message } : {}) });
   }
 }));
 
@@ -285,7 +285,7 @@ app.post('/api/academias/:id/whatsapp/conectar', logado, rota(async (req, res) =
     estado = (await evo.estado(a.instancia))?.instance?.state;
     await evo.atualizarWebhook(a.instancia, webhook).catch(() => {});
   } catch (e) {
-    if (e.status !== 404) throw new Erro(502, e.message);
+    if (e.status !== 404) { console.error('[whatsapp conectar]', e.message); throw new Erro(502, ehAdmin(req) ? e.message : 'O servidor do WhatsApp não respondeu. Tente de novo em alguns minutos.'); }
     await evo.criarInstancia(a.instancia, webhook);
   }
   if (estado === 'open') return res.json({ estado: 'open' });
@@ -295,7 +295,7 @@ app.post('/api/academias/:id/whatsapp/conectar', logado, rota(async (req, res) =
 
 app.post('/api/academias/:id/whatsapp/desconectar', logado, rota(async (req, res) => {
   const a = await minhaAcademia(req);
-  await evo.desconectar(a.instancia).catch((e) => { throw new Erro(502, e.message); });
+  await evo.desconectar(a.instancia).catch((e) => { console.error('[whatsapp desconectar]', e.message); throw new Erro(502, ehAdmin(req) ? e.message : 'O servidor do WhatsApp não respondeu. Tente de novo em alguns minutos.'); });
   res.json({ ok: true });
 }));
 
@@ -630,7 +630,7 @@ app.post('/api/credenciamentos/:cid/:acao', logado, soAdmin, rota(async (req, re
     return res.json({ ok: true });
   }
   if (req.params.acao !== 'aprovar') throw new Erro(400, 'Ação inválida');
-  const senha = A.token(5);
+  const senha = A.token(9);
   const p = await db.q1('INSERT INTO parceiros (nome, email, senha_hash, termos_aceitos_em) VALUES ($1, $2, $3, $4) ON CONFLICT (email) DO NOTHING RETURNING id, nome, email',
     [c.nome, c.email, await A.hashSenha(senha), c.aceite_em]);
   if (!p) throw new Erro(409, 'Já existe um parceiro com esse e-mail');
