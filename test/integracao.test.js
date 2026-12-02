@@ -32,7 +32,7 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
 
   Object.assign(process.env, {
     DATABASE_URL: URL_BANCO, SESSION_SECRET: 'x'.repeat(40), ADMIN_EMAIL: 'admin@meuzapi.test', ADMIN_SENHA: 'senha-admin-123',
-    EVOLUTION_URL: `http://127.0.0.1:${fakeEvo.address().port}`, EVOLUTION_API_KEY: 'evo-teste', INFRA_KEY: 'infra-teste', GEMINI_API_KEY: 'simulado',
+    EVOLUTION_URL: `http://127.0.0.1:${fakeEvo.address().port}`, EVOLUTION_API_KEY: 'evo-teste', INFRA_KEY: 'infra-teste', GEMINI_API_KEY: 'simulado', AGRUPAR_MS: '0',
   });
   const db = require('../src/db');
   await db.garantirSchema();
@@ -200,6 +200,18 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   assert.equal(nao.j.status, 'recusada');
   assert.ok(enviados.at(-1).text.includes('não vai ter vaga, conferi aqui') && enviados.at(-1).text.includes('Mas consigo'));
   await db.q('UPDATE academias SET config = $2 WHERE id = $1', [id, acCfg]);
+
+  // Cliente manda 3 mensagens seguidas: robô responde UMA vez só, lendo todas
+  process.env.AGRUPAR_MS = '400';
+  const nAg = enviados.length;
+  const rajada = await Promise.all([
+    zap('g1', 'oi', '5521990000077'),
+    new Promise((ok) => setTimeout(ok, 60)).then(() => zap('g2', 'quanto custa?', '5521990000077')),
+    new Promise((ok) => setTimeout(ok, 120)).then(() => zap('g3', 'tem horário amanhã?', '5521990000077')),
+  ]);
+  process.env.AGRUPAR_MS = '0';
+  assert.deepEqual(rajada.map((r) => r.j.status), ['agrupada', 'agrupada', 'respondida']);
+  assert.equal(enviados.filter((e, i) => i >= nAg && !e.presence).length, 1, 'uma resposta só');
 
   // CSV
   const csv = await fetch(`${B}/api/academias/${id}/exportar.csv`, { headers: { cookie: adm.cookie } });

@@ -52,5 +52,7 @@ module.exports = {
   estado: (nome) => chamar('GET', `/instance/connectionState/${enc(nome)}`),
   desconectar: (nome) => chamar('DELETE', `/instance/logout/${enc(nome)}`),
   apagar: (nome) => chamar('DELETE', `/instance/delete/${enc(nome)}`),
+  // "digitando…" no WhatsApp do cliente (só visual; falhar aqui nunca atrapalha o atendimento)
+  digitando: (nome, numero, ms = 4000) => chamar('POST', `/chat/sendPresence/${enc(nome)}`, { number: numero, presence: 'composing', delay: ms }),
   enviarTexto: (nome, numero, texto) => chamar('POST', `/message/sendText/${enc(nome)}`, { number: numero, text: texto, delay: 1200 }),
 };

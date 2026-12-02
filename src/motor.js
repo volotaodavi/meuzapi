@@ -111,6 +111,9 @@ async function aplicarDecisao(academia, leadId, dec) {
   });
 }
 
+const temMaisNova = async (leadId, msgId) =>
+  !!(await db.q1("SELECT 1 FROM mensagens WHERE lead_id = $1 AND direcao = 'entrada' AND id > $2 LIMIT 1", [leadId, msgId]));
+
 // Fluxo completo de uma mensagem recebida no WhatsApp.
 async function processarEntrada(academia, msg) {
   const lead = await db.q1(
@@ -122,8 +125,16 @@ async function processarEntrada(academia, msg) {
      ON CONFLICT (academia_id, wa_id) DO NOTHING RETURNING id`, [academia.id, lead.id, msg.texto, msg.wa_id]);
   if (!ins.length) return { status: 'duplicada' };
   if (academia.status !== 'ativa') return { status: 'academia_inativa', lead };
+  // Cliente costuma mandar várias mensagens seguidas ("oi" / "quanto custa?" / "tem horário?").
+  // Mostra "digitando…", espera um pouco e só a ÚLTIMA mensagem da sequência gera resposta (que já lê todas).
+  const esperaMs = Number(process.env.AGRUPAR_MS ?? 3500);
+  if (esperaMs > 0 && lead.bot_ativo) {
+    evo.digitando(academia.instancia, lead.telefone, esperaMs + 3000).catch(() => {});
+    await new Promise((ok) => setTimeout(ok, esperaMs));
+  }
+  if (await temMaisNova(lead.id, ins[0].id)) return { status: 'agrupada', lead };
   try {
-    return await responder(academia, lead, msg);
+    return await responder(academia, lead, { ...msg, id: ins[0].id });
   } catch (e) {
     // Falhou antes de responder: apaga o registro para o reenvio do WhatsApp ser processado de novo
     await db.q('DELETE FROM mensagens WHERE id = $1', [ins[0].id]).catch(() => {});
@@ -151,6 +162,8 @@ async function responder(academia, lead, msg) {
   const pendente = await db.q1("SELECT inicio FROM consultas WHERE lead_id = $1 AND status = 'pendente' ORDER BY id DESC LIMIT 1", [lead.id]);
   const corpo = L.montarPedidoGemini(L.montarPrompt(cfg), { ...lead, aguardando: pendente && L.rotuloHorario(L.fmt(new Date(pendente.inicio))) }, historico, livres);
   const dec = L.revisarAgendamento(L.corrigirDecisao(L.interpretarGemini(await ia.chamarGemini(corpo, chaveIA(academia))), msg.texto, cfg), livres, cfg);
+  // Chegou mensagem nova enquanto a IA pensava: descarta esta resposta; a mais nova responde tudo
+  if (msg.id && await temMaisNova(lead.id, msg.id)) return { status: 'agrupada', lead };
   const r = await aplicarDecisao(academia, lead.id, dec);
 
   let enviado = true;
