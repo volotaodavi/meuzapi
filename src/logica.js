@@ -241,6 +241,7 @@ function interpretarGemini(resp) {
       agendamento: j.agendamento && j.agendamento.inicio ? j.agendamento : null,
     };
   } catch {
+    if (/^\s*[{[]|"resposta"\s*:/.test(texto)) return { resposta: FALLBACK, acao: 'transbordo', motivo: 'IA indisponível (resposta cortada)' };
     return { resposta: texto, acao: 'nenhuma', motivo: 'resposta fora do formato' };
   }
 }
@@ -252,7 +253,7 @@ function ehSaudacao(texto) {
 }
 
 function corrigirDecisao(dec, ultimaMensagem, configBruta, agora = new Date()) {
-  if (dec.acao !== 'transbordo' || !ehSaudacao(ultimaMensagem) || /IA (indispon|não respondeu)/.test(dec.motivo || '')) return dec;
+  if (dec.acao !== 'transbordo' || !ehSaudacao(ultimaMensagem) || /IA (indispon|n[aã]o respondeu|pausada)/.test(dec.motivo || '')) return dec;
   const c = normalizarConfig(configBruta);
   const h = parede(agora).getUTCHours();
   const cumprimento = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
@@ -295,8 +296,8 @@ function revisarAgendamento(dec, livres, configBruta) {
   const chave = pedido && fmt(pedido);
   const valido = !!chave && livres.includes(chave);
   const disseQueMarcou = CONFIRMOU.test(dec.resposta || '');
-  if (dec.acao !== 'agendar' && !disseQueMarcou) return dec;
-  if (valido) return { ...dec, acao: 'agendar' }; // escreveu que marcou e o horário existe: marca de verdade
+  if (dec.acao !== 'agendar') return disseQueMarcou && valido ? { ...dec, acao: 'agendar' } : dec; // falar de aula já marcada é normal
+  if (valido) return dec;
   const texto = textoSemVaga(chave, livres, configBruta);
   if (!texto) return { ...dec, acao: 'transbordo', agendamento: null, motivo: 'agenda cheia', resposta: 'Poxa, a agenda dos próximos dias está cheia. Vou pedir pra equipe te chamar pra achar um horário, tá bom?' };
   return { ...dec, acao: 'nenhuma', agendamento: null, resposta: texto, motivo: `horário ${chave || 'sem data'} indisponível, ofereci os mais próximos` };

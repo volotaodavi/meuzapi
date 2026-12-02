@@ -210,6 +210,10 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   assert.equal(freada.j.acao, 'transbordo');
   const lf = await db.q1("SELECT bot_ativo, etapa FROM leads WHERE telefone = '5521990000088'");
   assert.deepEqual([lf.bot_ativo, lf.etapa], [false, 'humano']);
+  // Atendente assumiu enquanto a IA pensava: decisão da IA é descartada, nada é gravado nem enviado
+  const lPaus = await db.q1("SELECT id FROM leads WHERE telefone = '5521990000088'");
+  const acPaus = await db.q1('SELECT * FROM academias WHERE id = $1', [id]);
+  assert.equal((await require('../src/motor').aplicarDecisao(acPaus, lPaus.id, { resposta: 'oi', acao: 'nenhuma' })).pausado, true);
   assert.ok(await db.q1("SELECT 1 FROM mensagens m JOIN leads l ON l.id = m.lead_id WHERE l.telefone = '5521990000088' AND m.motivo LIKE 'IA pausada:%'"));
 
   // Etiquetas e atribuição: só membros da equipe; registro na conversa; aviso no pulso para quem recebeu

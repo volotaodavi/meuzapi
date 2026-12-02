@@ -52,8 +52,12 @@ async function emitirEvento(academia, tipo, dados) {
 async function aplicarDecisao(academia, leadId, dec) {
   const cfg = L.normalizarConfig(academia.config);
   return db.transacao(async (c) => {
+    // Mesma ordem de travas em todo lugar (agenda e depois contato): evita impasse com a confirmação pela equipe
+    if (dec.acao === 'agendar') await c.query('SELECT pg_advisory_xact_lock($1)', [academia.id]); // 2 pessoas nunca no mesmo horário
     const { rows: [lead] } = await c.query('SELECT * FROM leads WHERE id = $1 AND academia_id = $2 FOR UPDATE', [leadId, academia.id]);
     if (!lead) throw new Error('lead não encontrado');
+    // Atendente assumiu enquanto a IA pensava: o robô não fala por cima
+    if (!lead.bot_ativo && !dec.forcar) return { lead, pausado: true };
     let texto = dec.resposta;
     let acao = dec.acao;
     let motivo = dec.motivo;
@@ -61,7 +65,6 @@ async function aplicarDecisao(academia, leadId, dec) {
     let consulta = null;
 
     if (acao === 'agendar') {
-      await c.query('SELECT pg_advisory_xact_lock($1)', [academia.id]); // 2 pessoas nunca no mesmo horário
       const livres = L.horariosLivres(await ocupados(academia.id, c), cfg.agenda);
       const pedido = dec.agendamento && L.parseLocal(dec.agendamento.inicio);
       const chave = pedido && L.fmt(pedido);
@@ -84,6 +87,9 @@ async function aplicarDecisao(academia, leadId, dec) {
           'INSERT INTO agendamentos (academia_id, lead_id, tipo, inicio, fim) VALUES ($1, $2, $3, $4, $5) RETURNING *',
           [academia.id, lead.id, tipo, pedido, fim]);
         agendamento = ag;
+        // A confirmação sempre cita o horário que foi gravado (a IA pode ter escrito outro)
+        const hh = chave.slice(11, 13), hora = chave.slice(11);
+        if (!texto.includes(hora) && !new RegExp(`\\b${Number(hh)}\\s?h`).test(texto)) texto = `${texto}\n\n📅 ${L.TIPOS[tipo]}: ${L.rotuloHorario(chave)}`;
       } else {
         const alternativa = L.textoSemVaga(chave, livres, cfg);
         if (alternativa) {
@@ -203,12 +209,15 @@ async function responder(academia, lead, msg) {
   // Chegou mensagem nova enquanto a IA pensava: descarta esta resposta; a mais nova responde tudo
   if (msg.id && await temMaisNova(lead.id, msg.id)) return { status: 'agrupada', lead };
   const r = await aplicarDecisao(academia, lead.id, dec);
+  if (r.pausado) return { status: 'humano_atendendo', lead: r.lead };
 
   let enviado = true;
   try {
     await evo.enviarTexto(academia.instancia, lead.telefone, r.texto);
   } catch (e) {
     enviado = false;
+    // O cliente não recebeu: pausa o robô e manda para a equipe (senão a próxima resposta não faria sentido)
+    await db.q("UPDATE leads SET bot_ativo = false, pausado_em = now(), etapa = CASE WHEN etapa IN ('ganho','perdido') THEN etapa ELSE 'humano' END, atualizado_em = now() WHERE id = $1", [lead.id]);
     await db.q("INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto) VALUES ($1, $2, 'saida', 'sistema', $3)",
       [academia.id, lead.id, `⚠️ ${motivoFalhaEnvio(e)}`]);
     console.error(`[envio] academia ${academia.id}:`, e.message); // detalhe técnico só no registro interno
@@ -257,7 +266,10 @@ async function responderConsulta(academia, consultaId, { vaga, personal }, quem)
     const chave = L.fmt(new Date(cs.inicio));
     const livres = L.horariosLivres(await ocupados(academia.id, c), cfg.agenda);
     let texto, agendamento = null, status;
-    if (vaga && livres.includes(chave)) {
+    const fimPedido = new Date(new Date(cs.inicio).getTime() + (Number(cfg.agenda.duracao) || 60) * 60000);
+    const conflito = (await ocupados(academia.id, c)).some((o) => new Date(cs.inicio) < o.fim && fimPedido > o.inicio);
+    if (vaga && new Date(cs.inicio) <= new Date()) { const e = new Error('Esse horário já passou. Combine outro com o cliente pela conversa.'); e.status = 409; throw e; }
+    if (vaga && !conflito) {
       const fim = new Date(new Date(cs.inicio).getTime() + (Number(cfg.agenda.duracao) || 60) * 60000);
       const p = typeof personal === 'boolean' ? personal : null;
       ({ rows: [agendamento] } = await c.query('INSERT INTO agendamentos (academia_id, lead_id, tipo, inicio, fim, personal) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
@@ -308,6 +320,7 @@ async function enviarLembretes() {
   // Ordem aleatória das academias para nenhuma ficar sempre por último.
   const academias = await db.q("SELECT * FROM academias WHERE status = 'ativa' AND config->'lembretes'->'ativo' = 'true'::jsonb ORDER BY random()");
   const feito = { enviados: 0, falhas: 0, pendentes: false };
+  await db.q("DELETE FROM login_falhas WHERE desde < now() - interval '1 day'").catch(() => {});
   const inicio = Date.now(), MAX_ENVIOS = Number(process.env.LEMBRETES_POR_VEZ) || 20;
   const cheio = () => feito.enviados + feito.falhas >= MAX_ENVIOS || Date.now() - inicio > 40000;
   for (const a of academias) {
@@ -330,7 +343,9 @@ async function enviarLembretes() {
           feito.enviados++;
         } catch (e) {
           feito.falhas++;
-          console.error(`[lembrete] academia ${a.id}:`, e.message); // não reenvia: melhor faltar um lembrete que duplicar
+          console.error(`[lembrete] academia ${a.id}:`, e.message);
+          // Servidor do WhatsApp fora do ar (certeza de que não saiu): volta para a próxima rodada. Erro ambíguo: não repete.
+          if (/não respondeu|não conectado|ECONNREFUSED|ENOTFOUND|desligada/i.test(e.message)) await db.q(`UPDATE agendamentos SET ${t.col} = NULL WHERE id = $1`, [g.id]);
         }
       }
     }

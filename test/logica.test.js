@@ -129,7 +129,10 @@ test('agendamento: semana inteira visível, horário fora da agenda vira oferta 
   assert.equal(ok.acao, 'agendar');
   // e se escreveu que marcou sem data nenhuma, não deixa a mentira passar
   assert.equal(L.revisarAgendamento({ resposta: 'Marquei pra você!', acao: 'nenhuma' }, livres, {}).acao, 'nenhuma');
-  assert.ok(L.revisarAgendamento({ resposta: 'Marquei pra você!', acao: 'nenhuma' }, livres, {}).resposta.startsWith('Poxa'));
+  const jaMarcada = { resposta: 'Sua aula está marcada para terça às 10h!', acao: 'nenhuma' };
+  assert.equal(L.revisarAgendamento(jaMarcada, livres, {}), jaMarcada, 'falar de aula já marcada não vira "sem vaga"');
+  // IA pediu para agendar horário inexistente: oferece outros
+  assert.ok(L.revisarAgendamento({ resposta: 'Fechado!', acao: 'agendar' }, livres, {}).resposta.startsWith('Poxa'));
   // conversa normal passa intacta
   const normal = { resposta: 'Temos planos a partir de R$ 99', acao: 'nenhuma' };
   assert.equal(L.revisarAgendamento(normal, livres, {}), normal);
@@ -157,4 +160,11 @@ test('lembretes da aula: textos com nome e horário, respeitando emojis', () => 
   assert.equal(L.normalizarConfig({}).lembretes.ativo, false, 'desligado por padrão');
   assert.equal(L.normalizarConfig({ lembretes: { ativo: 'x', h2: false } }).lembretes.ativo, false, 'valor estranho vira padrão');
   assert.equal(L.normalizarConfig({ lembretes: { ativo: 'x', h2: false } }).lembretes.h2, false);
+});
+
+test('freio da IA e resposta cortada nunca viram cumprimento nem chegam crus ao cliente', () => {
+  const freio = { resposta: L.FALLBACK, acao: 'transbordo', motivo: 'IA pausada: conversa longa demais' };
+  assert.equal(L.corrigirDecisao(freio, 'oi', {}).acao, 'transbordo');
+  const cortada = L.interpretarGemini({ candidates: [{ content: { parts: [{ text: '{"resposta":"Claro! Temos planos a partir' }] } }] });
+  assert.deepEqual([cortada.acao, cortada.resposta], ['transbordo', L.FALLBACK]);
 });

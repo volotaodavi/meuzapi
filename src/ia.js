@@ -22,7 +22,7 @@ const MODELO = () => fila()[0];
 
 // Último recurso: pergunta à própria chave quais modelos existem e escolhe um Flash utilizável.
 async function descobrirModelo(chave, jaTentados) {
-  const r = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': chave } });
+  const r = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': chave }, signal: AbortSignal.timeout(5000) });
   const j = await r.json().catch(() => ({}));
   const nomes = (j.models || [])
     .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
@@ -56,7 +56,7 @@ async function tentar(modelo, corpo, chave, ms) {
 async function chamarGemini(corpo, chave) {
   if (modoSimulado(chave)) return simular(corpo);
   const inicio = Date.now();
-  const LIMITE_TOTAL = 45000; // cabe nos 60 s da Vercel
+  const LIMITE_TOTAL = 30000; // espera de agrupar + IA + envio cabem nos 60 s da Vercel
   const tentados = new Set();
   let ultimo = { status: 0, msg: 'IA não respondeu' };
   const candidatos = fila();
@@ -67,7 +67,7 @@ async function chamarGemini(corpo, chave) {
     const resta = LIMITE_TOTAL - (Date.now() - inicio);
     if (resta < 3000) break;
     tentados.add(modelo);
-    const r = await tentar(modelo, corpo, chave, Math.min(15000, resta));
+    const r = await tentar(modelo, corpo, chave, Math.min(12000, resta));
     if (r.ok) { modeloQueFuncionou = modelo; return r.j; }
     ultimo = r;
     console.error(`[ia] ${modelo} falhou (${r.status} ${String(r.msg).slice(0, 80)}); tentando o próximo`);
