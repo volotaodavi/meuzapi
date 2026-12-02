@@ -212,6 +212,22 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   assert.deepEqual([lf.bot_ativo, lf.etapa], [false, 'humano']);
   assert.ok(await db.q1("SELECT 1 FROM mensagens m JOIN leads l ON l.id = m.lead_id WHERE l.telefone = '5521990000088' AND m.motivo LIKE 'IA pausada:%'"));
 
+  // Etiquetas e atribuição: só membros da equipe; registro na conversa; aviso no pulso para quem recebeu
+  const lEt = await db.q1("SELECT id FROM leads WHERE telefone = '5521990000088'");
+  const et = await chamar('PATCH', `/api/academias/${id}/leads/${lEt.id}`, { etiquetas: ['musculação', ' musculação ', 'indicação', ''] }, adm.cookie);
+  assert.deepEqual(et.j.etiquetas, ['musculação', 'indicação']);
+  const atend = (await chamar('GET', `/api/academias/${id}/atendentes`, null, adm.cookie)).j;
+  assert.ok(atend.length >= 1);
+  assert.equal((await chamar('PATCH', `/api/academias/${id}/leads/${lEt.id}`, { atendente_id: 999999 }, adm.cookie)).s, 400);
+  const marco = (await chamar('GET', '/api/pulso', null, adm.cookie)).j.agora;
+  const at = await chamar('PATCH', `/api/academias/${id}/leads/${lEt.id}`, { atendente_id: atend[0].id }, adm.cookie);
+  assert.equal(at.j.atendente_id, atend[0].id);
+  const pulsoAt = (await chamar('GET', `/api/pulso?atrib=${encodeURIComponent(marco)}`, null, adm.cookie)).j;
+  if (atend[0].nome === 'Administrador') assert.ok(pulsoAt.atribuidas.some((x) => x.lead_id === lEt.id), 'quem recebeu é avisado');
+  const convAt = (await chamar('GET', `/api/academias/${id}/leads/${lEt.id}`, null, adm.cookie)).j;
+  assert.ok(convAt.mensagens.some((m) => m.autor === 'sistema' && m.texto.startsWith('📌 Conversa atribuída a')));
+  assert.equal((await chamar('GET', `/api/academias/${id}/leads`, null, adm.cookie)).j.find((x) => x.id === lEt.id).atendente_nome, atend[0].nome);
+
   // Material da IA: salva, fatia, busca e só a própria academia vê
   const doc = await chamar('POST', `/api/academias/${id}/conhecimento`, { titulo: 'Regulamento', conteudo: 'Toalha é obrigatória na musculação.\n\nA piscina abre às 7h.' }, adm.cookie);
   assert.equal(doc.s, 201);

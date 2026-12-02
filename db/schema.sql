@@ -181,3 +181,9 @@ CREATE INDEX IF NOT EXISTS conhecimento_trechos_busca ON conhecimento_trechos US
 CREATE INDEX IF NOT EXISTS conhecimento_trechos_academia ON conhecimento_trechos (academia_id);
 ALTER TABLE conhecimento ENABLE ROW LEVEL SECURITY;
 ALTER TABLE conhecimento_trechos ENABLE ROW LEVEL SECURITY;
+
+-- Etiquetas livres no contato e atendente responsável pela conversa
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS etiquetas TEXT[] NOT NULL DEFAULT '{}';
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS atendente_id INT REFERENCES parceiros(id) ON DELETE SET NULL;
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS atribuido_em TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS leads_atendente ON leads (atendente_id) WHERE atendente_id IS NOT NULL;

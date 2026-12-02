@@ -55,12 +55,17 @@ let pararTela = null; // limpa timers e atalhos ao trocar de tela
 let aoPulsar = null;  // a tela aberta se redesenha quando algo muda no servidor
 
 // Pulso: pergunta ao servidor "mudou algo?" a cada 2,5 s (20 s com a aba escondida) e na volta à aba.
-let ultimoPulso = null, pulsando = false, ultimaMsg = null;
+let ultimoPulso = null, pulsando = false, ultimaMsg = null, ultimoAgora = null;
 async function pulsar() {
   if (pulsando || !EU) return;
   pulsando = true;
   try {
-    const { v, m, novas = [] } = await api('GET', `/api/pulso${ultimaMsg !== null ? `?desde=${ultimaMsg}` : ''}`);
+    const q = new URLSearchParams();
+    if (ultimaMsg !== null) q.set('desde', ultimaMsg);
+    if (ultimoAgora) q.set('atrib', ultimoAgora);
+    const { v, m, novas = [], atribuidas = [], agora } = await api('GET', `/api/pulso?${q}`);
+    if (ultimoAgora && atribuidas.length && veConversas()) avisarAtribuidas(atribuidas);
+    ultimoAgora = agora || ultimoAgora;
     if (ultimaMsg !== null && novas.length && veConversas()) avisarMensagens(novas);
     ultimaMsg = Math.max(ultimaMsg || 0, Number(m) || 0, ...novas.map((x) => x.id)); // nunca volta: sem aviso repetido
     if (v !== ultimoPulso) { // inclui o 1º pulso: pega o que chegou enquanto a tela abria
@@ -199,6 +204,16 @@ function avisarMensagens(novas) {
   const nome = m.nome || telefone(m.telefone);
   notificar(fora.length > 1 ? `${fora.length} mensagens novas` : nome, fora.length > 1 ? `${nome}: ${m.texto}` : m.texto, `#/a/${m.academia_id}/atendimentos/${m.lead_id}`, `mz-lead-${m.lead_id}`);
   piscarTitulo(`💬 ${nome} mandou mensagem`);
+}
+
+// Conversa atribuída a mim por outra pessoa: sempre avisa (é trabalho direcionado)
+function avisarAtribuidas(lista) {
+  const x = lista[0];
+  const nome = x.nome || telefone(x.telefone);
+  somAlerta();
+  toast(`📌 Conversa de ${nome} atribuída a você`);
+  notificar('MeuZapi: conversa atribuída a você', nome, `#/a/${x.academia_id}/atendimentos/${x.lead_id}`, `mz-atrib-${x.lead_id}`);
+  piscarTitulo(`📌 ${nome} é sua`);
 }
 
 function abrirAvisos() {
@@ -826,13 +841,15 @@ async function telaAtendimentos(a, C, leadInicial) {
   const rapidas = a.config?.respostas_rapidas || [];
   let vivo = true;
   const st = { leads: [], filtro: 'todos', busca: '', modo: 'fila', sel: leadInicial ? Number(leadInicial) : null, lead: null };
-  const FILTROS = [['todos', 'Todas'], ['humano', 'Precisa de humano'], ['robo', 'Com o robô'], ['agendado', 'Agendados'], ['ganho', 'Matriculados']];
+  const FILTROS = [['todos', 'Todas'], ['humano', 'Precisa de humano'], ['minhas', 'Minhas'], ['robo', 'Com o robô'], ['agendado', 'Agendados'], ['ganho', 'Matriculados']];
   const passa = (l) => {
     if (st.filtro === 'humano' && l.etapa !== 'humano') return false;
+    if (st.filtro === 'minhas' && l.atendente_id !== EU.id) return false;
+    if (st.etiqueta && !(l.etiquetas || []).includes(st.etiqueta)) return false;
     if (st.filtro === 'robo' && !l.bot_ativo) return false;
     if (st.filtro === 'agendado' && !(l.etapa === 'agendado' || l.proximo_agendamento)) return false;
     if (st.filtro === 'ganho' && l.etapa !== 'ganho') return false;
-    if (st.busca) { const b = st.busca; return (l.nome || '').toLowerCase().includes(b) || String(l.telefone).includes(b.replace(/\D/g, '') || '§') || (l.ultima_mensagem || '').toLowerCase().includes(b); }
+    if (st.busca) { const b = st.busca; return (l.nome || '').toLowerCase().includes(b) || String(l.telefone).includes(b.replace(/\D/g, '') || '§') || (l.ultima_mensagem || '').toLowerCase().includes(b) || (l.etiquetas || []).some((e) => e.toLowerCase().includes(b)); }
     return true;
   };
   const visiveis = () => st.leads.filter(passa).sort((x, y) => (y.etapa === 'humano') - (x.etapa === 'humano') || new Date(y.atualizado_em) - new Date(x.atualizado_em));
@@ -853,8 +870,9 @@ async function telaAtendimentos(a, C, leadInicial) {
 
   const desenharFiltros = () => {
     const n = (f) => st.leads.filter((l) => (f === 'humano' ? l.etapa === 'humano' : false)).length;
-    $('#filtros', C).innerHTML = FILTROS.map(([k, t]) => `<button class="${st.filtro === k ? 'sel' : ''}" data-f="${k}">${t}${k === 'humano' && n('humano') ? `<span class="contador alerta">${n('humano')}</span>` : ''}</button>`).join('');
+    $('#filtros', C).innerHTML = (st.etiqueta ? `<button class="sel" data-limpar-etq title="Tirar filtro">${esc(st.etiqueta)} ✕</button>` : '') + FILTROS.map(([k, t]) => `<button class="${st.filtro === k ? 'sel' : ''}" data-f="${k}">${t}${k === 'humano' && n('humano') ? `<span class="contador alerta">${n('humano')}</span>` : ''}</button>`).join('');
     $$('[data-f]', C).forEach((b) => (b.onclick = () => { st.filtro = b.dataset.f; desenharFiltros(); desenharFila(); }));
+    $('[data-limpar-etq]', C)?.addEventListener('click', () => { st.etiqueta = null; desenharFiltros(); desenharFila(); });
   };
 
   const desenharFila = () => {
@@ -865,7 +883,8 @@ async function telaAtendimentos(a, C, leadInicial) {
         <div class="avatar peq" ${l.etapa === 'humano' ? 'style="background:var(--alerta)"' : ''}>${iniciais(l.nome || '?')}</div>
         <div class="meio"><div class="titulo"><span>${esc(l.nome || telefone(l.telefone))}</span><time>${quando(l.atualizado_em)}</time></div>
           <div class="sub">${esc(l.ultima_mensagem || '')}</div>
-          <div class="robo suave">${l.etapa === 'humano' ? '<span class="pilula humano">precisa de humano</span>' : l.bot_ativo ? '🤖 robô' : '🙋 atendente'}${l.proximo_agendamento ? ` · 📅 ${dataHora(l.proximo_agendamento)}` : ''}</div></div>
+          <div class="robo suave">${l.etapa === 'humano' ? '<span class="pilula humano">precisa de humano</span>' : l.bot_ativo ? '🤖 robô' : '🙋 atendente'}${l.proximo_agendamento ? ` · 📅 ${dataHora(l.proximo_agendamento)}` : ''}${l.atendente_nome ? ` · 👤 ${esc(l.atendente_nome.split(' ')[0])}` : ''}</div>
+          ${(l.etiquetas || []).length ? `<div class="etqs">${l.etiquetas.map((e) => `<span class="etq">${esc(e)}</span>`).join('')}</div>` : ''}</div>
       </div>`).join('') : `<div class="vazio"><p>${st.leads.length ? 'Nenhuma conversa neste filtro.' : a.status !== 'ativa' ? 'Conecte o WhatsApp e ligue o robô para começar a receber mensagens.' : 'Quando alguém mandar mensagem, a conversa aparece aqui.'}</p></div>`;
     $$('[data-lead]', C).forEach((el) => (el.onclick = () => abrir(Number(el.dataset.lead))));
   };
@@ -932,6 +951,12 @@ async function telaAtendimentos(a, C, leadInicial) {
           <button class="btn peq" data-etapa="ganho" title="M">🎉 Matriculado</button>
           <button class="btn neutro peq" data-etapa="perdido" title="X">Perdido</button>
         </div>
+        <h3>Responsável</h3>
+        <select id="sel-atendente" aria-label="Responsável pela conversa"><option value="">Ninguém</option>${(st.atendentes || []).map((p) => `<option value="${p.id}" ${l.atendente_id === p.id ? 'selected' : ''}>${esc(p.nome)}${p.id === EU.id ? ' (eu)' : ''}</option>`).join('')}</select>
+        <h3>Etiquetas</h3>
+        <div class="etqs ficha-etqs">${(l.etiquetas || []).map((e) => `<span class="etq"><button type="button" class="etq-filtro" data-etq="${esc(e)}" title="Ver contatos com esta etiqueta">${esc(e)}</button><button type="button" class="etq-x" data-tirar="${esc(e)}" aria-label="Tirar etiqueta ${esc(e)}">×</button></span>`).join('')}</div>
+        <input type="text" id="f-etiqueta" list="lista-etiquetas" maxlength="24" placeholder="Nova etiqueta + Enter" aria-label="Adicionar etiqueta">
+        <datalist id="lista-etiquetas">${[...new Set(st.leads.flatMap((x) => x.etiquetas || []))].map((e) => `<option value="${esc(e)}">`).join('')}</datalist>
         <h3>Objetivo</h3>
         <input type="text" id="f-objetivo" value="${esc(l.objetivo || '')}" placeholder="Ex.: emagrecer" aria-label="Objetivo">
         <h3>Agendamentos</h3>
@@ -966,6 +991,17 @@ async function telaAtendimentos(a, C, leadInicial) {
     $$('[data-etapa]', area).forEach((b) => (b.onclick = () => mudarEtapa(b.dataset.etapa, b)));
     $('#sel-etapa', area).onchange = (e) => mudarEtapa(e.target.value);
     const salvarCampo = (campoNome, valor) => api('PATCH', `/api/academias/${a.id}/leads/${l.id}`, { [campoNome]: valor }).then((r) => { Object.assign(l, r); recarregar(); }, (e) => toast(e.message, true));
+    $('#sel-atendente', area).onchange = (e) => salvarCampo('atendente_id', e.target.value ? Number(e.target.value) : null).then(() => { toast(e.target.value ? 'Conversa atribuída' : 'Atribuição removida'); carregarLead(true); });
+    const salvarEtiquetas = (lista) => salvarCampo('etiquetas', lista).then(() => desenharConversa(true));
+    $('#f-etiqueta', area).onkeydown = (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const v = e.target.value.trim();
+      if (v && !(l.etiquetas || []).includes(v)) salvarEtiquetas([...(l.etiquetas || []), v]).then(() => $('#f-etiqueta', C)?.focus());
+      e.target.value = '';
+    };
+    $$('[data-tirar]', area).forEach((b) => (b.onclick = () => salvarEtiquetas((l.etiquetas || []).filter((x) => x !== b.dataset.tirar))));
+    $$('[data-etq]', area).forEach((b) => (b.onclick = () => { st.etiqueta = b.dataset.etq; st.filtro = 'todos'; desenharFiltros(); desenharFila(); }));
     $('#f-nome', area).onchange = (e) => salvarCampo('nome', e.target.value.trim()).then(() => toast('Nome salvo'));
     $('#f-objetivo', area).onchange = (e) => salvarCampo('objetivo', e.target.value.trim()).then(() => toast('Objetivo salvo'));
     let tNotas;
@@ -1033,6 +1069,7 @@ async function telaAtendimentos(a, C, leadInicial) {
   document.addEventListener('keydown', teclas);
 
   st.leads = await api('GET', `/api/academias/${a.id}/leads`);
+  st.atendentes = await api('GET', `/api/academias/${a.id}/atendentes`).catch(() => []);
   desenharFiltros(); desenharFila();
   if (st.sel) await carregarLead().catch(() => { st.sel = null; desenharConversa(); }); else desenharConversa();
 

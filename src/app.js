@@ -191,7 +191,15 @@ app.get('/api/pulso', logado, rota(async (req, res) => {
       WHERE m.id > $4 AND m.direcao = 'entrada' AND m.academia_id IN (SELECT id FROM academias WHERE $1 OR parceiro_id = $2 OR id = $3)
       ORDER BY m.id DESC LIMIT 10`, [p.papel === 'admin', p.papel === 'parceiro' ? p.id : -1, p.academia_id || -1, desde]);
   }
-  res.set('Cache-Control', 'no-store').json({ v: `${r.m}.${r.l}.${r.k}.${r.g}.${r.a}`, m: Number(r.m), novas });
+  // Conversas atribuídas a mim desde a última olhada (para avisar quem recebeu)
+  let atribuidas = [];
+  const atribDesde = req.query.atrib ? new Date(req.query.atrib) : null;
+  if (podeVerConversas(req) && atribDesde && !Number.isNaN(atribDesde.getTime())) {
+    atribuidas = await db.q(`SELECT id AS lead_id, academia_id, nome, telefone FROM leads
+      WHERE atendente_id = $1 AND atribuido_em > $2 ORDER BY atribuido_em DESC LIMIT 5`, [p.id, atribDesde]);
+  }
+  const agora = (await db.q1('SELECT now() AS t')).t;
+  res.set('Cache-Control', 'no-store').json({ v: `${r.m}.${r.l}.${r.k}.${r.g}.${r.a}`, m: Number(r.m), novas, atribuidas, agora });
 }));
 
 app.post('/api/academias', logado, soGestor, rota(async (req, res) => {
@@ -370,8 +378,9 @@ app.delete('/api/academias/:id/conhecimento/:did', logado, rota(async (req, res)
 app.get('/api/academias/:id/leads', logado, soConversas, rota(async (req, res) => {
   const a = await minhaAcademia(req);
   res.json(await db.q(`SELECT l.*,
-      (SELECT texto FROM mensagens m WHERE m.lead_id = l.id ORDER BY criado_em DESC, id DESC LIMIT 1) AS ultima_mensagem,
-      (SELECT min(inicio) FROM agendamentos g WHERE g.lead_id = l.id AND g.status = 'confirmado' AND g.inicio > now()) AS proximo_agendamento
+      (SELECT texto FROM mensagens m WHERE m.lead_id = l.id AND m.autor <> 'sistema' ORDER BY criado_em DESC, id DESC LIMIT 1) AS ultima_mensagem,
+      (SELECT min(inicio) FROM agendamentos g WHERE g.lead_id = l.id AND g.status = 'confirmado' AND g.inicio > now()) AS proximo_agendamento,
+      (SELECT nome FROM parceiros p WHERE p.id = l.atendente_id) AS atendente_nome
     FROM leads l WHERE l.academia_id = $1 ORDER BY l.atualizado_em DESC LIMIT 500`, [a.id]));
 }));
 
@@ -396,6 +405,20 @@ app.patch('/api/academias/:id/leads/:lid', logado, soConversas, rota(async (req,
   const l = await meuLead(req, a);
   const { etapa, bot_ativo, nome, objetivo, notas } = req.body;
   if (etapa != null && !ETAPAS.includes(etapa)) throw new Erro(400, 'Etapa inválida');
+  if (Array.isArray(req.body.etiquetas)) {
+    const etiquetas = [...new Set(req.body.etiquetas.map((e) => String(e).trim().replace(/\s+/g, ' ').slice(0, 24)).filter(Boolean))].slice(0, 10);
+    await db.q('UPDATE leads SET etiquetas = $2, atualizado_em = now() WHERE id = $1', [l.id, etiquetas]);
+  }
+  if ('atendente_id' in req.body) {
+    const novo = req.body.atendente_id == null ? null : Number(req.body.atendente_id);
+    if (novo !== null && !(await atendentesDa(a)).some((x) => x.id === novo)) throw new Erro(400, 'Essa pessoa não faz parte da equipe desta academia');
+    if (novo !== (l.atendente_id ?? null)) {
+      await db.q('UPDATE leads SET atendente_id = $2, atribuido_em = CASE WHEN $2::int IS NULL THEN NULL ELSE now() END, atualizado_em = now() WHERE id = $1', [l.id, novo]);
+      const quem = novo ? (await db.q1('SELECT nome FROM parceiros WHERE id = $1', [novo])).nome : null;
+      await db.q("INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto) VALUES ($1, $2, 'saida', 'sistema', $3)",
+        [a.id, l.id, quem ? `📌 Conversa atribuída a ${quem} por ${req.parceiro.nome}` : `📌 Atribuição removida por ${req.parceiro.nome}`]);
+    }
+  }
   const r = await db.q1(`UPDATE leads SET etapa = COALESCE($2, etapa), bot_ativo = COALESCE($3, bot_ativo),
      pausado_em = CASE WHEN $3 IS NULL THEN pausado_em WHEN $3 THEN NULL ELSE now() END,
      nome = COALESCE($4, nome), objetivo = COALESCE($5, objetivo), notas = COALESCE($6, notas), atualizado_em = now() WHERE id = $1 RETURNING *`,
@@ -415,6 +438,15 @@ app.patch('/api/academias/:id/leads/:lid', logado, soConversas, rota(async (req,
   }
   if (etapa === 'ganho' && l.etapa !== 'ganho') await motor.emitirEvento(a, 'matriculou', { lead: { id: r.id, telefone: r.telefone, nome: r.nome } });
   res.json(r);
+}));
+
+// Quem pode receber conversas: a equipe da academia + o dono (parceiro) + administradores que estão usando
+async function atendentesDa(a) {
+  return db.q(`SELECT id, nome FROM parceiros WHERE ativo IS NOT FALSE AND (
+      (papel = 'academia' AND academia_id = $1) OR id = $2 OR papel = 'admin') ORDER BY papel = 'academia' DESC, nome`, [a.id, a.parceiro_id]);
+}
+app.get('/api/academias/:id/atendentes', logado, soConversas, rota(async (req, res) => {
+  res.json(await atendentesDa(await minhaAcademia(req)));
 }));
 
 // Atendente responde pelo painel -> chega no WhatsApp e o robô pausa nessa conversa.
