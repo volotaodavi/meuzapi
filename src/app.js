@@ -63,8 +63,20 @@ async function registrarFalha(chaves) {
   }
 }
 
+// Catraca: no máximo 10 tentativas de login por minuto por IP, barradas antes de tocar no banco.
+const catraca = new Map();
+function passaNaCatraca(ip) {
+  const agora = Date.now();
+  const t = catraca.get(ip);
+  if (!t || agora - t.inicio > 60000) catraca.set(ip, { inicio: agora, n: 1 });
+  else if (++t.n > (Number(process.env.LOGIN_POR_MINUTO) || 10)) return false;
+  if (catraca.size > 5000) for (const [k, v] of catraca) if (agora - v.inicio > 60000) catraca.delete(k); // memória sob controle
+  return true;
+}
+
 // O primeiro acesso com ADMIN_EMAIL/ADMIN_SENHA cria a conta de administrador.
 app.post('/api/login', rota(async (req, res) => {
+  if (!passaNaCatraca(req.ip)) throw new Erro(429, 'Muitas tentativas seguidas. Espere 1 minuto e tente de novo.');
   const email = String(req.body.email || '').trim().toLowerCase().slice(0, 200);
   const senha = String(req.body.senha || '').slice(0, 200);
   const chaves = [`email:${email}`, `ip:${req.ip}`];
@@ -77,7 +89,8 @@ app.post('/api/login', rota(async (req, res) => {
   }
   const ok = await A.conferirSenha(senha, p?.senha_hash); // roda mesmo sem conta: tempo igual
   if (!p || !ok) {
-    await registrarFalha(chaves);
+    // E-mail que não existe não vira linha no banco (só o IP conta): ninguém enche a tabela inventando e-mails
+    await registrarFalha(p ? chaves : [chaves[1]]);
     throw new Erro(401, 'E-mail ou senha incorretos');
   }
   if (!p.ativo) throw new Erro(403, 'Conta desativada. Fale com o administrador da MeuZapi.');
@@ -293,7 +306,7 @@ app.post('/api/academias/:id/whatsapp/conectar', logado, rota(async (req, res) =
   res.json({ estado: c?.base64 ? 'qrcode' : 'gerando', qrcode: c?.base64 || null, codigo_pareamento: c?.pairingCode || null });
 }));
 
-app.post('/api/academias/:id/whatsapp/desconectar', logado, rota(async (req, res) => {
+app.post('/api/academias/:id/whatsapp/desconectar', logado, soAdmin, rota(async (req, res) => {
   const a = await minhaAcademia(req);
   await evo.desconectar(a.instancia).catch((e) => { console.error('[whatsapp desconectar]', e.message); throw new Erro(502, ehAdmin(req) ? e.message : 'O servidor do WhatsApp não respondeu. Tente de novo em alguns minutos.'); });
   res.json({ ok: true });
@@ -529,6 +542,8 @@ app.get('/api/academias/:id/exportar.csv', logado, soConversas, rota(async (req,
 app.post('/api/whatsapp/webhook/:token', rota(async (req, res) => {
   const a = await db.q1('SELECT * FROM academias WHERE webhook_token = $1', [req.params.token]);
   if (!a) return res.status(404).json({ erro: 'desconhecido' });
+  const doCelular = L.extrairMensagemEvolution(req.body, true);
+  if (doCelular) return res.json(await motor.registrarDoCelular(a, doCelular));
   const msg = L.extrairMensagemEvolution(req.body);
   if (!msg) return res.json({ ignorada: true });
   const r = await motor.processarEntrada(a, msg);
@@ -680,7 +695,7 @@ app.delete('/api/academias/:id/convites/:token', logado, rota(async (req, res) =
   res.json({ ok: true });
 }));
 
-app.patch('/api/academias/:id/equipe/:uid', logado, rota(async (req, res) => {
+app.patch('/api/academias/:id/equipe/:uid', logado, soAdmin, rota(async (req, res) => {
   const a = await minhaAcademia(req);
   if (Number(req.params.uid) === req.parceiro.id) throw new Erro(400, 'Você não pode tirar o próprio acesso');
   const m = await db.q1("UPDATE parceiros SET ativo = $3 WHERE id = $1 AND academia_id = $2 AND papel = 'academia' RETURNING id, nome, ativo", [req.params.uid, a.id, !!req.body.ativo]);

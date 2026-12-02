@@ -32,7 +32,7 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
 
   Object.assign(process.env, {
     DATABASE_URL: URL_BANCO, SESSION_SECRET: 'x'.repeat(40), ADMIN_EMAIL: 'admin@meuzapi.test', ADMIN_SENHA: 'senha-admin-123',
-    EVOLUTION_URL: `http://127.0.0.1:${fakeEvo.address().port}`, EVOLUTION_API_KEY: 'evo-teste', INFRA_KEY: 'infra-teste', GEMINI_API_KEY: 'simulado', AGRUPAR_MS: '0',
+    EVOLUTION_URL: `http://127.0.0.1:${fakeEvo.address().port}`, EVOLUTION_API_KEY: 'evo-teste', INFRA_KEY: 'infra-teste', GEMINI_API_KEY: 'simulado', AGRUPAR_MS: '0', LOGIN_POR_MINUTO: '1000',
   });
   const db = require('../src/db');
   await db.garantirSchema();
@@ -257,6 +257,38 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   await db.q('UPDATE academias SET config = $2 WHERE id = $1', [id, { ...cfgL, lembretes: { ativo: 'x' } }]);
   assert.equal((await lembrar()).enviados, 0, 'config estranha não derruba os lembretes');
   await db.q('UPDATE academias SET config = $2 WHERE id = $1', [id, cfgL]);
+
+  // Dono responde pelo app do WhatsApp: entra na conversa como atendente e pausa o robô; eco do sistema e conversa pessoal são ignorados
+  const doCel = (id2, texto, tel) => fetch(`${B}/api/whatsapp/webhook/${(await_token)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ event: 'messages.upsert', data: { key: { remoteJid: `${tel}@s.whatsapp.net`, fromMe: true, id: id2 }, message: { conversation: texto } } }) }).then((r) => r.json());
+  const await_token = (await db.q1('SELECT webhook_token FROM academias WHERE id = $1', [id])).webhook_token;
+  await zap('cel0', 'oi, quero conhecer a academia', '5521990000066');
+  assert.equal((await doCel('cel1', 'Oi! Aqui é o Marcos, dono da academia.', '5521990000066')).status, 'registrada');
+  const lCel = await db.q1("SELECT id, bot_ativo FROM leads WHERE telefone = '5521990000066'");
+  assert.equal(lCel.bot_ativo, false, 'robô pausa');
+  const ultimaCel = await db.q1("SELECT autor, motivo FROM mensagens WHERE lead_id = $1 ORDER BY id DESC LIMIT 1", [lCel.id]);
+  assert.deepEqual([ultimaCel.autor, ultimaCel.motivo], ['humano', 'enviada pelo celular da academia']);
+  assert.equal((await doCel('cel2', 'Oi! Aqui é o Marcos, dono da academia.', '5521990000066')).status, 'eco', 'mesmo texto não duplica');
+  assert.equal((await doCel('cel3', 'Oi mãe, chego tarde', '5521000000000')).status, 'ignorada', 'conversa pessoal não entra');
+
+  // Remarcar (opção da academia): nova aula do mesmo tipo libera a anterior
+  const cfgR = (await db.q1('SELECT config FROM academias WHERE id = $1', [id])).config;
+  const acRem = { ...(await db.q1('SELECT * FROM academias WHERE id = $1', [id])), config: { ...cfgR, agenda: { ...cfgR.agenda, remarcar: true, confirmar_equipe: false } } };
+  await db.q("UPDATE leads SET bot_ativo = true WHERE id = $1", [lCel.id]);
+  const lvR = L.horariosLivres(await motor.ocupados(id), acRem.config.agenda);
+  const marcar = (inicio) => motor.aplicarDecisao(acRem, lCel.id, { resposta: 'Marcado!', acao: 'agendar', agendamento: { tipo: 'aula_experimental', inicio } });
+  assert.ok((await marcar(lvR[20])).agendamento);
+  const rem = await marcar(lvR[25]);
+  assert.ok(rem.agendamento && rem.texto.includes('Remarcado'));
+  assert.equal((await db.q1("SELECT count(*)::int AS n FROM agendamentos WHERE lead_id = $1 AND status = 'confirmado' AND tipo = 'aula_experimental'", [lCel.id])).n, 1);
+
+  // Catraca: login em rajada é barrado antes do banco
+  process.env.LOGIN_POR_MINUTO = '2';
+  const tentar = () => chamar('POST', '/api/login', { email: 'ninguem@x.test', senha: 'x' });
+  const rajada2 = [await tentar(), await tentar(), await tentar()].map((r) => r.s);
+  process.env.LOGIN_POR_MINUTO = '1000';
+  assert.equal(rajada2[2], 429);
+  assert.equal(await db.q1("SELECT 1 FROM login_falhas WHERE chave = 'email:ninguem@x.test'"), null, 'e-mail inexistente não vira linha');
 
   // Material da IA: salva, fatia, busca e só a própria academia vê
   const doc = await chamar('POST', `/api/academias/${id}/conhecimento`, { titulo: 'Regulamento', conteudo: 'Toalha é obrigatória na musculação.\n\nA piscina abre às 7h.' }, adm.cookie);

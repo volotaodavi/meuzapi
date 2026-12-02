@@ -168,3 +168,10 @@ test('freio da IA e resposta cortada nunca viram cumprimento nem chegam crus ao 
   const cortada = L.interpretarGemini({ candidates: [{ content: { parts: [{ text: '{"resposta":"Claro! Temos planos a partir' }] } }] });
   assert.deepEqual([cortada.acao, cortada.resposta], ['transbordo', L.FALLBACK]);
 });
+
+test('mensagem enviada pelo celular da academia é lida à parte', () => {
+  const b = { event: 'messages.upsert', data: { key: { remoteJid: '5521999@s.whatsapp.net', fromMe: true, id: 'C1' }, message: { conversation: 'Oi, aqui é o dono!' } } };
+  assert.equal(L.extrairMensagemEvolution(b), null, 'não vira mensagem de cliente');
+  assert.deepEqual(L.extrairMensagemEvolution(b, true), { telefone: '5521999', nome: null, texto: 'Oi, aqui é o dono!', wa_id: 'C1' });
+  assert.equal(L.normalizarConfig({}).agenda.remarcar, false, 'remarcar desligado por padrão');
+});

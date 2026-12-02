@@ -87,6 +87,16 @@ async function aplicarDecisao(academia, leadId, dec) {
           'INSERT INTO agendamentos (academia_id, lead_id, tipo, inicio, fim) VALUES ($1, $2, $3, $4, $5) RETURNING *',
           [academia.id, lead.id, tipo, pedido, fim]);
         agendamento = ag;
+        // Academia escolheu "remarcar": a aula anterior do mesmo tipo é cancelada (cliente não fica com duas)
+        if (cfg.agenda.remarcar) {
+          const { rows: antigas } = await c.query(`UPDATE agendamentos SET status = 'cancelado' WHERE lead_id = $1 AND tipo = $2 AND status = 'confirmado'
+            AND inicio > now() AND id <> $3 RETURNING inicio`, [lead.id, tipo, ag.id]);
+          if (antigas.length) {
+            const antes = antigas.map((x) => L.rotuloHorario(L.fmt(new Date(x.inicio)))).join(', ');
+            texto = `${texto}\n\n(Remarcado: o horário anterior, ${antes}, foi liberado.)`;
+            motivo = `${motivo || 'agendou'} · remarcou (cancelou ${antes})`;
+          }
+        }
         // A confirmação sempre cita o horário que foi gravado (a IA pode ter escrito outro)
         const hh = chave.slice(11, 13), hora = chave.slice(11);
         if (!texto.includes(hora) && !new RegExp(`\\b${Number(hh)}\\s?h`).test(texto)) texto = `${texto}\n\n📅 ${L.TIPOS[tipo]}: ${L.rotuloHorario(chave)}`;
@@ -353,4 +363,19 @@ async function enviarLembretes() {
   return feito;
 }
 
-module.exports = { enviarLembretes, buscarMaterial, retomarConversa, responderConsulta, motivoFalhaEnvio, processarEntrada, simularConversa, aplicarDecisao, emitirEvento, ocupados };
+// O dono/atendente respondeu pelo app do WhatsApp no celular da academia: a conversa registra (a IA passa
+// a enxergar) e o robô pausa, igual a responder pelo painel. Só vale para contatos que já estão no MeuZapi.
+async function registrarDoCelular(academia, msg) {
+  const lead = await db.q1('SELECT * FROM leads WHERE academia_id = $1 AND telefone = $2', [academia.id, msg.telefone]);
+  if (!lead) return { status: 'ignorada' }; // conversa pessoal do dono: não entra
+  // Eco do que o próprio MeuZapi enviou (robô, painel, lembrete): mesmo texto há pouco tempo -> ignora
+  const eco = await db.q1(`SELECT 1 FROM mensagens WHERE lead_id = $1 AND direcao = 'saida' AND texto = $2 AND criado_em > now() - interval '5 minutes' LIMIT 1`, [lead.id, msg.texto]);
+  if (eco) return { status: 'eco' };
+  const ins = await db.q(`INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto, wa_id, motivo) VALUES ($1, $2, 'saida', 'humano', $3, $4, 'enviada pelo celular da academia')
+    ON CONFLICT (academia_id, wa_id) DO NOTHING RETURNING id`, [academia.id, lead.id, msg.texto, msg.wa_id]);
+  if (!ins.length) return { status: 'duplicada' };
+  await db.q("UPDATE leads SET bot_ativo = false, pausado_em = now(), etapa = CASE WHEN etapa IN ('novo','em_atendimento') THEN 'humano' ELSE etapa END, atualizado_em = now() WHERE id = $1", [lead.id]);
+  return { status: 'registrada' };
+}
+
+module.exports = { registrarDoCelular, enviarLembretes, buscarMaterial, retomarConversa, responderConsulta, motivoFalhaEnvio, processarEntrada, simularConversa, aplicarDecisao, emitirEvento, ocupados };

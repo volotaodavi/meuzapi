@@ -751,6 +751,7 @@ function passoAgenda(c) {
       <label class="campo"><span>Antecedência mínima (min)</span><input type="number" min="0" max="1440" step="15" data-k="agenda.antecedencia_min" value="${esc(g.antecedencia_min)}"></label>
     </div>
     <label class="check" style="margin-top:.75rem"><input type="checkbox" data-k="agenda.confirmar_equipe" ${g.confirmar_equipe ? 'checked' : ''}><span><b>Confirmar cada horário com a equipe antes de marcar</b><br><small class="suave">O robô responde "só um minutinho, vou conferir na agenda" e o pedido aparece no painel com os botões: tem vaga com personal, tem vaga sem personal ou não tem vaga. O cliente recebe a resposta na hora.</small></span></label>
+    <label class="check"><input type="checkbox" data-k="agenda.remarcar" ${g.remarcar ? 'checked' : ''}><span><b>Remarcar em vez de acumular</b><br><small class="suave">Se o cliente marcar de novo o mesmo tipo de aula, o horário anterior é liberado automaticamente. Desligado: o cliente pode ficar com mais de um horário.</small></span></label>
     <hr class="separador">
     <h2>Lembretes automáticos</h2>
     <p class="suave">O robô manda sozinho, pelo WhatsApp da academia. Reduz falta na aula experimental.</p>
@@ -795,12 +796,12 @@ async function telaWhatsApp(a, C) {
     const bt = $('#botoes-zap', C);
     if (estado === 'open') {
       $('#area-qr', C).innerHTML = '<div class="aviso-caixa ok">WhatsApp conectado. As mensagens deste número aparecem em Atendimentos.</div>';
-      bt.innerHTML = '<button class="btn neutro" id="bt-desc">Desconectar este número</button>';
-      $('#bt-desc', C).onclick = (e) => comBotao(e.currentTarget, async () => {
+      bt.innerHTML = EU.papel === 'admin' ? '<button class="btn neutro" id="bt-desc">Desconectar este número</button>' : '<p class="suave peq-txt">Para trocar ou desconectar o número, fale com o suporte da MeuZapi.</p>';
+      $('#bt-desc', C)?.addEventListener('click', (e) => comBotao(e.currentTarget, async () => {
         if (!confirm('Desconectar o WhatsApp? O robô para de receber mensagens até ler o QR Code de novo.')) return;
         await api('POST', `/api/academias/${a.id}/whatsapp/desconectar`);
         verificar();
-      });
+      }));
     } else if (estado === 'servidor_indisponivel') {
       $('#area-qr', C).innerHTML = '<div class="aviso-caixa erro">Não foi possível falar com o servidor do WhatsApp. Tente de novo em alguns minutos ou avise o administrador da MeuZapi.</div>';
       bt.innerHTML = '<button class="btn neutro" id="bt-tentar">Tentar de novo</button>';
@@ -1280,7 +1281,7 @@ async function telaEquipe(a, C) {
       ${r.membros.length ? r.membros.map((m) => `<div class="linha-equipe">
         <div class="avatar peq">${iniciais(m.nome)}</div>
         <div class="meio"><b>${esc(m.nome)}</b><div class="suave peq-txt">${esc(m.email)}</div></div>
-        ${m.id === EU.id ? '<span class="suave peq-txt">você</span>' : `<button class="btn peq ${m.ativo ? 'neutro' : ''}" data-membro="${m.id}" data-ativo="${!m.ativo}">${m.ativo ? 'Tirar acesso' : 'Devolver acesso'}</button>`}
+        ${m.id === EU.id ? '<span class="suave peq-txt">você</span>' : EU.papel !== 'admin' ? `<span class="suave peq-txt">${m.ativo ? 'com acesso' : 'sem acesso'}</span>` : `<button class="btn peq ${m.ativo ? 'neutro' : ''}" data-membro="${m.id}" data-ativo="${!m.ativo}">${m.ativo ? 'Tirar acesso' : 'Devolver acesso'}</button>`}
       </div>`).join('') : '<p class="suave">Ninguém da academia tem acesso ainda. Gere um link acima.</p>'}
     </div>
   </div>`;

@@ -33,7 +33,7 @@ const CONFIG_PADRAO = {
   tom: 'simpatico',
   persona: { nome: '', boas_vindas: '', emojis: 'poucos', tamanho: 'curtas' },
   transbordo: { desconto: true, reclamacao: true, cancelamento: true, pessoa: true, desconhecido: true, extras: [] },
-  agenda: { inicio: 6, fim: 21, duracao: 60, dias: [1, 2, 3, 4, 5, 6], tipos: ['aula_experimental', 'avaliacao_fisica'], antecedencia_min: 60, confirmar_equipe: false },
+  agenda: { inicio: 6, fim: 21, duracao: 60, dias: [1, 2, 3, 4, 5, 6], tipos: ['aula_experimental', 'avaliacao_fisica'], antecedencia_min: 60, confirmar_equipe: false, remarcar: false },
   lembretes: { ativo: false, h24: true, h2: true, pos: true },
   devolver_robo_horas: 0,
   respostas_rapidas: [],
@@ -359,10 +359,11 @@ function definirEtapa(etapaAtual, acao, agendou) {
 }
 
 // Extrai a mensagem útil de um webhook messages.upsert do Evolution (ou null para ignorar).
-function extrairMensagemEvolution(b) {
+// doCelular = true lê só o que a própria academia mandou pelo app do WhatsApp (fromMe).
+function extrairMensagemEvolution(b, doCelular = false) {
   if (!b || String(b.event || '').toLowerCase().replace('_', '.') !== 'messages.upsert') return null;
   const d = Array.isArray(b.data) ? b.data[0] : b.data;
-  if (!d || !d.key || d.key.fromMe) return null;
+  if (!d || !d.key || !!d.key.fromMe !== doCelular) return null;
   let jid = d.key.remoteJid || '';
   if (jid.endsWith('@g.us') || jid === 'status@broadcast' || jid.endsWith('@newsletter')) return null;
   // Contas com "LID" (identificador sem telefone): usa o telefone real se vier; senão responde pelo próprio LID.
