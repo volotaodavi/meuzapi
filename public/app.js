@@ -63,16 +63,20 @@ async function pulsar() {
     const q = new URLSearchParams();
     if (ultimaMsg !== null) q.set('desde', ultimaMsg);
     if (ultimoAgora) q.set('atrib', ultimoAgora);
-    const { v, m, novas = [], atribuidas = [], agora } = await api('GET', `/api/pulso?${q}`);
+    const { v, m, novas = [], atribuidas = [], agora } = await Promise.race([
+      api('GET', `/api/pulso?${q}`),
+      new Promise((_, nao) => setTimeout(() => nao(new Error('pulso demorou')), 15000)),
+    ]);
     if (ultimoAgora && atribuidas.length && veConversas()) avisarAtribuidas(atribuidas);
     ultimoAgora = agora || ultimoAgora;
     if (ultimaMsg !== null && novas.length && veConversas()) avisarMensagens(novas);
     ultimaMsg = Math.max(ultimaMsg || 0, Number(m) || 0, ...novas.map((x) => x.id)); // nunca volta: sem aviso repetido
     if (v !== ultimoPulso) { // inclui o 1º pulso: pega o que chegou enquanto a tela abria
       await carregarAcademias().catch(() => {});
-      if (aoPulsar) await aoPulsar().catch(() => {});
-    }
-    ultimoPulso = v;
+      let ok = true;
+      if (aoPulsar) await aoPulsar().catch(() => { ok = false; });
+      if (ok) ultimoPulso = v; // falhou: tenta de novo no próximo pulso
+    } else ultimoPulso = v;
   } catch {} finally { pulsando = false; }
 }
 function iniciarPulso() {
@@ -351,7 +355,17 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---------- Roteador ----------
+let rotaId = 0, hashAtual = location.hash, confirmarSaida = null;
+window.addEventListener('beforeunload', (e) => { if (confirmarSaida && confirmarSaida(true)) { e.preventDefault(); e.returnValue = ''; } });
 async function rotear() {
+  // Alterações não salvas: pergunta antes de sair (e volta para a tela se a pessoa desistir)
+  if (confirmarSaida && location.hash !== hashAtual && confirmarSaida(true) && !confirm('Sair sem salvar as alterações?')) {
+    history.replaceState(null, '', hashAtual || '#/');
+    return;
+  }
+  confirmarSaida = null;
+  hashAtual = location.hash;
+  const meu = ++rotaId;
   if (pararTela) { pararTela(); pararTela = null; }
   aoPulsar = null; conversaAberta = null;
   carregarAcademias().catch(() => {}); // lista lateral sempre atual
@@ -361,8 +375,10 @@ async function rotear() {
   desenharLista();
   const P = $('#principal');
   try {
+    if (h.startsWith('#/parceiros') && EU.papel !== 'admin') { location.replace('#/'); return; }
     if (m) {
       const a = await api('GET', `/api/academias/${m[1]}`);
+      if (meu !== rotaId) return; // a pessoa já foi para outra tela
       const aba = abas().some(([k]) => k === m[2]) ? m[2] : 'geral';
       const cheia = aba === 'atendimentos';
       P.innerHTML = topoAcademia(a, aba) + `<div class="conteudo${cheia ? ' cheio' : ''}" id="conteudo"></div>`;
@@ -402,6 +418,7 @@ function topoAcademia(a, aba) {
       <div class="avatar peq">${iniciais(a.nome)}</div>
       <div style="min-width:0"><div class="nome">${esc(a.nome)}</div><span class="pilula ${a.status}">${STATUS[a.status]}</span></div>
     </div>
+    <div class="menu-movel"><a href="#" data-abrir-avisos aria-label="Som e notificações">🔔</a><a href="#/conta" aria-label="Minha conta">👤</a><a href="#" data-sair>Sair</a></div>
     <nav class="abas">${abas().map(([k, t], i) => `<a href="#/a/${a.id}/${k}" class="${k === aba ? 'sel' : ''}" title="Alt+${i + 1}">${t}${k === 'atendimentos' && humano ? `<span class="contador alerta">${humano}</span>` : ''}</a>`).join('')}</nav>
   </div>`;
 }
@@ -446,6 +463,7 @@ function compositor(el, { placeholder, rapidas = [], aoEnviar }) {
       if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); inserir(opcoes[selI]); return; }
     }
     if (e.key === 'Escape' && menu) { e.preventDefault(); e.stopPropagation(); fecharMenu(); return; }
+    if (e.key === 'Enter' && menu && !opcoes.length) { e.preventDefault(); fecharMenu(); return; }
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); enviar(); }
   });
   ta.addEventListener('blur', () => setTimeout(fecharMenu, 150));
@@ -600,7 +618,8 @@ async function telaConfigurar(a, C, passoInicial) {
     if ($('[data-extras]', f)) c.transbordo.extras = $('[data-extras]', f).value.split('\n').map((s) => s.trim()).filter(Boolean);
   };
 
-  pararTela = () => { if (mudou) toast('Alterações não salvas foram descartadas'); };
+  confirmarSaida = () => mudou;
+  pararTela = () => { confirmarSaida = null; };
   desenhar();
 }
 
@@ -804,7 +823,6 @@ async function telaWhatsApp(a, C) {
       ? `<p>Leia com o celular da academia: WhatsApp → Aparelhos conectados → Conectar um aparelho.</p><div class="qr"><img src="${esc(r.qrcode)}" alt="QR Code para conectar o WhatsApp"></div>${r.codigo_pareamento ? `<p class="suave">Ou use o código: <b>${esc(r.codigo_pareamento)}</b></p>` : ''}<p class="suave peq-txt">O QR Code muda a cada 40 segundos e esta tela atualiza sozinha.</p>`
       : '<p class="suave">Gerando QR Code…</p>';
     $('#botoes-zap', C).innerHTML = '';
-    tentativas = 0;
     agendar(r.estado === 'gerando' ? 2000 : 4000, true);
   };
   const verificar = async () => {
@@ -813,7 +831,9 @@ async function telaWhatsApp(a, C) {
   const agendar = (ms, comQr) => {
     clearTimeout(timer);
     timer = setTimeout(async () => {
+      if (!vivoZap) return;
       const r = await api('GET', `/api/academias/${a.id}/whatsapp`).catch(() => ({}));
+      if (!vivoZap) return;
       if (r.estado === 'open') { desenharEstado('open'); toast('WhatsApp conectado!'); carregarAcademias(); return; }
       tentativas++;
       if (comQr && tentativas >= 30) return desenharEstado('close');
@@ -821,7 +841,8 @@ async function telaWhatsApp(a, C) {
       agendar(4000, comQr);
     }, ms);
   };
-  pararTela = () => clearTimeout(timer);
+  let vivoZap = true;
+  pararTela = () => { vivoZap = false; clearTimeout(timer); };
   verificar();
 }
 
@@ -940,7 +961,7 @@ async function telaAtendimentos(a, C, leadInicial) {
       return;
     }
     const rascunho = manterRascunho && comp ? comp.ta.value : '';
-    crm.className = 'crm com-conversa';
+    crm.className = `crm com-conversa${crm.classList.contains('ficha-aberta') ? ' ficha-aberta' : ''}`;
     const linhas = [];
     let diaAnt = '';
     for (const m of l.mensagens) {
@@ -1008,6 +1029,7 @@ async function telaAtendimentos(a, C, leadInicial) {
           throw e;
         }
         await carregarLead(true); recarregar();
+        comp?.focar();
       },
     });
     if (rascunho) comp.preencher(rascunho);
@@ -1083,7 +1105,7 @@ async function telaAtendimentos(a, C, leadInicial) {
     const k = e.key.toLowerCase();
     if (k === 'j' || e.key === 'ArrowDown') { e.preventDefault(); const p = vs[Math.min(i + 1, vs.length - 1)]; if (p) abrir(p.id); }
     else if (k === 'k' || e.key === 'ArrowUp') { e.preventDefault(); const p = vs[Math.max(i - 1, 0)]; if (p) abrir(p.id); }
-    else if ((k === 'r' || e.key === 'Enter') && st.lead) { e.preventDefault(); comp?.focar(); }
+    else if ((k === 'r' || e.key === 'Enter') && st.lead && !e.target.closest('button, a, select, summary')) { e.preventDefault(); comp?.focar(); }
     else if (k === 'p' && st.lead) { e.preventDefault(); alternarRobo($('[data-robo]', C)); }
     else if (k === 'm' && st.lead) { e.preventDefault(); mudarEtapa('ganho'); }
     else if (k === 'x' && st.lead) { e.preventDefault(); mudarEtapa('perdido'); }
@@ -1093,6 +1115,7 @@ async function telaAtendimentos(a, C, leadInicial) {
     else if (k === 'f' || e.key === '/') { e.preventDefault(); $('#busca-conversa', C).focus(); }
   };
   document.addEventListener('keydown', teclas);
+  pararTela = () => { vivo = false; document.removeEventListener('keydown', teclas); };
 
   st.leads = await api('GET', `/api/academias/${a.id}/leads`);
   st.atendentes = await api('GET', `/api/academias/${a.id}/atendentes`).catch(() => []);
@@ -1103,8 +1126,12 @@ async function telaAtendimentos(a, C, leadInicial) {
   aoPulsar = async () => {
     if (st.modo !== 'fila') return;
     await recarregar();
-    if (st.sel && !(comp && document.activeElement === comp.ta && comp.ta.value)) {
-      const novo = await api('GET', `/api/academias/${a.id}/leads/${st.sel}`);
+    const area = $('#area-conversa', C);
+    const editando = area && area.contains(document.activeElement) && document.activeElement.matches('input, textarea, select');
+    if (st.sel && !editando) {
+      const pedido = st.sel;
+      const novo = await api('GET', `/api/academias/${a.id}/leads/${pedido}`);
+      if (!vivo || st.sel !== pedido) return; // trocou de conversa no meio: não mistura
       const assinatura = (l) => l && `${l.mensagens.length}.${(l.consultas || []).length}.${l.etapa}.${l.bot_ativo}.${l.agendamentos.length}`;
       if (assinatura(novo) !== assinatura(st.lead)) { st.lead = novo; desenharConversa(true); }
     }
@@ -1307,7 +1334,12 @@ function marcarSino() {
   $('#bt-avisos').classList.toggle('chamar', pendente);
 }
 $('#bt-avisos').onclick = (e) => { e.preventDefault(); abrirAvisos(); };
-$('#sair').onclick = async (e) => { e.preventDefault(); await fetch('/api/logout', { method: 'POST' }); location.replace('/entrar'); };
+const sair = async (e) => { e.preventDefault(); await fetch('/api/logout', { method: 'POST' }); location.replace('/entrar'); };
+$('#sair').onclick = sair;
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-abrir-avisos]')) { e.preventDefault(); abrirAvisos(); }
+  else if (e.target.closest('[data-sair]')) sair(e);
+});
 window.addEventListener('hashchange', rotear);
 
 (async () => {
