@@ -411,7 +411,7 @@ app.patch('/api/academias/:id/leads/:lid', logado, soConversas, rota(async (req,
   }
   if ('atendente_id' in req.body) {
     const novo = req.body.atendente_id == null ? null : Number(req.body.atendente_id);
-    if (novo !== null && !(await atendentesDa(a)).some((x) => x.id === novo)) throw new Erro(400, 'Essa pessoa não faz parte da equipe desta academia');
+    if (novo !== null && !(await atendentesDa(a, req.parceiro)).some((x) => x.id === novo)) throw new Erro(400, 'Essa pessoa não faz parte da equipe desta academia');
     if (novo !== (l.atendente_id ?? null)) {
       await db.q('UPDATE leads SET atendente_id = $2, atribuido_em = CASE WHEN $2::int IS NULL THEN NULL ELSE now() END, atualizado_em = now() WHERE id = $1', [l.id, novo]);
       const quem = novo ? (await db.q1('SELECT nome FROM parceiros WHERE id = $1', [novo])).nome : null;
@@ -440,13 +440,13 @@ app.patch('/api/academias/:id/leads/:lid', logado, soConversas, rota(async (req,
   res.json(r);
 }));
 
-// Quem pode receber conversas: a equipe da academia + o dono (parceiro) + administradores que estão usando
-async function atendentesDa(a) {
+// Quem pode receber conversas: só a equipe da própria academia (e o admin que está usando o painel)
+async function atendentesDa(a, eu) {
   return db.q(`SELECT id, nome FROM parceiros WHERE ativo IS NOT FALSE AND (
-      (papel = 'academia' AND academia_id = $1) OR id = $2 OR papel = 'admin') ORDER BY papel = 'academia' DESC, nome`, [a.id, a.parceiro_id]);
+      (papel = 'academia' AND academia_id = $1) OR (id = $2 AND papel = 'admin')) ORDER BY nome`, [a.id, eu?.id ?? -1]);
 }
 app.get('/api/academias/:id/atendentes', logado, soConversas, rota(async (req, res) => {
-  res.json(await atendentesDa(await minhaAcademia(req)));
+  res.json(await atendentesDa(await minhaAcademia(req), req.parceiro));
 }));
 
 // Atendente responde pelo painel -> chega no WhatsApp e o robô pausa nessa conversa.
@@ -548,7 +548,7 @@ async function metricasAtendimento(academiaId, comNomes) {
     SELECT q.autor, count(*)::int AS n,
       percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM r.criado_em - i.criado_em)) AS mediana_s
     FROM ini i CROSS JOIN (VALUES ('ia'), ('humano')) q(autor) CROSS JOIN LATERAL (
-      SELECT criado_em FROM mensagens x WHERE x.lead_id = i.lead_id AND x.direcao = 'saida' AND x.autor = q.autor
+      SELECT criado_em FROM mensagens x WHERE x.lead_id = i.lead_id AND x.direcao = 'saida' AND x.autor = q.autor AND coalesce(x.motivo, '') NOT LIKE 'lembrete%'
         AND (x.criado_em, x.id) > (i.criado_em, i.id) AND (i.proxima IS NULL OR x.criado_em < i.proxima)
       ORDER BY x.criado_em, x.id LIMIT 1) r
     GROUP BY q.autor`, [academiaId]);

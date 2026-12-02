@@ -248,6 +248,10 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   assert.equal((await lembrar()).enviados, 2, '24h antes + depois da aula');
   assert.ok(enviados.slice(nL).some((e) => /Passando para lembrar/.test(e.text)) && enviados.slice(nL).some((e) => /Como foi sua avaliação física/.test(e.text)));
   assert.equal((await lembrar()).enviados, 0, 'nunca repete');
+  const freioDepois = await db.q1("SELECT count(*)::int AS n FROM mensagens WHERE motivo LIKE 'lembrete%'");
+  assert.equal(freioDepois.n, 2, 'lembretes ficam registrados (e não contam no freio da IA)');
+  await db.q('UPDATE academias SET config = $2 WHERE id = $1', [id, { ...cfgL, lembretes: { ativo: 'x' } }]);
+  assert.equal((await lembrar()).enviados, 0, 'config estranha não derruba os lembretes');
   await db.q('UPDATE academias SET config = $2 WHERE id = $1', [id, cfgL]);
 
   // Material da IA: salva, fatia, busca e só a própria academia vê

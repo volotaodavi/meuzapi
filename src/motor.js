@@ -135,8 +135,8 @@ async function freioIA(academiaId, leadId) {
   const porMinuto = Number(process.env.IA_LIMITE_MINUTO) || 30;
   const porConversa = Number(process.env.IA_LIMITE_CONVERSA_10MIN) || 15;
   const r = await db.q1(`SELECT
-      (SELECT count(*) FROM mensagens WHERE academia_id = $1 AND autor = 'ia' AND criado_em > now() - interval '1 minute')::int AS minuto,
-      (SELECT count(*) FROM mensagens WHERE lead_id = $2 AND autor = 'ia' AND criado_em > now() - interval '10 minutes')::int AS conversa`, [academiaId, leadId]);
+      (SELECT count(*) FROM mensagens WHERE academia_id = $1 AND autor = 'ia' AND coalesce(motivo, '') NOT LIKE 'lembrete%' AND criado_em > now() - interval '1 minute')::int AS minuto,
+      (SELECT count(*) FROM mensagens WHERE lead_id = $2 AND autor = 'ia' AND coalesce(motivo, '') NOT LIKE 'lembrete%' AND criado_em > now() - interval '10 minutes')::int AS conversa`, [academiaId, leadId]);
   if (r.minuto >= porMinuto) return 'muitas conversas no mesmo minuto';
   if (r.conversa >= porConversa) return 'conversa longa demais em pouco tempo (pode ser outro robô respondendo)';
   return null;
@@ -167,8 +167,11 @@ async function processarEntrada(academia, msg) {
   try {
     return await responder(academia, lead, { ...msg, id: ins[0].id });
   } catch (e) {
-    // Falhou antes de responder: apaga o registro para o reenvio do WhatsApp ser processado de novo
-    await db.q('DELETE FROM mensagens WHERE id = $1', [ins[0].id]).catch(() => {});
+    // Falhou antes de responder: a mensagem (e as anteriores agrupadas) ficam no histórico e a conversa
+    // vai para a equipe, para ninguém ficar sem resposta.
+    await db.q("UPDATE leads SET etapa = CASE WHEN etapa IN ('ganho','perdido') THEN etapa ELSE 'humano' END, bot_ativo = false, pausado_em = now(), atualizado_em = now() WHERE id = $1", [lead.id]).catch(() => {});
+    await db.q("INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto) VALUES ($1, $2, 'saida', 'sistema', $3)",
+      [academia.id, lead.id, '⚠️ O robô não conseguiu responder esta mensagem. Responda por aqui.']).catch(() => {});
     throw e;
   }
 }
@@ -301,9 +304,14 @@ const LEMBRETES = [
   { qual: 'pos', col: 'pos_aula_em', quando: "g.fim + interval '1 hour' <= now() AND g.fim > now() - interval '20 hours'", status: "('confirmado', 'compareceu')" },
 ];
 async function enviarLembretes() {
-  const academias = await db.q("SELECT * FROM academias WHERE status = 'ativa' AND (config->'lembretes'->>'ativo')::boolean IS TRUE");
-  const feito = { enviados: 0, falhas: 0 };
+  // Cabe nos 60 s da Vercel: no máximo 20 envios ou ~40 s por execução; o resto sai nas próximas (a cada 10 min).
+  // Ordem aleatória das academias para nenhuma ficar sempre por último.
+  const academias = await db.q("SELECT * FROM academias WHERE status = 'ativa' AND config->'lembretes'->'ativo' = 'true'::jsonb ORDER BY random()");
+  const feito = { enviados: 0, falhas: 0, pendentes: false };
+  const inicio = Date.now(), MAX_ENVIOS = Number(process.env.LEMBRETES_POR_VEZ) || 20;
+  const cheio = () => feito.enviados + feito.falhas >= MAX_ENVIOS || Date.now() - inicio > 40000;
   for (const a of academias) {
+    if (cheio()) { feito.pendentes = true; break; }
     const cfg = L.normalizarConfig(a.config);
     for (const t of LEMBRETES) {
       if (cfg.lembretes[t.qual] === false) continue;
@@ -311,6 +319,7 @@ async function enviarLembretes() {
         WHERE g.academia_id = $1 AND g.${t.col} IS NULL AND g.status IN ${t.status || "('confirmado')"} AND l.etapa <> 'perdido' AND ${t.quando}
         ORDER BY g.inicio LIMIT 50`, [a.id]);
       for (const g of lista) {
+        if (cheio()) { feito.pendentes = true; break; }
         const reservado = await db.q(`UPDATE agendamentos SET ${t.col} = now() WHERE id = $1 AND ${t.col} IS NULL RETURNING id`, [g.id]);
         if (!reservado.length) continue; // outra execução já pegou
         const texto = L.textoLembrete(t.qual, g, cfg);

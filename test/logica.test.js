@@ -155,4 +155,6 @@ test('lembretes da aula: textos com nome e horário, respeitando emojis', () => 
   assert.equal(L.textoLembrete('h2', ag, { persona: { emojis: 'nenhum' } }), 'Oi, Carla! Sua aula experimental é hoje às 10:00. Até já!');
   assert.ok(L.textoLembrete('pos', { ...ag, nome: null }, {}).startsWith('Oi! Como foi sua aula experimental?'));
   assert.equal(L.normalizarConfig({}).lembretes.ativo, false, 'desligado por padrão');
+  assert.equal(L.normalizarConfig({ lembretes: { ativo: 'x', h2: false } }).lembretes.ativo, false, 'valor estranho vira padrão');
+  assert.equal(L.normalizarConfig({ lembretes: { ativo: 'x', h2: false } }).lembretes.h2, false);
 });

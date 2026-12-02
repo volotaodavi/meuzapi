@@ -50,7 +50,7 @@ function normalizarConfig(c = {}) {
     respostas_rapidas: Array.isArray(c.respostas_rapidas) ? c.respostas_rapidas : [],
     transbordo: { ...p.transbordo, ...(c.transbordo || {}) },
     agenda: { ...p.agenda, ...(c.agenda || {}) },
-    lembretes: { ...p.lembretes, ...(c.lembretes || {}) },
+    lembretes: Object.fromEntries(Object.entries(p.lembretes).map(([k, v]) => [k, typeof c.lembretes?.[k] === 'boolean' ? c.lembretes[k] : v])),
     planos: Array.isArray(c.planos) ? c.planos : [],
     faq: Array.isArray(c.faq) ? c.faq : [],
   };
