@@ -282,6 +282,15 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   assert.ok(rem.agendamento && rem.texto.includes('Remarcado'));
   assert.equal((await db.q1("SELECT count(*)::int AS n FROM agendamentos WHERE lead_id = $1 AND status = 'confirmado' AND tipo = 'aula_experimental'", [lCel.id])).n, 1);
 
+  // Aluno responde ao lembrete: SIM confirma presença; depois da aula, nota 5 fica registrada
+  const agR = await db.q1("SELECT id FROM agendamentos WHERE lead_id = $1 AND status = 'confirmado' ORDER BY id DESC LIMIT 1", [lCel.id]);
+  await db.q("UPDATE agendamentos SET lembrete_24h_em = now() WHERE id = $1", [agR.id]);
+  assert.equal((await zap('lem1', 'SIM', '5521990000066')).j.status, 'respondida');
+  assert.ok((await db.q1('SELECT confirmado_cliente_em FROM agendamentos WHERE id = $1', [agR.id])).confirmado_cliente_em);
+  await db.q("UPDATE agendamentos SET pos_aula_em = now() WHERE id = $1", [agR.id]);
+  await zap('lem2', '5', '5521990000066');
+  assert.equal((await db.q1('SELECT nota FROM agendamentos WHERE id = $1', [agR.id])).nota, 5);
+
   // Catraca: login em rajada é barrado antes do banco
   process.env.LOGIN_POR_MINUTO = '2';
   const tentar = () => chamar('POST', '/api/login', { email: 'ninguem@x.test', senha: 'x' });

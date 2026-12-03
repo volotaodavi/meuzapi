@@ -706,6 +706,7 @@ function passoPersonalidade(c) {
     ${campo('Nome da atendente virtual', 'persona.nome', p.nome, 'maxlength="30" placeholder="Ex.: Bia, Lu, Rafa, Duda"', 'É assim que ela se apresenta e assina no WhatsApp. Deixa a conversa mais natural.')}
     ${area('Mensagem de boas-vindas (opcional)', 'persona.boas_vindas', p.boas_vindas, 'A ideia que o robô usa no primeiro contato.', 2, 'Bem-vindo à família Força Total! Aqui a gente treina junto 💪')}
     ${escolha('Tom de voz', 'tom', c.tom, [['simpatico', 'Simpático e animado'], ['descontraido', 'Descontraído'], ['formal', 'Profissional']])}
+    ${area('Regras da IA (uma por linha, opcional)', 'regras', c.regras || '', 'O robô obedece sempre. Ex.: não falar valor de personal; não prometer vaga no horário de pico.', 3, 'Não falar valor de personal')}
     ${escolha('Emojis', 'persona.emojis', p.emojis || 'poucos', [['nenhum', 'Nenhum'], ['poucos', 'Poucos'], ['bastante', 'Bastante']])}
     ${escolha('Tamanho das respostas', 'persona.tamanho', p.tamanho || 'curtas', [['curtas', 'Curtas, estilo WhatsApp'], ['medias', 'Mais explicadas']])}
     ${area('Frases e expressões da academia', 'frases', c.frases, 'Ex.: terminar com "Bora treinar? 💪", chamar os alunos de "atleta".', 3)}`;
@@ -1154,7 +1155,7 @@ async function telaAgenda(a, C) {
     <section class="agenda-dia"><h3>${chaveDia(gs[0].inicio) === chaveDia(Date.now()) ? 'Hoje' : esc(diaLongo(gs[0].inicio))}</h3>
       ${gs.map((g) => `<div class="cartao-ag">
         <span class="hora-g">${hora(g.inicio)}</span>
-        <div class="quem"><b>${esc(g.nome || 'Sem nome')}</b><div class="suave peq-txt">${TIPOS[g.tipo]}${g.personal === true ? ' · com personal' : g.personal === false ? ' · sem personal' : ''} · ${esc(telefone(g.telefone))}</div></div>
+        <div class="quem"><b>${esc(g.nome || 'Sem nome')}</b><div class="suave peq-txt">${TIPOS[g.tipo]}${g.personal === true ? ' · com personal' : g.personal === false ? ' · sem personal' : ''}${g.confirmado_cliente_em ? ' · ✓ confirmou presença' : ''}${g.remarcar_pedido_em && g.status === 'confirmado' ? ' · pediu para remarcar' : ''}${g.nota ? ` · nota ${g.nota}/5` : ''} · ${esc(telefone(g.telefone))}</div></div>
         <a class="btn neutro peq" href="#/a/${a.id}/atendimentos/${g.lead_id}">Conversa</a>
         <select data-ag="${g.id}" aria-label="Situação">${[['confirmado', 'Confirmado'], ['compareceu', 'Compareceu'], ['faltou', 'Faltou'], ['cancelado', 'Cancelado']].map(([v, n]) => `<option value="${v}" ${g.status === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
       </div>`).join('')}

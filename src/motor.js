@@ -87,6 +87,10 @@ async function aplicarDecisao(academia, leadId, dec) {
           'INSERT INTO agendamentos (academia_id, lead_id, tipo, inicio, fim) VALUES ($1, $2, $3, $4, $5) RETURNING *',
           [academia.id, lead.id, tipo, pedido, fim]);
         agendamento = ag;
+        // Aluno pediu REMARCAR no lembrete: o horário antigo é liberado
+        const { rows: pedidas } = await c.query(`UPDATE agendamentos SET status = 'cancelado' WHERE lead_id = $1 AND status = 'confirmado'
+          AND remarcar_pedido_em IS NOT NULL AND id <> $2 RETURNING inicio`, [lead.id, ag.id]);
+        if (pedidas.length) motivo = `${motivo || 'agendou'} · remarcou a pedido do aluno`;
         // Academia escolheu "remarcar": a aula anterior do mesmo tipo é cancelada (cliente não fica com duas)
         if (cfg.agenda.remarcar) {
           const { rows: antigas } = await c.query(`UPDATE agendamentos SET status = 'cancelado' WHERE lead_id = $1 AND tipo = $2 AND status = 'confirmado'
@@ -158,6 +162,29 @@ async function freioIA(academiaId, leadId) {
   return null;
 }
 
+// Aluno respondeu ao lembrete (SIM / REMARCAR) ou deu nota depois da aula: trata sem gastar IA
+async function respostaDaAgenda(lead, texto, cfg) {
+  const tipo = L.classificarRespostaAgenda(texto);
+  if (!tipo) return null;
+  if (tipo === 'sim' || tipo === 'remarcar') {
+    const g = await db.q1(`SELECT id, tipo, inicio FROM agendamentos WHERE lead_id = $1 AND status = 'confirmado' AND inicio > now()
+      AND lembrete_24h_em > now() - interval '30 hours' ORDER BY inicio LIMIT 1`, [lead.id]);
+    if (!g) return null;
+    const rotulo = L.rotuloHorario(L.fmt(new Date(g.inicio)));
+    if (tipo === 'sim') {
+      await db.q('UPDATE agendamentos SET confirmado_cliente_em = now() WHERE id = $1', [g.id]);
+      return { dec: { resposta: L.textoPresenca(rotulo, cfg), acao: 'nenhuma', motivo: 'confirmou presença pelo lembrete' } };
+    }
+    await db.q('UPDATE agendamentos SET remarcar_pedido_em = now() WHERE id = $1', [g.id]);
+    return { remarcando: `${L.TIPOS[g.tipo] || 'aula'} de ${rotulo}` };
+  }
+  const g = await db.q1(`SELECT id FROM agendamentos WHERE lead_id = $1 AND pos_aula_em > now() - interval '3 days' AND nota IS NULL
+    ORDER BY pos_aula_em DESC LIMIT 1`, [lead.id]);
+  if (!g) return null;
+  await db.q('UPDATE agendamentos SET nota = $2 WHERE id = $1', [g.id, tipo]);
+  return { dec: { resposta: L.textoNota(tipo, cfg), acao: tipo <= 3 ? 'transbordo' : 'nenhuma', motivo: `nota ${tipo}/5 depois da aula` } };
+}
+
 const temMaisNova = async (leadId, msgId) =>
   !!(await db.q1("SELECT 1 FROM mensagens WHERE lead_id = $1 AND direcao = 'entrada' AND id > $2 LIMIT 1", [leadId, msgId]));
 
@@ -211,9 +238,10 @@ async function responder(academia, lead, msg) {
   const livres = L.horariosLivres(await ocupados(academia.id), cfg.agenda);
   const pendente = await db.q1("SELECT inicio FROM consultas WHERE lead_id = $1 AND status = 'pendente' ORDER BY id DESC LIMIT 1", [lead.id]);
   const material = await buscarMaterial(academia.id, historico);
-  const corpo = L.montarPedidoGemini(L.montarPrompt(cfg), { ...lead, material, aguardando: pendente && L.rotuloHorario(L.fmt(new Date(pendente.inicio))) }, historico, livres);
+  const agendaResp = await respostaDaAgenda(lead, msg.texto, cfg);
+  const corpo = L.montarPedidoGemini(L.montarPrompt(cfg), { ...lead, material, remarcando: agendaResp?.remarcando, aguardando: pendente && L.rotuloHorario(L.fmt(new Date(pendente.inicio))) }, historico, livres);
   const freio = await freioIA(academia.id, lead.id);
-  const dec = freio
+  const dec = agendaResp?.dec ? agendaResp.dec : freio
     ? { resposta: L.FALLBACK, acao: 'transbordo', motivo: `IA pausada: ${freio}` }
     : L.revisarAgendamento(L.corrigirDecisao(L.interpretarGemini(await ia.chamarGemini(corpo, chaveIA(academia))), msg.texto, cfg), livres, cfg);
   // Chegou mensagem nova enquanto a IA pensava: descarta esta resposta; a mais nova responde tudo

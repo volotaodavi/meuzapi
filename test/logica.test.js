@@ -154,9 +154,12 @@ test('prompt protege contra cliente tentando dar ordens para a IA', () => {
 
 test('lembretes da aula: textos com nome e horário, respeitando emojis', () => {
   const ag = { nome: 'Carla Mendes', tipo: 'aula_experimental', inicio: L.parseLocal('2026-12-02 10:00') };
-  assert.equal(L.textoLembrete('h24', ag, {}), 'Oi, Carla! Passando para lembrar da sua aula experimental quarta 02/12 às 10:00. Te esperamos! Se precisar remarcar, é só responder aqui 😊');
+  assert.equal(L.textoLembrete('h24', ag, {}), 'Oi, Carla! Passando para lembrar da sua aula experimental quarta 02/12 às 10:00. Responda SIM para confirmar ou REMARCAR se precisar trocar o horário 😊');
+  assert.deepEqual(['SIM', 'Confirmo!', 'quero remarcar', 'não vou poder', '5', 'nota 4', '⭐⭐⭐', 'sim, mas tem estacionamento?', 'ok tudo bem e o preço?'].map(L.classificarRespostaAgenda),
+    ['sim', 'sim', 'remarcar', 'remarcar', 5, 4, 3, null, null]);
+  assert.ok(L.montarPrompt({ regras: 'Não falar valor de personal' }).includes('REGRAS DA ACADEMIA (obedeça sempre):\n- Não falar valor de personal'));
   assert.equal(L.textoLembrete('h2', ag, { persona: { emojis: 'nenhum' } }), 'Oi, Carla! Sua aula experimental é hoje às 10:00. Até já!');
-  assert.ok(L.textoLembrete('pos', { ...ag, nome: null }, {}).startsWith('Oi! Como foi sua aula experimental?'));
+  assert.ok(L.textoLembrete('pos', { ...ag, nome: null }, {}).startsWith('Oi! Como foi sua aula experimental? Responda com uma nota de 1 a 5'));
   assert.equal(L.normalizarConfig({}).lembretes.ativo, false, 'desligado por padrão');
   assert.equal(L.normalizarConfig({ lembretes: { ativo: 'x', h2: false } }).lembretes.ativo, false, 'valor estranho vira padrão');
   assert.equal(L.normalizarConfig({ lembretes: { ativo: 'x', h2: false } }).lembretes.h2, false);

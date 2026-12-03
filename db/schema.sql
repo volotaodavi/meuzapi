@@ -195,6 +195,10 @@ CREATE INDEX IF NOT EXISTS leads_atendente ON leads (atendente_id) WHERE atenden
 ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS lembrete_24h_em TIMESTAMPTZ;
 ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS lembrete_2h_em TIMESTAMPTZ;
 ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS pos_aula_em TIMESTAMPTZ;
+-- Resposta do aluno ao lembrete e nota depois da aula
+ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS confirmado_cliente_em TIMESTAMPTZ;
+ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS remarcar_pedido_em TIMESTAMPTZ;
+ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS nota SMALLINT CHECK (nota BETWEEN 1 AND 5);
 
 -- Índices da revisão: espera da equipe, pulso, cascatas
 CREATE INDEX IF NOT EXISTS leads_bot_pausado ON leads (academia_id) WHERE NOT bot_ativo;
