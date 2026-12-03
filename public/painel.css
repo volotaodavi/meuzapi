@@ -12,9 +12,9 @@
   --verde: #0E7B6F;
   --verde-vivo: #12A388;
   --verde-claro: #E2F2EE;
-  --menta: #5EE3B8;
-  --pinho: #0F2A25;
-  --pinho-2: #16362F;
+  --menta: #C6F36B;
+  --pinho: #0B2E2A;
+  --pinho-2: #12403A;
   --pinho-tinta: #D7E7E1;
   --pinho-suave: #8FB0A6;
   --alerta: #D93B41;
@@ -87,9 +87,9 @@ body.painel { font-size: 14.5px; background: var(--fundo); font-variant-numeric:
 .painel .lateral .item.sel::before { left: -.5rem; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--menta); }
 .painel .lateral .item .titulo { color: #fff; font-weight: 600; }
 .painel .lateral .item .sub { color: var(--pinho-suave); font-size: .8rem; }
-.painel .lateral .avatar { width: 38px; height: 38px; border-radius: 10px; background: #1F4A41; color: var(--menta); font-size: .82rem; }
+.painel .lateral .avatar { width: 38px; height: 38px; border-radius: 10px; background: #17504A; color: var(--menta); font-size: .82rem; }
 .painel .lateral .pilula { background: rgba(255, 255, 255, .08); color: var(--pinho-tinta); }
-.painel .lateral .pilula.ativa { background: rgba(94, 227, 184, .14); color: var(--menta); }
+.painel .lateral .pilula.ativa { background: rgba(198, 243, 107, .14); color: var(--menta); }
 .painel .lateral .pilula.configurando { background: rgba(242, 177, 52, .14); color: #F2C46A; }
 .painel .lateral .pilula.suspensa { background: rgba(240, 100, 106, .16); color: #F49A9E; }
 .painel .lateral > .rodape-lateral { border-top: 1px solid var(--pinho-2); padding: .8rem 1.1rem 1rem; display: grid; gap: .45rem; }
