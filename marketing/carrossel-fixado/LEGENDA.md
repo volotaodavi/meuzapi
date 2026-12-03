@@ -1,17 +1,17 @@
 # Post fixado: carrossel de 8 slides (1080x1350)
 
 ## Legenda
-Ontem à noite, depois que a recepção fechou, quantas pessoas mandaram mensagem no WhatsApp da sua academia perguntando o preço? Quem pergunta a essa hora já está escolhendo onde treinar, e costuma fechar com a academia que responde primeiro.
+Um "quanto custa?" sem resposta no WhatsApp pode valer R$ 1.198 por ano. É o que um aluno de R$ 99,90 por mês vai pagar para a academia do lado.
 
-A meuzapi faz o atendimento no WhatsApp da academia por você, com os planos, horários e regras que você cadastrou. Ela responde preço e horário na hora e marca a aula experimental só em horário livre da agenda. Na véspera, manda o lembrete e o aluno responde SIM ou REMARCAR.
+E muitas dessas mensagens chegam quando a recepção já fechou: 22h, domingo, feriado.
 
-Quando o assunto é desconto ou reclamação, ela pausa a conversa e te chama no painel com o resumo pronto.
+A meuzapi responde nessa hora por você. Passa o preço, marca a experimental em horário livre da sua agenda e confirma com o aluno na véspera. Se o papo for desconto ou reclamação, ela te chama.
 
-Funciona no número que você já usa, sem trocar seu sistema de gestão.
+Funciona no mesmo número de WhatsApp e liga em uma tarde.
 
-Quer ver ela atendendo? Toca no link da bio e manda uma mensagem.
+👉 Toca no link da bio, finge que é um aluno e pergunta o preço. Veja como ela responde.
 
-#academia #gestaodeacademia #donodeacademia #whatsappbusiness #inteligenciaartificial
+#academia #donodeacademia #gestaodeacademia #marketingparaacademia #whatsappbusiness
 
 ## Para regravar
 `node foto.js "$(pwd)"` (gera slide-1.png a slide-8.png a partir de slides.html)
