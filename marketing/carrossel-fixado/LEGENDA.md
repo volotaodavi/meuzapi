@@ -7,7 +7,7 @@ A meuzapi atende o WhatsApp da sua academia com o que você cadastrou: responde,
 
 No mesmo número que você já usa. Sem trocar seu sistema de gestão.
 
-Comenta ACADEMIA que eu te mostro funcionando na sua.
+Quer ver ela atendendo? O link da bio abre uma conversa com ela no WhatsApp.
 
 #academia #gestaodeacademia #donodeacademia #whatsappbusiness #inteligenciaartificial
 
