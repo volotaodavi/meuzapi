@@ -1,17 +1,13 @@
 # Post fixado: carrossel de 8 slides (1080x1350)
 
 ## Legenda
-Um "quanto custa?" sem resposta no WhatsApp pode valer R$ 1.198 por ano. É o que um aluno de R$ 99,90 por mês vai pagar para a academia do lado.
+Esse print é de domingo, 23:47. Alguém perguntou o preço da mensalidade e foi respondido na hora, com a recepção fechada.
 
-E muitas dessas mensagens chegam quando a recepção já fechou: 22h, domingo, feriado.
+A meuzapi começou numa observação simples: muita gente pergunta preço de academia à noite, no WhatsApp, quando ninguém está lá. A gente fez uma IA que responde, marca a aula experimental e confirma na véspera. Se o assunto é desconto ou reclamação, ela chama a equipe.
 
-A meuzapi responde nessa hora por você. Passa o preço, marca a experimental em horário livre da sua agenda e confirma com o aluno na véspera. Se o papo for desconto ou reclamação, ela te chama.
+Este é o primeiro post por aqui. Os próximos mostram ela trabalhando.
 
-Funciona no mesmo número de WhatsApp e liga em uma tarde.
-
-👉 Toca no link da bio, finge que é um aluno e pergunta o preço. Veja como ela responde.
-
-#academia #donodeacademia #gestaodeacademia #marketingparaacademia #whatsappbusiness
+#academia #gestaodeacademia #donodeacademia
 
 ## Para regravar
 `node foto.js "$(pwd)"` (gera slide-1.png a slide-8.png a partir de slides.html)
