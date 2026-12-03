@@ -1,17 +1,13 @@
 # Post fixado: carrossel de 8 slides (1080x1350)
 
 ## Legenda
-Quantas mensagens chegaram no WhatsApp da sua academia depois que a recepção fechou ontem? E quantas foram respondidas?
+Ontem à noite, depois que a recepção fechou, quantas pessoas mandaram mensagem no WhatsApp da sua academia perguntando o preço? Quem pergunta a essa hora já está escolhendo onde treinar, e costuma fechar com a academia que responde primeiro.
 
-Quem pergunta preço à noite já está decidindo. Fecha com a academia que responde primeiro.
+A meuzapi faz o atendimento no WhatsApp da academia por você, com os planos, horários e regras que você cadastrou. Ela responde preço e horário na hora e marca a aula experimental só em horário livre da agenda. Na véspera, manda o lembrete e o aluno responde SIM ou REMARCAR.
 
-A meuzapi responde por você, com os planos, horários e regras que você cadastrou:
-✅ tira dúvida de preço e horário na hora
-✅ marca a aula experimental só em horário livre da agenda
-✅ confirma na véspera: o aluno responde SIM ou REMARCAR
-✅ desconto ou reclamação? Ela pausa e te chama com o resumo da conversa pronto
+Quando o assunto é desconto ou reclamação, ela pausa a conversa e te chama no painel com o resumo pronto.
 
-No número que você já usa. Sem trocar seu sistema de gestão.
+Funciona no número que você já usa, sem trocar seu sistema de gestão.
 
 Quer ver ela atendendo? Toca no link da bio e manda uma mensagem.
 
