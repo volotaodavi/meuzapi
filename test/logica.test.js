@@ -165,6 +165,14 @@ test('lembretes da aula: textos com nome e horário, respeitando emojis', () => 
   assert.equal(L.normalizarConfig({ lembretes: { ativo: 'x', h2: false } }).lembretes.h2, false);
 });
 
+test('resumo para a equipe: vem da IA ou é montado sem gastar IA', () => {
+  const r = L.interpretarGemini({ candidates: [{ content: { parts: [{ text: '{"resposta":"Já chamo alguém","acao":"transbordo","motivo":"pediu desconto","resumo":"Davi quer desconto no anual à vista"}' }] } }] });
+  assert.equal(r.resumo, 'Davi quer desconto no anual à vista');
+  assert.equal(L.resumoPadrao({ nome: 'Davi', objetivo: 'ganhar massa' }, 'pediu desconto', ['oi', 'tem desconto à vista?']),
+    'Davi (objetivo: ganhar massa) precisa de atendimento: pediu desconto. Últimas mensagens: "oi" / "tem desconto à vista?"');
+  assert.ok(L.montarPrompt({}).includes('"resumo"'));
+});
+
 test('freio da IA e resposta cortada nunca viram cumprimento nem chegam crus ao cliente', () => {
   const freio = { resposta: L.FALLBACK, acao: 'transbordo', motivo: 'IA pausada: conversa longa demais' };
   assert.equal(L.corrigirDecisao(freio, 'oi', {}).acao, 'transbordo');

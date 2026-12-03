@@ -118,6 +118,13 @@ async function aplicarDecisao(academia, leadId, dec) {
       }
     }
 
+    let resumo = null;
+    if (acao === 'transbordo') {
+      const { rows: ult } = await c.query("SELECT texto FROM mensagens WHERE lead_id = $1 AND direcao = 'entrada' ORDER BY criado_em DESC, id DESC LIMIT 3", [lead.id]);
+      resumo = (dec.resumo && String(dec.resumo).trim())
+        || L.resumoPadrao({ nome: lead.nome || dec.nome, objetivo: dec.objetivo || lead.objetivo }, motivo, ult.map((x) => x.texto).reverse());
+      await c.query('UPDATE leads SET resumo_equipe = $2, resumo_em = now() WHERE id = $1', [lead.id, resumo.slice(0, 400)]);
+    }
     const etapa = L.definirEtapa(lead.etapa, acao, !!agendamento);
     const pausar = acao === 'transbordo';
     await c.query(
@@ -127,7 +134,7 @@ async function aplicarDecisao(academia, leadId, dec) {
     await c.query(
       "INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto, acao, motivo) VALUES ($1, $2, 'saida', 'ia', $3, $4, $5)",
       [academia.id, lead.id, texto, acao, motivo]);
-    return { lead: { ...lead, etapa }, texto, acao, motivo, etapa, agendamento, consulta };
+    return { lead: { ...lead, etapa }, texto, acao, motivo, etapa, agendamento, consulta, resumo };
   });
 }
 
@@ -263,7 +270,7 @@ async function responder(academia, lead, msg) {
 
   if (r.agendamento) await emitirEvento(academia, 'agendou', { lead: resumoLead(r.lead), agendamento: { tipo: r.agendamento.tipo, inicio: L.fmt(new Date(r.agendamento.inicio)) } });
   if (r.consulta) await emitirEvento(academia, 'confirmar_horario', { lead: resumoLead(r.lead), consulta: { id: r.consulta.id, tipo: r.consulta.tipo, inicio: L.fmt(new Date(r.consulta.inicio)) } });
-  if (r.acao === 'transbordo') await emitirEvento(academia, 'precisa_humano', { lead: resumoLead(r.lead), motivo: r.motivo, texto: msg.texto });
+  if (r.acao === 'transbordo') await emitirEvento(academia, 'precisa_humano', { lead: resumoLead(r.lead), motivo: r.motivo, resumo: r.resumo, texto: msg.texto });
   return { status: 'respondida', enviado, ...r };
 }
 

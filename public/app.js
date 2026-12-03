@@ -986,6 +986,7 @@ async function telaAtendimentos(a, C, leadInicial) {
             <button class="icone" id="bt-ficha" title="Ficha do contato" aria-label="Ficha do contato"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg></button>
           </div>
         </div>
+        ${l.resumo_equipe && !l.bot_ativo ? `<div class="resumo-equipe"><b>📝 Resumo para a equipe</b><span>${esc(l.resumo_equipe)}</span></div>` : ''}
         ${(l.consultas || []).map((k) => cartaoConsulta(k, false)).join('')}
         <div class="msgs" id="msgs">${linhas.join('')}</div>
         <div id="comp"></div>

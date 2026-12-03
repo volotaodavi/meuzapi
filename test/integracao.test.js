@@ -153,6 +153,7 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   assert.equal(l3.bot_ativo, false);
   const conversa = (await chamar('GET', `/api/academias/${id}/leads/${l3.id}`, null, adm.cookie)).j;
   assert.ok(conversa.mensagens.some((m) => m.acao === 'transbordo' && m.motivo));
+  assert.ok(conversa.resumo_equipe && conversa.resumo_equipe.includes('tem desconto à vista?'), 'resumo para a equipe montado');
 
   // Atendente responde pelo painel -> vai pro WhatsApp; depois devolve ao robô
   const n = enviados.length;

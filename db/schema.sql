@@ -189,6 +189,9 @@ ALTER TABLE conhecimento_trechos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS etiquetas TEXT[] NOT NULL DEFAULT '{}';
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS atendente_id INT REFERENCES parceiros(id) ON DELETE SET NULL;
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS atribuido_em TIMESTAMPTZ;
+-- Resumo para a equipe quando o robô passa a conversa
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS resumo_equipe TEXT;
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS resumo_em TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS leads_atendente ON leads (atendente_id) WHERE atendente_id IS NOT NULL;
 
 -- Lembretes automáticos (cada um só sai uma vez: a marca é gravada antes de enviar)

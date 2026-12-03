@@ -175,7 +175,8 @@ function montarPrompt(configBruta) {
     '  "motivo": "em poucas palavras, por que escolheu essa ação",',
     '  "nome": "nome do cliente se ele disse, senão null",',
     '  "objetivo": "objetivo do cliente se ele disse, senão null",',
-    '  "agendamento": { "tipo": "aula_experimental" | "avaliacao_fisica", "inicio": "AAAA-MM-DD HH:mm" } ou null',
+    '  "agendamento": { "tipo": "aula_experimental" | "avaliacao_fisica", "inicio": "AAAA-MM-DD HH:mm" } ou null,',
+    '  "resumo": "SÓ quando acao for transbordo: 1 frase curta para a equipe (quem é, o que quer, o que já foi combinado); senão null"',
     '}');
   return L.join('\n');
 }
@@ -242,6 +243,7 @@ function interpretarGemini(resp) {
       nome: j.nome || null,
       objetivo: j.objetivo || null,
       agendamento: j.agendamento && j.agendamento.inicio ? j.agendamento : null,
+      resumo: j.resumo ? String(j.resumo).slice(0, 400) : null,
     };
   } catch {
     if (/^\s*[{[]|"resposta"\s*:/.test(texto)) return { resposta: FALLBACK, acao: 'transbordo', motivo: 'IA indisponível (resposta cortada)' };
@@ -373,6 +375,14 @@ function textoNota(nota, configBruta) {
   return `Que bom que gostou!${c.persona.emojis === 'nenhum' ? '' : ' 🙌'} Quer que eu te mande os planos para continuar treinando com a gente?`;
 }
 
+// Resumo para a equipe sem gastar IA (quando a IA não mandou o dela ou estava fora do ar)
+function resumoPadrao(lead, motivo, ultimas) {
+  const quem = lead.nome || 'Cliente';
+  const obj = lead.objetivo ? ` (objetivo: ${lead.objetivo})` : '';
+  const disse = ultimas.filter(Boolean).slice(-2).map((t) => `"${String(t).slice(0, 120)}"`).join(' / ');
+  return `${quem}${obj} precisa de atendimento: ${motivo || 'pediu para falar com alguém'}.${disse ? ` Últimas mensagens: ${disse}` : ''}`;
+}
+
 // Etapas do funil: novo -> em_atendimento -> agendado -> humano -> ganho | perdido
 function definirEtapa(etapaAtual, acao, agendou) {
   if (['ganho', 'perdido'].includes(etapaAtual)) return etapaAtual; // fechados só mudam à mão
@@ -402,5 +412,5 @@ function extrairMensagemEvolution(b, doCelular = false) {
 module.exports = {
   CONFIG_PADRAO, TIPOS, fmt, parseLocal, normalizarConfig, horariosLivres, rotuloHorario,
   montarPrompt, montarPedidoGemini, interpretarGemini, definirEtapa, extrairMensagemEvolution, FALLBACK,
-  ehSaudacao, corrigirDecisao, revisarAgendamento, horariosProximos, textoSemVaga, textoAguarde, textoConfirmado, fatiar, termosBusca, textoLembrete, classificarRespostaAgenda, textoPresenca, textoNota,
+  ehSaudacao, corrigirDecisao, revisarAgendamento, horariosProximos, textoSemVaga, textoAguarde, textoConfirmado, fatiar, termosBusca, textoLembrete, resumoPadrao, classificarRespostaAgenda, textoPresenca, textoNota,
 };

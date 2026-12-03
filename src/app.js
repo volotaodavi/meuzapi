@@ -437,6 +437,8 @@ app.patch('/api/academias/:id/leads/:lid', logado, soConversas, rota(async (req,
      nome = COALESCE($4, nome), objetivo = COALESCE($5, objetivo), notas = COALESCE($6, notas), atualizado_em = now() WHERE id = $1 RETURNING *`,
   [l.id, etapa ?? null, typeof bot_ativo === 'boolean' ? bot_ativo : null, nome ?? null, objetivo ?? null, typeof notas === 'string' ? notas.slice(0, 5000) : null]);
   if (bot_ativo === true && !l.bot_ativo) {
+    await db.q('UPDATE leads SET resumo_equipe = NULL WHERE id = $1', [l.id]); // robô de volta: resumo antigo sai de cena
+    r.resumo_equipe = null;
     await db.q("INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto) VALUES ($1, $2, 'saida', 'sistema', $3)",
       [a.id, l.id, `🤖 Robô reativado por ${req.parceiro.nome}`]);
     // Sai de "Precisa de humano" (se ninguém escolheu outra etapa) e responde o que ficou sem resposta
