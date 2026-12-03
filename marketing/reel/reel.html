@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>MeuZapi Reel</title>
+<style>
+@font-face { font-family: 'Onest'; font-weight: 400 800; src: url('onest-latin.woff2') format('woff2'); }
+:root { --pinho: #0F2A25; --pinho2: #16362F; --menta: #5EE3B8; --verde: #0E7B6F; --tinta: #13201C; --suave: #5E6E69; --coral: #E5484D; --zap: #25D366; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 540px; height: 960px; overflow: hidden; background: #F4F6F5; font-family: 'Onest', sans-serif; color: var(--tinta); -webkit-font-smoothing: antialiased; }
+
+/* Linha do tempo: tudo é animação CSS com atraso absoluto. --a = entra, --b = sai */
+.cena { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  animation: cenaEntra .45s var(--a) both, cenaSai .35s var(--b) forwards; }
+.e { animation: sobe .55s cubic-bezier(.2,.8,.2,1) var(--a) both; }
+.e.s { animation: sobe .55s cubic-bezier(.2,.8,.2,1) var(--a) both, some .3s var(--b) forwards; }
+.pop { animation: pop .5s cubic-bezier(.3,1.5,.5,1) var(--a) both; }
+@keyframes cenaEntra { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: none; } }
+@keyframes cenaSai { from { opacity: 1; } to { opacity: 0; transform: scale(.98); } }
+@keyframes sobe { from { opacity: 0; transform: translateY(26px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes some { to { opacity: 0; height: 0; margin: 0; padding: 0; } }
+
+/* Fundos */
+.claro { background: radial-gradient(60% 40% at 85% 8%, #DCEBFF 0%, transparent 70%), radial-gradient(60% 45% at 10% 95%, #CFF5E6 0%, transparent 70%), #F7FAF9; }
+.escuro { background: radial-gradient(70% 50% at 50% 55%, #1F5A4C 0%, var(--pinho) 55%, #071512 100%); color: #fff; }
+
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; background: #fff; box-shadow: 0 6px 24px rgba(15,42,37,.10); border: 1px solid #E3ECE8; font-weight: 600; font-size: 17px; color: var(--verde); }
+.chip img { width: 22px; height: 22px; }
+.titulo { font-weight: 800; font-size: 54px; line-height: 1.05; letter-spacing: -.035em; }
+.sub { font-weight: 500; font-size: 24px; color: var(--suave); }
+
+/* Cena 3: mensagens sem resposta */
+.bolhas { width: 100%; padding: 0 34px; display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
+.b { max-width: 380px; padding: 14px 18px 10px; border-radius: 18px; font-size: 25px; font-weight: 500; text-align: left; box-shadow: 0 6px 20px rgba(15,42,37,.08); }
+.b small { display: block; text-align: right; font-size: 14px; color: #6f8f84; margin-top: 4px; }
+.cli { background: #DDF7E9; border-top-right-radius: 6px; }
+.alerta { background: #FDECEC; color: var(--coral); border: 1px solid #F7CACA; font-weight: 700; font-size: 18px; padding: 8px 16px; border-radius: 999px; align-self: center; margin-bottom: 8px; }
+
+/* Cena 4: marca */
+.logo { display: flex; align-items: center; gap: 14px; font-weight: 800; font-size: 74px; letter-spacing: -.04em; }
+.logo img { width: 84px; height: 84px; filter: drop-shadow(0 0 30px rgba(94,227,184,.45)); }
+.menta { color: var(--menta); }
+
+/* Cena 5: celular */
+.cel { width: 410px; height: 690px; border-radius: 48px; background: #0B1714; border: 10px solid #1B2A26; box-shadow: 0 30px 80px rgba(0,0,0,.45); overflow: hidden; display: flex; flex-direction: column; text-align: left; }
+.cel .cab { display: flex; align-items: center; gap: 12px; padding: 34px 18px 14px; background: #10211D; border-bottom: 1px solid #1d332d; }
+.cel .cab .av { width: 46px; height: 46px; border-radius: 14px; background: #1F4A41; color: var(--menta); display: grid; place-items: center; font-weight: 800; font-size: 17px; }
+.cel .cab b { color: #fff; font-size: 19px; display: block; }
+.cel .cab span { color: var(--menta); font-size: 14px; }
+.cel .msgs { flex: 1; padding: 18px 14px; display: flex; flex-direction: column; gap: 10px; }
+.m { max-width: 300px; padding: 11px 14px 8px; border-radius: 16px; font-size: 18.5px; line-height: 1.35; color: #EAF2EF; }
+.m small { display: block; text-align: right; font-size: 11.5px; opacity: .6; margin-top: 3px; }
+.m.c { align-self: flex-end; background: #135E4E; border-top-right-radius: 5px; }
+.m.ia { align-self: flex-start; background: #1B2B27; border-top-left-radius: 5px; }
+.m .op { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+.m .op i { font-style: normal; font-weight: 700; font-size: 15px; padding: 6px 11px; border-radius: 999px; background: rgba(94,227,184,.14); color: var(--menta); border: 1px solid rgba(94,227,184,.35); }
+.dig { align-self: flex-start; background: #1B2B27; border-radius: 16px; padding: 14px 16px; display: flex; gap: 6px; overflow: hidden; }
+.dig i { width: 8px; height: 8px; border-radius: 50%; background: #8FB0A6; animation: pula 1s infinite; }
+.dig i:nth-child(2) { animation-delay: .15s; } .dig i:nth-child(3) { animation-delay: .3s; }
+@keyframes pula { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-5px); opacity: 1; } }
+.selo { position: absolute; right: 26px; top: 168px; background: #fff; color: var(--tinta); border-radius: 16px; padding: 10px 14px; font-weight: 700; font-size: 16px; text-align: left; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+.selo span { display: block; font-weight: 500; font-size: 13px; color: var(--verde); }
+.topo5 { position: absolute; top: 40px; left: 0; right: 0; font-weight: 700; font-size: 26px; color: #fff; line-height: 1.15; }
+
+/* Cena 6: confirmado */
+.check { width: 96px; height: 96px; border-radius: 50%; background: var(--menta); display: grid; place-items: center; box-shadow: 0 0 0 14px rgba(94,227,184,.15), 0 0 60px rgba(94,227,184,.5); }
+.check svg { width: 52px; height: 52px; }
+.cartao { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 14px 22px; font-size: 21px; font-weight: 600; color: #DFF3EC; }
+.feitos { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.feitos div { font-size: 22px; font-weight: 600; color: #fff; display: flex; gap: 10px; align-items: center; }
+.feitos div b { color: var(--menta); }
+
+/* Cena 7: equipe */
+.painel { width: 440px; background: #fff; border-radius: 22px; box-shadow: 0 20px 60px rgba(15,42,37,.14); border: 1px solid #E3ECE8; text-align: left; overflow: hidden; }
+.painel .lin { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid #EEF2F0; }
+.painel .lin:last-child { border-bottom: 0; }
+.painel .av { width: 42px; height: 42px; border-radius: 12px; background: #EEF2F0; display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+.painel b { display: block; font-size: 19px; }
+.painel span { font-size: 15px; color: var(--suave); }
+.etq { margin-left: auto; font-size: 13px; font-weight: 700; padding: 5px 9px; border-radius: 7px; background: var(--coral); color: #fff; white-space: nowrap; }
+.etq.ok { background: #E2F2EE; color: var(--verde); }
+
+/* Cena 8: fechamento */
+.tres { font-weight: 800; font-size: 44px; letter-spacing: -.03em; line-height: 1.1; }
+.url { font-weight: 700; font-size: 22px; padding: 12px 22px; border-radius: 999px; background: var(--menta); color: var(--pinho); }
+</style>
+</head>
+<body>
+
+<!-- 1. Gancho -->
+<section class="cena claro" style="--a:0s;--b:2.8s;gap:26px">
+  <div class="chip pop" style="--a:.15s"><img src="logo.svg" alt="">Nova mensagem · 22:47</div>
+  <div class="titulo e" style="--a:.45s">Um aluno novo<br>chamou sua<br>academia</div>
+  <div class="sub e" style="--a:1.25s">às 22h47 de uma terça.</div>
+</section>
+
+<!-- 2. E a recepção? -->
+<section class="cena claro" style="--a:3.0s;--b:5.1s;gap:18px">
+  <div class="titulo pop" style="--a:3.1s;font-size:64px">E a recepção?</div>
+  <div class="sub e" style="--a:3.8s;font-size:30px;color:var(--coral);font-weight:700">Já fechou.</div>
+</section>
+
+<!-- 3. A dor -->
+<section class="cena claro" style="--a:5.3s;--b:9.4s;gap:22px">
+  <div class="bolhas">
+    <div class="alerta pop" style="--a:5.5s">9h sem resposta</div>
+    <div class="b cli e" style="--a:5.7s">Oi! Quero fazer uma aula experimental 💪<small>22:47 ✓✓</small></div>
+    <div class="b cli e" style="--a:6.4s">Tem horário amanhã?<small>22:48 ✓✓</small></div>
+    <div class="b cli e" style="--a:7.1s">Alguém? 😕<small>07:52 ✓✓</small></div>
+  </div>
+  <div class="sub e" style="--a:7.9s;font-weight:700;color:var(--tinta);font-size:26px;padding:0 30px">Ele fechou com a academia do lado.</div>
+</section>
+
+<!-- 4. Marca -->
+<section class="cena escuro" style="--a:9.6s;--b:11.6s;gap:14px">
+  <div class="sub e" style="--a:9.75s;color:#A9C9BF;font-size:28px">Com a</div>
+  <div class="logo pop" style="--a:10.05s"><img src="logo.svg" alt=""><span>Meu<span class="menta">Zapi</span></span></div>
+  <div class="sub e" style="--a:10.6s;color:#CFE6DE;font-size:22px">a IA no WhatsApp da sua academia</div>
+</section>
+
+<!-- 5. Robô atendendo -->
+<section class="cena escuro" style="--a:11.8s;--b:19.4s;justify-content:flex-end;padding-bottom:40px">
+  <div class="topo5 e" style="--a:11.95s">Ela responde na hora,<br><span class="menta">mesmo às 22h47</span></div>
+  <div class="cel e" style="--a:12.1s">
+    <div class="cab"><div class="av">FT</div><div><b>Academia Força Total</b><span>online agora</span></div></div>
+    <div class="msgs">
+      <div class="m c e" style="--a:12.5s">Oi! Quero fazer uma aula experimental 💪<small>22:47</small></div>
+      <div class="dig e s" style="--a:13.0s;--b:13.9s"><i></i><i></i><i></i></div>
+      <div class="m ia e" style="--a:14.0s">Oi! Aqui é a Bia, da Força Total 😊 Qual o seu objetivo?<small>22:47</small></div>
+      <div class="m c e" style="--a:15.2s">Ganhar massa. Tem amanhã?<small>22:48</small></div>
+      <div class="dig e s" style="--a:15.7s;--b:16.5s"><i></i><i></i><i></i></div>
+      <div class="m ia e" style="--a:16.6s">Tenho amanhã às:<div class="op"><i>7h</i><i>18h</i><i>19h</i></div><small>22:48</small></div>
+      <div class="m c e" style="--a:17.9s">18h! 🙌<small>22:48</small></div>
+    </div>
+  </div>
+  <div class="selo pop" style="--a:13.3s">⚡ Em segundos<span>24h por dia</span></div>
+</section>
+
+<!-- 6. Agendado -->
+<section class="cena escuro" style="--a:19.6s;--b:23.2s;gap:26px">
+  <div class="check pop" style="--a:19.75s"><svg viewBox="0 0 24 24" fill="none" stroke="#0F2A25" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <div class="titulo e" style="--a:20.0s;color:#fff;font-size:50px">Aula marcada</div>
+  <div class="cartao e" style="--a:20.4s">Aula experimental · amanhã às 18h</div>
+  <div class="feitos">
+    <div class="e" style="--a:21.0s"><b>✓</b> Já está na agenda</div>
+    <div class="e" style="--a:21.45s"><b>✓</b> Lembrete 2h antes da aula</div>
+    <div class="e" style="--a:21.9s"><b>✓</b> Enquanto a equipe dorme</div>
+  </div>
+</section>
+
+<!-- 7. Equipe -->
+<section class="cena claro" style="--a:23.4s;--b:26.6s;gap:26px">
+  <div class="titulo e" style="--a:23.55s;font-size:44px">Pediu desconto?<br>Chama sua equipe.</div>
+  <div class="painel e" style="--a:24.1s">
+    <div class="lin"><div class="av">DV</div><div><b>Davi</b><span>pediu desconto à vista</span></div><div class="etq pop" style="--a:24.7s">precisa de você</div></div>
+    <div class="lin"><div class="av">CM</div><div><b>Carla</b><span>📅 aula amanhã às 18h</span></div><div class="etq ok">robô</div></div>
+    <div class="lin"><div class="av">RS</div><div><b>Rafael</b><span>perguntou os planos</span></div><div class="etq ok">robô</div></div>
+  </div>
+  <div class="sub e" style="--a:25.3s">A IA faz o resto.</div>
+</section>
+
+<!-- 8. Fechamento -->
+<section class="cena escuro" style="--a:26.8s;--b:99s;gap:24px">
+  <div class="logo pop" style="--a:26.95s;font-size:62px"><img src="logo.svg" alt="" style="width:70px;height:70px"><span>Meu<span class="menta">Zapi</span></span></div>
+  <div class="tres e" style="--a:27.4s">Responde.<br>Agenda.<br><span class="menta">Lembra.</span></div>
+  <div class="url pop" style="--a:28.2s">Fale com a gente pelo link da bio</div>
+</section>
+
+</body>
+</html>
