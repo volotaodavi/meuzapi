@@ -5,7 +5,7 @@
 <title>MeuZapi Reel</title>
 <style>
 @font-face { font-family: 'Onest'; font-weight: 400 800; src: url('onest-latin.woff2') format('woff2'); }
-:root { --pinho: #0F2A25; --pinho2: #16362F; --menta: #5EE3B8; --verde: #0E7B6F; --tinta: #13201C; --suave: #5E6E69; --coral: #E5484D; --zap: #25D366; }
+:root { --pinho: #0B2E2A; --pinho2: #12403A; --menta: #C6F36B; --verde: #0E7B6F; --tinta: #13201C; --suave: #5E6E69; --coral: #E5484D; --zap: #25D366; }
 * { box-sizing: border-box; margin: 0; }
 html, body { width: 540px; height: 960px; overflow: hidden; background: #F4F6F5; font-family: 'Onest', sans-serif; color: var(--tinta); -webkit-font-smoothing: antialiased; }
 
@@ -21,9 +21,12 @@ html, body { width: 540px; height: 960px; overflow: hidden; background: #F4F6F5;
 @keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 @keyframes some { to { opacity: 0; height: 0; margin: 0; padding: 0; } }
 
+.marca-fixa { position: absolute; z-index: 5; top: 26px; left: 26px; width: 40px; height: 40px; box-shadow: 0 6px 18px rgba(11,46,42,.25); border-radius: 10px; }
+.marca-fixa.e { animation: sobe .55s cubic-bezier(.2,.8,.2,1) var(--a) both, some .3s var(--b) forwards; }
+.marca { height: 92px; }
 /* Fundos */
 .claro { background: radial-gradient(60% 40% at 85% 8%, #DCEBFF 0%, transparent 70%), radial-gradient(60% 45% at 10% 95%, #CFF5E6 0%, transparent 70%), #F7FAF9; }
-.escuro { background: radial-gradient(70% 50% at 50% 55%, #1F5A4C 0%, var(--pinho) 55%, #071512 100%); color: #fff; }
+.escuro { background: radial-gradient(70% 50% at 50% 55%, #17463F 0%, var(--pinho) 55%, #051915 100%); color: #fff; }
 
 .chip { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; background: #fff; box-shadow: 0 6px 24px rgba(15,42,37,.10); border: 1px solid #E3ECE8; font-weight: 600; font-size: 17px; color: var(--verde); }
 .chip img { width: 22px; height: 22px; }
@@ -39,7 +42,7 @@ html, body { width: 540px; height: 960px; overflow: hidden; background: #F4F6F5;
 
 /* Cena 4: marca */
 .logo { display: flex; align-items: center; gap: 14px; font-weight: 800; font-size: 74px; letter-spacing: -.04em; }
-.logo img { width: 84px; height: 84px; filter: drop-shadow(0 0 30px rgba(94,227,184,.45)); }
+.logo img { width: 84px; height: 84px; filter: drop-shadow(0 0 30px rgba(198,243,107,.45)); }
 .menta { color: var(--menta); }
 
 /* Cena 5: celular */
@@ -54,7 +57,7 @@ html, body { width: 540px; height: 960px; overflow: hidden; background: #F4F6F5;
 .m.c { align-self: flex-end; background: #135E4E; border-top-right-radius: 5px; }
 .m.ia { align-self: flex-start; background: #1B2B27; border-top-left-radius: 5px; }
 .m .op { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
-.m .op i { font-style: normal; font-weight: 700; font-size: 15px; padding: 6px 11px; border-radius: 999px; background: rgba(94,227,184,.14); color: var(--menta); border: 1px solid rgba(94,227,184,.35); }
+.m .op i { font-style: normal; font-weight: 700; font-size: 15px; padding: 6px 11px; border-radius: 999px; background: rgba(198,243,107,.14); color: var(--menta); border: 1px solid rgba(198,243,107,.35); }
 .dig { align-self: flex-start; background: #1B2B27; border-radius: 16px; padding: 14px 16px; display: flex; gap: 6px; overflow: hidden; }
 .dig i { width: 8px; height: 8px; border-radius: 50%; background: #8FB0A6; animation: pula 1s infinite; }
 .dig i:nth-child(2) { animation-delay: .15s; } .dig i:nth-child(3) { animation-delay: .3s; }
@@ -64,7 +67,7 @@ html, body { width: 540px; height: 960px; overflow: hidden; background: #F4F6F5;
 .topo5 { position: absolute; top: 40px; left: 0; right: 0; font-weight: 700; font-size: 26px; color: #fff; line-height: 1.15; }
 
 /* Cena 6: confirmado */
-.check { width: 96px; height: 96px; border-radius: 50%; background: var(--menta); display: grid; place-items: center; box-shadow: 0 0 0 14px rgba(94,227,184,.15), 0 0 60px rgba(94,227,184,.5); }
+.check { width: 96px; height: 96px; border-radius: 50%; background: var(--menta); display: grid; place-items: center; box-shadow: 0 0 0 14px rgba(198,243,107,.15), 0 0 60px rgba(198,243,107,.5); }
 .check svg { width: 52px; height: 52px; }
 .cartao { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 14px 22px; font-size: 21px; font-weight: 600; color: #DFF3EC; }
 .feitos { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
@@ -87,10 +90,11 @@ html, body { width: 540px; height: 960px; overflow: hidden; background: #F4F6F5;
 </style>
 </head>
 <body>
+<img src="simbolo-claro.svg" alt="" class="marca-fixa e" style="--a:0s;--b:26.6s">
 
 <!-- 1. Gancho -->
 <section class="cena claro" style="--a:0s;--b:2.8s;gap:26px">
-  <div class="chip pop" style="--a:.15s"><img src="logo.svg" alt="">Nova mensagem · 22:47</div>
+  <div class="chip pop" style="--a:.15s"><img src="simbolo.svg" alt="" style="border-radius:6px">Nova mensagem · 22:47</div>
   <div class="titulo e" style="--a:.45s">Um aluno novo<br>chamou sua<br>academia</div>
   <div class="sub e" style="--a:1.25s">às 22h47 de uma terça.</div>
 </section>
@@ -109,13 +113,13 @@ html, body { width: 540px; height: 960px; overflow: hidden; background: #F4F6F5;
     <div class="b cli e" style="--a:6.4s">Tem horário amanhã?<small>22:48 ✓✓</small></div>
     <div class="b cli e" style="--a:7.1s">Alguém? 😕<small>07:52 ✓✓</small></div>
   </div>
-  <div class="sub e" style="--a:7.9s;font-weight:700;color:var(--tinta);font-size:26px;padding:0 30px">Ele fechou com a academia do lado.</div>
+  <div class="sub e" style="--a:7.9s;font-weight:700;color:var(--tinta);font-size:26px;padding:0 30px">Cada mensagem sem resposta é uma matrícula indo embora.</div>
 </section>
 
 <!-- 4. Marca -->
 <section class="cena escuro" style="--a:9.6s;--b:11.6s;gap:14px">
   <div class="sub e" style="--a:9.75s;color:#A9C9BF;font-size:28px">Com a</div>
-  <div class="logo pop" style="--a:10.05s"><img src="logo.svg" alt=""><span>Meu<span class="menta">Zapi</span></span></div>
+  <img class="marca pop" style="--a:10.05s;height:104px" src="marca-escura.svg" alt="meuzapi">
   <div class="sub e" style="--a:10.6s;color:#CFE6DE;font-size:22px">a IA no WhatsApp da sua academia</div>
 </section>
 
@@ -139,7 +143,7 @@ html, body { width: 540px; height: 960px; overflow: hidden; background: #F4F6F5;
 
 <!-- 6. Agendado -->
 <section class="cena escuro" style="--a:19.6s;--b:23.2s;gap:26px">
-  <div class="check pop" style="--a:19.75s"><svg viewBox="0 0 24 24" fill="none" stroke="#0F2A25" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <div class="check pop" style="--a:19.75s"><svg viewBox="0 0 24 24" fill="none" stroke="#0B2E2A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
   <div class="titulo e" style="--a:20.0s;color:#fff;font-size:50px">Aula marcada</div>
   <div class="cartao e" style="--a:20.4s">Aula experimental · amanhã às 18h</div>
   <div class="feitos">
@@ -162,9 +166,10 @@ html, body { width: 540px; height: 960px; overflow: hidden; background: #F4F6F5;
 
 <!-- 8. Fechamento -->
 <section class="cena escuro" style="--a:26.8s;--b:99s;gap:24px">
-  <div class="logo pop" style="--a:26.95s;font-size:62px"><img src="logo.svg" alt="" style="width:70px;height:70px"><span>Meu<span class="menta">Zapi</span></span></div>
+  <img class="marca pop" style="--a:26.95s;height:96px" src="marca-escura.svg" alt="meuzapi">
   <div class="tres e" style="--a:27.4s">Responde.<br>Agenda.<br><span class="menta">Lembra.</span></div>
-  <div class="url pop" style="--a:28.2s">Fale com a gente pelo link da bio</div>
+  <div class="url pop" style="--a:28.2s">Veja funcionando na sua academia</div>
+  <div class="sub e" style="--a:28.6s;color:#CFE6DE;font-size:20px">link na bio</div>
 </section>
 
 </body>
