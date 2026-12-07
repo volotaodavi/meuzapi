@@ -319,3 +319,16 @@
 .aceite input { accent-color: var(--verde); width: 1.1em; height: 1.1em; margin-top: .2em; flex: none; }
 @media (max-width: 860px) { .rodape-topo { grid-template-columns: 1fr 1fr; gap: 32px; padding-top: 48px; } .rodape-marca { grid-column: 1 / -1; } }
 @media (max-width: 480px) { .rodape-topo { grid-template-columns: 1fr 1fr; } .rodape-base { flex-direction: column; } }
+
+/* Login: contas usadas no aparelho, manter conectado, sessão aberta */
+.contas-salvas { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 .8rem; }
+.contas-salvas:empty { display: none; }
+.contas-tit { width: 100%; margin: 0; font-size: .85rem; opacity: .75; }
+.conta-salva { display: inline-flex; align-items: stretch; border: 1px solid rgba(127,127,127,.35); border-radius: 12px; overflow: hidden; }
+.conta-salva button { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: .45rem .7rem; text-align: left; }
+.conta-salva button b { display: block; font-size: .9rem; }
+.conta-salva button small { display: block; font-size: .78rem; opacity: .7; }
+.conta-salva button:hover { background: rgba(127,127,127,.12); }
+.conta-salva .x { padding: .45rem .55rem; opacity: .6; border-left: 1px solid rgba(127,127,127,.25); }
+.lembrar { display: flex; gap: .5rem; align-items: center; margin: .3rem 0 .8rem; font-size: .9rem; cursor: pointer; }
+.sessao-aberta { margin-bottom: .8rem; }

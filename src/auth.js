@@ -8,7 +8,7 @@ const SEGREDO = () => {
   if (!s || s.length < 32) throw new Error('SESSION_SECRET ausente ou curto (mínimo 32 caracteres)');
   return s;
 };
-const DIAS = 7;
+const DIAS = 30; // "Manter conectado": 30 dias. Sem marcar: sessão até fechar o navegador (máx. 12 h)
 
 async function hashSenha(senha) {
   const sal = crypto.randomBytes(16).toString('hex');
@@ -32,10 +32,11 @@ const assinar = (txt) => crypto.createHmac('sha256', SEGREDO()).update(txt).dige
 // "Versão" da senha dentro do cookie: trocar a senha derruba as sessões antigas.
 const versaoSenha = (senhaHash) => crypto.createHash('sha256').update(String(senhaHash)).digest('base64url').slice(0, 12);
 
-function criarSessao(res, parceiro, req) {
-  const dados = Buffer.from(JSON.stringify({ id: parceiro.id, v: versaoSenha(parceiro.senha_hash), exp: Date.now() + DIAS * 864e5 })).toString('base64url');
+function criarSessao(res, parceiro, req, manter = true) {
+  const dur = manter ? DIAS * 864e5 : 12 * 36e5;
+  const dados = Buffer.from(JSON.stringify({ id: parceiro.id, v: versaoSenha(parceiro.senha_hash), exp: Date.now() + dur, m: manter ? 1 : 0 })).toString('base64url');
   const seguro = req.secure || req.get('x-forwarded-proto') === 'https';
-  res.setHeader('Set-Cookie', `mz=${dados}.${assinar(dados)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${DIAS * 86400}${seguro ? '; Secure' : ''}`);
+  res.setHeader('Set-Cookie', `mz=${dados}.${assinar(dados)}; Path=/; HttpOnly; SameSite=Lax${manter ? `; Max-Age=${DIAS * 86400}` : ''}${seguro ? '; Secure' : ''}`);
 }
 
 function encerrarSessao(res) {

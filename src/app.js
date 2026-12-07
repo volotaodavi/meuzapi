@@ -95,7 +95,7 @@ app.post('/api/login', rota(async (req, res) => {
   }
   if (!p.ativo) throw new Erro(403, 'Conta desativada. Fale com o administrador da MeuZapi.');
   await db.q('DELETE FROM login_falhas WHERE chave = $1', [chaves[0]]);
-  A.criarSessao(res, p, req);
+  A.criarSessao(res, p, req, req.body.manter === true || req.body.manter === 'on');
   res.json({ id: p.id, nome: p.nome, email: p.email, papel: p.papel });
 }));
 
@@ -121,16 +121,72 @@ app.get('/api/eu', logado, (req, res) => res.json(req.parceiro));
 // Páginas públicas checam se já há sessão sem gerar erro 401 no console
 app.get('/api/sessao', rota(async (req, res) => {
   const s = A.lerSessao(req);
-  const p = s && await db.q1('SELECT ativo, senha_hash FROM parceiros WHERE id = $1', [s.id]);
-  res.json({ logado: !!(p && p.ativo && A.chaveIgual(s.v, A.versaoSenha(p.senha_hash))) });
+  const p = s && await db.q1('SELECT ativo, senha_hash, nome FROM parceiros WHERE id = $1', [s.id]);
+  const logado = !!(p && p.ativo && A.chaveIgual(s.v, A.versaoSenha(p.senha_hash)));
+  res.json(logado ? { logado, nome: p.nome } : { logado });
 }));
 
-// Excluir a própria conta (LGPD): anonimiza o cadastro e encerra a sessão. Admin não se exclui por aqui.
-app.delete('/api/eu', logado, rota(async (req, res) => {
-  if (req.parceiro.papel === 'admin') throw new Erro(400, 'A conta de administrador não pode ser excluída por aqui');
-  await db.q(`UPDATE parceiros SET nome = 'Conta excluída', email = 'excluida-' || id || '@meuzapi.invalid', senha_hash = $2, ativo = false WHERE id = $1`,
-    [req.parceiro.id, await A.hashSenha(A.token(24))]);
-  A.encerrarSessao(res);
+// ---------- Pedidos de exclusão (o suporte confirma e exclui pelo painel do admin) ----------
+app.post('/api/exclusao', logado, rota(async (req, res) => {
+  const eu = req.parceiro;
+  if (eu.papel === 'admin') throw new Erro(400, 'O administrador exclui direto pela tela de parceiros');
+  const alvo = req.body.alvo === 'academia' ? 'academia' : 'acesso';
+  const motivo = String(req.body.motivo || '').trim().slice(0, 500) || null;
+  let alvoId = null; let acadId = null; let descricao;
+  if (alvo === 'acesso') {
+    alvoId = Number(req.body.parceiro_id) || eu.id;
+    const p = await db.q1('SELECT id, nome, email, papel, academia_id FROM parceiros WHERE id = $1', [alvoId]);
+    if (!p || p.papel === 'admin') throw new Erro(404, 'Conta não encontrada');
+    if (p.id !== eu.id) {
+      const dono = p.papel === 'academia' && await db.q1('SELECT 1 FROM academias WHERE id = $1 AND parceiro_id = $2', [p.academia_id, eu.id]);
+      if (!dono) throw new Erro(403, 'Você só pode pedir a exclusão de quem é da equipe das suas academias');
+    }
+    acadId = p.academia_id;
+    descricao = `Acesso de ${p.nome} (${p.email})`;
+  } else {
+    acadId = Number(req.body.academia_id) || eu.academia_id;
+    const a = await db.q1('SELECT id, nome, parceiro_id FROM academias WHERE id = $1', [acadId]);
+    if (!a || !(a.parceiro_id === eu.id || (eu.papel === 'academia' && eu.academia_id === a.id))) throw new Erro(403, 'Academia não encontrada');
+    descricao = `Academia ${a.nome} inteira (conversas, contatos e agenda)`;
+  }
+  const ja = await db.q1("SELECT id FROM pedidos_exclusao WHERE status = 'aberto' AND alvo = $1 AND alvo_parceiro_id IS NOT DISTINCT FROM $2 AND academia_id IS NOT DISTINCT FROM $3",
+    [alvo, alvo === 'acesso' ? alvoId : null, alvo === 'academia' ? acadId : null]);
+  if (!ja) {
+    await db.q(`INSERT INTO pedidos_exclusao (solicitante_id, solicitante, alvo, alvo_parceiro_id, academia_id, descricao, motivo)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)`, [eu.id, `${eu.nome} (${eu.email})`, alvo, alvo === 'acesso' ? alvoId : null, acadId, descricao, motivo]);
+  }
+  res.json({ ok: true, mensagem: 'Pedido enviado. A conta será excluída após o suporte entrar em contato.' });
+}));
+
+app.get('/api/exclusao', logado, soAdmin, rota(async (_req, res) => {
+  res.json(await db.q("SELECT * FROM pedidos_exclusao ORDER BY (status = 'aberto') DESC, id DESC LIMIT 100"));
+}));
+
+app.post('/api/exclusao/:pid/:acao', logado, soAdmin, rota(async (req, res) => {
+  const pe = await db.q1("SELECT * FROM pedidos_exclusao WHERE id = $1 AND status = 'aberto'", [req.params.pid]);
+  if (!pe) throw new Erro(404, 'Pedido não encontrado ou já resolvido');
+  if (req.params.acao === 'recusar') {
+    await db.q("UPDATE pedidos_exclusao SET status = 'recusado', resolvido_em = now() WHERE id = $1", [pe.id]);
+    return res.json({ ok: true });
+  }
+  if (req.params.acao !== 'excluir') throw new Erro(400, 'Ação inválida');
+  if (pe.alvo === 'academia') {
+    const a = pe.academia_id && await db.q1('SELECT id, instancia FROM academias WHERE id = $1', [pe.academia_id]);
+    if (a) {
+      await evo.apagar(a.instancia).catch(() => {});
+      await db.q("DELETE FROM parceiros WHERE academia_id = $1 AND papel = 'academia'", [a.id]);
+      await db.q('DELETE FROM academias WHERE id = $1', [a.id]);
+    }
+  } else if (pe.alvo_parceiro_id) {
+    const p = await db.q1('SELECT id, papel FROM parceiros WHERE id = $1', [pe.alvo_parceiro_id]);
+    if (p && p.papel === 'admin') throw new Erro(400, 'Conta de administrador não é excluída por aqui');
+    if (p) {
+      const n = await db.q1('SELECT count(*)::int AS n FROM academias WHERE parceiro_id = $1', [p.id]);
+      if (n.n) throw new Erro(400, `Este parceiro ainda tem ${n.n} academia(s). Exclua as academias antes (ou peça a exclusão delas).`);
+      await db.q('DELETE FROM parceiros WHERE id = $1', [p.id]);
+    }
+  }
+  await db.q("UPDATE pedidos_exclusao SET status = 'feito', resolvido_em = now() WHERE id = $1", [pe.id]);
   res.json({ ok: true });
 }));
 
@@ -140,7 +196,7 @@ app.post('/api/eu/senha', logado, rota(async (req, res) => {
   if (!(await A.conferirSenha(String(atual || ''), p.senha_hash))) throw new Erro(400, 'Senha atual incorreta');
   if (String(nova || '').length < 8) throw new Erro(400, 'A nova senha precisa ter pelo menos 8 caracteres');
   const novo = await db.q1('UPDATE parceiros SET senha_hash = $2 WHERE id = $1 RETURNING id, senha_hash', [req.parceiro.id, await A.hashSenha(String(nova))]);
-  A.criarSessao(res, novo, req); // esta sessão continua; as outras caem
+  A.criarSessao(res, novo, req, A.lerSessao(req)?.m !== 0); // esta sessão continua; as outras caem
   res.json({ ok: true });
 }));
 

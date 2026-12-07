@@ -13,7 +13,7 @@
 <link rel="preload" href="/fontes/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="description" content="Acesso da equipe da academia na MeuZapi.">
 <link rel="stylesheet" href="/estilo.css?v=06004405">
-<link rel="stylesheet" href="/portal.css?v=607e9f8a">
+<link rel="stylesheet" href="/portal.css?v=c0b87ab4">
 </head>
 <body class="portal">
 <header class="barra-topo"><div class="dentro">
@@ -27,11 +27,13 @@
     </div>
     <p class="suave">Atendimento do WhatsApp da academia. Entre com o acesso que você criou pelo convite.</p>
     <div id="campos">
+      <div id="contas-salvas" class="contas-salvas"></div>
       <label class="campo"><span>E-mail</span><input type="email" name="email" autocomplete="username" required></label>
       <label class="campo"><span>Senha</span><input type="password" name="senha" autocomplete="current-password" required></label>
       <button class="btn" style="width:100%">Entrar</button>
       <p class="suave peq-txt" style="margin:1rem 0 0">Primeiro acesso? Abra o link de convite que você recebeu no WhatsApp.</p>
     </div>
+    <label class="lembrar"><input type="checkbox" name="manter"> Manter conectado neste aparelho</label>
     <p id="erro" class="aviso-caixa erro oculto" role="alert"></p>
   </form>
 </main>
@@ -39,7 +41,6 @@
 const handle = decodeURIComponent(location.pathname.replace(/^\/@/, '').replace(/\/$/, ''));
 const f = document.getElementById('form'), erro = document.getElementById('erro');
 const mostrarErro = (m) => { erro.textContent = m; erro.classList.remove('oculto'); };
-fetch('/api/sessao').then((r) => r.json()).then((j) => { if (j.logado) location.replace('/app'); }).catch(() => {});
 fetch(`/api/publico/academia/${encodeURIComponent(handle)}`).then(async (r) => {
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { document.getElementById('nome').textContent = 'Academia não encontrada'; document.getElementById('campos').classList.add('oculto'); return mostrarErro('Confira o endereço com quem te passou o link.'); }
@@ -53,9 +54,10 @@ f.addEventListener('submit', async (e) => {
   e.preventDefault();
   const b = f.querySelector('button'); b.disabled = true; erro.classList.add('oculto');
   try {
-    const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: f.email.value, senha: f.senha.value }) });
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: f.email.value, senha: f.senha.value, manter: f.manter.checked }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.erro || 'Não foi possível entrar');
+    if (window.mzContaOk) window.mzContaOk(j);
     location.replace('/app');
   } catch (err) { mostrarErro(err.message); } finally { b.disabled = false; }
 });
@@ -77,6 +79,7 @@ f.addEventListener('submit', async (e) => {
   </div>
   <div class="rodape-assinatura" aria-hidden="true">MeuZapi</div>
 </footer>
+<script src="/contas.js?v=342e274a"></script>
 <script src="/empresa.js?v=028572ca"></script>
 </body>
 </html>

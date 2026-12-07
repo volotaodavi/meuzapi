@@ -1181,9 +1181,17 @@ async function telaAgenda(a, C) {
 
 // ---------- Parceiros e credenciamento (admin) ----------
 async function telaParceiros(C) {
-  const [ps, creds] = await Promise.all([api('GET', '/api/parceiros'), api('GET', '/api/credenciamentos')]);
+  const [ps, creds, excs] = await Promise.all([api('GET', '/api/parceiros'), api('GET', '/api/credenciamentos'), api('GET', '/api/exclusao')]);
   const pend = creds.filter((c) => c.status === 'pendente');
+  const abertos = excs.filter((x) => x.status === 'aberto');
   C.innerHTML = `<div class="largo" style="max-width:960px">
+    ${excs.length ? `<div class="folha" style="max-width:none"><h2>Pedidos de exclusão ${abertos.length ? `<span class="contador alerta">${abertos.length}</span>` : ''}</h2>
+      <p class="suave">Fale com quem pediu antes de excluir. Excluir apaga de verdade e não dá para desfazer.</p>
+      <div style="overflow-x:auto"><table><thead><tr><th>O quê</th><th>Quem pediu</th><th>Motivo</th><th></th></tr></thead><tbody>
+      ${excs.map((x) => `<tr><td><b>${esc(x.descricao || x.alvo)}</b><br><span class="suave peq-txt">${dataHora(x.criado_em)}</span></td>
+        <td>${esc(x.solicitante || '-')}</td><td>${esc(x.motivo || '-')}</td>
+        <td>${x.status === 'aberto' ? `<span class="botoes"><button class="btn peq" data-exc="${x.id}" data-acao="excluir" style="background:var(--alerta)">Excluir</button><button class="btn neutro peq" data-exc="${x.id}" data-acao="recusar">Recusar</button></span>` : `<span class="suave peq-txt">${x.status === 'feito' ? 'excluído' : 'recusado'}</span>`}</td></tr>`).join('')}
+      </tbody></table></div></div>` : ''}
     <div class="folha" style="max-width:none"><h2>Pedidos de credenciamento ${pend.length ? `<span class="contador alerta">${pend.length}</span>` : ''}</h2>
       <p class="suave">Quem se inscreve em <b>${esc(location.origin)}/credenciamento</b> aparece aqui.</p>
       ${creds.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Quem</th><th>Contato</th><th>Carteira</th><th></th></tr></thead><tbody>
@@ -1214,6 +1222,10 @@ async function telaParceiros(C) {
         ${num.length >= 10 ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${num.length <= 11 ? '55' : ''}${num}?text=${encodeURIComponent(msg)}">Enviar no WhatsApp</a>` : ''}
         <button class="btn neutro" data-fechar>Fechar</button></div>`, (d) => ($('#bt-copiar', d).onclick = () => copiar(msg)));
   };
+  $$('[data-exc]', C).forEach((b) => (b.onclick = () => {
+    if (b.dataset.acao === 'excluir' && !confirm('Excluir de verdade? Não dá para desfazer.')) return;
+    comBotao(b, async () => { await api('POST', `/api/exclusao/${b.dataset.exc}/${b.dataset.acao}`); toast(b.dataset.acao === 'excluir' ? 'Excluído' : 'Pedido recusado'); telaParceiros(C); });
+  }));
   $$('[data-cred]', C).forEach((b) => (b.onclick = () => comBotao(b, async () => {
     if (b.dataset.acao === 'recusar' && !confirm('Recusar este pedido?')) return;
     const r = await api('POST', `/api/credenciamentos/${b.dataset.cred}/${b.dataset.acao}`);
@@ -1297,9 +1309,12 @@ async function telaEquipe(a, C) {
       ${r.membros.length ? r.membros.map((m) => `<div class="linha-equipe">
         <div class="avatar peq">${iniciais(m.nome)}</div>
         <div class="meio"><b>${esc(m.nome)}</b><div class="suave peq-txt">${esc(m.email)}</div></div>
-        ${m.id === EU.id ? '<span class="suave peq-txt">você</span>' : EU.papel !== 'admin' ? `<span class="suave peq-txt">${m.ativo ? 'com acesso' : 'sem acesso'}</span>` : `<button class="btn peq ${m.ativo ? 'neutro' : ''}" data-membro="${m.id}" data-ativo="${!m.ativo}">${m.ativo ? 'Tirar acesso' : 'Devolver acesso'}</button>`}
+        ${m.id === EU.id ? '<span class="suave peq-txt">você</span>' : EU.papel !== 'admin' ? `<span class="suave peq-txt">${m.ativo ? 'com acesso' : 'sem acesso'}</span>${EU.papel === 'parceiro' ? ` <button class="btn neutro peq" data-pedir-membro="${m.id}">Pedir exclusão</button>` : ''}` : `<button class="btn peq ${m.ativo ? 'neutro' : ''}" data-membro="${m.id}" data-ativo="${!m.ativo}">${m.ativo ? 'Tirar acesso' : 'Devolver acesso'}</button>`}
       </div>`).join('') : '<p class="suave">Ninguém da academia tem acesso ainda. Gere um link acima.</p>'}
     </div>
+    ${EU.papel === 'parceiro' ? `<div class="folha" style="max-width:none"><h2>Excluir esta academia</h2>
+      <p class="suave">O suporte da MeuZapi entra em contato e exclui a academia com as conversas, os contatos e a agenda.</p>
+      <button class="btn neutro" data-pedir-academia style="color:var(--alerta)">Pedir exclusão da academia</button></div>` : ''}
   </div>`;
   const mostrar = (c) => {
     const msg = msgConvite(c);
@@ -1323,6 +1338,13 @@ async function telaEquipe(a, C) {
     await api('DELETE', `/api/academias/${a.id}/convites/${b.dataset.cancelar}`);
     telaEquipe(a, C);
   })));
+  const pedir = (b, corpo) => {
+    const motivo = prompt('Motivo (opcional):', '');
+    if (motivo === null) return;
+    comBotao(b, async () => { await api('POST', '/api/exclusao', { ...corpo, motivo }); toast('Pedido enviado ao suporte'); });
+  };
+  $$('[data-pedir-membro]', C).forEach((b) => (b.onclick = () => pedir(b, { alvo: 'acesso', parceiro_id: Number(b.dataset.pedirMembro) })));
+  $$('[data-pedir-academia]', C).forEach((b) => (b.onclick = () => pedir(b, { alvo: 'academia', academia_id: a.id })));
   $$('[data-membro]', C).forEach((b) => (b.onclick = () => comBotao(b, async () => {
     if (b.dataset.ativo === 'false' && !confirm('Tirar o acesso desta pessoa ao painel?')) return;
     await api('PATCH', `/api/academias/${a.id}/equipe/${b.dataset.membro}`, { ativo: b.dataset.ativo === 'true' });
@@ -1337,17 +1359,23 @@ function telaConta(C) {
       <label class="campo"><span>Senha atual</span><input type="password" name="atual" required autocomplete="current-password"></label>
       <label class="campo"><span>Nova senha</span><input type="password" name="nova" minlength="8" required autocomplete="new-password"><small>Pelo menos 8 caracteres</small></label>
       <button class="btn">Trocar senha</button></form>
-    ${EU.papel === 'admin' ? '' : `<div style="max-width:360px;margin-top:2rem"><h3>Excluir minha conta</h3>
-      <p class="suave peq-txt">Seu acesso é apagado e não dá para desfazer. As academias que você atende continuam ativas.</p>
-      <button type="button" class="btn neutro" id="bt-excluir-conta" style="color:var(--alerta)">Excluir minha conta</button></div>`}</div>`;
+    ${EU.papel === 'admin' ? '' : `<form id="f-excluir" style="max-width:420px;margin-top:2rem"><h3>Excluir conta</h3>
+      <label class="campo"><span>O que excluir</span><select name="alvo"><option value="acesso">Só o meu acesso</option>${EU.papel === 'academia' ? '<option value="academia">A academia inteira (conversas, contatos e agenda)</option>' : ''}</select></label>
+      <label class="campo"><span>Motivo (opcional)</span><textarea name="motivo" rows="2" maxlength="500"></textarea></label>
+      <button class="btn neutro" style="color:var(--alerta)">Pedir exclusão</button></form>`}</div>`;
   $('#f-senha', C).onsubmit = (e) => {
     e.preventDefault();
     comBotao(e.submitter, async () => { await api('POST', '/api/eu/senha', Object.fromEntries(new FormData(e.target))); e.target.reset(); toast('Senha trocada'); });
   };
-  const bx = $('#bt-excluir-conta', C);
-  if (bx) bx.onclick = () => {
-    if (!confirm('Excluir sua conta de vez? Você perde o acesso ao painel.')) return;
-    comBotao(bx, async () => { await api('DELETE', '/api/eu'); location.href = '/'; });
+  const fx = $('#f-excluir', C);
+  if (fx) fx.onsubmit = (e) => {
+    e.preventDefault();
+    const dados = Object.fromEntries(new FormData(fx));
+    if (!confirm(dados.alvo === 'academia' ? 'Pedir a exclusão da academia inteira?' : 'Pedir a exclusão do seu acesso?')) return;
+    comBotao(e.submitter, async () => {
+      await api('POST', '/api/exclusao', { ...dados, academia_id: EU.academia_id });
+      fx.innerHTML = '<h3>Excluir conta</h3><p class="aviso-caixa">Pedido enviado. Sua conta será excluída após o suporte entrar em contato.</p>';
+    });
   };
 }
 

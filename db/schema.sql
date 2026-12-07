@@ -194,6 +194,22 @@ ALTER TABLE leads ADD COLUMN IF NOT EXISTS resumo_equipe TEXT;
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS resumo_em TIMESTAMPTZ;
 -- Aluno respondeu SAIR: não recebe mais lembretes nem mensagem pós-aula
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS nao_contatar BOOLEAN NOT NULL DEFAULT false;
+
+-- Pedidos de exclusão de conta ou academia: o suporte entra em contato e exclui pelo painel
+CREATE TABLE IF NOT EXISTS pedidos_exclusao (
+  id                SERIAL PRIMARY KEY,
+  solicitante_id    INT REFERENCES parceiros(id) ON DELETE SET NULL,
+  solicitante       TEXT,
+  alvo              TEXT NOT NULL CHECK (alvo IN ('acesso','academia')),
+  alvo_parceiro_id  INT REFERENCES parceiros(id) ON DELETE SET NULL,
+  academia_id       INT REFERENCES academias(id) ON DELETE SET NULL,
+  descricao         TEXT,
+  motivo            TEXT,
+  status            TEXT NOT NULL DEFAULT 'aberto' CHECK (status IN ('aberto','feito','recusado')),
+  criado_em         TIMESTAMPTZ NOT NULL DEFAULT now(),
+  resolvido_em      TIMESTAMPTZ
+);
+ALTER TABLE pedidos_exclusao ENABLE ROW LEVEL SECURITY;
 CREATE INDEX IF NOT EXISTS leads_atendente ON leads (atendente_id) WHERE atendente_id IS NOT NULL;
 
 -- Lembretes automáticos (cada um só sai uma vez: a marca é gravada antes de enviar)
