@@ -341,3 +341,7 @@
   .crm-mock .grade { grid-template-columns: minmax(0, 1fr); }
   .crm-mock .colunas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Cores do logotipo nas páginas públicas (limão + verde-escuro), no lugar do verde do WhatsApp */
+.portal, .landing { --verde-vivo: #C6F36B; --verde-escuro: #0B2E2A; --verde: #1F6B5C; --menta: #EEF8DC; --fundo-lp: #F6F9F2; --borda: #DDE6D6; --verde-claro: #E4F5C8; }
+.landing .btn.vivo { color: #0B2E2A; }
