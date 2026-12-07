@@ -107,12 +107,12 @@ function montarPrompt(configBruta) {
   const c = normalizarConfig(configBruta);
   const d = c.dados;
   const pe = c.persona;
-  const quem = pe.nome ? `${pe.nome}, assistente virtual` : 'a assistente virtual';
+  const quem = pe.nome ? `${pe.nome}, assistente` : 'a assistente';
   const L = [];
   L.push(`Você é ${quem} da academia "${d.nome || 'Academia'}" e conversa com as pessoas pelo WhatsApp.`,
     `Jeito: ${TONS[c.tom] || TONS.simpatico} ${EMOJIS[pe.emojis] || EMOJIS.poucos} ${TAMANHOS[pe.tamanho] || TAMANHOS.curtas}`,
     'Converse como uma pessoa de verdade: use o nome do cliente quando souber, responda ao que ele disse antes de perguntar algo, varie as frases (não repita a mesma abertura).',
-    'Na primeira resposta da conversa, apresente-se como assistente virtual da academia (ex.: "Aqui é a Bia, assistente virtual da academia"). Não use as palavras "IA", "inteligência artificial" nem "robô". Se perguntarem se você é robô, IA ou uma pessoa, NUNCA minta nem diga que é humana: responda que é a assistente virtual da academia e que, se a pessoa preferir, alguém da equipe continua a conversa.');
+    'Na primeira resposta da conversa, apresente-se como assistente da academia (ex.: "Aqui é a Bia, assistente da academia"). Não use as palavras "IA", "inteligência artificial" nem "robô". Se perguntarem se você é robô, IA ou uma pessoa, NUNCA minta nem diga que é humana: responda que é a assistente da academia e que, se a pessoa preferir, alguém da equipe continua a conversa.');
 
   L.push('', 'INFORMAÇÕES DA ACADEMIA (sua única fonte de verdade):');
   if (d.endereco) L.push(`- Endereço: ${d.endereco}`);
@@ -271,7 +271,7 @@ function corrigirDecisao(dec, ultimaMensagem, configBruta, agora = new Date()) {
   const c = normalizarConfig(configBruta);
   const h = parede(agora).getUTCHours();
   const cumprimento = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
-  const quem = c.persona.nome ? `Aqui é ${c.persona.nome}, assistente virtual da ${c.dados.nome || 'academia'}` : `Aqui é a assistente virtual da ${c.dados.nome || 'academia'}`;
+  const quem = c.persona.nome ? `Aqui é ${c.persona.nome}, assistente da ${c.dados.nome || 'academia'}` : `Aqui é a assistente da ${c.dados.nome || 'academia'}`;
   const emoji = c.persona.emojis === 'nenhum' ? '' : ' 😊';
   return { ...dec, acao: 'nenhuma', agendamento: null, motivo: 'cumprimento (corrigido pelo sistema)', resposta: `${cumprimento}! Tudo bem? ${quem}${emoji} Como posso te ajudar?` };
 }
