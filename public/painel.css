@@ -3,15 +3,15 @@
 
 /* ============ Tokens ============ */
 :root {
-  --fundo: #F4F6F5;
+  --fundo: #F4F6F2;
   --painel: #FFFFFF;
-  --painel-2: #EEF2F0;
+  --painel-2: #EEF2EC;
   --tinta: #13201C;
   --suave: #5E6E69;
-  --linha: #DFE5E2;
-  --verde: #0E7B6F;
-  --verde-vivo: #12A388;
-  --verde-claro: #E2F2EE;
+  --linha: #DFE5DC;
+  --verde: #1F6B5C;
+  --verde-vivo: #C6F36B;
+  --verde-claro: #EAF5DC;
   --menta: #C6F36B;
   --pinho: #0B2E2A;
   --pinho-2: #12403A;
@@ -25,7 +25,7 @@
   --no-verde: #FFFFFF;
   --conversa: #F4F6F5;
   --balao-dele: #FFFFFF;
-  --balao-meu: #DDF1EB;
+  --balao-meu: #E6F4D3;
   --balao-humano: #FFF1D9;
   --raio: 14px;
   --raio-btn: 10px;
@@ -35,17 +35,17 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --fundo: #0C1412; --painel: #121C19; --painel-2: #182521; --tinta: #E6EEEB; --suave: #8C9C97; --linha: #23312C;
-    --verde: #2BB99B; --verde-vivo: #2BB99B; --verde-claro: #12302A; --pinho: #102A24; --pinho-2: #18392F; --no-azul: #0C1412; --no-verde: #06201B;
+    --verde: #2BB99B; --verde-vivo: #B5E35C; --verde-claro: #1C3324; --pinho: #102A24; --pinho-2: #18392F; --no-azul: #0C1412; --no-verde: #06201B;
     --alerta: #F0646A; --alerta-claro: #3A1A1C; --azul: #8E97F2; --azul-claro: #1D2140;
-    --conversa: #0C1412; --balao-dele: #182521; --balao-meu: #123A31; --balao-humano: #3A2E14;
+    --conversa: #0C1412; --balao-dele: #182521; --balao-meu: #1D3A28; --balao-humano: #3A2E14;
     --sombra: 0 1px 2px rgba(0, 0, 0, .35); --sombra-alta: 0 18px 48px rgba(0, 0, 0, .55);
   }
 }
 :root[data-theme="dark"] {
   --fundo: #0C1412; --painel: #121C19; --painel-2: #182521; --tinta: #E6EEEB; --suave: #8C9C97; --linha: #23312C;
-  --verde: #2BB99B; --verde-vivo: #2BB99B; --verde-claro: #12302A; --pinho: #102A24; --pinho-2: #18392F; --no-azul: #0C1412; --no-verde: #06201B;
+  --verde: #2BB99B; --verde-vivo: #B5E35C; --verde-claro: #1C3324; --pinho: #102A24; --pinho-2: #18392F; --no-azul: #0C1412; --no-verde: #06201B;
   --alerta: #F0646A; --alerta-claro: #3A1A1C; --azul: #8E97F2; --azul-claro: #1D2140;
-  --conversa: #0C1412; --balao-dele: #182521; --balao-meu: #123A31; --balao-humano: #3A2E14;
+  --conversa: #0C1412; --balao-dele: #182521; --balao-meu: #1D3A28; --balao-humano: #3A2E14;
   --sombra: 0 1px 2px rgba(0, 0, 0, .35); --sombra-alta: 0 18px 48px rgba(0, 0, 0, .55);
 }
 
@@ -261,3 +261,6 @@ body.painel { font-size: 14.5px; background: var(--fundo); font-variant-numeric:
 /* Resumo para a equipe (quando o robô passa a conversa) */
 .painel .resumo-equipe { margin: .5rem .75rem 0; padding: .65rem .9rem; border-radius: 12px; background: var(--alerta-claro); border: 1px solid color-mix(in srgb, var(--alerta) 30%, transparent); border-left: 4px solid var(--alerta); display: grid; gap: .15rem; font-size: .9rem; }
 .painel .resumo-equipe b { font-size: .8rem; color: var(--alerta); }
+
+/* paleta do logotipo: texto escuro sobre limão */
+.painel .contador,.painel .prontidao li.feito .marca-ok{background:var(--verde-vivo);color:#0B2E2A}
