@@ -173,6 +173,10 @@ async function freioIA(academiaId, leadId) {
 async function respostaDaAgenda(lead, texto, cfg) {
   const tipo = L.classificarRespostaAgenda(texto);
   if (!tipo) return null;
+  if (tipo === 'sair') {
+    await db.q('UPDATE leads SET nao_contatar = true WHERE id = $1', [lead.id]);
+    return { dec: { resposta: L.textoSair(), acao: 'nenhuma', motivo: 'pediu para não receber lembretes' } };
+  }
   if (tipo === 'sim' || tipo === 'remarcar') {
     const g = await db.q1(`SELECT id, tipo, inicio FROM agendamentos WHERE lead_id = $1 AND status = 'confirmado' AND inicio > now()
       AND lembrete_24h_em > now() - interval '30 hours' ORDER BY inicio LIMIT 1`, [lead.id]);
@@ -249,7 +253,7 @@ async function responder(academia, lead, msg) {
   const corpo = L.montarPedidoGemini(L.montarPrompt(cfg), { ...lead, material, remarcando: agendaResp?.remarcando, aguardando: pendente && L.rotuloHorario(L.fmt(new Date(pendente.inicio))) }, historico, livres);
   const freio = await freioIA(academia.id, lead.id);
   const dec = agendaResp?.dec ? agendaResp.dec : freio
-    ? { resposta: L.FALLBACK, acao: 'transbordo', motivo: `IA pausada: ${freio}` }
+    ? L.corrigirDecisao({ resposta: L.FALLBACK, acao: 'transbordo', motivo: `IA pausada: ${freio}` }, msg.texto, cfg)
     : L.revisarAgendamento(L.corrigirDecisao(L.interpretarGemini(await ia.chamarGemini(corpo, chaveIA(academia))), msg.texto, cfg), livres, cfg);
   // Chegou mensagem nova enquanto a IA pensava: descarta esta resposta; a mais nova responde tudo
   if (msg.id && await temMaisNova(lead.id, msg.id)) return { status: 'agrupada', lead };
@@ -374,7 +378,7 @@ async function enviarLembretes() {
     for (const t of LEMBRETES) {
       if (cfg.lembretes[t.qual] === false) continue;
       const lista = await db.q(`SELECT g.id, g.tipo, g.inicio, l.id AS lead_id, l.nome, l.telefone FROM agendamentos g JOIN leads l ON l.id = g.lead_id
-        WHERE g.academia_id = $1 AND g.${t.col} IS NULL AND g.status IN ${t.status || "('confirmado')"} AND l.etapa <> 'perdido' AND ${t.quando}
+        WHERE g.academia_id = $1 AND g.${t.col} IS NULL AND g.status IN ${t.status || "('confirmado')"} AND l.etapa <> 'perdido' AND NOT l.nao_contatar AND ${t.quando}
         ORDER BY g.inicio LIMIT 50`, [a.id]);
       for (const g of lista) {
         if (cheio()) { feito.pendentes = true; break; }

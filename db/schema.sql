@@ -192,6 +192,8 @@ ALTER TABLE leads ADD COLUMN IF NOT EXISTS atribuido_em TIMESTAMPTZ;
 -- Resumo para a equipe quando o robô passa a conversa
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS resumo_equipe TEXT;
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS resumo_em TIMESTAMPTZ;
+-- Aluno respondeu SAIR: não recebe mais lembretes nem mensagem pós-aula
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS nao_contatar BOOLEAN NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS leads_atendente ON leads (atendente_id) WHERE atendente_id IS NOT NULL;
 
 -- Lembretes automáticos (cada um só sai uma vez: a marca é gravada antes de enviar)

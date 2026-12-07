@@ -88,7 +88,7 @@ test('cumprimento puro nunca vira transbordo (rede de segurança)', () => {
 
 test('prompt humanizado: persona, período do dia e regras do que NÃO é transbordo', () => {
   const p = L.montarPrompt({ dados: { nome: 'X' }, persona: { nome: 'Bia', boas_vindas: 'Bem-vindo à família X!', emojis: 'nenhum' } });
-  assert.ok(p.includes('Bia, atendente') && p.includes('Bem-vindo à família X!') && p.includes('Não use emojis'));
+  assert.ok(p.includes('Bia, assistente virtual') && p.includes('Bem-vindo à família X!') && p.includes('Não use emojis'));
   assert.ok(p.includes('NUNCA chame atendente por causa de: cumprimentos'));
   const corpo = L.montarPedidoGemini(p, {}, [{ direcao: 'entrada', texto: 'oi' }], [], new Date('2026-12-01T22:30:00Z'));
   assert.ok(corpo.systemInstruction.parts[0].text.includes('noite (boa noite)'));
@@ -163,6 +163,15 @@ test('lembretes da aula: textos com nome e horário, respeitando emojis', () => 
   assert.equal(L.normalizarConfig({}).lembretes.ativo, false, 'desligado por padrão');
   assert.equal(L.normalizarConfig({ lembretes: { ativo: 'x', h2: false } }).lembretes.ativo, false, 'valor estranho vira padrão');
   assert.equal(L.normalizarConfig({ lembretes: { ativo: 'x', h2: false } }).lembretes.h2, false);
+});
+
+test('assistente virtual, crise e SAIR', () => {
+  const p = L.montarPrompt({ persona: { nome: 'Bia' } });
+  assert.ok(p.includes('assistente virtual') && p.includes('NUNCA minta') && p.includes('CVV'));
+  const d = L.corrigirDecisao({ resposta: 'oi', acao: 'nenhuma' }, 'às vezes quero morrer', {});
+  assert.equal(d.acao, 'transbordo');
+  assert.ok(d.resposta.includes('188') && d.resposta.includes('192'));
+  assert.deepEqual(['SAIR', 'parar', 'não quero mais receber', 'sair da aula cedo?'].map(L.classificarRespostaAgenda), ['sair', 'sair', 'sair', null]);
 });
 
 test('resumo para a equipe: vem da IA ou é montado sem gastar IA', () => {

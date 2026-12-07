@@ -125,6 +125,15 @@ app.get('/api/sessao', rota(async (req, res) => {
   res.json({ logado: !!(p && p.ativo && A.chaveIgual(s.v, A.versaoSenha(p.senha_hash))) });
 }));
 
+// Excluir a própria conta (LGPD): anonimiza o cadastro e encerra a sessão. Admin não se exclui por aqui.
+app.delete('/api/eu', logado, rota(async (req, res) => {
+  if (req.parceiro.papel === 'admin') throw new Erro(400, 'A conta de administrador não pode ser excluída por aqui');
+  await db.q(`UPDATE parceiros SET nome = 'Conta excluída', email = 'excluida-' || id || '@meuzapi.invalid', senha_hash = $2, ativo = false WHERE id = $1`,
+    [req.parceiro.id, await A.hashSenha(A.token(24))]);
+  A.encerrarSessao(res);
+  res.json({ ok: true });
+}));
+
 app.post('/api/eu/senha', logado, rota(async (req, res) => {
   const { atual, nova } = req.body;
   const p = await db.q1('SELECT senha_hash FROM parceiros WHERE id = $1', [req.parceiro.id]);
@@ -410,6 +419,25 @@ app.get('/api/academias/:id/leads/:lid', logado, soConversas, rota(async (req, r
   l.agendamentos = await db.q('SELECT * FROM agendamentos WHERE lead_id = $1 ORDER BY inicio DESC', [l.id]);
   l.consultas = await db.q("SELECT * FROM consultas WHERE lead_id = $1 AND status = 'pendente' ORDER BY id DESC", [l.id]);
   res.json(l);
+}));
+
+// Exportar tudo de um contato (pedido do titular, LGPD art. 18)
+app.get('/api/academias/:id/leads/:lid/exportar', logado, soConversas, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const l = await meuLead(req, a);
+  l.mensagens = await db.q('SELECT direcao, autor, texto, criado_em FROM mensagens WHERE lead_id = $1 ORDER BY criado_em, id', [l.id]);
+  l.agendamentos = await db.q('SELECT * FROM agendamentos WHERE lead_id = $1 ORDER BY inicio', [l.id]);
+  l.consultas = await db.q('SELECT * FROM consultas WHERE lead_id = $1 ORDER BY id', [l.id]);
+  res.setHeader('Content-Disposition', `attachment; filename="contato-${l.id}.json"`);
+  res.json({ academia: a.nome, exportado_em: new Date().toISOString(), contato: l });
+}));
+
+// Apagar um contato e tudo dele (mensagens, agendamentos e consultas saem em cascata)
+app.delete('/api/academias/:id/leads/:lid', logado, soConversas, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const l = await meuLead(req, a);
+  await db.q('DELETE FROM leads WHERE id = $1 AND academia_id = $2', [l.id, a.id]);
+  res.json({ ok: true });
 }));
 
 const ETAPAS = ['novo', 'em_atendimento', 'agendado', 'humano', 'ganho', 'perdido'];

@@ -1014,6 +1014,12 @@ async function telaAtendimentos(a, C, leadInicial) {
         <h3>Notas <span class="suave">(N)</span></h3>
         <textarea id="f-notas" placeholder="Anotações do atendente sobre este contato">${esc(l.notas || '')}</textarea>
         <p class="suave peq-txt" id="notas-status"></p>
+        ${l.nao_contatar ? '<p class="suave peq-txt">🔕 Pediu para não receber lembretes.</p>' : ''}
+        <h3>Dados do contato (LGPD)</h3>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <a class="btn neutro peq" href="/api/academias/${a.id}/leads/${l.id}/exportar" download>Baixar dados</a>
+          <button type="button" class="btn neutro peq" id="bt-apagar-contato" style="color:var(--alerta)">Apagar contato</button>
+        </div>
       </aside>`;
     const msgs = $('#msgs', area);
     msgs.scrollTop = msgs.scrollHeight;
@@ -1038,6 +1044,14 @@ async function telaAtendimentos(a, C, leadInicial) {
     if (rascunho) comp.preencher(rascunho);
     $('#bt-fechar-conv', area).onclick = () => { st.sel = null; st.lead = null; conversaAberta = null; desenharConversa(); desenharFila(); history.replaceState(null, '', `#/a/${a.id}/atendimentos`); };
     $('#bt-ficha', area).onclick = () => crm.classList.toggle('ficha-aberta');
+    $('#bt-apagar-contato', area).onclick = (e) => {
+      if (!confirm('Apagar este contato e toda a conversa dele? Não dá para desfazer.')) return;
+      comBotao(e.currentTarget, async () => {
+        await api('DELETE', `/api/academias/${a.id}/leads/${l.id}`);
+        st.sel = null; st.lead = null; conversaAberta = null; desenharConversa(); toast('Contato apagado'); recarregar();
+        history.replaceState(null, '', `#/a/${a.id}/atendimentos`);
+      });
+    };
     $$('[data-robo]', area).forEach((b) => (b.onclick = () => alternarRobo(b)));
     $$('[data-etapa]', area).forEach((b) => (b.onclick = () => mudarEtapa(b.dataset.etapa, b)));
     $('#sel-etapa', area).onchange = (e) => mudarEtapa(e.target.value);
@@ -1322,10 +1336,18 @@ function telaConta(C) {
     <form id="f-senha" style="max-width:360px"><h3>Trocar senha</h3>
       <label class="campo"><span>Senha atual</span><input type="password" name="atual" required autocomplete="current-password"></label>
       <label class="campo"><span>Nova senha</span><input type="password" name="nova" minlength="8" required autocomplete="new-password"><small>Pelo menos 8 caracteres</small></label>
-      <button class="btn">Trocar senha</button></form></div>`;
+      <button class="btn">Trocar senha</button></form>
+    ${EU.papel === 'admin' ? '' : `<div style="max-width:360px;margin-top:2rem"><h3>Excluir minha conta</h3>
+      <p class="suave peq-txt">Seu acesso é apagado e não dá para desfazer. As academias que você atende continuam ativas.</p>
+      <button type="button" class="btn neutro" id="bt-excluir-conta" style="color:var(--alerta)">Excluir minha conta</button></div>`}</div>`;
   $('#f-senha', C).onsubmit = (e) => {
     e.preventDefault();
     comBotao(e.submitter, async () => { await api('POST', '/api/eu/senha', Object.fromEntries(new FormData(e.target))); e.target.reset(); toast('Senha trocada'); });
+  };
+  const bx = $('#bt-excluir-conta', C);
+  if (bx) bx.onclick = () => {
+    if (!confirm('Excluir sua conta de vez? Você perde o acesso ao painel.')) return;
+    comBotao(bx, async () => { await api('DELETE', '/api/eu'); location.href = '/'; });
   };
 }
 
