@@ -345,3 +345,8 @@
 /* Cores do logotipo nas páginas públicas (limão + verde-escuro), no lugar do verde do WhatsApp */
 .portal, .landing { --verde-vivo: #C6F36B; --verde-escuro: #0B2E2A; --verde: #1F6B5C; --menta: #EEF8DC; --fundo-lp: #F6F9F2; --borda: #DDE6D6; --verde-claro: #E4F5C8; }
 .landing .btn.vivo { color: #0B2E2A; }
+
+/* Celular: os cartões da vitrine ficam embaixo da conversa, alinhados com ela (a regra .chip.agenda/.humano vencia a do celular) */
+@media (max-width: 560px) {
+  .vitrine .chip.agenda, .vitrine .chip.humano { position: relative; inset: auto; margin: .6rem auto 0; max-width: 420px; }
+}
