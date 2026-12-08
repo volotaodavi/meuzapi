@@ -1,0 +1,39 @@
+# Diretor de marketing da MeuZapi · base viva
+
+Lido em toda rotina de domingo. Atualizar ao fim de cada semana (seção "Aprendizados").
+
+## Regras fixas (do Davi)
+- Prévia semanal no domingo 19h; nada é publicado sem o "ok" dele. Comentários simples: respondo; preço, reclamação, crítica, jurídico: aviso e espero.
+- Eu pesquiso concorrentes e referências, crio artes E vídeos (Reels animados, narração, legenda, capa). Não esperar o Davi gravar.
+- Voz: português direto, tom de bastidor/post comum, sem travessão, sem "IA"/"Gemini" no texto do produto (o produto "assistente"), nada de vendedor.
+- Só API oficial da Meta (sem navegador logado no Instagram).
+- Conta: @meuzapi · IG user id 17841472666653774 · token do sistema no ambiente (graph.facebook.com).
+
+## Público (ICP)
+Donos e gestores de academias e estúdios pequenos e médios no Brasil que atendem pelo WhatsApp, perdem leads fora do horário e não têm recepção dedicada.
+
+## Pilares de conteúdo
+1. Dor real do dono de academia (lead que esfria, mensagem de domingo, aula experimental que não aparece)
+2. Bastidor da MeuZapi (construção, prints do painel com dados fictícios)
+3. Prova (conversa simulada mostrando resposta em segundos, resumo para a equipe, lembrete de aula)
+4. Educação rápida (retenção, follow-up, script de atendimento)
+
+## Concorrência (levantamento 08/12/2026, via web)
+| Quem | O que oferece | Ângulo |
+|---|---|---|
+| Conversas AI (Sistema Pacto) | IA no WhatsApp integrada à agenda do sistema de gestão; aula experimental, lead vira visitante | Força: já é o ERP de muitas academias. Fraco para quem não usa Pacto |
+| Kommo | CRM de WhatsApp com página para academias | CRM genérico, exige configuração |
+| SleekFlow | Agente de IA para academias, agendamento sem humano | Internacional, foco médio/grande |
+| AiSensy | Agentes de IA no WhatsApp, recuperação de quem fez aula e não matriculou | Internacional, API oficial, cobra por mensagem |
+| Aurora Inbox | Chatbot para academias: horários, lembretes, follow-up pós-aula | Internacional, conteúdo em PT |
+| Dealism | Agente de atendimento para fitness a partir de um link | Genérico |
+| Retell AI | Atendente de voz (ligação) para academias | Voz, não WhatsApp |
+| WellnessLiving | Recepcionista de IA dentro do sistema | Fora do Brasil |
+| AtendiX (Hotmart) | Atendente genérico que cita academias | Infoproduto |
+
+Posicionamento da MeuZapi frente a eles: feita só para academia brasileira, responde só com o que a academia cadastrou, chama alguém da equipe com resumo, sem depender de ERP, implantação por parceiro local.
+
+Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fitness-B2B e medir via Business Discovery (precisa do token com instagram_manage_insights).
+
+## Aprendizados (atualizar toda semana)
+- (vazio)
