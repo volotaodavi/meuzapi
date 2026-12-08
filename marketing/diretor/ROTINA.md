@@ -25,5 +25,9 @@ Mídia: a Meta busca a arte em URL pública. Salvar em `public/mkt/AAAA-MM-DD-sl
 ## C) Todo dia: comentários (tarefa "MeuZapi · comentários")
 1. Para os posts dos últimos 14 dias: `/{media}/comments?fields=id,text,username,timestamp,replies{id,username}`.
 2. Sem resposta da @meuzapi e simples (elogio, emoji, "quero saber mais", dúvida respondida no site): responder `POST /{comment}/replies` no tom da BASE, curto, sem prometer preço.
+2b. Palavra-chave (sem precisar do ok, porque o texto já foi aprovado):
+   - RESPOSTAS (carrossel 5 mensagens): resposta privada `POST /17841472666653774/messages` com `{"recipient":{"comment_id":"<id>"},"message":{"text":"..."}}` levando as 5 respostas do carrossel em texto, e responder o comentário com "Te mandei no direct 📩".
+   - QUERO (Reels duas academias): resposta privada com "Oi! Que bom 😊 Conta um pouco da sua academia aqui que a gente monta uma proposta do tamanho de vocês: https://meuzapi.vercel.app/solicitar" e responder o comentário com "Te mandei no direct 📩".
+   - Resposta privada só vale até 7 dias depois do comentário e só uma por comentário: conferir se já foi enviada antes.
 3. Sensível (preço, reclamação, crítica, jurídico, dados pessoais) ou spam: não responder; avisar o Davi com o texto e uma sugestão de resposta.
 4. Nada novo: encerrar sem mandar notificação.
