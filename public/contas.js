@@ -6,6 +6,8 @@
   const box = document.getElementById('contas-salvas');
   if (!f || !box) return;
   const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // Depois do login, volta para a tela onde a sessão expirou (só rotas internas do painel)
+  window.mzVolta = () => { let v = ''; try { v = sessionStorage.getItem('mz-volta') || ''; sessionStorage.removeItem('mz-volta'); } catch {} return /^#\/[\w\/-]*$/.test(v) ? v : ''; };
   const ler = () => { try { return JSON.parse(localStorage.getItem(K)) || []; } catch { return []; } };
   const gravar = (l) => { try { localStorage.setItem(K, JSON.stringify(l.slice(0, 5))); } catch { /* navegador sem armazenamento */ } };
 

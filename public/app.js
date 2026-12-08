@@ -88,12 +88,26 @@ function iniciarPulso() {
 
 // ---------- Utilidades ----------
 async function api(metodo, caminho, corpo) {
-  const r = await fetch(caminho, { method: metodo, headers: corpo ? { 'Content-Type': 'application/json' } : {}, body: corpo ? JSON.stringify(corpo) : undefined });
-  if (r.status === 401) { location.replace('/entrar'); throw new Error('Sessão expirada'); }
+  let r;
+  try {
+    r = await fetch(caminho, { method: metodo, headers: corpo ? { 'Content-Type': 'application/json' } : {}, body: corpo ? JSON.stringify(corpo) : undefined });
+  } catch {
+    throw new Error(navigator.onLine === false
+      ? 'Sem internet. Nada foi salvo: tente de novo quando a conexão voltar.'
+      : 'Não foi possível falar com o servidor. Confira a internet e tente de novo.');
+  }
+  if (r.status === 401) {
+    // Guarda só o endereço da tela (nunca senha ou token) para voltar a ela depois do login
+    try { sessionStorage.setItem('mz-volta', location.hash); } catch {}
+    location.replace('/entrar');
+    throw new Error('Sua sessão expirou. Entre de novo para continuar.');
+  }
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.erro || `Erro ${r.status}`);
+  if (!r.ok) { const e = new Error(j.erro || `Erro ${r.status}`); e.status = r.status; throw e; }
   return j;
 }
+window.addEventListener('offline', () => toast('Sem internet no momento. O que você digitar fica guardado aqui.', true));
+window.addEventListener('online', () => toast('Conexão de volta.'));
 
 function toast(msg, erro = false) {
   const t = $('#toast');
@@ -424,7 +438,7 @@ function topoAcademia(a, aba) {
 }
 
 // ---------- Campo de mensagem (Enter envia, Shift+Enter pula linha, "/" respostas rápidas) ----------
-function compositor(el, { placeholder, rapidas = [], aoEnviar }) {
+function compositor(el, { placeholder, rapidas = [], aoEnviar, chave }) {
   el.className = 'compositor';
   el.innerHTML = `<textarea rows="1" placeholder="${esc(placeholder)}" aria-label="Mensagem"></textarea>
     <button class="enviar" type="button" aria-label="Enviar (Enter)">${ICONE_ENVIAR}</button>`;
@@ -443,6 +457,9 @@ function compositor(el, { placeholder, rapidas = [], aoEnviar }) {
       : `<div class="vazio-r">${rapidas.length ? 'Nenhuma resposta rápida com esse nome.' : 'Nenhuma resposta rápida ainda. Crie em Configurar → Atendimento humano.'}</div>`;
     $$('button', menu).forEach((b) => (b.onmousedown = (ev) => { ev.preventDefault(); inserir(opcoes[+b.dataset.i]); }));
   };
+  // Rascunho por conversa: sobrevive a F5, aba fechada sem querer e sessão expirada (fica só nesta aba)
+  const guardar = () => { if (!chave) return; try { ta.value.trim() ? sessionStorage.setItem(chave, ta.value) : sessionStorage.removeItem(chave); } catch {} };
+  const esquecer = () => { if (!chave) return; try { sessionStorage.removeItem(chave); } catch {} };
   const enviar = async () => {
     const texto = ta.value.trim();
     if (!texto || bt.disabled) return;
@@ -450,12 +467,14 @@ function compositor(el, { placeholder, rapidas = [], aoEnviar }) {
     ta.value = ''; crescer(); // limpa já: a conversa é redesenhada logo depois e não pode herdar o texto enviado
     try {
       await aoEnviar(texto);
+      esquecer();
     } catch (e) {
       toast(e.message, true);
-      if (!ta.value) { ta.value = texto; crescer(); } // falhou: devolve o texto para tentar de novo
+      if (e.naoDevolver) esquecer(); // pode ter chegado: não oferece reenviar o mesmo texto
+      else if (!ta.value) { ta.value = texto; crescer(); guardar(); } // falhou: devolve o texto para tentar de novo
     } finally { bt.disabled = false; ta.focus(); }
   };
-  ta.addEventListener('input', () => { crescer(); if (ta.value.startsWith('/') && !ta.value.includes('\n')) abrirMenu(); else fecharMenu(); });
+  ta.addEventListener('input', () => { guardar(); crescer(); if (ta.value.startsWith('/') && !ta.value.includes('\n')) abrirMenu(); else fecharMenu(); });
   ta.addEventListener('keydown', (e) => {
     if (menu && opcoes.length) {
       if (e.key === 'ArrowDown') { e.preventDefault(); selI = (selI + 1) % opcoes.length; abrirMenu(); return; }
@@ -468,6 +487,7 @@ function compositor(el, { placeholder, rapidas = [], aoEnviar }) {
   });
   ta.addEventListener('blur', () => setTimeout(fecharMenu, 150));
   bt.onclick = enviar;
+  if (chave) { try { const r = sessionStorage.getItem(chave); if (r && !ta.value) { ta.value = r; crescer(); toast('Rascunho recuperado'); } } catch {} }
   return { ta, focar: () => ta.focus(), preencher: (t) => { ta.value = t; crescer(); ta.focus(); } };
 }
 
@@ -563,6 +583,18 @@ async function telaConfigurar(a, C, passoInicial) {
   const PASSOS = passosConfig();
   let passo = Math.min(Number(passoInicial) || 0, PASSOS.length - 1);
   let mudou = false;
+  let versao = a.config_versao;
+  const CH = `mz-cfg-${a.id}`, SEGREDOS = ['gemini_key', 'webhook_url'];
+  const guardarRasc = () => { try { const x = structuredClone(c); SEGREDOS.forEach((k) => delete x[k]); sessionStorage.setItem(CH, JSON.stringify({ versao, c: x })); } catch {} };
+  const limparRasc = () => { try { sessionStorage.removeItem(CH); } catch {} };
+  try {
+    const r = JSON.parse(sessionStorage.getItem(CH) || 'null');
+    if (r?.c) {
+      const manter = Object.fromEntries(SEGREDOS.map((k) => [k, c[k]]));
+      Object.assign(c, r.c, manter); mudou = true;
+      setTimeout(() => toast(r.versao && r.versao !== versao ? 'Rascunho recuperado, mas outra pessoa mudou a configuração depois. Confira antes de salvar.' : 'Rascunho recuperado: confira e salve.', r.versao && r.versao !== versao), 0);
+    }
+  } catch {}
 
   const desenhar = () => {
     C.innerHTML = `
@@ -579,16 +611,17 @@ async function telaConfigurar(a, C, passoInicial) {
     if ($('#bt-ant', C)) $('#bt-ant', C).onclick = () => { ler(); passo--; desenhar(); };
     $('#bt-salvar', C).onclick = (e) => comBotao(e.currentTarget, async () => {
       ler();
-      const r = await api('PUT', `/api/academias/${a.id}`, { config: c, nome: c.dados.nome || a.nome });
+      const r = await api('PUT', `/api/academias/${a.id}`, { config: c, nome: c.dados.nome || a.nome, versao });
       Object.assign(c, r.config);
-      mudou = false;
+      versao = r.config_versao; a.config_versao = versao;
+      mudou = false; limparRasc();
       toast('Salvo');
       carregarAcademias();
       if (passo < PASSOS.length - 1) { passo++; desenhar(); window.scrollTo(0, 0); } else location.hash = `#/a/${a.id}/testar`;
     });
     const f = $('#f-config', C);
     if (PASSOS[passo][2]) PASSOS[passo][2](a, f); // passo com carregamento próprio (ex.: material)
-    f.oninput = (e) => { if (e.target.closest('[data-proprio]')) return; mudou = true; $('#aviso-salvar', C).textContent = 'Alterações ainda não salvas'; };
+    f.oninput = (e) => { if (e.target.closest('[data-proprio]')) return; mudou = true; ler(); guardarRasc(); $('#aviso-salvar', C).textContent = 'Alterações ainda não salvas'; };
     f.onsubmit = (e) => e.preventDefault();
     $$('[data-add]', f).forEach((b) => (b.onclick = () => {
       ler();
@@ -971,7 +1004,7 @@ async function telaAtendimentos(a, C, leadInicial) {
       if (d !== diaAnt) { linhas.push(`<div class="dia">${d === chaveDia(Date.now()) ? 'Hoje' : esc(diaLongo(m.criado_em))}</div>`); diaAnt = d; }
       if (m.autor === 'sistema') { linhas.push(`<div class="sistema">${esc(m.texto)}</div>`); continue; }
       const cls = m.direcao === 'entrada' ? 'dele' : m.autor === 'humano' ? 'humano' : 'meu';
-      linhas.push(`<div class="balao ${cls}">${m.autor === 'humano' ? '<span class="autor">Atendente</span>' : ''}${esc(m.texto)}<span class="hora">${m.enviando ? 'enviando…' : hora(m.criado_em)}</span></div>`);
+      linhas.push(`<div class="balao ${cls}">${m.autor === 'humano' ? '<span class="autor">Atendente</span>' : ''}${esc(m.texto)}<span class="hora">${m.enviando ? 'enviando…' : hora(m.criado_em)}${m.incerto ? ' · ⚠ envio não confirmado' : ''}</span></div>`);
       if (m.autor === 'ia' && m.acao) linhas.push(`<div class="porque ${m.acao}"><b>${ACOES[m.acao] || esc(m.acao)}</b><span>${esc(m.motivo || '')}</span></div>`);
     }
     const ag = l.agendamentos.filter((g) => g.status === 'confirmado');
@@ -1027,13 +1060,16 @@ async function telaAtendimentos(a, C, leadInicial) {
     comp = compositor($('#comp', area), {
       placeholder: rapidas.length ? 'Mensagem  ·  "/" respostas rápidas' : 'Mensagem (o robô pausa nesta conversa)',
       rapidas,
+      chave: `mz-rasc-${a.id}-${l.id}`,
       aoEnviar: async (texto) => {
         // Aparece na hora como "enviando…"; confirma (ou desfaz) quando o WhatsApp responder
         const temp = { direcao: 'saida', autor: 'humano', texto, criado_em: new Date().toISOString(), enviando: true };
         l.mensagens.push(temp); desenharConversa(false);
+        const id_envio = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
         try {
-          await api('POST', `/api/academias/${a.id}/leads/${l.id}/enviar`, { texto });
+          await api('POST', `/api/academias/${a.id}/leads/${l.id}/enviar`, { texto, id_envio });
         } catch (e) {
+          if (e.status === 504) { e.naoDevolver = true; await carregarLead(true).catch(() => {}); recarregar(); throw e; } // envio não confirmado
           l.mensagens = l.mensagens.filter((m) => m !== temp); desenharConversa(false); comp?.preencher(texto);
           throw e;
         }
@@ -1387,7 +1423,7 @@ function marcarSino() {
   $('#bt-avisos').classList.toggle('chamar', pendente);
 }
 $('#bt-avisos').onclick = (e) => { e.preventDefault(); abrirAvisos(); };
-const sair = async (e) => { e.preventDefault(); await fetch('/api/logout', { method: 'POST' }); location.replace('/entrar'); };
+const sair = async (e) => { e.preventDefault(); try { Object.keys(sessionStorage).filter((k) => k.startsWith('mz-')).forEach((k) => sessionStorage.removeItem(k)); } catch {} await fetch('/api/logout', { method: 'POST' }); location.replace('/entrar'); };
 $('#sair').onclick = sair;
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-abrir-avisos]')) { e.preventDefault(); abrirAvisos(); }

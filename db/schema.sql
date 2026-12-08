@@ -226,3 +226,8 @@ CREATE INDEX IF NOT EXISTS leads_bot_pausado ON leads (academia_id) WHERE NOT bo
 CREATE INDEX IF NOT EXISTS agendamentos_academia_id ON agendamentos (academia_id, id DESC);
 CREATE INDEX IF NOT EXISTS conhecimento_trechos_doc ON conhecimento_trechos (doc_id);
 CREATE INDEX IF NOT EXISTS parceiros_academia ON parceiros (academia_id) WHERE academia_id IS NOT NULL;
+
+-- Envio pelo painel sem duplicar (id gerado no navegador) e marca de envio não confirmado
+ALTER TABLE mensagens ADD COLUMN IF NOT EXISTS id_envio TEXT;
+ALTER TABLE mensagens ADD COLUMN IF NOT EXISTS incerto BOOLEAN NOT NULL DEFAULT false;
+CREATE UNIQUE INDEX IF NOT EXISTS mensagens_id_envio ON mensagens (academia_id, id_envio) WHERE id_envio IS NOT NULL;

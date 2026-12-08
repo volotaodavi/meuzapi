@@ -29,6 +29,10 @@ async function handleLivre(base, ignorarId = -1) {
   for (let i = 2; await db.q1('SELECT 1 FROM academias WHERE handle = $1 AND id <> $2', [h, ignorarId]); i++) h = `${base.slice(0, 26)}${i}`;
   return h;
 }
+// Versão da configuração: quem salva a partir de uma versão velha recebe 409 em vez de apagar a mudança do outro
+const versaoConfig = (c) => require('crypto').createHash('md5').update(JSON.stringify(c ?? null)).digest('hex').slice(0, 16);
+const MSG_CONFLITO = 'Outra pessoa salvou a configuração enquanto você editava. Suas alterações continuam na tela: recarregue a página para ver a versão nova (seu rascunho volta) e salve de novo.';
+
 const semSegredos = (a, req) => {
   if (!a) return a;
   const { webhook_token, ...resto } = a;
@@ -296,7 +300,7 @@ app.post('/api/academias', logado, soGestor, rota(async (req, res) => {
 
 app.get('/api/academias/:id', logado, rota(async (req, res) => {
   const a = await minhaAcademia(req);
-  res.json(semSegredos({ ...a, config: L.normalizarConfig(a.config) }, req));
+  res.json(semSegredos({ ...a, config: L.normalizarConfig(a.config), config_versao: versaoConfig(a.config) }, req));
 }));
 
 // Salva a configuração do assistente (o robô usa a partir da próxima mensagem).
@@ -321,8 +325,11 @@ app.put('/api/academias/:id', logado, rota(async (req, res) => {
     try { nova.webhook_url = await conferirUrlExterna(nova.webhook_url); } catch (e) { throw new Erro(400, `Webhook de integração: ${e.message}`); }
   }
   const nome = String(req.body.nome || nova.dados.nome || a.nome).trim();
-  const r = await db.q1('UPDATE academias SET nome = $2, config = $3, atualizado_em = now() WHERE id = $1 RETURNING *', [a.id, nome, nova]);
-  res.json(semSegredos(r, req));
+  if (req.body.versao && req.body.versao !== versaoConfig(a.config)) throw new Erro(409, MSG_CONFLITO);
+  const r = await db.q1('UPDATE academias SET nome = $2, config = $3, atualizado_em = now() WHERE id = $1 AND config IS NOT DISTINCT FROM $4::jsonb RETURNING *',
+    [a.id, nome, nova, a.config == null ? null : JSON.stringify(a.config)]);
+  if (!r) throw new Erro(409, MSG_CONFLITO);
+  res.json(semSegredos({ ...r, config_versao: versaoConfig(r.config) }, req));
 }));
 
 // Ativar / suspender (ex.: academia não pagou) — dados ficam guardados.
@@ -554,14 +561,25 @@ app.post('/api/academias/:id/leads/:lid/enviar', logado, soConversas, rota(async
   const l = await meuLead(req, a);
   const texto = String(req.body.texto || '').trim();
   if (!texto) throw new Erro(400, 'Mensagem vazia');
+  // id gerado no navegador: o mesmo envio repetido (clique duplo, rede que reenvia) não sai duas vezes
+  const idEnvio = /^[A-Za-z0-9-]{8,64}$/.test(String(req.body.id_envio || '')) ? String(req.body.id_envio) : null;
+  const [m] = await db.q(`INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto, id_envio) VALUES ($1, $2, 'saida', 'humano', $3, $4)
+    ON CONFLICT (academia_id, id_envio) WHERE id_envio IS NOT NULL DO NOTHING RETURNING id`, [a.id, l.id, texto, idEnvio]);
+  if (!m) return res.json({ ok: true, repetido: true });
+  const pausar = () => db.q("UPDATE leads SET bot_ativo = false, pausado_em = now(), etapa = CASE WHEN etapa IN ('novo','em_atendimento') THEN 'humano' ELSE etapa END, atualizado_em = now() WHERE id = $1", [l.id]);
   try {
     await evo.enviarTexto(a.instancia, l.telefone, texto);
   } catch (e) {
     console.error('[envio painel]', e.message);
+    if (e.incerto) {
+      await db.q('UPDATE mensagens SET incerto = true WHERE id = $1', [m.id]);
+      await pausar();
+      throw new Erro(504, 'Não deu para confirmar se a mensagem chegou ao cliente. Confira no WhatsApp do celular antes de reenviar.');
+    }
+    await db.q('DELETE FROM mensagens WHERE id = $1', [m.id]);
     throw new Erro(502, motor.motivoFalhaEnvio(e));
   }
-  await db.q("INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto) VALUES ($1, $2, 'saida', 'humano', $3)", [a.id, l.id, texto]);
-  await db.q("UPDATE leads SET bot_ativo = false, pausado_em = now(), etapa = CASE WHEN etapa IN ('novo','em_atendimento') THEN 'humano' ELSE etapa END, atualizado_em = now() WHERE id = $1", [l.id]);
+  await pausar();
   res.json({ ok: true });
 }));
 

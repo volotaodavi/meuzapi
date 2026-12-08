@@ -24,11 +24,16 @@ async function chamar(metodo, caminho, corpo) {
       const det = j?.response?.message || j?.message || txt;
       const e = new Error(`WhatsApp respondeu ${r.status}: ${Array.isArray(det) ? det.join('; ') : String(det).slice(0, 200)}`);
       e.status = r.status;
+      e.incerto = r.status === 504 || r.status === 524; // túnel estourou o tempo: pode ter saído
       throw e;
     }
     return j;
   } catch (e) {
-    if (e.name === 'AbortError') throw new Error('Servidor do WhatsApp não respondeu (VPS desligada ou túnel caído?)');
+    if (e.name === 'AbortError') {
+      const x = new Error('Servidor do WhatsApp não respondeu (VPS desligada ou túnel caído?)');
+      x.incerto = true; // o pedido saiu e a resposta não voltou: a mensagem pode ter chegado
+      throw x;
+    }
     throw e;
   } finally {
     clearTimeout(timer);

@@ -24,6 +24,7 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
       }
       if (req.url.startsWith('/instance/connect/')) return res.end(JSON.stringify({ base64: 'data:image/png;base64,QR', pairingCode: 'ABC', count: 1 }));
       if (req.url.startsWith('/webhook/set/')) return res.end('{}');
+      if (req.url.startsWith('/message/sendText/') && String(j.text).includes('TUNEL-524')) { enviados.push({ instancia: nome, ...j }); return res.writeHead(524).end('{}'); }
       if (req.url.startsWith('/message/sendText/')) { enviados.push({ instancia: nome, ...j }); return res.end('{"key":{"id":"OUT"}}'); }
       res.writeHead(404).end('{}');
     });
@@ -337,6 +338,24 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   // Suspender: para de responder; excluir exige nome
   await chamar('POST', `/api/academias/${id}/status`, { status: 'suspensa' }, par.cookie);
   assert.equal((await zap('m7', 'oi', '5521990000009')).j.status, 'academia_inativa');
+  // Resiliência: envio pelo painel não duplica, envio sem confirmação fica marcado, config não sobrescreve em silêncio
+  const antes = enviados.length, idEnvio = 'teste-idem-0001';
+  const e1 = await chamar('POST', `/api/academias/${id}/leads/${l3.id}/enviar`, { texto: 'Mensagem única', id_envio: idEnvio }, adm.cookie);
+  const e2 = await chamar('POST', `/api/academias/${id}/leads/${l3.id}/enviar`, { texto: 'Mensagem única', id_envio: idEnvio }, adm.cookie);
+  assert.equal(e1.s, 200); assert.equal(e2.j.repetido, true, 'segundo pedido igual não envia');
+  assert.equal(enviados.length, antes + 1, 'WhatsApp recebeu uma vez só');
+  assert.equal((await db.q1("SELECT count(*)::int AS n FROM mensagens WHERE id_envio = $1", [idEnvio])).n, 1);
+  const inc = await chamar('POST', `/api/academias/${id}/leads/${l3.id}/enviar`, { texto: 'TUNEL-524 lenta', id_envio: 'teste-incerto-01' }, adm.cookie);
+  assert.equal(inc.s, 504, 'túnel estourou: não afirma falha');
+  assert.equal((await db.q1("SELECT incerto FROM mensagens WHERE id_envio = 'teste-incerto-01'")).incerto, true, 'fica marcada como não confirmada');
+  const cfgA = (await chamar('GET', `/api/academias/${id}`, null, par.cookie)).j;
+  const cfgB = (await chamar('GET', `/api/academias/${id}`, null, adm.cookie)).j;
+  assert.ok(cfgA.config_versao, 'config tem versão');
+  assert.equal((await chamar('PUT', `/api/academias/${id}`, { config: { ...cfgA.config, gemini_key: undefined, dados: { ...cfgA.config.dados, contato: '(21) 0000-0000' } }, versao: cfgA.config_versao }, par.cookie)).s, 200);
+  const conflito = await chamar('PUT', `/api/academias/${id}`, { config: { ...cfgB.config, gemini_key: undefined }, versao: cfgB.config_versao }, adm.cookie);
+  assert.equal(conflito.s, 409, 'versão velha não sobrescreve');
+  assert.match(conflito.j.erro, /Outra pessoa salvou/);
+
   assert.equal((await chamar('DELETE', `/api/academias/${id}`, { confirmacao: 'errado' }, par.cookie)).s, 400);
   assert.equal((await chamar('DELETE', `/api/academias/${id}`, { confirmacao: 'Academia Força Total' }, par.cookie)).s, 200);
   assert.equal((await chamar('GET', '/api/academias', null, par.cookie)).j.length, 0);

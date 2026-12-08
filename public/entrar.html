@@ -50,7 +50,7 @@ f.addEventListener('submit', async (e) => {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.erro || 'Não foi possível entrar');
     if (window.mzContaOk) window.mzContaOk(j);
-    location.replace('/app');
+    location.replace('/app' + (window.mzVolta ? window.mzVolta() : ''));
   } catch (err) { erro.textContent = err.message; erro.classList.remove('oculto'); } finally { b.disabled = false; }
 });
 </script>
@@ -71,7 +71,7 @@ f.addEventListener('submit', async (e) => {
   </div>
   <div class="rodape-assinatura" aria-hidden="true">MeuZapi</div>
 </footer>
-<script src="/contas.js?v=342e274a"></script>
+<script src="/contas.js?v=e73aca52"></script>
 <script src="/empresa.js?v=028572ca"></script>
 </body>
 </html>
