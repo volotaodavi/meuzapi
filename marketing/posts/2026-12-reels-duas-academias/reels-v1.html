@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Reels duas academias</title>
+<style>
+@font-face { font-family: 'Onest'; font-weight: 400 800; src: url('../../carrossel-fixado/onest-latin.woff2') format('woff2'); }
+:root { --escuro: #0B2E2A; --limao: #C6F36B; --coral: #FF5A5F; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 540px; height: 960px; overflow: hidden; background: #071F1C; }
+body { font-family: 'Onest', sans-serif; -webkit-font-smoothing: antialiased; color: #fff; }
+#palco { position: absolute; inset: 0; background: radial-gradient(90% 55% at 50% 30%, #17463F 0%, var(--escuro) 55%, #061A17 100%); }
+#titulo { position: absolute; left: 30px; right: 30px; top: 92px; text-align: center; font-weight: 800; font-size: 38px; line-height: 1.05; letter-spacing: -.03em; text-shadow: 0 4px 24px rgba(0,0,0,.35); }
+.lm { color: var(--limao); } .co { color: var(--coral); }
+#celulares { position: absolute; left: 18px; right: 18px; top: 222px; height: 440px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cel { background: #0E1D1A; border: 2px solid #23443D; border-radius: 26px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+.cel .topo { background: #143B34; padding: 12px 12px 10px; display: flex; justify-content: space-between; align-items: center; }
+.cel .topo b { font-size: 15px; display: block; }
+.cel .topo small { font-size: 11px; color: #9FBBB4; }
+.cel .hora { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.msgs { flex: 1; padding: 12px 10px; display: flex; flex-direction: column; gap: 8px; background: #0B1715; }
+.m { max-width: 92%; padding: 8px 10px 5px; border-radius: 12px; font-size: 14px; line-height: 1.3; opacity: 0; transform: translateY(8px) scale(.96); }
+.m small { display: block; text-align: right; font-size: 10px; opacity: .65; margin-top: 2px; }
+.cli { align-self: flex-start; background: #24312E; border-top-left-radius: 3px; }
+.eu { align-self: flex-end; background: #1D5C4F; border-top-right-radius: 3px; }
+.sis { align-self: center; background: var(--limao); color: var(--escuro); font-weight: 700; font-size: 13px; border-radius: 999px; padding: 6px 12px; }
+.digitando { align-self: flex-end; background: #1D5C4F; border-radius: 12px; padding: 10px 14px; display: flex; gap: 4px; opacity: 0; }
+.digitando i { width: 7px; height: 7px; border-radius: 50%; background: #CFE0DB; display: block; }
+.selo { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%) scale(.6); padding: 8px 14px; border-radius: 999px; font-weight: 800; font-size: 15px; white-space: nowrap; opacity: 0; }
+.selo.ruim { background: var(--coral); color: #fff; }
+.selo.bom { background: var(--limao); color: var(--escuro); }
+.relogio-rapido { position: absolute; inset: 52px 0 0 0; display: grid; place-items: center; background: rgba(5,15,13,.82); opacity: 0; font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.relogio-rapido small { display: block; font-size: 14px; color: #9FBBB4; font-weight: 600; text-align: center; }
+#legenda { position: absolute; left: 30px; right: 30px; top: 690px; text-align: center; font-weight: 800; font-size: 30px; line-height: 1.15; letter-spacing: -.02em; text-shadow: 0 3px 14px rgba(0,0,0,.6); }
+#legenda span.ag { color: var(--limao); }
+#fim { position: absolute; inset: 0; background: radial-gradient(90% 60% at 50% 40%, #17463F 0%, var(--escuro) 55%, #061A17 100%); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 40px 120px; text-align: center; opacity: 0; }
+#fim h1 { font-size: 54px; line-height: 1; letter-spacing: -.04em; font-weight: 800; }
+#fim .cta { margin-top: 34px; background: var(--limao); color: var(--escuro); font-weight: 800; font-size: 28px; padding: 14px 26px; border-radius: 18px; opacity: 0; }
+#fim .marca { margin-top: 30px; display: flex; gap: 10px; align-items: center; font-weight: 800; font-size: 24px; opacity: 0; }
+#fim .marca img { height: 34px; }
+</style></head><body>
+<div id="palco">
+  <div id="titulo"></div>
+  <div id="celulares">
+    <div class="cel" id="A">
+      <div class="topo"><div><b>Academia A</b><small id="A-st">online</small></div><span class="hora" id="A-h">22:14</span></div>
+      <div class="msgs">
+        <div class="m cli" id="A1">Oi! Quanto custa o plano mensal?<small>22:14</small></div>
+        <div class="m eu" id="A2">Oi, desculpa a demora 😅 O mensal é R$ 99,90<small>08:30</small></div>
+        <div class="m cli" id="A3">Já fechei em outra, obrigado 🙏<small>08:31</small></div>
+      </div>
+      <div class="relogio-rapido" id="A-rel"><div><span id="A-relh">22:14</span><small>ninguém respondeu</small></div></div>
+      <div class="selo ruim" id="A-selo">Perdeu o aluno</div>
+    </div>
+    <div class="cel" id="B">
+      <div class="topo"><div><b>Academia B</b><small>assistente meuzapi</small></div><span class="hora">22:14</span></div>
+      <div class="msgs">
+        <div class="m cli" id="B1">Oi! Quanto custa o plano mensal?<small>22:14</small></div>
+        <div class="digitando" id="B-dig"><i></i><i></i><i></i></div>
+        <div class="m eu" id="B2">Oi! O mensal sai R$ 99,90 e a 1ª aula é por nossa conta 😊 Amanhã 7h ou 19h?<small>22:14</small></div>
+        <div class="m cli" id="B3">7h!<small>22:15</small></div>
+        <div class="m sis" id="B4">📅 Aula marcada: amanhã, 7h</div>
+      </div>
+      <div class="selo bom" id="B-selo">Matrícula ✓</div>
+    </div>
+  </div>
+  <div id="legenda"></div>
+</div>
+<div id="fim">
+  <h1>Quem responde primeiro, <span class="lm">matricula.</span></h1>
+  <div class="cta" id="cta">Comenta QUERO 👇</div>
+  <div class="marca" id="marca"><img src="../../carrossel-fixado/simbolo-claro.svg" alt=""> meuzapi</div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const cl = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => 1 - Math.pow(1 - cl(x), 3);
+const pop = (el, t, a, dur = .28) => { const k = ease((t - a) / dur); el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * 8}px) scale(${.96 + .04 * k})`; };
+const fade = (t, a, b, d = .25) => cl((t - a) / d) * (b === undefined ? 1 : cl((b - t) / d));
+const GRUPOS = [];
+async function prep() {
+  const pal = await (await fetch('palavras.json')).json();
+  let g = [];
+  pal.forEach((p, i) => { g.push(p); if (g.length === 3 || /[.,?…]$/.test(p.t) || i === pal.length - 1) { GRUPOS.push(g); g = []; } });
+}
+const TITULOS = [
+  [0, 5.2, 'Mesma mensagem.<br><span class="lm">Duas academias.</span>'],
+  [5.2, 11, 'Academia A:<br><span class="co">ninguém viu.</span>'],
+  [11, 17.7, 'Academia B:<br><span class="lm">respondeu em 8 s.</span>'],
+  [17.7, 20.5, 'Adivinha quem<br>matriculou?'],
+];
+function hhmm(min) { min = Math.round(min) % 1440; return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }
+window.R = (t) => {
+  const ti = TITULOS.find(([a, b]) => t >= a && t < b);
+  const T = $('titulo');
+  if (ti) { if (T.dataset.k !== String(ti[0])) { T.innerHTML = ti[2]; T.dataset.k = ti[0]; } const k = ease((t - ti[0]) / .3); T.style.opacity = k; T.style.transform = `scale(${.9 + .1 * k})`; }
+  $('A').style.opacity = t >= 11 && t < 17.7 ? .35 : 1;
+  $('B').style.opacity = t >= 5.2 && t < 11 ? .35 : 1;
+  const zoom = (el, a, b, cor) => { const k = fade(t, a, b, .3); el.style.transform = `scale(${1 + .035 * k})`; el.style.borderColor = k > .5 ? cor : '#23443D'; };
+  zoom($('A'), 5.2, 11, '#FF5A5F'); zoom($('B'), 11, 17.7, '#C6F36B');
+  pop($('A1'), t, .5); pop($('B1'), t, .5);
+  $('A-rel').style.opacity = fade(t, 6.9, 9.2, .2);
+  const min = 22 * 60 + 14 + ease(cl((t - 7.0) / 2.0)) * (10 * 60 + 16);
+  $('A-relh').textContent = hhmm(min); $('A-h').textContent = t < 7 ? '22:14' : hhmm(min);
+  $('A-st').textContent = t > 6.9 && t < 9.3 ? 'visto às 22:14' : 'online';
+  pop($('A2'), t, 9.3); pop($('A3'), t, 19.5);
+  [$('A-selo'), $('B-selo')].forEach((s) => { const k = ease((t - 19.8) / .3); s.style.opacity = k; s.style.transform = `translateX(-50%) scale(${.6 + .4 * k + .06 * Math.sin(cl((t - 19.8) / .4) * Math.PI)})`; });
+  const dig = $('B-dig'); dig.style.opacity = t >= 12.3 && t < 13.6 ? 1 : 0; dig.style.display = t >= 13.6 ? 'none' : 'flex';
+  [...dig.children].forEach((i, n) => (i.style.transform = `translateY(${-3 * Math.max(0, Math.sin((t * 7) - n))}px)`));
+  pop($('B2'), t, 13.6); pop($('B3'), t, 15.3); pop($('B4'), t, 16.1);
+  const L = $('legenda');
+  const g = GRUPOS.find((gr, i) => t >= gr[0].i - .05 && t < (GRUPOS[i + 1] ? GRUPOS[i + 1][0].i - .05 : gr[gr.length - 1].f + .4));
+  L.innerHTML = g && t < 20.3 ? g.map((p) => `<span class="${t >= p.i && t < p.f + .08 ? 'ag' : ''}">${p.t}</span>`).join(' ') : '';
+  const f = $('fim'); const kf = ease((t - 20.35) / .35); f.style.opacity = kf;
+  f.querySelector('h1').style.transform = `scale(${.92 + .08 * kf})`;
+  const kc = ease((t - 22.9) / .35); const cta = $('cta'); cta.style.opacity = kc; cta.style.transform = `scale(${.8 + .2 * kc + (t > 23.3 ? .04 * Math.sin((t - 23.3) * 6) : 0)})`;
+  $('marca').style.opacity = ease((t - 24) / .4);
+};
+window.PRONTO = prep().then(() => document.fonts.ready).then(() => R(0));
+</script>
+</body></html>
