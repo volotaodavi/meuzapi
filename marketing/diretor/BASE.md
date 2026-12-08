@@ -36,4 +36,7 @@ Posicionamento da MeuZapi frente a eles: feita só para academia brasileira, res
 Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fitness-B2B e medir via Business Discovery (precisa do token com instagram_manage_insights).
 
 ## Aprendizados (atualizar toda semana)
-- (vazio)
+- 08/12: Reels de produto puro (Kommo) têm mediana de 2 curtidas; história + "Comenta PALAVRA" (ManyChat) puxa comentários. Carrossel que entrega material útil (Next Fit) é o que mais engaja no nosso público.
+- Duração: dados de 2026 apontam 45 a 60 s como faixa de maior engajamento. Reels da Júlia publicado com 60 s.
+- Voz da marca: Ana Alice (ElevenLabs, ORgG8rwdAiMYRug8RJwR), atempo 1.07, trilha própria com ducking, -14 LUFS.
+- Publicados: carrossel 5 mensagens (DgtKrbgJaPm), Reels duas academias 60 s (DgtOrKnJql3). Medir alcance, salvamentos e comentários QUERO/RESPOSTAS no domingo.
