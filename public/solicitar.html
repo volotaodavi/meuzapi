@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeuZapi | Quero na minha academia</title>
+<meta name="description" content="Conte um pouco da sua academia e a MeuZapi te chama no WhatsApp com uma proposta sob medida.">
+<meta name="theme-color" content="#0B2E2A">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fontes/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:site_name" content="MeuZapi">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MeuZapi | Quero na minha academia">
+<meta property="og:description" content="Responde o WhatsApp da academia na hora, marca aula experimental e chama a equipe quando precisa.">
+<meta property="og:image" content="https://meuzapi.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/estilo.css?v=d7a42390">
+<link rel="stylesheet" href="/portal.css?v=4fcdfbe9">
+<style>
+.solic { display: grid; grid-template-columns: .8fr 1.2fr; width: min(980px, 100%); background: var(--painel); border-radius: 22px; overflow: hidden; box-shadow: var(--sombra-alta); }
+.solic aside { background: radial-gradient(90% 70% at 80% 10%, #17463F 0%, #0B2E2A 60%, #071F1C 100%); color: #fff; padding: 2.2rem 2rem; display: flex; flex-direction: column; gap: 1.1rem; }
+.solic aside h1 { font-size: clamp(1.7rem, 3vw, 2.2rem); line-height: 1.05; letter-spacing: -.03em; margin: 0; color: #fff; }
+.solic aside h1 em { font-style: normal; color: #C6F36B; }
+.solic aside p { color: #CFE0DB; margin: 0; }
+.solic aside ol { list-style: none; padding: 0; margin: .4rem 0 0; display: grid; gap: .9rem; counter-reset: p; }
+.solic aside li { display: flex; gap: .8rem; align-items: center; counter-increment: p; color: #E6F0ED; font-weight: 500; }
+.solic aside li::before { content: counter(p); flex: none; width: 1.9rem; height: 1.9rem; border-radius: 9px; background: #C6F36B; color: #0B2E2A; display: grid; place-items: center; font-weight: 800; }
+.solic aside .selo { margin-top: auto; font-size: .85rem; color: #9FBBB4; }
+.solic .form-cred { padding: 2.2rem 2rem; }
+.solic .form-cred h2 { margin: 0 0 .3rem; font-size: 1.25rem; }
+.solic .grupo { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5E6E69; margin: 1.4rem 0 .4rem; }
+.solic .form-cred .tres > * { flex: 1 1 140px; }
+.solic .sucesso { padding: 3rem 2rem; }
+@media (max-width: 760px) { .solic { grid-template-columns: 1fr; } .solic aside, .solic .form-cred { padding: 1.6rem 1.2rem; } }
+</style>
+</head>
+<body class="portal">
+<header class="barra-topo"><div class="dentro">
+  <a class="marca" href="/"><img src="/logo.svg" width="30" height="30" alt=""> meuzapi</a>
+  <nav><a class="btn claro peq" href="/entrar">Entrar</a></nav>
+</div></header>
+<main class="cartao-central">
+  <div class="solic">
+    <aside>
+      <h1>Sua academia respondendo <em>na hora</em>, até às 23h de domingo.</h1>
+      <p>Conte um pouco da academia. A gente analisa e te chama no WhatsApp com uma proposta do tamanho de vocês.</p>
+      <ol>
+        <li>Você preenche em 1 minuto</li>
+        <li>A gente analisa o porte da academia</li>
+        <li>Te chamamos no WhatsApp com a proposta</li>
+      </ol>
+      <p class="selo">Sem compromisso. Seus dados servem só para montar a proposta.</p>
+    </aside>
+    <div>
+      <form id="form" class="form-cred">
+        <h2>Sobre a sua academia</h2>
+        <p class="suave">Os campos com * são obrigatórios.</p>
+        <div class="grupo">Contato</div>
+        <div class="linha">
+          <label class="campo"><span>Nome da academia *</span><input type="text" name="academia" required maxlength="120" autocomplete="organization"></label>
+          <label class="campo"><span>Seu nome</span><input type="text" name="responsavel" maxlength="120" autocomplete="name"></label>
+        </div>
+        <div class="linha">
+          <label class="campo"><span>WhatsApp com DDD *</span><input type="tel" name="whatsapp" required placeholder="(21) 99999-0000" autocomplete="tel"></label>
+          <label class="campo"><span>Instagram da academia</span><input type="text" name="instagram" maxlength="40" placeholder="@suaacademia"></label>
+        </div>
+        <label class="campo"><span>Cidade</span><input type="text" name="cidade" maxlength="80" placeholder="Maricá, RJ"></label>
+        <div class="grupo">Tamanho da operação</div>
+        <div class="linha tres">
+          <label class="campo"><span>Alunos ativos *</span><input type="number" name="alunos" required min="0" max="100000" inputmode="numeric" placeholder="Ex.: 250"></label>
+          <label class="campo"><span>Quem atende o WhatsApp *</span><input type="number" name="atendentes" required min="1" max="500" value="1" inputmode="numeric"></label>
+          <label class="campo"><span>Unidades</span><input type="number" name="unidades" min="1" max="200" value="1" inputmode="numeric"></label>
+        </div>
+        <div class="campo"><span>Mais ou menos quantas mensagens chegam por dia?</span>
+          <div class="opcoes">
+            <label><input type="radio" name="mensagens_dia" value="ate-20" checked><span>Até 20</span></label>
+            <label><input type="radio" name="mensagens_dia" value="20-50"><span>20 a 50</span></label>
+            <label><input type="radio" name="mensagens_dia" value="50-100"><span>50 a 100</span></label>
+            <label><input type="radio" name="mensagens_dia" value="mais-100"><span>Mais de 100</span></label>
+          </div></div>
+        <label class="campo"><span>Quer contar algo? (opcional)</span><textarea name="mensagem" rows="3" maxlength="2000" placeholder="Ex.: perdemos muita mensagem à noite e no fim de semana."></textarea></label>
+        <label class="isca" aria-hidden="true">Site <input type="text" name="site" tabindex="-1" autocomplete="off"></label>
+        <label class="aceite"><input type="checkbox" name="aceite" value="sim" required><span>Li e concordo com os <a href="/termos" target="_blank">Termos de Uso</a> e a <a href="/privacidade" target="_blank">Política de Privacidade</a>.</span></label>
+        <p id="erro" class="aviso-caixa erro oculto" role="alert"></p>
+        <button class="btn vivo grande" style="width:100%">Quero receber minha proposta</button>
+      </form>
+      <div id="ok" class="sucesso oculto" role="status">
+        <div class="ok">✓</div>
+        <h1>Recebemos!</h1>
+        <p class="suave" style="margin:0 auto;max-width:34ch">Vamos analisar os dados da sua academia e te chamar no WhatsApp com a proposta.</p>
+        <p style="margin-top:1.5rem"><a class="btn neutro" href="/">Voltar ao início</a></p>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+const f = document.getElementById('form'), erro = document.getElementById('erro');
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const b = f.querySelector('button'); b.disabled = true; erro.classList.add('oculto');
+  try {
+    const r = await fetch('/api/solicitacao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erro || 'Não foi possível enviar. Tente de novo.');
+    f.classList.add('oculto');
+    document.getElementById('ok').classList.remove('oculto');
+  } catch (err) {
+    erro.textContent = err.message === 'Failed to fetch' ? 'Sem conexão. Confira a internet e tente de novo.' : err.message;
+    erro.classList.remove('oculto');
+  } finally { b.disabled = false; }
+});
+</script>
+<footer class="rodape-legal">
+  <div class="rodape-topo">
+    <div class="rodape-marca">
+      <a class="marca" href="/"><img src="/logo.svg" width="32" height="32" alt=""> meuzapi</a>
+      <p>Assistente no WhatsApp da academia. Responde na hora, marca a aula experimental e chama a equipe quando precisa.</p>
+      <a class="btn rodape-cta" href="/solicitar">Quero na minha academia</a>
+    </div>
+    <nav aria-label="Produto"><h3>Produto</h3><a href="/#como-funciona">Como funciona</a><a href="/solicitar">Quero na minha academia</a><a href="/credenciamento">Seja parceiro</a><a href="/entrar">Entrar no painel</a></nav>
+    <nav aria-label="Legal"><h3>Legal</h3><a href="/termos">Termos de Uso</a><a href="/privacidade">Privacidade</a><a href="/seguranca">Segurança</a><a href="/cookies">Cookies</a></nav>
+    <nav aria-label="LGPD"><h3>Seus dados</h3><a href="/privacidade#direitos">Seus direitos (LGPD)</a><a href="/privacidade#encarregado">Encarregado de dados</a><a href="https://www.gov.br/anpd" rel="noopener" target="_blank">ANPD</a></nav>
+  </div>
+  <div class="rodape-base">
+    <span>© 2026 <span data-e="razao">MeuZapi Tecnologia e Soluções</span> · <span data-e="endereco">Maricá, RJ, Brasil</span></span>
+    <span>WhatsApp é marca da Meta Platforms, Inc. A MeuZapi não é afiliada à Meta.</span>
+  </div>
+  <div class="rodape-assinatura" aria-hidden="true">MeuZapi</div>
+</footer>
+<script src="/empresa.js?v=028572ca"></script>
+</body>
+</html>

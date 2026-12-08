@@ -757,6 +757,52 @@ app.post('/api/credenciamentos/:cid/:acao', logado, soAdmin, rota(async (req, re
   res.json({ ...p, senha_inicial: senha, telefone: c.telefone });
 }));
 
+// ---------- Academias que pedem a MeuZapi pelo site (/solicitar) ----------
+const { proporPreco, FAIXAS_MSG } = require('./proposta');
+const STATUS_SOLIC = ['nova', 'em_contato', 'proposta_enviada', 'fechou', 'perdida'];
+
+app.post('/api/solicitacao', rota(async (req, res) => {
+  const b = req.body || {};
+  const txt = (v, max = 200) => String(v || '').trim().slice(0, max);
+  const num = (v, min, max) => Math.min(max, Math.max(min, parseInt(v, 10) || min));
+  if (b.aceite !== 'sim' && b.aceite !== true) throw new Erro(400, 'Para enviar, aceite os Termos de Uso e a Política de Privacidade');
+  if (txt(b.site)) return res.json({ ok: true }); // campo-isca
+  const s = {
+    academia: txt(b.academia, 120), responsavel: txt(b.responsavel, 120), whatsapp: txt(b.whatsapp, 30), cidade: txt(b.cidade, 80),
+    instagram: limparHandle(b.instagram), alunos: num(b.alunos, 0, 100000), atendentes: num(b.atendentes, 1, 500), unidades: num(b.unidades, 1, 200),
+    mensagens_dia: FAIXAS_MSG[b.mensagens_dia] ? b.mensagens_dia : null, mensagem: txt(b.mensagem, 2000),
+  };
+  if (!s.academia || s.whatsapp.replace(/\D/g, '').length < 10) throw new Erro(400, 'Preencha o nome da academia e o WhatsApp com DDD');
+  const chave = [`solic:${req.ip}`];
+  if (await travado(chave)) throw new Erro(429, 'Recebemos vários pedidos deste local. Tente de novo mais tarde.');
+  await registrarFalha(chave);
+  const ja = await db.q1("SELECT id FROM solicitacoes WHERE regexp_replace(whatsapp, '\\D', '', 'g') = $1 AND status = 'nova'", [s.whatsapp.replace(/\D/g, '')]);
+  if (!ja) {
+    await db.q(`INSERT INTO solicitacoes (academia, responsavel, whatsapp, cidade, instagram, alunos, atendentes, unidades, mensagens_dia, mensagem, aceite_em)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,now())`, [s.academia, s.responsavel, s.whatsapp, s.cidade, s.instagram, s.alunos, s.atendentes, s.unidades, s.mensagens_dia, s.mensagem]);
+  }
+  res.status(201).json({ ok: true });
+}));
+
+app.get('/api/solicitacoes', logado, soAdmin, rota(async (_req, res) => {
+  const ss = await db.q("SELECT * FROM solicitacoes ORDER BY (status IN ('nova','em_contato','proposta_enviada')) DESC, criado_em DESC LIMIT 300");
+  res.json(ss.map((s) => ({ ...s, proposta: proporPreco(s) })));
+}));
+
+app.patch('/api/solicitacoes/:sid', logado, soAdmin, rota(async (req, res) => {
+  const b = req.body || {};
+  if (!/^\d+$/.test(req.params.sid)) throw new Erro(404, 'Pedido não encontrado');
+  if (b.status !== undefined && !STATUS_SOLIC.includes(b.status)) throw new Erro(400, 'Situação inválida');
+  const preco = b.preco_final === undefined ? undefined : b.preco_final === null || b.preco_final === '' ? null : parseInt(b.preco_final, 10);
+  if (preco !== undefined && preco !== null && !(preco >= 97)) throw new Erro(400, 'O valor mínimo é R$ 97 por mês');
+  const s = await db.q1(`UPDATE solicitacoes SET status = COALESCE($2, status),
+      preco_final = CASE WHEN $3::boolean THEN $4::int ELSE preco_final END,
+      notas = CASE WHEN $5::boolean THEN $6 ELSE notas END WHERE id = $1 RETURNING *`,
+    [req.params.sid, b.status ?? null, preco !== undefined, preco ?? null, b.notas !== undefined, String(b.notas ?? '').slice(0, 4000)]);
+  if (!s) throw new Erro(404, 'Pedido não encontrado');
+  res.json({ ...s, proposta: proporPreco(s) });
+}));
+
 // Trocar o @ da academia (só parceiro responsável ou admin)
 app.patch('/api/academias/:id/handle', logado, soGestor, rota(async (req, res) => {
   const a = await minhaAcademia(req);

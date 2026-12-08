@@ -231,3 +231,24 @@ CREATE INDEX IF NOT EXISTS parceiros_academia ON parceiros (academia_id) WHERE a
 ALTER TABLE mensagens ADD COLUMN IF NOT EXISTS id_envio TEXT;
 ALTER TABLE mensagens ADD COLUMN IF NOT EXISTS incerto BOOLEAN NOT NULL DEFAULT false;
 CREATE UNIQUE INDEX IF NOT EXISTS mensagens_id_envio ON mensagens (academia_id, id_envio) WHERE id_envio IS NOT NULL;
+
+-- Academias que pediram a MeuZapi pelo site (/solicitar). O admin vê a proposta de preço no painel.
+CREATE TABLE IF NOT EXISTS solicitacoes (
+  id            SERIAL PRIMARY KEY,
+  academia      TEXT NOT NULL,
+  responsavel   TEXT,
+  whatsapp      TEXT NOT NULL,
+  cidade        TEXT,
+  instagram     TEXT,
+  alunos        INT NOT NULL DEFAULT 0,
+  atendentes    INT NOT NULL DEFAULT 1,
+  unidades      INT NOT NULL DEFAULT 1,
+  mensagens_dia TEXT,
+  mensagem      TEXT,
+  status        TEXT NOT NULL DEFAULT 'nova' CHECK (status IN ('nova','em_contato','proposta_enviada','fechou','perdida')),
+  preco_final   INT,
+  notas         TEXT,
+  aceite_em     TIMESTAMPTZ,
+  criado_em     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE solicitacoes ENABLE ROW LEVEL SECURITY;

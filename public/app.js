@@ -385,11 +385,11 @@ async function rotear() {
   carregarAcademias().catch(() => {}); // lista lateral sempre atual
   const h = location.hash || '#/';
   const m = h.match(/^#\/a\/(\d+)\/(\w+)(?:\/(\d+))?/);
-  $('#app').classList.toggle('com-academia', !!m || h.startsWith('#/parceiros') || h.startsWith('#/conta'));
+  $('#app').classList.toggle('com-academia', !!m || h.startsWith('#/parceiros') || h.startsWith('#/pedidos') || h.startsWith('#/conta'));
   desenharLista();
   const P = $('#principal');
   try {
-    if (h.startsWith('#/parceiros') && EU.papel !== 'admin') { location.replace('#/'); return; }
+    if ((h.startsWith('#/parceiros') || h.startsWith('#/pedidos')) && EU.papel !== 'admin') { location.replace('#/'); return; }
     if (m) {
       const a = await api('GET', `/api/academias/${m[1]}`);
       if (meu !== rotaId) return; // a pessoa já foi para outra tela
@@ -398,6 +398,9 @@ async function rotear() {
       P.innerHTML = topoAcademia(a, aba) + `<div class="conteudo${cheia ? ' cheio' : ''}" id="conteudo"></div>`;
       const telas = { geral: telaGeral, configurar: telaConfigurar, whatsapp: telaWhatsApp, testar: telaTestar, atendimentos: telaAtendimentos, agenda: telaAgenda, equipe: telaEquipe };
       await telas[aba](a, $('#conteudo'), m[3]);
+    } else if (h.startsWith('#/pedidos')) {
+      P.innerHTML = '<div class="topo"><div class="ident"><a class="icone voltar" href="#/" aria-label="Voltar">←</a><span class="nome">Academias interessadas</span></div></div><div class="conteudo" id="conteudo"></div>';
+      await telaPedidos($('#conteudo'));
     } else if (h.startsWith('#/parceiros')) {
       P.innerHTML = '<div class="topo"><div class="ident"><a class="icone voltar" href="#/" aria-label="Voltar">←</a><span class="nome">Parceiros</span></div></div><div class="conteudo" id="conteudo"></div>';
       await telaParceiros($('#conteudo'));
@@ -1283,12 +1286,97 @@ async function telaParceiros(C) {
   })));
 }
 
+// ---------- Academias que pediram a MeuZapi pelo site (admin) ----------
+const SOLIC = { nova: 'Nova', em_contato: 'Em contato', proposta_enviada: 'Proposta enviada', fechou: 'Fechou', perdida: 'Perdida' };
+const reais = (v) => 'R$ ' + Number(v).toLocaleString('pt-BR');
+function msgProposta(s, valor) {
+  const nome = (s.responsavel || '').split(' ')[0];
+  return `Oi${nome ? `, ${nome}` : ''}! Aqui é da MeuZapi 😊 Recebemos o pedido da ${s.academia}.\n\n`
+    + `Pelo tamanho de vocês (${s.alunos} alunos, ${s.atendentes} ${s.atendentes > 1 ? 'pessoas' : 'pessoa'} no WhatsApp${s.unidades > 1 ? `, ${s.unidades} unidades` : ''}), a proposta fica em ${reais(valor)} por mês.\n\n`
+    + `Inclui a assistente respondendo o WhatsApp da academia 24h com os preços e horários de vocês, marcando aula experimental e chamando alguém da equipe quando precisa.\n\nPosso te mostrar funcionando?`;
+}
+async function telaPedidos(C) {
+  const ss = await api('GET', '/api/solicitacoes');
+  const ativos = ss.filter((s) => ['nova', 'em_contato', 'proposta_enviada'].includes(s.status));
+  const fechou = ss.filter((s) => s.status === 'fechou');
+  const mrr = fechou.reduce((t, s) => t + (s.preco_final || s.proposta.sugerido), 0);
+  C.innerHTML = `<div class="largo" style="max-width:1000px">
+    <div class="numeros">
+      <div class="numero ${ss.some((s) => s.status === 'nova') ? 'alerta' : ''}"><b>${ss.filter((s) => s.status === 'nova').length}</b><span>novas</span></div>
+      <div class="numero"><b>${ativos.length}</b><span>em andamento</span></div>
+      <div class="numero"><b>${fechou.length}</b><span>fecharam</span></div>
+      <div class="numero"><b>${reais(mrr)}</b><span>por mês em contratos fechados</span></div>
+    </div>
+    <p class="suave">Academias que preenchem <b>${esc(location.origin)}/solicitar</b> aparecem aqui com uma proposta de preço calculada pelo porte. Ajuste o valor se quiser e chame no WhatsApp.</p>
+    ${ss.length ? ss.map((s) => cartaoPedido(s)).join('') : '<div class="folha" style="max-width:none"><p class="suave">Nenhum pedido ainda. Divulgue o link acima.</p></div>'}
+  </div>`;
+  $$('[data-ped]', C).forEach((el) => ligarPedido(el, ss.find((s) => String(s.id) === el.dataset.ped)));
+}
+function cartaoPedido(s) {
+  const p = s.proposta, valor = s.preco_final || p.sugerido;
+  const ig = s.instagram ? `<a href="https://instagram.com/${encodeURIComponent(s.instagram)}" target="_blank" rel="noopener">@${esc(s.instagram)}</a>` : '';
+  return `<div class="folha pedido ${s.status}" data-ped="${s.id}" style="max-width:none">
+    <div class="pedido-grade">
+      <div>
+        <div class="pedido-topo"><h2>${esc(s.academia)}</h2><span class="pilula ${s.status === 'fechou' ? 'ativa' : s.status === 'perdida' ? 'suspensa' : s.status === 'nova' ? 'configurando' : ''}">${SOLIC[s.status]}</span></div>
+        <p class="suave peq-txt">${dataHora(s.criado_em)}${s.cidade ? ` · ${esc(s.cidade)}` : ''}${ig ? ` · ${ig}` : ''}</p>
+        <div class="pedido-fatos">
+          <span><b>${s.alunos}</b> alunos</span><span><b>${s.atendentes}</b> no WhatsApp</span><span><b>${s.unidades}</b> unidade${s.unidades > 1 ? 's' : ''}</span>
+          ${s.mensagens_dia ? `<span><b>${esc(s.mensagens_dia.replace('ate-', 'até ').replace('mais-', '+').replace('-', ' a '))}</b> msgs/dia</span>` : ''}
+        </div>
+        <p>${s.responsavel ? `<b>${esc(s.responsavel)}</b> · ` : ''}${esc(s.whatsapp)}</p>
+        ${s.mensagem ? `<blockquote class="pedido-msg">${esc(s.mensagem)}</blockquote>` : ''}
+        <label class="campo"><span>Anotações</span><textarea rows="2" data-campo="notas" placeholder="Ex.: pediu para ligar depois das 18h">${esc(s.notas || '')}</textarea></label>
+      </div>
+      <div class="proposta">
+        <span class="rotulo">Proposta sugerida · ${esc(p.porte)}</span>
+        <div class="valor">${reais(p.sugerido)}<small>/mês</small></div>
+        <span class="suave peq-txt">Faixa para negociar: ${reais(p.faixa[0])} a ${reais(p.faixa[1])}</span>
+        <ul>${p.motivos.map((m) => `<li><span>${esc(m.txt)}</span><b>+ ${reais(m.valor)}</b></li>`).join('')}</ul>
+        <div class="linha" style="align-items:flex-end">
+          <label class="campo"><span>Valor final (R$)</span><input type="number" min="97" step="1" data-campo="preco_final" value="${s.preco_final || ''}" placeholder="${p.sugerido}"></label>
+          <label class="campo"><span>Situação</span><select data-campo="status">${Object.entries(SOLIC).map(([k, v]) => `<option value="${k}" ${k === s.status ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+        </div>
+        <div class="botoes">
+          <button class="btn" data-zap>Chamar no WhatsApp com ${reais(valor)}</button>
+          <button class="btn neutro peq" data-copiar>Copiar mensagem</button>
+        </div>
+      </div>
+    </div></div>`;
+}
+function ligarPedido(el, s) {
+  const valorAtual = () => parseInt($('[data-campo=preco_final]', el).value, 10) || s.proposta.sugerido;
+  const salvar = async (campo, valor) => {
+    try {
+      const n = await api('PATCH', `/api/solicitacoes/${s.id}`, { [campo]: valor });
+      Object.assign(s, n);
+      if (campo === 'status') { el.className = `folha pedido ${n.status}`; toast('Situação atualizada'); }
+    } catch (e) { toast(e.message, 'erro'); }
+  };
+  $('[data-campo=status]', el).onchange = (e) => salvar('status', e.target.value);
+  $('[data-campo=notas]', el).onchange = (e) => salvar('notas', e.target.value);
+  $('[data-campo=preco_final]', el).onchange = (e) => {
+    const v = e.target.value === '' ? null : parseInt(e.target.value, 10);
+    if (v !== null && !(v >= 97)) { toast('O valor mínimo é R$ 97 por mês', 'erro'); return; }
+    salvar('preco_final', v);
+    $('[data-zap]', el).textContent = `Chamar no WhatsApp com ${reais(valorAtual())}`;
+  };
+  $('[data-copiar]', el).onclick = () => copiar(msgProposta(s, valorAtual()));
+  $('[data-zap]', el).onclick = () => {
+    const num = String(s.whatsapp).replace(/\D/g, '');
+    window.open(`https://wa.me/${num.length <= 11 ? '55' : ''}${num}?text=${encodeURIComponent(msgProposta(s, valorAtual()))}`, '_blank', 'noopener');
+    if (s.status === 'nova') { $('[data-campo=status]', el).value = 'proposta_enviada'; salvar('status', 'proposta_enviada'); }
+  };
+}
+
 // ---------- Relatório (início do parceiro e do admin) ----------
 const SITUACAO = { ok: ['ok', 'Tudo certo'], atencao: ['configurando', 'Atenção'], erro: ['suspensa', 'Com erro'], suspensa: ['', 'Suspensa'] };
 async function telaRelatorio(P) {
   P.innerHTML = '<div class="conteudo"><div class="largo"><p class="suave">Carregando relatório…</p></div></div>';
-  const [r, creds] = await Promise.all([api('GET', '/api/relatorio'), EU.papel === 'admin' ? api('GET', '/api/credenciamentos').catch(() => []) : []]);
+  const adm = EU.papel === 'admin';
+  const [r, creds, sols] = await Promise.all([api('GET', '/api/relatorio'), adm ? api('GET', '/api/credenciamentos').catch(() => []) : [], adm ? api('GET', '/api/solicitacoes').catch(() => []) : []]);
   const pend = creds.filter((c) => c.status === 'pendente').length;
+  const novas = sols.filter((x) => x.status === 'nova').length;
   const t = r.totais;
   const ordem = { erro: 0, atencao: 1, ok: 2, suspensa: 3 };
   const lista = r.academias.sort((x, y) => ordem[x.situacao] - ordem[y.situacao] || x.nome.localeCompare(y.nome));
@@ -1298,6 +1386,7 @@ async function telaRelatorio(P) {
       <button class="btn" data-nova>+ Nova academia</button>
     </div>
     <div class="numeros">
+      ${novas ? `<a class="numero alerta" href="#/pedidos"><b>${novas}</b><span>academia${novas > 1 ? 's' : ''} pedi${novas > 1 ? 'ram' : 'u'} proposta</span></a>` : ''}
       ${pend ? `<a class="numero alerta" href="#/parceiros"><b>${pend}</b><span>pedido${pend > 1 ? 's' : ''} de credenciamento</span></a>` : ''}
       <div class="numero"><b>${t.academias}</b><span>academia${t.academias === 1 ? '' : 's'}</span></div>
       <div class="numero ${t.erro ? 'alerta' : ''}"><b>${t.erro}</b><span>com erro</span></div>
@@ -1434,7 +1523,7 @@ window.addEventListener('hashchange', rotear);
 (async () => {
   try { EU = await api('GET', '/api/eu'); } catch { return; }
   $('#quem').textContent = EU.nome;
-  if (EU.papel === 'admin') $('#link-parceiros').classList.remove('oculto');
+  if (EU.papel === 'admin') { $('#link-parceiros').classList.remove('oculto'); $('#link-pedidos').classList.remove('oculto'); }
   if (EU.papel === 'academia') { $('#bt-nova').classList.add('oculto'); $('.busca-lateral').classList.add('oculto'); }
   await carregarAcademias();
   rotear();
