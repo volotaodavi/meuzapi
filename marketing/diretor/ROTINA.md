@@ -27,9 +27,11 @@ Mídia: a Meta busca a arte em URL pública. Salvar em `public/mkt/AAAA-MM-DD-sl
 2. Sem resposta da @meuzapi e simples (elogio, emoji, "quero saber mais", dúvida respondida no site): responder `POST /{comment}/replies` no tom da BASE, curto, sem prometer preço.
 2b. Palavra-chave (sem precisar do ok, porque o texto já foi aprovado):
    - RESPOSTAS (carrossel 5 mensagens): resposta privada `POST /17841472666653774/messages` com `{"recipient":{"comment_id":"<id>"},"message":{"text":"..."}}` levando as 5 respostas do carrossel em texto, e responder o comentário com "Te mandei no direct 📩".
-   - QUERO (Reels duas academias): SEM link enquanto não houver domínio próprio (link .vercel.app passa imagem amadora). Resposta privada: "Oi! Que bom 😊 Pra gente montar uma proposta do tamanho da sua academia, me conta: nome da academia, quantos alunos vocês têm, quantas pessoas atendem o WhatsApp e um número pra gente te chamar." e responder o comentário com "Te mandei no direct 📩".
-   - Nos dias seguintes, ler as respostas no direct (`/17841472666653774/conversations?platform=instagram&fields=messages{message,from,created_time}`). Quando vierem os dados, cadastrar em `solicitacoes` (Supabase, projeto trtrxkkanlmdtwlancbt) com mensagem "Veio do Instagram (@usuario)" e aceite_em = now(); o pedido aparece na aba Interessadas com a proposta. Agradecer no direct: "Recebido! Em breve a gente te chama no WhatsApp 😊". Faltou dado obrigatório (academia ou WhatsApp): perguntar só o que falta.
-   - Quando o domínio próprio estiver no ar, voltar a mandar o link <dominio>/solicitar.
+   - QUERO (Reels duas academias): resposta privada como cartão com botão (o link fica escondido atrás do botão):
+     `{"recipient":{"comment_id":"<id>"},"message":{"attachment":{"type":"template","payload":{"template_type":"generic","elements":[{"title":"Proposta para a sua academia","subtitle":"Conta um pouco da academia em 1 minuto e a gente te chama no WhatsApp com a proposta.","buttons":[{"type":"web_url","url":"https://meuzapi.vercel.app/solicitar","title":"Quero minha proposta"}]}]}}}}`
+     Se a API recusar o cartão na resposta privada, mandar texto: "Oi! Que bom 😊 Conta um pouco da sua academia aqui que a gente monta uma proposta do tamanho de vocês: https://meuzapi.vercel.app/solicitar". Depois responder o comentário com "Te mandei no direct 📩".
+   - Link na bio: NÃO colocar por enquanto (decisão do Davi, até ter domínio próprio).
+   - Quando o domínio próprio estiver no ar, trocar a URL do botão para <dominio>/solicitar.
    - Resposta privada só vale até 7 dias depois do comentário e só uma por comentário: conferir se já foi enviada antes.
 3. Sensível (preço, reclamação, crítica, jurídico, dados pessoais) ou spam: não responder; avisar o Davi com o texto e uma sugestão de resposta.
 4. Nada novo: encerrar sem mandar notificação.
