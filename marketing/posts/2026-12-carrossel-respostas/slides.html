@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Carrossel 5 mensagens</title>
+<style>
+@font-face { font-family: 'Onest'; font-weight: 400 800; src: url('../../carrossel-fixado/onest-latin.woff2') format('woff2'); }
+:root { --escuro: #0B2E2A; --limao: #C6F36B; --tinta: #13201C; --suave: #5E6E69; --papel: #F4F6F2; --coral: #E5484D; }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: 'Onest', sans-serif; background: #222; -webkit-font-smoothing: antialiased; }
+.s { width: 540px; height: 675px; position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 46px 40px 40px; margin-bottom: 20px; }
+.claro { background: var(--papel); color: var(--tinta); }
+.escuro { background: radial-gradient(80% 60% at 70% 30%, #17463F 0%, var(--escuro) 60%, #071F1C 100%); color: #fff; }
+.rodape { position: absolute; left: 40px; right: 40px; bottom: 26px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; opacity: .7; }
+.rodape img { height: 22px; }
+.etq { display: inline-flex; align-self: flex-start; font-size: 14px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: var(--limao); color: var(--escuro); }
+.claro .etq { background: var(--escuro); color: var(--limao); }
+h1 { font-weight: 800; font-size: 46px; line-height: 1.0; letter-spacing: -.035em; }
+h2 { font-weight: 800; font-size: 36px; line-height: 1.06; letter-spacing: -.03em; }
+p.t { font-size: 19px; line-height: 1.38; font-weight: 500; }
+.lm { color: var(--limao); }
+.chega { align-self: flex-end; background: #DDF7E9; border-radius: 16px; border-top-right-radius: 4px; padding: 12px 16px; font-size: 22px; font-weight: 600; margin-top: 22px; max-width: 88%; }
+.chega small { display: block; text-align: right; font-size: 12px; color: #6f8f84; font-weight: 500; }
+.r { border-radius: 16px; padding: 14px 16px 15px; margin-top: 14px; font-size: 18px; line-height: 1.36; font-weight: 500; }
+.r b.rot { display: block; font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 5px; }
+.fraca { background: #fff; border: 1px dashed #E7B9BA; color: #7B8784; }
+.fraca b.rot { color: var(--coral); }
+.fraca span { text-decoration: line-through; text-decoration-color: rgba(229,72,77,.5); }
+.boa { background: var(--escuro); color: #EAF2EF; }
+.boa b.rot { color: var(--limao); }
+.boa em { font-style: normal; color: var(--limao); font-weight: 700; }
+.pq { margin-top: auto; margin-bottom: 30px; font-size: 15.5px; font-weight: 600; color: var(--suave); line-height: 1.35; }
+.bolhas { display: grid; gap: 9px; margin-top: 24px; }
+.bolhas div { justify-self: end; background: #1D5C4F; color: #EAF2EF; padding: 8px 14px; border-radius: 14px; border-top-right-radius: 4px; font-size: 17px; font-weight: 500; }
+.bolhas div:nth-child(2) { margin-right: 28px; opacity: .92; }
+.bolhas div:nth-child(3) { margin-right: 8px; opacity: .84; }
+.bolhas div:nth-child(4) { margin-right: 40px; opacity: .76; }
+.bolhas div:nth-child(5) { margin-right: 16px; opacity: .68; }
+.kw { display: inline-block; background: var(--limao); color: var(--escuro); padding: 2px 10px; border-radius: 8px; }
+</style></head><body>
+
+<section class="s escuro" id="s1">
+  <div class="etq">Salva esse post</div>
+  <div class="bolhas">
+    <div>Quanto custa?</div><div>Qual o horário de vocês?</div><div>Tem aula experimental?</div><div>Vou pensar e te falo</div><div>Tem desconto?</div>
+  </div>
+  <h1 style="margin-top:30px">5 mensagens que toda academia recebe.<br><span class="lm">E a resposta que vira aula marcada.</span></h1>
+  <div class="rodape"><img src="../../carrossel-fixado/marca-escura.svg" alt="meuzapi"><span>Arraste →</span></div>
+</section>
+
+<section class="s claro" id="s2">
+  <div class="etq">A regra antes de tudo</div>
+  <h2 style="margin-top:28px">Resposta que termina em ponto final encerra a conversa.</h2>
+  <p class="t" style="margin-top:22px">Quem pergunta preço no WhatsApp ainda não decidiu. Se você só informa, a pessoa agradece e some.</p>
+  <p class="t" style="margin-top:16px"><b>Toda resposta termina com uma pergunta</b> que leva para o próximo passo: escolher um horário para conhecer a academia.</p>
+  <div class="rodape"><img src="../../carrossel-fixado/simbolo.svg" alt="" style="border-radius:6px"><span>2 / 8</span></div>
+</section>
+
+<section class="s claro" id="s3">
+  <div class="etq">Mensagem 1</div>
+  <div class="chega">Oi! Quanto custa?<small>22:41</small></div>
+  <div class="r fraca"><b class="rot">Resposta comum</b><span>R$ 99,90 o mensal.</span></div>
+  <div class="r boa"><b class="rot">Resposta que agenda</b>O mensal sai R$ 99,90 e a primeira aula é por nossa conta 😊 <em>Você treina mais de manhã ou à noite?</em></div>
+  <p class="pq">Por quê: o preço sozinho vira comparação. A pergunta puxa a pessoa para a rotina dela.</p>
+  <div class="rodape"><img src="../../carrossel-fixado/simbolo.svg" alt="" style="border-radius:6px"><span>3 / 8</span></div>
+</section>
+
+<section class="s claro" id="s4">
+  <div class="etq">Mensagem 2</div>
+  <div class="chega">Qual o horário de vocês?<small>07:12</small></div>
+  <div class="r fraca"><b class="rot">Resposta comum</b><span>Das 6h às 22h.</span></div>
+  <div class="r boa"><b class="rot">Resposta que agenda</b>Abrimos das 6h às 22h, e sábado até as 14h. <em>Qual horário fica melhor para você vir conhecer?</em></div>
+  <p class="pq">Por quê: quem pergunta horário está encaixando o treino na agenda. Ajude a encaixar.</p>
+  <div class="rodape"><img src="../../carrossel-fixado/simbolo.svg" alt="" style="border-radius:6px"><span>4 / 8</span></div>
+</section>
+
+<section class="s claro" id="s5">
+  <div class="etq">Mensagem 3</div>
+  <div class="chega">Tem aula experimental?<small>19:05</small></div>
+  <div class="r fraca"><b class="rot">Resposta comum</b><span>Tem sim! É só vir.</span></div>
+  <div class="r boa"><b class="rot">Resposta que agenda</b>Tem, e é grátis! Tenho vaga amanhã às 7h ou às 19h. <em>Qual das duas fica melhor?</em></div>
+  <p class="pq">Por quê: "é só vir" não tem dia. Duas opções de horário viram uma escolha fácil.</p>
+  <div class="rodape"><img src="../../carrossel-fixado/simbolo.svg" alt="" style="border-radius:6px"><span>5 / 8</span></div>
+</section>
+
+<section class="s claro" id="s6">
+  <div class="etq">Mensagem 4</div>
+  <div class="chega">Vou pensar e te falo<small>21:30</small></div>
+  <div class="r fraca"><b class="rot">Resposta comum</b><span>Ok! Qualquer coisa, chama.</span></div>
+  <div class="r boa"><b class="rot">Resposta que agenda</b>Claro! Posso deixar uma experimental reservada no sábado, sem compromisso? <em>Se não der, é só me avisar.</em></div>
+  <p class="pq">Por quê: "qualquer coisa chama" quase nunca volta. Uma reserva leve mantém a porta aberta.</p>
+  <div class="rodape"><img src="../../carrossel-fixado/simbolo.svg" alt="" style="border-radius:6px"><span>6 / 8</span></div>
+</section>
+
+<section class="s claro" id="s7">
+  <div class="etq">Mensagem 5</div>
+  <div class="chega">Tem desconto?<small>23:02</small></div>
+  <div class="r fraca"><b class="rot">Resposta comum</b><span>No momento, não.</span></div>
+  <div class="r boa"><b class="rot">Resposta que agenda</b>Nos planos mais longos o mês sai mais em conta. <em>Quer que eu te mande a comparação? Aí você já vem conhecer.</em></div>
+  <p class="pq">Por quê: um "não" seco fecha a conversa. Mostrar opções mantém a pessoa falando com você.</p>
+  <div class="rodape"><img src="../../carrossel-fixado/simbolo.svg" alt="" style="border-radius:6px"><span>7 / 8</span></div>
+</section>
+
+<section class="s escuro" id="s8">
+  <div class="etq">Para a sua recepção</div>
+  <h2 style="margin-top:28px">Funciona quando alguém responde.<br><span class="lm">Inclusive às 23h.</span></h2>
+  <p class="t" style="margin-top:22px;color:#D5E3DF">A meuzapi é uma assistente que responde o WhatsApp da academia nesse estilo, com os preços e horários que vocês cadastraram, e chama alguém da equipe quando precisa.</p>
+  <p class="t" style="margin-top:22px">Comenta <span class="kw"><b>RESPOSTAS</b></span> que a gente te manda as 5 em texto, prontas para copiar.</p>
+  <div class="rodape"><img src="../../carrossel-fixado/marca-escura.svg" alt="meuzapi"><span>@meuzapi</span></div>
+</section>
+</body></html>
