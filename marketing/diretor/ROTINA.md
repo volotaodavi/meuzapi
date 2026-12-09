@@ -29,7 +29,7 @@ Mídia: a Meta busca a arte em URL pública. Salvar em `public/mkt/AAAA-MM-DD-sl
    - RESPOSTAS (carrossel 5 mensagens): resposta privada `POST /17841472666653774/messages` com `{"recipient":{"comment_id":"<id>"},"message":{"text":"..."}}` levando as 5 respostas do carrossel em texto, e responder o comentário com "Te mandei no direct 📩".
    - QUERO (Reels duas academias): resposta privada como cartão com botão (o link fica escondido atrás do botão):
      `{"recipient":{"comment_id":"<id>"},"message":{"attachment":{"type":"template","payload":{"template_type":"generic","elements":[{"title":"Proposta para a sua academia","subtitle":"Conta um pouco da academia em 1 minuto e a gente te chama no WhatsApp com a proposta.","buttons":[{"type":"web_url","url":"https://meuzapi.vercel.app/solicitar","title":"Quero minha proposta"}]}]}}}}`
-     Se a API recusar o cartão na resposta privada, mandar texto: "Oi! Que bom 😊 Conta um pouco da sua academia aqui que a gente monta uma proposta do tamanho de vocês: https://meuzapi.vercel.app/solicitar". Depois responder o comentário com "Te mandei no direct 📩".
+     Testado em 09/12: o cartão com botão funciona na resposta privada. Só se a API recusar, mandar texto: "Oi! Que bom 😊 Conta um pouco da sua academia aqui que a gente monta uma proposta do tamanho de vocês: https://meuzapi.vercel.app/solicitar". Depois responder o comentário com "Te mandei no direct 📩".
    - Link na bio: NÃO colocar por enquanto (decisão do Davi, até ter domínio próprio).
    - Quando o domínio próprio estiver no ar, trocar a URL do botão para <dominio>/solicitar.
    - Resposta privada só vale até 7 dias depois do comentário e só uma por comentário: conferir se já foi enviada antes.
