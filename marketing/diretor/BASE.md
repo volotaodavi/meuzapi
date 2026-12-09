@@ -42,3 +42,4 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 - Publicados: carrossel 5 mensagens (DgtKrbgJaPm), Reels duas academias 60 s (DgtOrKnJql3). Medir alcance, salvamentos e comentários QUERO/RESPOSTAS no domingo.
 
 - 09/12: Reels "Escala 6x1" v2 (Remotion + Mixkit) publicado fora da grade: https://www.instagram.com/reel/DgulC1lRl78/ (media 18133995172890678), palavra ESCALA.
+- 09/12 20h30: Reels "23h47: duas academias" v2 (Coverr + Remotion + ElevenLabs) publicado na grade: https://www.instagram.com/reel/DgvbsNRh1su/ (media 18024380099978130), palavra TESTE.
