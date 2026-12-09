@@ -25,7 +25,7 @@ Mídia: a Meta busca a arte em URL pública. Salvar em `public/mkt/AAAA-MM-DD-sl
 ## C) Todo dia: comentários (tarefa "MeuZapi · comentários")
 1. Para os posts dos últimos 14 dias: `/{media}/comments?fields=id,text,username,timestamp,replies{id,username}`.
 2. Sem resposta da @meuzapi e simples (elogio, emoji, "quero saber mais", dúvida respondida no site): responder `POST /{comment}/replies` no tom da BASE, curto, sem prometer preço.
-2b. Palavra-chave (sem precisar do ok, porque o texto já foi aprovado):
+2b. Palavra-chave (o fluxo de conteúdo é sempre: plano para o Davi, ok, produção, prévia, ok para publicar) (sem precisar do ok, porque o texto já foi aprovado):
    - RESPOSTAS (carrossel 5 mensagens): resposta privada `POST /17841472666653774/messages` com `{"recipient":{"comment_id":"<id>"},"message":{"text":"..."}}` levando as 5 respostas do carrossel em texto, e responder o comentário com "Te mandei no direct 📩".
    - QUERO (Reels duas academias): resposta privada como cartão com botão (o link fica escondido atrás do botão):
      `{"recipient":{"comment_id":"<id>"},"message":{"attachment":{"type":"template","payload":{"template_type":"generic","elements":[{"title":"Proposta para a sua academia","subtitle":"Conta um pouco da academia em 1 minuto e a gente te chama no WhatsApp com a proposta.","buttons":[{"type":"web_url","url":"https://meuzapi.vercel.app/solicitar","title":"Quero minha proposta"}]}]}}}}`
