@@ -99,13 +99,13 @@ Depois de 2 semanas, ficamos com a janela que tiver mais **alcance de não segui
 
 | Dia | Horário | Formato | Tema | Palavra |
 |---|---|---|---|---|
-| qui 11/12 | 12h15 | Carrossel | Kit Janeiro (pronto) | JANEIRO |
-| sex 12/12 | 20h30 | Reels 20s | "O aluno que pergunta o preço às 23h47" | QUERO |
-| dom 14/12 | 19h | Reels 30s | "Domingo, 22h: quem responde?" (prova do produto) | QUERO |
-| ter 16/12 | 12h15 | Reels 35s | 6x1 começa hoje (aproveita o Escala) | ESCALA |
-| qua 17/12 | 20h30 | Reels 20s | "O aluno que some depois do preço" | QUERO |
-| sex 19/12 | 12h15 | Carrossel com vídeo | "5 respostas pra quem some depois do preço" | 5 |
-| dom 21/12 | 19h | Reels 20s | "O aluno do 'vou começar segunda'" | QUERO |
+| qui 10/12 | 12h15 | Carrossel | Kit Janeiro (pronto) | JANEIRO |
+| qua 09/12 | 20h30 | Reels 31s | "23h47: duas academias" (publicado) | TESTE |
+| dom 13/12 | 19h | Reels 30s | "Domingo, 22h: quem responde?" (prova do produto) | QUERO |
+| ter 15/12 | 12h15 | Reels 35s | 6x1 começa hoje (aproveita o Escala) | ESCALA |
+| qua 16/12 | 20h30 | Reels 20s | "O aluno que some depois do preço" | QUERO |
+| sex 18/12 | 12h15 | Carrossel com vídeo | "5 respostas pra quem some depois do preço" | 5 |
+| dom 20/12 | 19h | Reels 20s | "O aluno do 'vou começar segunda'" | QUERO |
 
 Cada peça passa por: plano, ok, produção, prévia, ok para publicar.
 
