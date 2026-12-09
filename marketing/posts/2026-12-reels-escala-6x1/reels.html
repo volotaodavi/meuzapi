@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Reels escala 6x1</title>
+<style>
+@font-face { font-family: 'Onest'; font-weight: 400 800; src: url('../../carrossel-fixado/onest-latin.woff2') format('woff2'); }
+:root { --escuro: #0B2E2A; --limao: #C6F36B; --coral: #FF5A5F; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 540px; height: 960px; overflow: hidden; background: #071F1C; }
+body { font-family: 'Onest', sans-serif; -webkit-font-smoothing: antialiased; color: #fff; }
+.cena { position: absolute; inset: 0; opacity: 0; }
+#fundo { position: absolute; inset: 0; background: radial-gradient(90% 55% at 50% 30%, #17463F 0%, var(--escuro) 55%, #061A17 100%); }
+.lm { color: var(--limao); } .co { color: var(--coral); }
+#titulo { position: absolute; left: 26px; right: 26px; top: 96px; text-align: center; font-weight: 800; font-size: 40px; line-height: 1.05; letter-spacing: -.03em; text-shadow: 0 4px 24px rgba(0,0,0,.35); z-index: 5; }
+#kicker { position: absolute; left: 0; right: 0; top: 56px; text-align: center; font-weight: 800; font-size: 17px; letter-spacing: .14em; color: var(--limao); z-index: 5; }
+#gancho { display: grid; place-items: center; padding-top: 40px; }
+.cal { width: 300px; border-radius: 28px; overflow: hidden; background: #fff; color: #13201C; box-shadow: 0 30px 70px rgba(0,0,0,.45); text-align: center; }
+.cal .mes { background: var(--coral); color: #fff; font-weight: 800; font-size: 28px; padding: 14px 0; letter-spacing: .08em; }
+.cal .num { font-size: 150px; font-weight: 800; letter-spacing: -.05em; line-height: 1.05; padding: 6px 0 0; font-variant-numeric: tabular-nums; }
+.cal .dsem { font-size: 22px; font-weight: 700; color: #5B6B67; padding-bottom: 20px; }
+#lei { display: flex; flex-direction: column; align-items: center; padding-top: 250px; gap: 26px; }
+#lei .horas { font-size: 140px; font-weight: 800; letter-spacing: -.05em; font-variant-numeric: tabular-nums; line-height: 1; }
+#lei .horas small { font-size: 46px; color: #9FBBB4; }
+#lei .rot { font-size: 22px; font-weight: 700; color: #9FBBB4; margin-top: -14px; }
+#lei .seis { position: relative; font-size: 96px; font-weight: 800; letter-spacing: -.04em; opacity: 0; }
+#lei .seis i { position: absolute; left: -12%; top: 50%; height: 12px; width: 124%; background: var(--coral); border-radius: 6px; transform-origin: left; transform: rotate(-12deg) scaleX(0); }
+#folga { display: flex; flex-direction: column; align-items: center; padding-top: 270px; gap: 22px; }
+#folga .sem { display: grid; grid-template-columns: repeat(7, 62px); gap: 8px; }
+#folga .d { height: 92px; border-radius: 14px; background: #12403A; border: 2px solid #23443D; display: grid; place-items: center; text-align: center; font-weight: 800; font-size: 14px; opacity: 0; }
+#folga .d b { display: block; font-size: 26px; }
+#folga .d.f { background: var(--limao); color: var(--escuro); border-color: var(--limao); }
+#folga .rot { font-size: 22px; font-weight: 700; color: #CFE0DB; opacity: 0; }
+.cel { position: absolute; left: 70px; right: 70px; top: 230px; height: 450px; background: #0E1D1A; border: 2px solid #23443D; border-radius: 34px; overflow: hidden; display: flex; flex-direction: column; }
+.cel .topo { background: #143B34; padding: 14px 16px 12px; display: flex; justify-content: space-between; align-items: center; }
+.cel .topo b { font-size: 16px; display: block; } .cel .topo small { font-size: 12px; color: #9FBBB4; }
+.cel .hora { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.msgs { flex: 1; padding: 14px 12px; display: flex; flex-direction: column; gap: 9px; background: #0B1715; }
+.m { max-width: 88%; padding: 9px 12px 6px; border-radius: 14px; font-size: 16px; line-height: 1.3; opacity: 0; }
+.m small { display: block; text-align: right; font-size: 11px; opacity: .65; margin-top: 2px; }
+.cli { align-self: flex-start; background: #24312E; border-top-left-radius: 3px; }
+.eu { align-self: flex-end; background: #1D5C4F; border-top-right-radius: 3px; }
+.sis { align-self: center; background: var(--limao); color: var(--escuro); font-weight: 800; font-size: 14px; border-radius: 999px; padding: 7px 14px; }
+.vazio { align-self: center; color: #6F8A84; font-size: 15px; font-weight: 700; margin-top: auto; opacity: 0; }
+.digitando { align-self: flex-end; background: #1D5C4F; border-radius: 12px; padding: 11px 15px; display: none; gap: 4px; }
+.digitando i { width: 7px; height: 7px; border-radius: 50%; background: #CFE0DB; display: block; }
+#opcoes { display: flex; flex-direction: column; align-items: center; padding-top: 250px; gap: 22px; }
+#opcoes .op { width: 440px; border-radius: 22px; background: #12403A; border: 2px solid #23443D; padding: 22px 24px; opacity: 0; }
+#opcoes .op p { font-size: 25px; font-weight: 800; line-height: 1.15; }
+#opcoes .op .v { margin-top: 10px; display: inline-block; background: var(--coral); color: #fff; font-weight: 800; font-size: 22px; padding: 6px 14px; border-radius: 999px; opacity: 0; }
+#opcoes .op.pior { border-color: var(--coral); }
+#saida .itens { position: absolute; left: 26px; right: 26px; top: 700px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#saida .it { background: var(--limao); color: var(--escuro); font-weight: 800; font-size: 17px; padding: 8px 14px; border-radius: 999px; opacity: 0; }
+#saida .marca { position: absolute; left: 0; right: 0; top: 168px; display: flex; gap: 10px; justify-content: center; align-items: center; font-weight: 800; font-size: 28px; opacity: 0; }
+#saida .marca img { height: 38px; }
+#fim { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 40px 120px; text-align: center; }
+#fim h1 { font-size: 50px; line-height: 1.02; letter-spacing: -.04em; font-weight: 800; }
+#fim .cta { margin-top: 34px; background: var(--limao); color: var(--escuro); font-weight: 800; font-size: 34px; padding: 16px 30px; border-radius: 18px; }
+#fim .env { margin-top: 26px; display: flex; gap: 12px; align-items: center; background: #12403A; border: 2px solid #23443D; border-radius: 999px; padding: 10px 20px; font-weight: 800; font-size: 19px; opacity: 0; }
+#fim .env svg { width: 26px; height: 26px; }
+#legenda { position: absolute; left: 30px; right: 30px; top: 790px; text-align: center; font-weight: 800; font-size: 30px; line-height: 1.15; letter-spacing: -.02em; text-shadow: 0 3px 14px rgba(0,0,0,.75); z-index: 7; }
+#legenda span.ag { color: var(--limao); }
+#barra { position: absolute; left: 0; top: 0; height: 5px; background: var(--limao); z-index: 9; }
+</style></head><body>
+<div id="fundo"></div>
+<div id="kicker">DONO DE ACADEMIA</div>
+<div id="titulo"></div>
+
+<div class="cena" id="gancho">
+  <div class="cal" id="cal"><div class="mes">DEZEMBRO</div><div class="num">16</div><div class="dsem">a escala muda</div></div>
+</div>
+
+<div class="cena" id="lei">
+  <div class="horas"><span id="hn">44</span><small>h</small></div>
+  <div class="rot">jornada CLT por semana</div>
+  <div class="seis" id="seis">6x1<i id="risco"></i></div>
+</div>
+
+<div class="cena" id="folga">
+  <div class="sem">
+    <div class="d" id="d0"><span><b>S</b></span></div><div class="d" id="d1"><span><b>T</b></span></div><div class="d" id="d2"><span><b>Q</b></span></div><div class="d" id="d3"><span><b>Q</b></span></div><div class="d" id="d4"><span><b>S</b></span></div><div class="d" id="d5"><span><b>S</b>folga</span></div><div class="d" id="d6"><span><b>D</b>folga</span></div>
+  </div>
+  <div class="rot" id="f-rot">recepção com mais folga</div>
+</div>
+
+<div class="cena" id="aluno">
+  <div class="cel">
+    <div class="topo"><div><b>Academia</b><small>recepção de folga</small></div><span class="hora">22:00</span></div>
+    <div class="msgs">
+      <div class="m cli" id="al1">Oi! Quanto custa o plano? Queria começar amanhã 💪<small>dom 22:00</small></div>
+      <div class="vazio" id="al-v">ninguém respondendo…</div>
+    </div>
+  </div>
+</div>
+
+<div class="cena" id="opcoes">
+  <div class="op" id="o1"><p>💸 Pagar hora extra pra cobrir o domingo</p><span class="v" id="o1v">caro</span></div>
+  <div class="op pior" id="o2"><p>🔕 Deixar sem resposta até segunda</p><span class="v" id="o2v">mais caro ainda</span></div>
+</div>
+
+<div class="cena" id="saida">
+  <div class="marca" id="s-marca"><img src="../../carrossel-fixado/simbolo-claro.svg" alt=""> assistente meuzapi</div>
+  <div class="cel">
+    <div class="topo"><div><b>Academia</b><small>responde na hora</small></div><span class="hora">22:00</span></div>
+    <div class="msgs">
+      <div class="m cli" id="s1">Oi! Quanto custa o plano? Queria começar amanhã 💪<small>dom 22:00</small></div>
+      <div class="digitando" id="s-dig"><i></i><i></i><i></i></div>
+      <div class="m eu" id="s2">Oi! O mensal sai R$ 99,90 e a 1ª aula é por conta da casa 😊 Amanhã tem 7h, 12h ou 19h. Qual fica melhor?<small>dom 22:00</small></div>
+      <div class="m cli" id="s3">19h!<small>dom 22:01</small></div>
+      <div class="m sis" id="s4">📅 Aula experimental: seg, 19h</div>
+    </div>
+  </div>
+  <div class="itens"><span class="it" id="i1">⚡ responde na hora</span><span class="it" id="i2">💬 tira dúvidas</span><span class="it" id="i3">🕒 mostra horários</span><span class="it" id="i4">📅 marca a aula</span><span class="it" id="i5">🙋 chama a equipe</span></div>
+</div>
+
+<div class="cena" id="fim">
+  <h1>A recepção folga.<br><span class="lm">O WhatsApp, não.</span></h1>
+  <div class="cta" id="cta">Comenta ESCALA 👇</div>
+  <div class="env" id="env"><svg viewBox="0 0 24 24" fill="none" stroke="#C6F36B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>manda pra quem cuida da escala</div>
+</div>
+
+<div id="legenda"></div>
+<div id="barra"></div>
+<script>
+const K = 1.07, T = (s) => s / K;
+const DUR = T(50.64) + 1.6;
+const $ = (id) => document.getElementById(id);
+const cl = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => 1 - Math.pow(1 - cl(x), 3);
+const pop = (el, t, a, d = .28) => { const k = ease((t - a) / d); el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * 10}px) scale(${.94 + .06 * k})`; };
+const janela = (t, a, b, d = .3) => cl((t - a) / d) * cl((b - t) / d);
+const GR = [];
+async function prep() {
+  const pal = await (await fetch('palavras.json')).json(); let g = [];
+  pal.forEach((p, i) => { g.push(p); if (g.length === 3 || /[.,?:!]$/.test(p.t) || i === pal.length - 1) { GR.push(g); g = []; } });
+}
+const CENAS = { gancho: [-1, T(4.45)], lei: [T(4.45), T(13.05)], folga: [T(13.05), T(16.5)], aluno: [T(16.5), T(25.5)], opcoes: [T(25.5), T(32.9)], saida: [T(32.9), T(44.45)], fim: [T(44.45), 999] };
+const TITULOS = [
+  [-1, T(4.45), 'Dia 16 muda a<br><span class="lm">sua recepção.</span>'],
+  [T(13.05), T(16.5), 'Na prática?'],
+  [T(16.5), T(23.1), 'Só que o aluno<br><span class="co">não folga.</span>'],
+  [T(23.1), T(25.5), 'Quem responde primeiro,<br><span class="lm">matricula.</span>'],
+  [T(25.5), T(32.9), 'E o domingo?'],
+];
+window.R = (t) => {
+  Object.keys(CENAS).forEach((id) => ($(id).style.opacity = janela(t, ...CENAS[id], .25)));
+  $('kicker').style.opacity = cl((T(4.3) - t) / .25);
+  const ti = TITULOS.find(([a, b]) => t >= a && t < b), Tt = $('titulo');
+  if (ti) { if (Tt.dataset.k !== String(ti[0])) { Tt.innerHTML = ti[2]; Tt.dataset.k = ti[0]; } const k = (ti[0] < 0 ? 1 : ease((t - ti[0]) / .3)) * cl((ti[1] - t) / .2); Tt.style.opacity = k; Tt.style.transform = `scale(${.92 + .08 * k})`; } else Tt.style.opacity = 0;
+  $('cal').style.transform = `rotate(${-4 + 2 * Math.sin(t * 2)}deg) scale(${1 + .03 * Math.sin(t * 5)})`;
+  const kh = ease((t - T(8.9)) / .6); $('hn').textContent = Math.round(44 - 2 * kh); $('hn').style.color = kh > .5 ? '#C6F36B' : '#fff';
+  pop($('seis'), t, T(10.6)); $('risco').style.transform = `rotate(-12deg) scaleX(${ease((t - T(11.8)) / .35)})`;
+  for (let i = 0; i < 7; i++) pop($('d' + i), t, T(13.3) + i * .09);
+  [5, 6].forEach((i) => $('d' + i).classList.toggle('f', t >= T(15.4)));
+  pop($('f-rot'), t, T(15.6));
+  pop($('al1'), t, T(19.5)); pop($('al-v'), t, T(21.8));
+  pop($('o1'), t, T(25.7)); pop($('o1v'), t, T(28.15)); pop($('o2'), t, T(29.0)); pop($('o2v'), t, T(31.5));
+  $('o2').style.transform += ` scale(${1 + .05 * ease((t - T(31.5)) / .3)})`;
+  pop($('s-marca'), t, T(33.9)); pop($('s1'), t, T(34.2));
+  const dig = $('s-dig'); dig.style.display = t >= T(35.2) && t < T(36.6) ? 'flex' : 'none';
+  [...dig.children].forEach((i, n) => (i.style.transform = `translateY(${-3 * Math.max(0, Math.sin(t * 7 - n))}px)`));
+  pop($('s2'), t, T(36.6)); pop($('s3'), t, T(39.3)); pop($('s4'), t, T(40.4));
+  [[1, 36.2], [2, 37.8], [3, 38.9], [4, 40.2], [5, 41.8]].forEach(([n, a]) => pop($('i' + n), t, T(a)));
+  const kc = ease((t - T(44.6)) / .35); $('cta').style.transform = `scale(${.85 + .15 * kc + (t > T(45.3) ? .04 * Math.sin((t - T(45.3)) * 6) : 0)})`;
+  pop($('env'), t, T(48.3));
+  const L = $('legenda');
+  const g = GR.find((gr, i) => t >= gr[0].i - .05 && t < (GR[i + 1] ? GR[i + 1][0].i - .05 : gr[gr.length - 1].f + .4));
+  L.innerHTML = g && t < CENAS.saida[0] ? g.map((p) => `<span class="${t >= p.i && t < p.f + .08 ? 'ag' : ''}">${p.t}</span>`).join(' ') : '';
+  $('barra').style.width = (cl(t / DUR) * 100) + '%';
+};
+window.DUR = DUR;
+window.PRONTO = prep().then(() => document.fonts.ready).then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => 0)))).then(() => R(0));
+</script>
+</body></html>
