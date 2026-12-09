@@ -40,3 +40,5 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 - Duração: dados de 2026 apontam 45 a 60 s como faixa de maior engajamento. Reels da Júlia publicado com 60 s.
 - Voz da marca: Ana Alice (ElevenLabs, ORgG8rwdAiMYRug8RJwR), atempo 1.07, trilha própria com ducking, -14 LUFS.
 - Publicados: carrossel 5 mensagens (DgtKrbgJaPm), Reels duas academias 60 s (DgtOrKnJql3). Medir alcance, salvamentos e comentários QUERO/RESPOSTAS no domingo.
+
+- 09/12: Reels "Escala 6x1" v2 (Remotion + Mixkit) publicado fora da grade: https://www.instagram.com/reel/DgulC1lRl78/ (media 18133995172890678), palavra ESCALA.
