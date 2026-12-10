@@ -43,3 +43,4 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 
 - 09/12: Reels "Escala 6x1" v2 (Remotion + Mixkit) publicado fora da grade: https://www.instagram.com/reel/DgulC1lRl78/ (media 18133995172890678), palavra ESCALA.
 - 09/12 20h30: Reels "23h47: duas academias" v2 (Coverr + Remotion + ElevenLabs) publicado na grade: https://www.instagram.com/reel/DgvbsNRh1su/ (media 18024380099978130), palavra TESTE.
+- 10/12 12h15: Carrossel "Kit Janeiro" (8 slides) publicado: https://www.instagram.com/p/Dgxc625DCgz/ (media 18061978346566813), palavra JANEIRO.
