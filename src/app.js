@@ -350,6 +350,51 @@ app.delete('/api/academias/:id', logado, soGestor, rota(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// ---------- Nota fiscal da mensalidade (só admin) ----------
+const nfse = require('./nfse');
+const so = (s) => String(s || '').replace(/\D/g, '');
+
+app.get('/api/academias/:id/notas', logado, soAdmin, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const notas = await db.q('SELECT * FROM notas_fiscais WHERE academia_id = $1 ORDER BY criado_em DESC LIMIT 24', [a.id]);
+  res.json({ ligado: nfse.ligado(), cobranca: a.cobranca || {}, notas });
+}));
+
+// Emite a nota do mês. O id mz-<academia>-<mês> garante uma nota por mês, mesmo clicando duas vezes.
+app.post('/api/academias/:id/notas', logado, soAdmin, rota(async (req, res) => {
+  const a = await minhaAcademia(req);
+  const t = req.body.tomador || {};
+  const tomador = { documento: so(t.documento), nome: String(t.nome || '').trim().slice(0, 150), email: String(t.email || '').trim().slice(0, 80) };
+  if (![11, 14].includes(tomador.documento.length)) throw new Erro(400, 'CPF ou CNPJ do cliente inválido');
+  if (!tomador.nome) throw new Erro(400, 'Falta o nome ou razão social do cliente');
+  const valorCentavos = Math.round(Number(String(req.body.valor || '').replace(',', '.')) * 100);
+  if (!(valorCentavos > 0)) throw new Erro(400, 'Valor inválido');
+  const mes = String(req.body.mes || '');
+  let comp;
+  try { comp = nfse.competencia(mes); } catch (e) { throw new Erro(400, e.message); }
+  // Guarda os dados de cobrança para a próxima nota, mesmo com o emissor ainda desligado.
+  await db.q('UPDATE academias SET cobranca = $2 WHERE id = $1', [a.id, { tomador, valor: valorCentavos / 100 }]);
+  if (!nfse.ligado()) throw new Erro(503, 'Dados de cobrança salvos. O emissor de notas ainda não está ligado (falta a Cloudflare e o certificado A1).');
+
+  const idEmissor = `mz-${a.id}-${mes}`;
+  const ja = await db.q1('SELECT * FROM notas_fiscais WHERE id_emissor = $1', [idEmissor]);
+  if (ja?.status === 'issued') return res.json(ja);
+  if (ja && ja.valor_centavos !== valorCentavos) throw new Erro(409, 'Já existe uma nota deste mês com outro valor. Para corrigir, cancele no emissor e emita de novo.');
+  const [ano, m] = mes.split('-');
+  const { http, nota } = await nfse.emitir({
+    id: idEmissor, competencia: comp, tomador, valorCentavos,
+    descricao: `MeuZapi: assistente de atendimento no WhatsApp para academia, mensalidade de ${m}/${ano}.`,
+  });
+  if (http === 400 || http === 401 || http >= 500 || !nota.status) throw new Erro(502, `Emissor recusou o pedido: ${nota.error || `HTTP ${http}`}`);
+  const r = await db.q1(`INSERT INTO notas_fiscais (academia_id, id_emissor, competencia, valor_centavos, status, numero, chave, links, erros)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      ON CONFLICT (id_emissor) DO UPDATE SET status = EXCLUDED.status, numero = EXCLUDED.numero, chave = EXCLUDED.chave,
+        links = EXCLUDED.links, erros = EXCLUDED.erros, atualizado_em = now()
+      RETURNING *`,
+  [a.id, idEmissor, comp, valorCentavos, nota.status, nota.nfseNumber || null, nota.accessKey || null, nota.links || null, nota.errors ? JSON.stringify(nota.errors) : null]);
+  res.status(http === 422 ? 422 : 200).json(r);
+}));
+
 // ---------- WhatsApp da academia ----------
 app.get('/api/academias/:id/whatsapp', logado, rota(async (req, res) => {
   const a = await minhaAcademia(req);

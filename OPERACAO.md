@@ -69,3 +69,6 @@ Os clientes recebem "Só um instante…" e as conversas vão para "Precisa de hu
 
 ## 8. Depois de reiniciar a VPS
 Tudo volta sozinho (`restart: unless-stopped`). O túnel ganha um **endereço novo** e o anunciador avisa a MeuZapi em até 30 segundos. Confira com `docker compose logs --tail 5 anunciador`.
+
+## Nota fiscal (NFS-e)
+Estrutura pronta no painel (admin), emissor ainda desligado. Como ligar: [nfse/README.md](nfse/README.md).

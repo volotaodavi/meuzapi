@@ -807,6 +807,43 @@ function passoIntegracoes(c) {
     ${campo('Webhook de eventos', 'webhook_url', c.webhook_url || '', 'type="url" placeholder="https://..."', 'Recebe agendou, matriculou e precisa_humano.')}`;
 }
 
+// ---------- Nota fiscal da mensalidade (admin) ----------
+const NF_STATUS = { issued: 'Emitida', rejected: 'Recusada', pending: 'Aguardando governo', unknown: 'Aguardando governo', canceled: 'Cancelada', replaced: 'Substituída' };
+async function telaNotas(a, el) {
+  let d;
+  try { d = await api('GET', `/api/academias/${a.id}/notas`); } catch (e) { el.innerHTML = `<p class="suave">${esc(e.message)}</p>`; return; }
+  const t = d.cobranca.tomador || {};
+  const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }).slice(0, 7);
+  el.innerHTML = `
+    ${d.ligado ? '' : '<p class="suave peq-txt">O emissor ainda não está ligado (falta a conta Cloudflare e o certificado A1). Dá para deixar os dados de cobrança salvos.</p>'}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 .75rem">
+      <label class="campo"><span>CPF ou CNPJ do cliente</span><input id="nf-doc" inputmode="numeric" value="${esc(t.documento || '')}"></label>
+      <label class="campo"><span>Nome ou razão social</span><input id="nf-nome" value="${esc(t.nome || a.nome)}"></label>
+      <label class="campo"><span>E-mail para a nota (opcional)</span><input id="nf-email" type="email" value="${esc(t.email || '')}"></label>
+      <label class="campo"><span>Valor (R$)</span><input id="nf-valor" inputmode="decimal" value="${esc(String(d.cobranca.valor || 97).replace('.', ','))}"></label>
+      <label class="campo"><span>Mês da mensalidade</span><input id="nf-mes" type="month" max="${hoje}" value="${hoje}"></label>
+    </div>
+    <button class="btn" id="nf-emitir">${d.ligado ? 'Emitir nota' : 'Salvar dados de cobrança'}</button>
+    ${d.notas.length ? `<div style="overflow-x:auto;margin-top:1rem"><table><thead><tr><th>Mês</th><th>Valor</th><th>Situação</th><th></th></tr></thead><tbody>
+      ${d.notas.map((n) => `<tr><td>${esc(String(n.competencia).slice(0, 7).split('-').reverse().join('/'))}</td>
+        <td>R$ ${(n.valor_centavos / 100).toFixed(2).replace('.', ',')}</td>
+        <td><span class="pilula ${n.status === 'issued' ? 'ativa' : n.status === 'rejected' ? 'suspensa' : 'configurando'}">${NF_STATUS[n.status] || esc(n.status)}</span>${n.numero ? ` nº ${esc(n.numero)}` : ''}</td>
+        <td>${n.links?.pdf ? `<a href="${esc(n.links.pdf)}" target="_blank" rel="noopener">PDF</a>` : n.erros ? `<span class="suave peq-txt">${esc((n.erros[0]?.message || n.erros[0]?.descricao || 'Veja o erro no emissor').toString().slice(0, 120))}</span>` : ''}</td></tr>`).join('')}
+    </tbody></table></div>` : ''}`;
+  $('#nf-emitir', el).onclick = (ev) => comBotao(ev.currentTarget, async () => {
+    const corpo = { tomador: { documento: $('#nf-doc', el).value, nome: $('#nf-nome', el).value, email: $('#nf-email', el).value }, valor: $('#nf-valor', el).value, mes: $('#nf-mes', el).value };
+    if (d.ligado && !confirm(`Emitir a nota de R$ ${corpo.valor} (${corpo.mes.split('-').reverse().join('/')}) para ${corpo.tomador.nome}? Nota emitida tem valor fiscal.`)) return;
+    try {
+      const n = await api('POST', `/api/academias/${a.id}/notas`, corpo);
+      toast(n.status === 'issued' ? 'Nota emitida' : 'O governo ainda não respondeu. Tente de novo em alguns minutos.');
+    } catch (e) {
+      if (e.status !== 503) throw e;
+      toast('Dados de cobrança salvos');
+    }
+    await telaNotas(a, el);
+  });
+}
+
 // ---------- WhatsApp ----------
 async function telaWhatsApp(a, C) {
   C.innerHTML = `<div class="folha"><h2>WhatsApp da academia</h2>

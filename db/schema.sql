@@ -252,3 +252,22 @@ CREATE TABLE IF NOT EXISTS solicitacoes (
   criado_em     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 ALTER TABLE solicitacoes ENABLE ROW LEVEL SECURITY;
+
+-- Notas fiscais (NFS-e) da mensalidade, emitidas pelo emissor nacional (pasta nfse/, roda na Cloudflare)
+ALTER TABLE academias ADD COLUMN IF NOT EXISTS cobranca JSONB NOT NULL DEFAULT '{}'; -- tomador e valor da última nota
+CREATE TABLE IF NOT EXISTS notas_fiscais (
+  id             SERIAL PRIMARY KEY,
+  academia_id    INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  id_emissor     TEXT NOT NULL UNIQUE,            -- mz-<academia>-<AAAA-MM>: uma nota por mês, sem duplicar
+  competencia    DATE NOT NULL,
+  valor_centavos INT NOT NULL CHECK (valor_centavos > 0),
+  status         TEXT NOT NULL DEFAULT 'pending', -- pending, unknown, issued, rejected, canceled, replaced
+  numero         TEXT,
+  chave          TEXT,
+  links          JSONB,
+  erros          JSONB,
+  criado_em      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  atualizado_em  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS notas_fiscais_academia ON notas_fiscais (academia_id, criado_em DESC);
+ALTER TABLE notas_fiscais ENABLE ROW LEVEL SECURITY;
