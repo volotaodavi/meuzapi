@@ -1,6 +1,9 @@
 // Cliente do emissor de NFS-e (nfse/README.md), que roda na Cloudflare e fala com o Sistema Nacional NFS-e.
-// Fica desligado até existirem NFSE_URL, NFSE_TOKEN e NFSE_CODIGO_SERVICO (código de tributação, 6 dígitos).
-const ligado = () => Boolean(process.env.NFSE_URL && process.env.NFSE_TOKEN && process.env.NFSE_CODIGO_SERVICO);
+// Fica desligado até existirem NFSE_URL e NFSE_TOKEN (o "fio": nfse/ligar.sh).
+const ligado = () => Boolean(process.env.NFSE_URL && process.env.NFSE_TOKEN);
+// Código de tributação nacional (lista oficial da LC 116 no gov.br/nfse): 01.03.01, processamento de dados,
+// aplicativos e sistemas de informação. Assinatura de software na nuvem (SaaS). Trocável por NFSE_CODIGO_SERVICO.
+const codigoServico = () => process.env.NFSE_CODIGO_SERVICO || '010301';
 
 // Data de hoje em Brasília (AAAA-MM-DD)
 const hojeBrasilia = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
@@ -20,7 +23,7 @@ async function emitir({ id, competencia: comp, tomador, descricao, valorCentavos
   const corpo = {
     id,
     competence: comp,
-    serviceCode: process.env.NFSE_CODIGO_SERVICO,
+    serviceCode: codigoServico(),
     ...(process.env.NFSE_CODIGO_NBS ? { nbsCode: process.env.NFSE_CODIGO_NBS } : {}),
     description: descricao,
     valueCents: valorCentavos,
@@ -35,4 +38,4 @@ async function emitir({ id, competencia: comp, tomador, descricao, valorCentavos
   return { http: r.status, nota: await r.json().catch(() => ({})) };
 }
 
-module.exports = { ligado, competencia, emitir, hojeBrasilia };
+module.exports = { ligado, codigoServico, competencia, emitir, hojeBrasilia };

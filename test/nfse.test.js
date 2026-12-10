@@ -29,7 +29,7 @@ test('nota fiscal: desligado salva cobrança; ligado emite sem duplicar', { skip
     DATABASE_URL: URL_BANCO, SESSION_SECRET: 'x'.repeat(40), ADMIN_EMAIL: 'admin@meuzapi.test', ADMIN_SENHA: 'senha-admin-123',
     EVOLUTION_URL: 'http://127.0.0.1:9', EVOLUTION_API_KEY: 'evo-teste', GEMINI_API_KEY: 'simulado', LOGIN_POR_MINUTO: '1000',
   });
-  delete process.env.NFSE_URL;
+  delete process.env.NFSE_URL; delete process.env.NFSE_CODIGO_SERVICO;
   const db = require('../src/db');
   await db.garantirSchema();
   await db.q('TRUNCATE parceiros, academias, notas_fiscais, ajustes, login_falhas RESTART IDENTITY CASCADE');
@@ -66,14 +66,14 @@ test('nota fiscal: desligado salva cobrança; ligado emite sem duplicar', { skip
   assert.equal((await chamar('POST', `/api/academias/${ac.id}/notas`, { ...pedido, mes: '2999-01' }, adm.cookie)).s, 400);
 
   // Ligado: emite, e o segundo clique devolve a mesma nota sem chamar o emissor de novo
-  Object.assign(process.env, { NFSE_URL: `http://127.0.0.1:${fakeNfse.address().port}`, NFSE_TOKEN: 'nfse-teste', NFSE_CODIGO_SERVICO: '010501' });
+  Object.assign(process.env, { NFSE_URL: `http://127.0.0.1:${fakeNfse.address().port}`, NFSE_TOKEN: 'nfse-teste' });
   const n1 = await chamar('POST', `/api/academias/${ac.id}/notas`, pedido, adm.cookie);
   assert.equal(n1.s, 200);
   assert.equal(n1.j.status, 'issued');
   assert.equal(n1.j.numero, '1');
   assert.equal(pedidos[0].id, `mz-${ac.id}-${mesPassado}`);
   assert.equal(pedidos[0].valueCents, 9700);
-  assert.equal(pedidos[0].serviceCode, '010501');
+  assert.equal(pedidos[0].serviceCode, '010301');
   assert.equal(pedidos[0].taker.taxId, '12345678000190');
   assert.match(pedidos[0].competence, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(!/\bIA\b/.test(pedidos[0].description));
