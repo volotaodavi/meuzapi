@@ -51,3 +51,6 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 - Reels Escala (09/12): alcance 5, views 5, envios 0, retenção 3,8s de 49s (8%), skip 100% (não bateu nada)
 - Carrosséis: alcance 3 a 4, 0 envios
 - Decisão: sem vídeo animado; próximo Reels no formato do SWIPE.md (tweet + reação real, 11 a 16s), aguardando clipes do Davi.
+
+## Publicado 11/12 12h
+- Post tweet "preço no Instagram" (IMAGE, alt_text): 17915279463303531 https://www.instagram.com/p/Dg0AGCPmBX4/ + 1º comentário da @meuzapi (pergunta) + story de apoio 17936001945163952.
