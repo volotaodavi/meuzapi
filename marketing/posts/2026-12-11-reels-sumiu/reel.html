@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Sumiu</title>
+<style>
+@font-face { font-family: 'Onest'; font-weight: 400 800; src: url('onest-latin.woff2') format('woff2'); }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 540px; height: 960px; overflow: hidden; font-family: 'Onest', sans-serif; -webkit-font-smoothing: antialiased; }
+body { background: radial-gradient(70% 45% at 50% 40%, #17463F 0%, #0B2E2A 60%, #051915 100%); color: #fff; }
+.abs { position: absolute; }
+#card { left: 28px; right: 70px; top: 120px; font-weight: 800; font-size: 44px; line-height: 1.05; letter-spacing: -.02em; }
+#card em { font-style: normal; color: #C6F36B; }
+#sub { display: block; margin-top: 12px; font-size: 20px; font-weight: 600; color: #BFD9D1; }
+#tel { left: 40px; width: 380px; top: 300px; height: 420px; background: #0F1A17; border-radius: 26px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.08); }
+#topo { height: 54px; background: #1F2C28; display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+#topo .av { width: 32px; height: 32px; border-radius: 50%; background: #8FB0A6; display: grid; place-items: center; font-weight: 700; color: #0B2E2A; font-size: 15px; }
+#topo b { font-size: 15px; display: block; } #topo small { font-size: 11.5px; color: #9FB8B0; }
+#chat { position: absolute; left: 0; right: 0; top: 54px; bottom: 0; justify-content: flex-end; overflow: hidden; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.b { max-width: 82%; padding: 9px 12px 7px; border-radius: 12px; font-size: 15.5px; line-height: 1.3; position: relative; }
+.eu { align-self: flex-end; background: #005C4B; border-top-right-radius: 3px; }
+.ela { align-self: flex-start; background: #1F2C28; border-top-left-radius: 3px; }
+.b .h { display: block; text-align: right; font-size: 10.5px; color: #9FB8B0; margin-top: 3px; }
+.tk { color: #9FB8B0; } .tk.azul { color: #53BDEB; }
+.div { align-self: center; background: #C6F36B; color: #0B2E2A; font-weight: 700; font-size: 12.5px; padding: 4px 12px; border-radius: 8px; }
+.chip { display: inline-flex; gap: 6px; align-items: center; font-size: 11px; color: #C6F36B; font-weight: 700; margin-bottom: 3px; }
+#final { left: 28px; right: 70px; top: 300px; text-align: left; }
+#final .k { font-size: 88px; font-weight: 800; color: #C6F36B; letter-spacing: -.03em; line-height: .95; }
+#final p { font-size: 26px; font-weight: 600; margin-top: 14px; color: #DFF3EC; }
+#marca { left: 28px; top: 650px; display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 20px; }
+#marca img { width: 38px; height: 38px; }
+</style></head><body>
+<div id="card" class="abs"><div id="ct"></div><div id="sub"></div></div>
+<div id="tel" class="abs">
+  <div id="topo"><div class="av">A</div><div><b>Ana (aluna nova)</b><small id="visto">online</small></div></div>
+  <div id="chat"></div>
+</div>
+<div id="final" class="abs"><div class="k">Comenta<br>SUMIU 👇</div><p>e receba as 3 mensagens que chamam o aluno de volta</p></div>
+<div id="marca" class="abs"><img src="simbolo-claro.svg" alt=""><span>meuzapi</span></div>
+<script>
+const P = new URLSearchParams(location.search);
+const V = P.get('v') || 'a';
+const T = (P.get('t') || '0,4.32,6.71,9.39,12.76,16.4,20.01,22.83').split(',').map(Number);
+const ease = (x) => 1 - Math.pow(1 - Math.min(Math.max(x, 0), 1), 3);
+const ent = (t, a, d = .35) => ease((t - a) / d);
+const $ = (id) => document.getElementById(id);
+const BOLHAS = [
+  { de: 'ela', txt: 'Oi! Quanto tá o plano mensal?', h: '21:12', em: -1 },
+  { de: 'eu', txt: 'Oi, Ana! O mensal sai R$ 129 💪', h: '21:13', em: -1, tk: true },
+  { div: '24 horas depois', em: 'S4' },
+  { de: 'eu', bot: true, txt: 'Oi, Ana! Ficou alguma dúvida sobre os planos? Se quiser, já separo um horário pra você fazer uma aula experimental 😊', h: '10:02', em: 'S4b' },
+  { div: '3 dias depois', em: 'S5' },
+  { de: 'eu', bot: true, txt: 'Oi, Ana! Essa semana ainda tem horário livre pra você testar uma aula. Prefere de manhã ou à noite?', h: '10:04', em: 'S5b' },
+  { de: 'ela', txt: 'De noite! 🙋‍♀️', h: '10:31', em: 'S6' },
+  { de: 'eu', bot: true, txt: 'Fechado! Aula experimental marcada: sexta, 19h ✅', h: '10:31', em: 'S6b' },
+];
+function quando(e) {
+  if (typeof e === 'number') return e;
+  return { S4: T[3], S4b: T[3] + .9, S5: T[4], S5b: T[4] + .8, S6: T[5], S6b: T[5] + 1.3 }[e];
+}
+function render(t) {
+  const hook = V === 'a' ? 'Visualizou.<br><em>E sumiu.</em>' : 'Para de perder o aluno que <em>some no preço.</em>';
+  const cards = [
+    [T[0], hook, ''],
+    [T[1], 'E a recepção <em>esqueceu</em> da conversa.', 'Ninguém chamou de volta.'],
+    [T[2], 'O assistente chama <em>de volta sozinho.</em>', 'Sem ninguém da equipe precisar lembrar.'],
+    [T[3], '<em>24h</em> depois', ''],
+    [T[4], '<em>3 dias</em> depois', ''],
+    [T[5], 'Ela respondeu. <em>Aula marcada.</em>', ''],
+  ];
+  let ci = 0; for (let i = 0; i < cards.length; i++) if (t >= cards[i][0]) ci = i;
+  const c = cards[ci];
+  $('ct').innerHTML = c[1]; $('ct').style.fontSize = ci === 0 ? (V === 'a' ? '58px' : '50px') : '44px'; $('sub').textContent = c[2];
+  const k = ci === 0 ? 1 : ent(t, c[0], .3);
+  $('card').style.opacity = k; $('card').style.transform = `translateY(${(1 - k) * 18}px)`;
+  $('sub').style.opacity = ent(t, c[0] + .25, .3);
+  const fim = t >= T[6];
+  $('tel').style.opacity = fim ? 1 - ent(t, T[6], .3) : 1;
+  $('chat').style.opacity = ci === 1 ? .45 : 1;
+  let html = '';
+  for (const b of BOLHAS) {
+    const em = quando(b.em);
+    if (t < em) continue;
+    const a = em < 0 ? 1 : ent(t, em, .3);
+    const st = `opacity:${a};transform:translateY(${(1 - a) * 14}px) scale(${.96 + .04 * a})`;
+    if (b.div) { html += `<div class="div" style="${st}">${b.div}</div>`; continue; }
+    const azul = b.tk && t >= T[0] + 1.6;
+    const tk = b.de === 'eu' ? ` <span class="tk ${azul || b.bot ? 'azul' : ''}">✓✓</span>` : '';
+    const chip = b.bot ? '<span class="chip">assistente meuzapi</span><br>' : '';
+    html += `<div class="b ${b.de}" style="${st}">${chip}${b.txt}<span class="h">${b.h}${tk}</span></div>`;
+  }
+  $('chat').innerHTML = html;
+  $('visto').textContent = t < T[0] + 1.6 ? 'online' : (t < T[3] ? 'visto por último hoje às 21:14' : 'online');
+  const kf = ent(t, T[6] + .1, .35);
+  $('final').style.opacity = kf; $('final').style.transform = `scale(${.9 + .1 * kf})`;
+  $('marca').style.opacity = kf;
+  if (fim) { $('card').style.opacity = 1 - ent(t, T[6], .25); $('sub').style.opacity = 0; }
+}
+window.render = render; render(0);
+</script></body></html>
