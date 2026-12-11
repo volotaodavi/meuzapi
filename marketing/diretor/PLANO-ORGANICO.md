@@ -1,5 +1,7 @@
 # Plano orgânico @meuzapi (dez/2026 a jan/2027)
 
+> Diagnóstico com dados e regras atuais: [DIAGNOSTICO-2026-12-11.md](DIAGNOSTICO-2026-12-11.md)
+
 Objetivo: alcance de não seguidores (donos e gestores de academia) virando comentário com palavra-chave, direct e formulário /solicitar.
 
 ## 1. Como o Instagram entrega (o que importa pra nós)
