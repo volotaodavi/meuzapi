@@ -54,3 +54,6 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 
 ## Publicado 11/12 12h
 - Post tweet "preço no Instagram" (IMAGE, alt_text): 17915279463303531 https://www.instagram.com/p/Dg0AGCPmBX4/ + 1º comentário da @meuzapi (pergunta) + story de apoio 17936001945163952.
+
+## Publicado 11/12 20h30
+- Reels SUMIU versão A (reação, Canva): 18107823983380437 https://www.instagram.com/reel/Dg06hHpAz6r/ . Trial Reel recusado pela API: exige mínimo de seguidores (erro 2207081). Publicado como Reels normal. Palavra-chave SUMIU ativa.
