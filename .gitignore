@@ -5,3 +5,4 @@ backups/
 .vercel
 marketing/reel/quadros/
 marketing/reel/trilha.wav
+__pycache__/
