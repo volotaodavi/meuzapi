@@ -271,3 +271,7 @@ CREATE TABLE IF NOT EXISTS notas_fiscais (
 );
 CREATE INDEX IF NOT EXISTS notas_fiscais_academia ON notas_fiscais (academia_id, criado_em DESC);
 ALTER TABLE notas_fiscais ENABLE ROW LEVEL SECURITY;
+
+-- Follow-up de quem sumiu (24h, 3 dias, 7 dias depois da última resposta da academia). Zera quando o aluno escreve.
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS followup_n INT NOT NULL DEFAULT 0;
+ALTER TABLE leads ADD COLUMN IF NOT EXISTS followup_em TIMESTAMPTZ;

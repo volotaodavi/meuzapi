@@ -260,6 +260,33 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   assert.equal((await lembrar()).enviados, 0, 'config estranha não derruba os lembretes');
   await db.q('UPDATE academias SET config = $2 WHERE id = $1', [id, cfgL]);
 
+  // Follow-up de quem sumiu: desligado por padrão; 24h, depois +48h; só de dia; zera quando o aluno volta; SAIR para tudo
+  const meioDia = new Date('2026-12-11T15:00:00Z'), madrugada = new Date('2026-12-11T06:00:00Z');
+  const seguir = (agora = meioDia) => motor.enviarFollowups({ agora });
+  await zap('fu0', 'quanto custa o plano?', '5521990000077');
+  const lFu = await db.q1("SELECT id FROM leads WHERE telefone = '5521990000077'");
+  const envelhecer = (h) => db.q(`UPDATE mensagens SET criado_em = criado_em - interval '${h} hours' WHERE lead_id = $1`, [lFu.id]);
+  await envelhecer(25);
+  assert.equal((await seguir()).enviados, 0, 'academia não ligou');
+  await db.q('UPDATE academias SET config = $2 WHERE id = $1', [id, { ...cfgL, followup: { ativo: true } }]);
+  assert.equal((await seguir(madrugada)).enviados, 0, 'de madrugada não manda');
+  const nF = enviados.length;
+  assert.equal((await seguir()).enviados, 1);
+  assert.match(enviados[nF].text, /Ficou alguma dúvida/);
+  assert.equal((await seguir()).enviados, 0, 'nunca repete');
+  await db.q("UPDATE leads SET followup_em = now() - interval '49 hours' WHERE id = $1", [lFu.id]);
+  assert.equal((await seguir()).enviados, 1);
+  assert.match(enviados.at(-1).text, /manhã ou à noite/);
+  await zap('fu1', 'de noite', '5521990000077');
+  assert.equal((await db.q1('SELECT followup_n FROM leads WHERE id = $1', [lFu.id])).followup_n, 0, 'aluno voltou: zera');
+  await envelhecer(30);
+  await db.q('UPDATE leads SET nao_contatar = true WHERE id = $1', [lFu.id]);
+  assert.equal((await seguir()).enviados, 0, 'pediu SAIR: nunca mais');
+  await db.q("UPDATE mensagens SET criado_em = criado_em - interval '200 hours' WHERE lead_id = $1", [lFu.id]);
+  await db.q('UPDATE leads SET nao_contatar = false WHERE id = $1', [lFu.id]);
+  assert.equal((await seguir()).enviados, 0, 'conversa antiga (mais de 72h) não é ressuscitada');
+  await db.q('UPDATE academias SET config = $2 WHERE id = $1', [id, cfgL]);
+
   // Dono responde pelo app do WhatsApp: entra na conversa como atendente e pausa o robô; eco do sistema e conversa pessoal são ignorados
   const doCel = (id2, texto, tel) => fetch(`${B}/api/whatsapp/webhook/${(await_token)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ event: 'messages.upsert', data: { key: { remoteJid: `${tel}@s.whatsapp.net`, fromMe: true, id: id2 }, message: { conversation: texto } } }) }).then((r) => r.json());

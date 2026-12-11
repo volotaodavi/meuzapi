@@ -797,7 +797,8 @@ function passoAgenda(c) {
       <label class="check"><input type="checkbox" data-k="lembretes.h24" ${c.lembretes?.h24 !== false ? 'checked' : ''}><span>1 dia antes <small class="suave">(só para quem marcou com mais de 1 dia de antecedência)</small></span></label>
       <label class="check"><input type="checkbox" data-k="lembretes.h2" ${c.lembretes?.h2 !== false ? 'checked' : ''}><span>2 horas antes</span></label>
       <label class="check"><input type="checkbox" data-k="lembretes.pos" ${c.lembretes?.pos !== false ? 'checked' : ''}><span>Depois da aula: "Como foi?" e convite para os planos</span></label>
-    </div>`;
+    </div>
+    <label class="check" style="margin-top:.75rem"><input type="checkbox" data-k="followup.ativo" ${c.followup?.ativo ? 'checked' : ''}><span><b>Chamar de volta quem parou de responder</b><br><small class="suave">Se o aluno some depois da resposta da academia, o robô manda 3 mensagens curtas: 1 dia, 3 dias e 7 dias depois. Para na hora em que ele responde, marca aula ou pede SAIR. Só das 9h às 20h.</small></span></label>`;
 }
 
 function passoIntegracoes(c) {

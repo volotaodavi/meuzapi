@@ -35,6 +35,7 @@ const CONFIG_PADRAO = {
   transbordo: { desconto: true, reclamacao: true, cancelamento: true, pessoa: true, desconhecido: true, extras: [] },
   agenda: { inicio: 6, fim: 21, duracao: 60, dias: [1, 2, 3, 4, 5, 6], tipos: ['aula_experimental', 'avaliacao_fisica'], antecedencia_min: 60, confirmar_equipe: false, remarcar: false },
   lembretes: { ativo: false, h24: true, h2: true, pos: true },
+  followup: { ativo: false },
   devolver_robo_horas: 0,
   respostas_rapidas: [],
 };
@@ -51,6 +52,7 @@ function normalizarConfig(c = {}) {
     transbordo: { ...p.transbordo, ...(c.transbordo || {}) },
     agenda: { ...p.agenda, ...(c.agenda || {}) },
     lembretes: Object.fromEntries(Object.entries(p.lembretes).map(([k, v]) => [k, typeof c.lembretes?.[k] === 'boolean' ? c.lembretes[k] : v])),
+    followup: { ativo: c.followup?.ativo === true },
     planos: Array.isArray(c.planos) ? c.planos : [],
     faq: Array.isArray(c.faq) ? c.faq : [],
   };
@@ -363,6 +365,18 @@ function textoLembrete(qual, ag, configBruta) {
   return `Oi${nome}! Como foi sua ${tipo}? Responda com uma nota de 1 a 5${sem ? '.' : ' ⭐'}`;
 }
 
+// Follow-up de quem parou de responder (n = 1: 24h, 2: 3 dias, 3: 7 dias). Texto fixo: não gasta IA.
+// Só a última mensagem oferece o SAIR, e depois dela o robô nunca mais escreve primeiro.
+function textoFollowup(n, lead, configBruta) {
+  const c = normalizarConfig(configBruta);
+  const nome = lead.nome ? `, ${String(lead.nome).split(' ')[0]}` : '';
+  const sem = c.persona.emojis === 'nenhum';
+  const exp = c.agenda.tipos.includes('aula_experimental');
+  if (n === 1) return `Oi${nome}! Ficou alguma dúvida sobre os planos? Se quiser, já separo um horário pra você ${exp ? 'fazer uma aula experimental' : 'conhecer a academia'}${sem ? '.' : ' 😊'}`;
+  if (n === 2) return `Oi${nome}! Essa semana ainda tem horário livre pra você ${exp ? 'testar uma aula' : 'vir conhecer a academia'}. Prefere de manhã ou à noite?`;
+  return `Oi${nome}, última mensagem por aqui, prometo! Quando quiser começar, é só responder que eu te ajudo${sem ? '.' : ' 💪'} Se não quiser mais receber mensagens, responda SAIR.`;
+}
+
 // Resposta curta do aluno ao lembrete ou ao "como foi?": 'sim', 'remarcar', nota (1 a 5) ou null
 function classificarRespostaAgenda(texto) {
   const t = String(texto || '').trim().toLowerCase();
@@ -425,5 +439,5 @@ function extrairMensagemEvolution(b, doCelular = false) {
 module.exports = {
   CONFIG_PADRAO, TIPOS, fmt, parseLocal, normalizarConfig, horariosLivres, rotuloHorario,
   montarPrompt, montarPedidoGemini, interpretarGemini, definirEtapa, extrairMensagemEvolution, FALLBACK,
-  ehSaudacao, corrigirDecisao, revisarAgendamento, horariosProximos, textoSemVaga, textoAguarde, textoConfirmado, fatiar, termosBusca, textoLembrete, textoSair, CRISE, resumoPadrao, classificarRespostaAgenda, textoPresenca, textoNota,
+  ehSaudacao, corrigirDecisao, revisarAgendamento, horariosProximos, textoSemVaga, textoAguarde, textoConfirmado, fatiar, termosBusca, textoLembrete, textoFollowup, textoSair, CRISE, resumoPadrao, classificarRespostaAgenda, textoPresenca, textoNota,
 };

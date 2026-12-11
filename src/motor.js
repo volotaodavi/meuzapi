@@ -209,6 +209,8 @@ async function processarEntrada(academia, msg) {
     `INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto, wa_id) VALUES ($1, $2, 'entrada', 'cliente', $3, $4)
      ON CONFLICT (academia_id, wa_id) DO NOTHING RETURNING id`, [academia.id, lead.id, msg.texto, msg.wa_id]);
   if (!ins.length) return { status: 'duplicada' };
+  // Aluno voltou a falar: o follow-up recomeça do zero se ele sumir de novo
+  if (lead.followup_n) await db.q('UPDATE leads SET followup_n = 0, followup_em = NULL WHERE id = $1', [lead.id]);
   if (academia.status !== 'ativa') return { status: 'academia_inativa', lead };
   // Cliente costuma mandar várias mensagens seguidas ("oi" / "quanto custa?" / "tem horário?").
   // Mostra "digitando…", espera um pouco e só a ÚLTIMA mensagem da sequência gera resposta (que já lê todas).
@@ -399,6 +401,51 @@ async function enviarLembretes() {
       }
     }
   }
+  if (!cheio()) await enviarFollowups({ feito, cheio });
+  return feito;
+}
+
+// Follow-up de quem parou de responder: 24h, 3 dias e 7 dias depois da última mensagem da academia.
+// Só conversa com o robô ligado, sem aula marcada, sem SAIR, e só das 9h às 20h (Brasília).
+// O 1º só vale para conversas paradas há 24 a 72h: ligar a opção não dispara para conversas antigas.
+const FOLLOWUP = [
+  "l.followup_n = 0 AND u.criado_em <= now() - interval '24 hours' AND u.criado_em > now() - interval '72 hours'",
+  "l.followup_n = 1 AND l.followup_em <= now() - interval '48 hours'",
+  "l.followup_n = 2 AND l.followup_em <= now() - interval '96 hours'",
+];
+function horaBrasilia(d = new Date()) {
+  return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hourCycle: 'h23' }).format(d));
+}
+async function enviarFollowups({ feito = { enviados: 0, falhas: 0, pendentes: false }, cheio = () => false, agora = new Date() } = {}) {
+  const h = horaBrasilia(agora);
+  if (h < 9 || h >= 20) return feito;
+  const academias = await db.q("SELECT * FROM academias WHERE status = 'ativa' AND config->'followup'->'ativo' = 'true'::jsonb ORDER BY random()");
+  for (const a of academias) {
+    if (cheio()) { feito.pendentes = true; break; }
+    const lista = await db.q(`SELECT l.id, l.nome, l.telefone, l.followup_n FROM leads l
+      JOIN LATERAL (SELECT direcao, criado_em FROM mensagens m WHERE m.lead_id = l.id AND m.autor <> 'sistema' ORDER BY m.criado_em DESC, m.id DESC LIMIT 1) u ON true
+      WHERE l.academia_id = $1 AND l.bot_ativo AND NOT l.nao_contatar AND l.etapa IN ('novo', 'em_atendimento') AND u.direcao = 'saida'
+        AND NOT EXISTS (SELECT 1 FROM agendamentos g WHERE g.lead_id = l.id AND g.status = 'confirmado' AND g.inicio > now())
+        AND ((${FOLLOWUP.join(') OR (')}))
+      ORDER BY l.id LIMIT 50`, [a.id]);
+    for (const l of lista) {
+      if (cheio()) { feito.pendentes = true; break; }
+      const n = l.followup_n + 1;
+      const reservado = await db.q('UPDATE leads SET followup_n = $2, followup_em = now() WHERE id = $1 AND followup_n = $3 RETURNING id', [l.id, n, l.followup_n]);
+      if (!reservado.length) continue; // outra execução já pegou
+      const texto = L.textoFollowup(n, l, a.config);
+      try {
+        await evo.enviarTexto(a.instancia, l.telefone, texto);
+        await db.q("INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto, acao, motivo) VALUES ($1, $2, 'saida', 'ia', $3, 'nenhuma', $4)",
+          [a.id, l.id, texto, `lembrete automático (follow-up ${['24h', '3 dias', '7 dias'][n - 1]})`]);
+        feito.enviados++;
+      } catch (e) {
+        feito.falhas++;
+        console.error(`[followup] academia ${a.id}:`, e.message);
+        if (/não respondeu|não conectado|ECONNREFUSED|ENOTFOUND|desligada/i.test(e.message)) await db.q('UPDATE leads SET followup_n = $2, followup_em = NULL WHERE id = $1', [l.id, l.followup_n]);
+      }
+    }
+  }
   return feito;
 }
 
@@ -417,4 +464,4 @@ async function registrarDoCelular(academia, msg) {
   return { status: 'registrada' };
 }
 
-module.exports = { registrarDoCelular, enviarLembretes, buscarMaterial, retomarConversa, responderConsulta, motivoFalhaEnvio, processarEntrada, simularConversa, aplicarDecisao, emitirEvento, ocupados };
+module.exports = { registrarDoCelular, enviarLembretes, enviarFollowups, horaBrasilia, buscarMaterial, retomarConversa, responderConsulta, motivoFalhaEnvio, processarEntrada, simularConversa, aplicarDecisao, emitirEvento, ocupados };
