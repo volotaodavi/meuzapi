@@ -44,3 +44,10 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 - 09/12: Reels "Escala 6x1" v2 (Remotion + Mixkit) publicado fora da grade: https://www.instagram.com/reel/DgulC1lRl78/ (media 18133995172890678), palavra ESCALA.
 - 09/12 20h30: Reels "23h47: duas academias" v2 (Coverr + Remotion + ElevenLabs) publicado na grade: https://www.instagram.com/reel/DgvbsNRh1su/ (media 18024380099978130), palavra TESTE.
 - 10/12 12h15: Carrossel "Kit Janeiro" (8 slides) publicado: https://www.instagram.com/p/Dgxc625DCgz/ (media 18061978346566813), palavra JANEIRO.
+
+## Métricas 11/12 (leitura diária 9h43)
+- Reels 08/12 23h54: alcance 8, views 16, envios 1, retenção 9,0s, skip 50% (meta skip < 40%: não bateu; envios 12,5 por 100: bateu)
+- Reels 23h47 (09/12): alcance 6, views 10, envios 1, retenção 8,2s de 31s (26%), skip 50% (não bateu skip nem % assistido)
+- Reels Escala (09/12): alcance 5, views 5, envios 0, retenção 3,8s de 49s (8%), skip 100% (não bateu nada)
+- Carrosséis: alcance 3 a 4, 0 envios
+- Decisão: sem vídeo animado; próximo Reels no formato do SWIPE.md (tweet + reação real, 11 a 16s), aguardando clipes do Davi.
