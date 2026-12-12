@@ -57,3 +57,10 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 
 ## Publicado 11/12 20h30
 - Reels SUMIU versão A (reação, Canva): 18107823983380437 https://www.instagram.com/reel/Dg06hHpAz6r/ . Trial Reel recusado pela API: exige mínimo de seguidores (erro 2207081). Publicado como Reels normal. Palavra-chave SUMIU ativa.
+
+## Métricas 12/12 (leitura diária 9h43)
+- Reels SUMIU A (11/12 20h30, 10s): alcance 104, views 118, retenção 4,2s (42%), skip 47,6%, envios 0. Melhor alcance da conta até agora (antes o máximo era 9). Bateu % assistido; não bateu skip nem envios.
+- Post tweet preço (11/12): alcance 2, views 10, 0 envios. Carrossel Kit Janeiro (10/12): alcance 3.
+- Reels 23h47 (09/12): alcance 7, 12,0s, skip 42,9%, 1 envio. Reels Escala (09/12): alcance 5, skip 100%.
+- Leitura: Reels curto com gancho de identificação foi distribuído para não seguidores. Post estático segue sem alcance.
+- Decisão: próximo é o Reels "3 erros" (v2, 30s, legenda desde o 1º frame, rosto em close no gancho) para atacar o skip; pedir envio no final; post estático fica pausado.
