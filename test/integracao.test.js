@@ -320,6 +320,11 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   await zap('lem2', '5', '5521990000066');
   assert.equal((await db.q1('SELECT nota FROM agendamentos WHERE id = $1', [agR.id])).nota, 5);
 
+  // Login com Google fica desligado até existir GOOGLE_CLIENT_ID
+  delete process.env.GOOGLE_CLIENT_ID;
+  assert.equal((await chamar('GET', '/api/google/config')).j.client_id, null);
+  assert.equal((await chamar('POST', '/api/login/google', { credential: 'x' })).s, 404);
+
   // Catraca: login em rajada é barrado antes do banco
   process.env.LOGIN_POR_MINUTO = '2';
   const tentar = () => chamar('POST', '/api/login', { email: 'ninguem@x.test', senha: 'x' });

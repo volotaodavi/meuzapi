@@ -72,3 +72,15 @@ Tudo volta sozinho (`restart: unless-stopped`). O túnel ganha um **endereço no
 
 ## Nota fiscal (NFS-e)
 Estrutura pronta no painel (admin), emissor ainda desligado. Como ligar: [nfse/README.md](nfse/README.md).
+
+## Entrar com Google (pronto, desligado)
+O botão "Continuar com o Google" já está no código (`/entrar` e `/@academia`). Ele só aparece quando existe `GOOGLE_CLIENT_ID` na Vercel. Não precisa de segredo e não custa nada.
+
+1. Acesse console.cloud.google.com e crie o projeto "MeuZapi".
+2. Vá em APIs e serviços > Tela de consentimento OAuth: tipo Externo, nome MeuZapi, logo, seu e-mail de suporte. Escopos: só os básicos (e-mail e perfil). Publique o app.
+3. Vá em Credenciais > Criar credencial > ID do cliente OAuth > Aplicativo da Web.
+   - Origens JavaScript autorizadas: `https://meuzapi.vercel.app` (e o domínio próprio, quando houver).
+   - Não precisa de URI de redirecionamento.
+4. Copie o ID do cliente (termina em `.apps.googleusercontent.com`) e coloque na Vercel como `GOOGLE_CLIENT_ID`. Faça um redeploy.
+
+Regra: o Google não cria conta. Só entra quem já tem o mesmo e-mail cadastrado (convite, credenciamento ou admin). E-mail e senha continuam funcionando.

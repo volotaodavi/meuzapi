@@ -105,6 +105,33 @@ app.post('/api/login', rota(async (req, res) => {
 
 app.post('/api/logout', (_req, res) => { A.encerrarSessao(res); res.json({ ok: true }); });
 
+// ---------- Entrar com Google ----------
+// Desligado até existir GOOGLE_CLIENT_ID na Vercel (só o ID; não precisa de segredo).
+// Não cria conta: só entra quem já tem o mesmo e-mail cadastrado (convite, credenciamento ou admin).
+app.get('/api/google/config', (_req, res) => res.json({ client_id: process.env.GOOGLE_CLIENT_ID || null }));
+
+async function confirmarGoogle(credencial, clientId) {
+  const r = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credencial)}`).catch(() => null);
+  if (!r || !r.ok) return null;
+  const g = await r.json().catch(() => null);
+  const emissorOk = ['accounts.google.com', 'https://accounts.google.com'].includes(g?.iss);
+  const valido = g && emissorOk && g.aud === clientId && String(g.email_verified) === 'true' && Number(g.exp) * 1000 > Date.now();
+  return valido ? String(g.email).trim().toLowerCase() : null;
+}
+
+app.post('/api/login/google', rota(async (req, res) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  if (!clientId) throw new Erro(404, 'Login com Google desativado');
+  if (!passaNaCatraca(req.ip)) throw new Erro(429, 'Muitas tentativas seguidas. Espere 1 minuto e tente de novo.');
+  const email = await confirmarGoogle(String(req.body.credential || '').slice(0, 4096), clientId);
+  if (!email) throw new Erro(401, 'Não foi possível confirmar sua conta Google. Tente de novo.');
+  const p = await db.q1('SELECT * FROM parceiros WHERE email = $1', [email]);
+  if (!p) throw new Erro(403, 'Esse e-mail do Google não tem acesso à MeuZapi. Use o e-mail do seu convite ou entre com e-mail e senha.');
+  if (!p.ativo) throw new Erro(403, 'Conta desativada. Fale com o administrador da MeuZapi.');
+  A.criarSessao(res, p, req, req.body.manter === true);
+  res.json({ id: p.id, nome: p.nome, email: p.email, papel: p.papel });
+}));
+
 // Exige sessão válida, conta ativa e senha não trocada desde o login.
 const logado = rota(async (req, _res, next) => {
   const s = A.lerSessao(req);
