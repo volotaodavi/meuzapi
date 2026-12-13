@@ -51,6 +51,7 @@ f.addEventListener('submit', async (e) => {
     const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: f.email.value, senha: f.senha.value, manter: f.manter.checked }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.erro || 'Não foi possível entrar');
+    try { localStorage.setItem('mz_ultimo_login', 'senha'); } catch { /* navegador sem armazenamento */ }
     if (window.mzContaOk) window.mzContaOk(j);
     location.replace('/app' + (window.mzVolta ? window.mzVolta() : ''));
   } catch (err) { erro.textContent = err.message; erro.classList.remove('oculto'); } finally { b.disabled = false; }
@@ -74,7 +75,7 @@ f.addEventListener('submit', async (e) => {
   <div class="rodape-assinatura" aria-hidden="true">MeuZapi</div>
 </footer>
 <script src="/contas.js?v=e73aca52"></script>
-<script src="/google.js?v=1"></script>
+<script src="/google.js?v=3"></script>
 <script src="/empresa.js?v=028572ca"></script>
 </body>
 </html>
