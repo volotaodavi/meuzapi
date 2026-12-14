@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <defs>
+    <path id="m" fill-rule="evenodd" d="M26.5 97 V53 A21 21 0 0 1 60 36.13 A21 21 0 0 1 93.5 53 V77 A9 9 0 0 1 84.5 86 H43.5 Z M43.5 86 V53 A4 4 0 0 1 51.5 53 V86 Z M68.5 86 V53 A4 4 0 0 1 76.5 53 V86 Z"/>
+  </defs>
+  <g fill="none" stroke="#C6F36B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".11">
+    <use href="#m" transform="translate(8 6) scale(.42) rotate(-12 60 60)" stroke-width="4"/>
+    <use href="#m" transform="translate(150 118) scale(.34) rotate(14 60 60)" stroke-width="5"/>
+    <use href="#m" transform="translate(70 170) scale(.26) rotate(-4 60 60)" stroke-width="6"/>
+    <path d="M128 22h40a8 8 0 0 1 8 8v18a8 8 0 0 1-8 8h-30l-10 8v-8a8 8 0 0 1-8-8V30a8 8 0 0 1 8-8z"/>
+    <path d="M136 36h24M136 43h16"/>
+    <path d="M20 132h30M14 124v16M20 120v24M50 120v24M56 124v16"/>
+    <circle cx="206" cy="58" r="13"/><path d="M206 50v8l5 4"/>
+    <path d="M92 104l5 5 9-10M100 109l3 3 9-10"/>
+    <path d="M214 196l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z"/>
+    <circle cx="28" cy="214" r="2"/><circle cx="36" cy="214" r="2"/><circle cx="44" cy="214" r="2"/>
+  </g>
+</svg>
