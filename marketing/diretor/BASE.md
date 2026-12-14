@@ -70,3 +70,8 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 - Demais posts sem mudança (alcance 2 a 9).
 - Nenhum post novo desde 11/12: Reels "3 erros" (v2) aguardando aprovação do Davi.
 - Decisão: publicar o "3 erros" assim que aprovado (19h a 21h) e o Davi mandar para 10 donos de academia nas primeiras 2h para gerar envios.
+
+## Métricas 14/12 (leitura diária 9h43)
+- Sem mudança desde 13/12. Reels SUMIU A: alcance 104, retenção 4,2s de 10s (42%), skip 48,1%, envios 0. Bateu % assistido; não bateu skip nem envios.
+- Nenhum post novo desde 11/12 (3 dias sem publicar). Reels "3 erros" v2 segue aguardando aprovação.
+- Decisão: publicar o "3 erros" no mesmo dia do ok (19h a 21h); sem post novo a conta perde o embalo do SUMIU.
