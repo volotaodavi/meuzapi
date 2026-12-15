@@ -75,3 +75,8 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 - Sem mudança desde 13/12. Reels SUMIU A: alcance 104, retenção 4,2s de 10s (42%), skip 48,1%, envios 0. Bateu % assistido; não bateu skip nem envios.
 - Nenhum post novo desde 11/12 (3 dias sem publicar). Reels "3 erros" v2 segue aguardando aprovação.
 - Decisão: publicar o "3 erros" no mesmo dia do ok (19h a 21h); sem post novo a conta perde o embalo do SUMIU.
+
+## Métricas 15/12 (leitura diária 9h43)
+- Sem mudança desde 14/12. Reels SUMIU A: alcance 104, retenção 4,2s de 10s (42%), skip 48,1%, envios 0. Bateu % assistido; não bateu skip nem envios.
+- Nenhum post novo desde 11/12 (4 dias). Reels "3 erros" refeito com 12 cenas geradas localmente e áudio corrigido (estéreo 48 kHz); Davi testa o som hoje.
+- Decisão: publicar o "3 erros" hoje às 20h assim que o Davi confirmar o áudio.
