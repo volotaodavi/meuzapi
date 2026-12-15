@@ -233,6 +233,45 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     const lista = (await bruno('GET', '/api/xp/alunos')).j;
     assert.ok(lista.some((x) => x.nome === 'Ana') && lista.every((x) => typeof x.treinos_7d === 'number'), 'personal vê os alunos');
     assert.equal((await ana('GET', '/api/xp/alunos')).status, 403, 'aluno não vê a lista');
+
+    // Mapa de músculos do período, comparado com o período anterior
+    const mu = (await ana('GET', '/api/xp/musculos?dias=30')).j;
+    const ombro = mu.grupos.find((g) => g.grupo === 'Ombros'), peito = mu.grupos.find((g) => g.grupo === 'Peito');
+    assert.deepEqual([ombro.series, ombro.antes, peito.series, peito.antes], [2, 1, 3, 0], 'séries agora x 30 dias antes');
+    assert.equal((await bruno('GET', `/api/xp/musculos?aluno=${aId}`)).status, 200, 'personal vê o corpo do aluno');
+    assert.equal((await cliente()('GET', '/api/xp/musculos')).status, 401);
+
+    // Aluno escolhe o personal; o personal é avisado e vê o aluno em destaque
+    assert.deepEqual((await ana('GET', '/api/xp/personais')).j.map((x) => x.nome), ['Bruno']);
+    assert.equal((await ana('PUT', '/api/xp/meu-personal', { personal_id: aId })).status, 404, 'só personal pode ser escolhido');
+    assert.equal((await ana('PUT', '/api/xp/meu-personal', { personal_id: bId })).status, 200);
+    assert.equal((await ana('GET', '/api/xp/eu')).j.personal.nome, 'Bruno');
+    assert.equal((await bruno('GET', '/api/xp/alunos')).j[0].meu, true, 'aluno dele vem primeiro');
+    assert.ok((await bruno('GET', '/api/xp/notificacoes')).j.some((n) => n.tipo === 'personal' && n.autor === 'Ana'));
+    await ana('PUT', '/api/xp/meu-personal', { personal_id: bId });
+    assert.equal((await db.q1("SELECT count(*)::int AS n FROM xp_notificacoes WHERE tipo = 'personal'")).n, 1, 'escolher de novo não repete o aviso');
+
+    // Comunidade geral: post público aparece para outra academia; post da academia não
+    const ac2 = await db.q1(`INSERT INTO academias (parceiro_id, nome, instancia, webhook_token, handle, xp_ativo) VALUES ($1, 'Outra Academia', 'inst-xp2', 'tok-xp2', 'outra', true) RETURNING id`, [login.j.id]);
+    const caio = cliente();
+    assert.equal((await caio('POST', '/api/xp/cadastro', { academia: 'outra', nome: 'Duda', email: 'duda@outra.dev', senha: '12345678', aceite: true })).status, 200);
+    const pub = (await ana('POST', '/api/xp/posts', { texto: 'Para todo mundo', foto: png, publico: true })).j;
+    const geral = (await caio('GET', '/api/xp/feed?escopo=geral')).j;
+    assert.ok(geral.some((x) => x.id === pub.id && x.de_fora && x.academia === 'Academia Teste'), 'público aparece no geral');
+    assert.ok(!geral.some((x) => x.id === p1.j.id), 'post da academia não vaza');
+    assert.ok(!(await caio('GET', '/api/xp/feed')).j.some((x) => x.id === pub.id), 'feed da academia é só da academia');
+    assert.equal((await caio('POST', `/api/xp/posts/${pub.id}/curtir`)).status, 200, 'curte post do geral');
+    assert.equal((await caio('POST', `/api/xp/posts/${p1.j.id}/curtir`)).status, 404, 'não curte post fechado de outra academia');
+    const fotoPub = geral.find((x) => x.id === pub.id).foto_id;
+    assert.equal((await caio('GET', `/api/xp/fotos/${fotoPub}`)).status, 200);
+    const fotoFechada = (await ana('GET', `/api/xp/posts/${p1.j.id}`)).j.foto_id;
+    assert.equal((await caio('GET', `/api/xp/fotos/${fotoFechada}`)).status, 404, 'foto de post fechado não vaza');
+    const perfilAna = (await caio('GET', `/api/xp/perfil/${aId}`)).j;
+    assert.equal(perfilAna.de_fora, true);
+    assert.equal(perfilAna.personal, null, 'personal de outra academia não aparece');
+    assert.equal((await caio('GET', `/api/xp/perfil/${bId}`)).status, 404, 'quem não postou no geral fica fechado');
+    assert.equal((await caio('GET', `/api/xp/musculos?aluno=${aId}`)).status, 403, 'evolução continua privada');
+    assert.equal(ac2.id > 0, true);
     await dono('POST', `/api/academias/${ac.id}/xp/alunos/${bId}/pausar`);
     assert.equal((await bruno('GET', '/api/xp/eu')).status, 401, 'pausado sai do app');
     assert.equal((await cliente()('POST', '/api/xp/entrar', { email: 'bruno@teste.dev', senha: '12345678' })).status, 403);

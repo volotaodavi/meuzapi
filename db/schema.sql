@@ -510,3 +510,11 @@ CREATE TABLE IF NOT EXISTS xp_notificacoes (
 );
 CREATE INDEX IF NOT EXISTS xp_notificacoes_aluno ON xp_notificacoes (aluno_id, id DESC);
 ALTER TABLE xp_notificacoes ENABLE ROW LEVEL SECURITY;
+
+-- Aluno escolhe o personal dele (da mesma academia); o personal é avisado
+ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS personal_id INT REFERENCES xp_alunos(id) ON DELETE SET NULL;
+-- Comunidade geral: o aluno escolhe, por post, se todo mundo do app vê (padrão: só a academia)
+ALTER TABLE xp_posts ADD COLUMN IF NOT EXISTS publico BOOLEAN NOT NULL DEFAULT false;
+CREATE INDEX IF NOT EXISTS xp_posts_geral ON xp_posts (id DESC) WHERE publico AND NOT oculto;
+ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal'));

@@ -83,8 +83,9 @@ function montar(app, { rota, Erro, aluno, resumo, limpar, HOJE }) {
 
   app.get('/api/xp/sessoes/:id', aluno, rota(async (req, res) => {
     const s = await db.q1(`SELECT s.id, s.nome, s.duracao_min, to_char(s.dia, 'YYYY-MM-DD') AS dia, s.aluno_id, x.nome AS aluno FROM xp_sessoes s JOIN xp_alunos x ON x.id = s.aluno_id
-      WHERE s.id = $1 AND s.academia_id = $2 AND (s.aluno_id = $3 OR $4 = 'personal'
-        OR EXISTS (SELECT 1 FROM xp_posts p WHERE p.sessao_id = s.id AND NOT p.oculto))`, [Number(req.params.id) || 0, req.aluno.academia_id, req.aluno.id, req.aluno.papel]);
+      WHERE s.id = $1 AND ((s.academia_id = $2 AND (s.aluno_id = $3 OR $4 = 'personal'
+        OR EXISTS (SELECT 1 FROM xp_posts p WHERE p.sessao_id = s.id AND NOT p.oculto)))
+        OR EXISTS (SELECT 1 FROM xp_posts p JOIN academias ac ON ac.id = p.academia_id WHERE p.sessao_id = s.id AND p.publico AND NOT p.oculto AND ac.xp_ativo))`, [Number(req.params.id) || 0, req.aluno.academia_id, req.aluno.id, req.aluno.papel]);
     if (!s) throw new Erro(404, 'Treino não encontrado');
     const series = await db.q(`SELECT se.exercicio_id, e.nome, e.grupo, se.kg::float AS kg, se.reps, se.descanso_seg FROM xp_series se
       JOIN xp_exercicios e ON e.id = se.exercicio_id WHERE se.sessao_id = $1 ORDER BY se.ordem`, [s.id]);
@@ -114,6 +115,21 @@ function montar(app, { rota, Erro, aluno, resumo, limpar, HOJE }) {
     const ultima = await db.q(`SELECT se.kg::float AS kg, se.reps, se.descanso_seg FROM xp_series se WHERE se.exercicio_id = $2 AND se.sessao_id =
       (SELECT s.id FROM xp_sessoes s JOIN xp_series x ON x.sessao_id = s.id WHERE s.aluno_id = $1 AND x.exercicio_id = $2 ORDER BY s.dia DESC, s.id DESC LIMIT 1) ORDER BY se.ordem`, [id, ex]);
     res.json({ ...e, pontos, ultima });
+  }));
+
+  // Mapa de músculos do período: séries e volume por grupo, comparado com o período anterior de mesmo tamanho
+  app.get('/api/xp/musculos', aluno, rota(async (req, res) => {
+    const id = await alvo(req);
+    const dias = [7, 30, 90].includes(Number(req.query.dias)) ? Number(req.query.dias) : 30;
+    const agora = `s.dia > ${HOJE} - $2::int`;
+    const [grupos, t] = await Promise.all([
+      db.q(`SELECT e.grupo, count(*) FILTER (WHERE ${agora})::int AS series, count(*) FILTER (WHERE NOT ${agora})::int AS antes,
+          coalesce(sum(se.kg * se.reps) FILTER (WHERE ${agora}), 0)::int AS volume, coalesce(sum(se.kg * se.reps) FILTER (WHERE NOT ${agora}), 0)::int AS volume_antes
+        FROM xp_series se JOIN xp_sessoes s ON s.id = se.sessao_id JOIN xp_exercicios e ON e.id = se.exercicio_id
+        WHERE s.aluno_id = $1 AND s.dia > ${HOJE} - 2 * $2::int GROUP BY e.grupo ORDER BY 2 DESC, 1`, [id, dias]),
+      db.q1(`SELECT count(*)::int AS sessoes FROM xp_sessoes s WHERE s.aluno_id = $1 AND ${agora}`, [id, dias]),
+    ]);
+    res.json({ dias, sessoes: t.sessoes, grupos });
   }));
 
   // Calendário do mês: dias com treino e a foto do dia (se postou). Público dentro da academia, como o perfil.

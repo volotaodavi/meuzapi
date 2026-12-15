@@ -44,7 +44,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   // ---------- Sessão do aluno ----------
   const aluno = rota(async (req, _res, next) => {
     const s = A.lerSessao(req, COOKIE);
-    const a = s && await db.q1(`SELECT x.id, x.nome, x.email, x.papel, x.ativo, x.senha_hash, x.academia_id, x.bio, ac.nome AS academia, ac.handle, ac.xp_ativo
+    const a = s && await db.q1(`SELECT x.id, x.nome, x.email, x.papel, x.ativo, x.senha_hash, x.academia_id, x.bio, x.personal_id, ac.nome AS academia, ac.handle, ac.xp_ativo
       FROM xp_alunos x JOIN academias ac ON ac.id = x.academia_id WHERE x.id = $1`, [s.id]);
     if (a && !a.xp_ativo) throw new Erro(401, SEM_APP);
     if (!a || !a.ativo || !A.chaveIgual(s.v, A.versaoSenha(a.senha_hash))) throw new Erro(401, 'Entre de novo na sua conta');
@@ -113,7 +113,8 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     const pos = await db.q1(`SELECT count(*)::int + 1 AS pos FROM (SELECT aluno_id, sum(xp) s FROM xp_treinos
       WHERE academia_id = $1 AND dia >= date_trunc('week', ${HOJE}) GROUP BY aluno_id) r
       WHERE r.s > (SELECT coalesce(sum(xp), 0) FROM xp_treinos WHERE aluno_id = $2 AND dia >= date_trunc('week', ${HOJE}))`, [req.aluno.academia_id, req.aluno.id]);
-    res.json({ ...req.aluno, ...r, posicao_semana: pos.pos });
+    const personal = req.aluno.personal_id ? await db.q1("SELECT id, nome FROM xp_alunos WHERE id = $1 AND ativo AND papel = 'personal'", [req.aluno.personal_id]) : null;
+    res.json({ ...req.aluno, ...r, posicao_semana: pos.pos, personal });
   }));
 
   app.post('/api/xp/treinei', aluno, rota(async (req, res) => {
@@ -134,7 +135,9 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   }));
 
   // ---------- Feed estilo Instagram ----------
-  const FEED_SQL = `SELECT p.id, p.texto, p.foto_id, p.treino_id IS NOT NULL AS treino, p.sessao_id, p.refeicao_id, p.criado_em,
+  // Onde o post aparece: na academia dele, ou na comunidade geral (post público de academia com o app ativo)
+  const DA_ACADEMIA = 'p.academia_id = $1', GERAL = 'p.publico AND ac.xp_ativo', VISIVEL = `(${DA_ACADEMIA} OR (${GERAL}))`;
+  const FEED_SQL = (onde) => `SELECT p.id, p.texto, p.publico, ac.nome AS academia, p.academia_id <> $1 AS de_fora, p.foto_id, p.treino_id IS NOT NULL AS treino, p.sessao_id, p.refeicao_id, p.criado_em,
       (SELECT json_build_object('tipo', r.tipo, 'kcal', r.kcal, 'prot', r.prot, 'carb', r.carb, 'gord', r.gord, 'foto_id', r.foto_id, 'itens', jsonb_array_length(r.itens))
         FROM xp_refeicoes r WHERE r.id = p.refeicao_id) AS refeicao,
       (SELECT json_build_object('nome', ss.nome, 'duracao_min', ss.duracao_min, 'exercicios', count(DISTINCT se.exercicio_id), 'series', count(se.id), 'volume', coalesce(sum(se.kg * se.reps), 0)::int)
@@ -143,18 +146,19 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
       (SELECT count(*)::int FROM xp_curtidas c WHERE c.post_id = p.id) AS curtidas,
       EXISTS (SELECT 1 FROM xp_curtidas c WHERE c.post_id = p.id AND c.aluno_id = $2) AS curti,
       (SELECT count(*)::int FROM xp_comentarios c WHERE c.post_id = p.id) AS comentarios
-    FROM xp_posts p JOIN xp_alunos x ON x.id = p.aluno_id
-    WHERE p.academia_id = $1 AND NOT p.oculto AND x.ativo`;
+    FROM xp_posts p JOIN xp_alunos x ON x.id = p.aluno_id JOIN academias ac ON ac.id = p.academia_id
+    WHERE NOT p.oculto AND x.ativo AND ${onde}`;
 
   app.get('/api/xp/feed', aluno, rota(async (req, res) => {
     const antes = Number(req.query.antes) || 2147483647, autor = Number(req.query.autor) || null, clube = Number(req.query.clube) || null;
-    res.json(await db.q(`${FEED_SQL} AND p.id < $3 AND ($4::int IS NULL OR p.aluno_id = $4)
+    const geral = req.query.escopo === 'geral' && !clube;
+    res.json(await db.q(`${FEED_SQL(geral ? GERAL : DA_ACADEMIA)} AND p.id < $3 AND ($4::int IS NULL OR p.aluno_id = $4)
       AND ($5::int IS NULL OR p.aluno_id IN (SELECT aluno_id FROM xp_clube_membros WHERE clube_id = $5)) ORDER BY p.id DESC LIMIT 20`,
       [req.aluno.academia_id, req.aluno.id, antes, autor, clube]));
   }));
 
   app.get('/api/xp/posts/:id', aluno, rota(async (req, res) => {
-    const p = await db.q1(`${FEED_SQL} AND p.id = $3`, [req.aluno.academia_id, req.aluno.id, Number(req.params.id) || 0]);
+    const p = await db.q1(`${FEED_SQL(VISIVEL)} AND p.id = $3`, [req.aluno.academia_id, req.aluno.id, Number(req.params.id) || 0]);
     if (!p) throw new Erro(404, 'Esse post não está mais disponível');
     res.json(p);
   }));
@@ -174,8 +178,8 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
       const tr = (await c.query(`SELECT id, bonus_foto FROM xp_treinos WHERE aluno_id = $1 AND dia = ${HOJE} FOR UPDATE`, [req.aluno.id])).rows[0];
       let bonus = 0;
       if (foto && tr && !tr.bonus_foto) { await c.query('UPDATE xp_treinos SET xp = xp + $2, bonus_foto = TRUE WHERE id = $1', [tr.id, XP_FOTO]); bonus = XP_FOTO; }
-      const p = (await c.query('INSERT INTO xp_posts (academia_id, aluno_id, texto, foto_id, treino_id, sessao_id, refeicao_id) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id',
-        [req.aluno.academia_id, req.aluno.id, texto || null, foto, tr ? tr.id : null, sessao, refeicao])).rows[0];
+      const p = (await c.query('INSERT INTO xp_posts (academia_id, aluno_id, texto, foto_id, treino_id, sessao_id, refeicao_id, publico) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id',
+        [req.aluno.academia_id, req.aluno.id, texto || null, foto, tr ? tr.id : null, sessao, refeicao, req.body.publico === true])).rows[0];
       return { id: p.id, bonus };
     }));
   }));
@@ -187,9 +191,10 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     res.json({ ok: true });
   }));
 
-  // Post visível para este aluno (mesma academia, não oculto)?
+  // Post visível para este aluno (da academia dele ou da comunidade geral, não oculto)?
   async function postDaAcademia(req) {
-    const p = await db.q1('SELECT id FROM xp_posts WHERE id = $1 AND academia_id = $2 AND NOT oculto', [Number(req.params.id) || 0, req.aluno.academia_id]);
+    const p = await db.q1(`SELECT p.id FROM xp_posts p JOIN academias ac ON ac.id = p.academia_id WHERE p.id = $2 AND NOT p.oculto AND ${VISIVEL}`,
+      [req.aluno.academia_id, Number(req.params.id) || 0]);
     if (!p) throw new Erro(404, 'Post não encontrado');
     return p.id;
   }
@@ -235,9 +240,11 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
 
   app.get('/api/xp/fotos/:id', aluno, rota(async (req, res) => {
     const f = await db.q1(`SELECT f.mime, f.dados FROM xp_fotos f JOIN xp_alunos x ON x.id = f.aluno_id
-      WHERE f.id = $1 AND x.academia_id = $2 AND (f.aluno_id = $3 OR $4 = 'personal'
+      WHERE f.id = $1 AND ((x.academia_id = $2 AND (f.aluno_id = $3 OR $4 = 'personal'
         OR NOT EXISTS (SELECT 1 FROM xp_refeicoes r WHERE r.foto_id = f.id)
-        OR EXISTS (SELECT 1 FROM xp_refeicoes r JOIN xp_posts p ON p.refeicao_id = r.id WHERE r.foto_id = f.id AND NOT p.oculto))`,
+        OR EXISTS (SELECT 1 FROM xp_refeicoes r JOIN xp_posts p ON p.refeicao_id = r.id WHERE r.foto_id = f.id AND NOT p.oculto)))
+        OR EXISTS (SELECT 1 FROM xp_posts p JOIN academias ac ON ac.id = p.academia_id LEFT JOIN xp_refeicoes r ON r.id = p.refeicao_id
+          WHERE (p.foto_id = f.id OR r.foto_id = f.id) AND p.publico AND NOT p.oculto AND ac.xp_ativo))`,
     [Number(req.params.id) || 0, req.aluno.academia_id, req.aluno.id, req.aluno.papel]);
     if (!f) throw new Erro(404, 'Foto não encontrada');
     res.set({ 'Content-Type': f.mime, 'Cache-Control': 'private, max-age=604800, immutable' }).send(f.dados);
@@ -272,13 +279,30 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   // Personal: os alunos da academia, de quem sumiu para quem treinou hoje
   app.get('/api/xp/alunos', aluno, rota(async (req, res) => {
     if (req.aluno.papel !== 'personal') throw new Erro(403, 'Só o personal vê essa lista');
-    res.json(await db.q(`SELECT x.id, x.nome, to_char(max(t.dia), 'YYYY-MM-DD') AS ultimo_treino,
+    res.json(await db.q(`SELECT x.id, x.nome, x.personal_id = $2 AS meu, to_char(max(t.dia), 'YYYY-MM-DD') AS ultimo_treino,
         count(t.id) FILTER (WHERE t.dia >= ${HOJE} - 6)::int AS treinos_7d,
         (SELECT coalesce(sum(r.kcal), 0)::int FROM xp_refeicoes r WHERE r.aluno_id = x.id AND r.dia = ${HOJE}) AS kcal_hoje,
         (SELECT s.nome FROM xp_sessoes s WHERE s.aluno_id = x.id ORDER BY s.dia DESC, s.id DESC LIMIT 1) AS ultima_sessao
       FROM xp_alunos x LEFT JOIN xp_treinos t ON t.aluno_id = x.id
       WHERE x.academia_id = $1 AND x.ativo AND x.papel = 'aluno'
-      GROUP BY x.id ORDER BY max(t.dia) ASC NULLS FIRST, x.nome LIMIT 500`, [req.aluno.academia_id]));
+      GROUP BY x.id ORDER BY (x.personal_id = $2) DESC NULLS LAST, max(t.dia) ASC NULLS FIRST, x.nome LIMIT 500`, [req.aluno.academia_id, req.aluno.id]));
+  }));
+
+  // ---------- Meu personal: o aluno escolhe entre os personais da academia ----------
+  app.get('/api/xp/personais', aluno, rota(async (req, res) => {
+    res.json(await db.q(`SELECT x.id, x.nome, x.bio, (SELECT count(*)::int FROM xp_alunos a WHERE a.personal_id = x.id AND a.ativo) AS alunos
+      FROM xp_alunos x WHERE x.academia_id = $1 AND x.ativo AND x.papel = 'personal' AND x.id <> $2 ORDER BY x.nome`, [req.aluno.academia_id, req.aluno.id]));
+  }));
+  app.put('/api/xp/meu-personal', aluno, rota(async (req, res) => {
+    const id = Number(req.body.personal_id) || null;
+    if (id && (id === req.aluno.id || !(await db.q1("SELECT 1 FROM xp_alunos WHERE id = $1 AND academia_id = $2 AND ativo AND papel = 'personal'", [id, req.aluno.academia_id])))) {
+      throw new Erro(404, 'Personal não encontrado nesta academia');
+    }
+    await db.q('UPDATE xp_alunos SET personal_id = $2 WHERE id = $1', [req.aluno.id, id]);
+    if (id && id !== req.aluno.personal_id) {
+      await db.q("INSERT INTO xp_notificacoes (aluno_id, autor_id, tipo) VALUES ($1, $2, 'personal')", [id, req.aluno.id]);
+    }
+    res.json({ ok: true });
   }));
 
   // ---------- Pessoas e perfil público ----------
@@ -288,7 +312,12 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   }));
 
   app.get('/api/xp/perfil/:id', aluno, rota(async (req, res) => {
-    const p = await db.q1('SELECT id, nome, papel, bio, criado_em FROM xp_alunos WHERE id = $1 AND academia_id = $2 AND ativo', [Number(req.params.id) || 0, req.aluno.academia_id]);
+    // Da mesma academia, ou de outra academia mas com post na comunidade geral
+    const p = await db.q1(`SELECT x.id, x.nome, x.papel, x.bio, x.criado_em, ac.nome AS academia, x.academia_id <> $2 AS de_fora,
+        (SELECT json_build_object('id', pe.id, 'nome', pe.nome) FROM xp_alunos pe WHERE pe.id = x.personal_id AND pe.ativo AND x.academia_id = $2) AS personal
+      FROM xp_alunos x JOIN academias ac ON ac.id = x.academia_id WHERE x.id = $1 AND x.ativo
+        AND (x.academia_id = $2 OR (ac.xp_ativo AND EXISTS (SELECT 1 FROM xp_posts p WHERE p.aluno_id = x.id AND p.publico AND NOT p.oculto)))`,
+    [Number(req.params.id) || 0, req.aluno.academia_id]);
     if (!p) throw new Erro(404, 'Perfil não encontrado');
     res.json({ ...p, ...(await resumo(p.id)) });
   }));

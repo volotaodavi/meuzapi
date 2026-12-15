@@ -92,14 +92,14 @@ const BASE = {
   frente: ['M43 96 L57 96 L57 88 L43 88 Z', 'M37.5 146 C38 150 39 152 41 153 L44 153 C46 152 47 150 47 146 Z', 'M38.5 194 L44.5 194 L45.5 201 L34.5 201 Z', 'M20 96 C18 100 19 105 22 106 C24.5 105 25.5 100 25 97 Z'],
   costas: ['M24.5 72 C21.5 80 20.5 88 20.5 95 L25 96 C28 88 30 80 31 72 Z', 'M38.5 148 L46.5 148 L46 152 L38.5 152 Z', 'M39 180 L45 180 L44.5 194 L40 194 Z', 'M38.5 194 L44.5 194 L45.5 201 L34.5 201 Z', 'M20 96 C18 100 19 105 22 106 C24.5 105 25.5 100 25 97 Z'],
 };
-const NIVEIS = [[6, '#86EFAC'], [3, '#22C55E'], [1, '#15803D']]; // séries no grupo -> cor
-const corCarga = (n, apagado) => (NIVEIS.find(([min]) => n >= min) || [0, apagado])[1];
+const NIVEIS = [[6, '#86EFAC', '6+'], [3, '#22C55E', '3-5'], [1, '#15803D', '1-2']]; // séries no grupo -> cor
+const corCarga = (n, apagado, niveis = NIVEIS) => (niveis.find(([min]) => n >= min) || [0, apagado])[1];
 // Aceita lista de grupos (conta como 3 séries) ou { grupo: séries }
 const normalCarga = (c) => (Array.isArray(c) ? Object.fromEntries(c.map((g) => [g, 3])) : c || {});
-function corpoSVG(carga, { largura = 260, apagado = '#243129', corte = '#141E19', legenda = true } = {}) {
+function corpoSVG(carga, { largura = 260, apagado = '#243129', corte = '#141E19', legenda = true, niveis = NIVEIS, unidade = 'séries' } = {}) {
   const n = normalCarga(carga);
   const lado = (vista) => {
-    const partes = MUSCULOS[vista].map(([g, d]) => `<path d="${d}" fill="${corCarga(n[g] || 0, apagado)}"/>`).join('');
+    const partes = MUSCULOS[vista].map(([g, d]) => `<path d="${d}" fill="${corCarga(n[g] || 0, apagado, niveis)}"/>`).join('');
     const base = BASE[vista].map((d) => `<path d="${d}" fill="${apagado}"/>`).join('');
     return `${base}${partes}`;
   };
@@ -108,7 +108,7 @@ function corpoSVG(carga, { largura = 260, apagado = '#243129', corte = '#141E19'
     ${lado(vista)}<g transform="matrix(-1 0 0 1 100 0)">${lado(vista)}</g>
     <text x="50" y="214" text-anchor="middle" font-size="9" fill="#9DB0A4" stroke="none" font-family="Onest, sans-serif">${vista === 'frente' ? 'Frente' : 'Costas'}</text></g>`;
   const ativos = Object.keys(n).filter((g) => n[g] > 0);
-  const leg = legenda ? `<g font-size="8" fill="#9DB0A4" font-family="Onest, sans-serif" stroke="none">${[['1-2', '#15803D'], ['3-5', '#22C55E'], ['6+', '#86EFAC']].map(([r, c], i) => `<rect x="${52 + i * 32}" y="224" width="9" height="9" rx="2" fill="${c}"/><text x="${64 + i * 32}" y="231.5">${r}</text>`).join('')}<text x="146" y="231.5">séries</text></g>` : '';
+  const leg = legenda ? `<g font-size="8" fill="#9DB0A4" font-family="Onest, sans-serif" stroke="none">${[...niveis].reverse().map(([, c, r], i) => `<rect x="${52 + i * 32}" y="224" width="9" height="9" rx="2" fill="${c}"/><text x="${64 + i * 32}" y="231.5">${r}</text>`).join('')}<text x="146" y="231.5">${unidade}</text></g>` : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 ${legenda ? 238 : 220}" width="${largura}" role="img" aria-label="Músculos trabalhados: ${esc(ativos.join(', ') || 'nenhum')}">${figura('frente', 0)}${figura('costas', 110)}${leg}</svg>`;
 }
 // Séries por grupo a partir de blocos/séries do treino

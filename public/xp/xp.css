@@ -284,3 +284,17 @@ h3 { font-size: 16px; letter-spacing: -.01em; }
 .marca-txt { white-space: nowrap; }
 .marca-txt svg { height: .8em; width: auto; margin-left: .01em; vertical-align: baseline; }
 .conta .marca-app h1 { font-size: 56px; letter-spacing: -.055em; }
+
+/* Comunidade: Minha academia x Geral */
+.pilulas.escopo { padding: 10px 16px 4px; }
+.pilulas.escopo button { display: inline-flex; align-items: center; gap: 6px; }
+.pilulas.escopo .i, .quando-post .i { width: 14px; height: 14px; }
+.quando-post .i { vertical-align: -2px; }
+.dica-geral { margin: 4px 16px 8px; color: var(--suave); font-size: 13px; }
+button.link { background: none; border: 0; padding: 0; color: var(--texto); font: inherit; font-weight: 700; cursor: pointer; }
+/* Evolução no corpo */
+.numeros-corpo { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; text-align: center; }
+.numeros-corpo b { display: block; font-size: 20px; }
+.numeros-corpo small { color: var(--suave); font-size: 12px; }
+.aviso-corpo { margin: 0; padding: 10px 12px; border-radius: 12px; background: #2A2110; color: #FCD9A0; font-size: 13px; }
+.lista .item[aria-pressed="true"] { outline: 2px solid var(--verde); outline-offset: -2px; }

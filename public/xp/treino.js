@@ -166,7 +166,7 @@ async function compartilharCard(t) {
   if (t.recordes.length) txt(t.recordes.length === 1 ? `Recorde no ${t.recordes[0].nome}: ${fmt(t.recordes[0].kg, 1)} kg` : `${t.recordes.length} recordes pessoais hoje`, M, 1745, 42, '#F5B83D', 700);
   txt(eu.nome, M, 1840, 36, '#9DB0A4', 600);
   const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
-  const arq = new File([blob], 'treino-meuzapi-xp.png', { type: 'image/png' });
+  const arq = new File([blob], 'meu-treino.png', { type: 'image/png' });
   if (navigator.canShare?.({ files: [arq] })) { await navigator.share({ files: [arq] }).catch(() => {}); return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = arq.name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -198,7 +198,7 @@ const selo = (v) => (v ? `<span class="selo" style="background:${v > 0 ? '#0B3D2
 async function blocoEvolucao(alunoId) {
   const lista = await api(`/api/xp/evolucao${alunoId ? `?aluno=${alunoId}` : ''}`).catch(() => null);
   if (!lista) return '';
-  return `<h3 style="margin:4px 0 0">Evolução na musculação</h3>${lista.length ? `<div class="lista">${lista.map((x) => `<button class="item" data-ex-prog="${x.id}" data-aluno="${alunoId || ''}">
+  return `<h3 style="margin:4px 0 0;scroll-margin-top:70px" id="tit-evolucao">Evolução por exercício</h3>${lista.length ? `<p style="margin:0;color:var(--suave);font-size:13px">Toque num exercício para ver o gráfico de peso e volume.</p><div class="lista">${lista.map((x) => `<button class="item" data-ex-prog="${x.id}" data-g="${esc(x.grupo)}" data-aluno="${alunoId || ''}">
     <span class="meio"><b>${esc(x.nome)}</b><small>${esc(x.grupo)} · ${x.sessoes} ${x.sessoes === 1 ? 'treino' : 'treinos'} · recorde ${kgTxt(x.recorde)}</small></span>
     <span class="dir"><b>${kgTxt(x.atual)}</b>${selo(pct(x.primeiro, x.atual))}</span></button>`).join('')}</div>`
     : '<div class="vazio">Registre um treino de musculação (no +) para acompanhar sua evolução aqui.</div>'}`;
