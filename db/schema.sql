@@ -492,3 +492,6 @@ ALTER TABLE xp_metas         ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_uso_ia        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_clubes        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_clube_membros ENABLE ROW LEVEL SECURITY;
+
+-- App do aluno: cada academia escolhe colocar (ou pausar) o app no painel
+ALTER TABLE academias ADD COLUMN IF NOT EXISTS xp_ativo BOOLEAN NOT NULL DEFAULT false;

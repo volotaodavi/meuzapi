@@ -3,26 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MeuZapi XP | Entrar</title>
-<meta name="theme-color" content="#0E1512">
+<title>{{APP}} | Entrar</title>
+<meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
-<link rel="icon" href="/logo.svg?v=2" type="image/svg+xml">
-<link rel="stylesheet" href="/xp/xp.css?v=1">
+<link rel="icon" href="/xp/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/xp/icone-180.png">
+<link rel="manifest" href="/xp/app.webmanifest">
+<link rel="stylesheet" href="/xp/xp.css?v=6">
 </head>
 <body>
 <main class="conta">
-  <div class="logo"><img src="/logo.svg" width="34" height="34" alt=""> MeuZapi <span>XP</span></div>
-  <div>
-    <h1>Cada treino vale ponto.</h1>
-    <p>Entre para marcar seu treino, ver o ranking e falar com a galera da academia.</p>
-  </div>
+  <div class="marca-app"><img src="/xp/icone.svg" alt=""><h1>{{APP}}</h1><p>Cada treino vale ponto. Veja quem treinou hoje e fale com a galera da academia.</p></div>
   <form id="form" novalidate>
-    <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" inputmode="email" required></div>
-    <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div>
+    <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" inputmode="email" placeholder="E-mail" required></div>
+    <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" placeholder="Senha" required></div>
     <div class="aviso" id="erro" role="alert" hidden></div>
     <button class="btn total" id="botao">Entrar</button>
   </form>
-  <p>Ainda não tem conta? <a id="criar" href="/xp/criar-conta">Criar conta</a></p>
+  <div class="ou">OU</div>
+  <div class="rodape-conta">Não tem conta? <a id="criar" href="/xp/criar-conta">Cadastre-se</a></div>
 </main>
 <script>
 const $ = (s) => document.querySelector(s);

@@ -33,17 +33,27 @@ a { color: var(--verde2); }
 .aviso { padding: 12px 14px; border-radius: 10px; background: #3A1515; color: #FECACA; font-size: 14px; }
 
 /* ---------- Telas de conta ---------- */
-.conta { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; max-width: 400px; margin: 0 auto; padding: 32px 24px; gap: 22px; }
-.conta .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 24px; letter-spacing: -.02em; }
-.conta .logo span { color: var(--ouro); }
-.conta h1 { font-size: 30px; line-height: 1.1; margin: 0; letter-spacing: -.025em; }
-.conta p { margin: 0; color: var(--suave); line-height: 1.5; }
-.conta form { display: flex; flex-direction: column; gap: 12px; }
-.check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--suave); line-height: 1.45; }
+.conta { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; max-width: 380px; margin: 0 auto; padding: 32px 24px; gap: 14px; }
+.conta .marca-app { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 18px; text-align: center; }
+.conta .marca-app img { width: 76px; height: 76px; border-radius: 20px; }
+.conta .marca-app h1 { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -.035em; }
+.conta .marca-app p { margin: 0; color: var(--suave); font-size: 15px; line-height: 1.45; max-width: 290px; }
+.conta form { display: flex; flex-direction: column; gap: 10px; }
+.conta .campo label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.conta .campo input { min-height: 50px; background: var(--sup); border-color: var(--borda); font-size: 15px; }
+.conta .btn.total { min-height: 48px; margin-top: 6px; }
+.conta .ou { display: flex; align-items: center; gap: 14px; color: var(--suave); font-size: 13px; font-weight: 600; margin: 8px 0; }
+.conta .ou::before, .conta .ou::after { content: ''; flex: 1; height: 1px; background: var(--borda); }
+.conta .rodape-conta { text-align: center; padding: 18px; border: 1px solid var(--borda); border-radius: 14px; color: var(--suave); font-size: 15px; }
+.conta .rodape-conta a { color: var(--texto); font-weight: 700; text-decoration: none; }
+.conta .legal { text-align: center; color: var(--suave); font-size: 12px; margin-top: 8px; }
+.conta .legal a { color: var(--suave); }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--suave); line-height: 1.45; margin: 4px 0; }
 .check input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--verde); flex: none; }
-.academia-chip { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--sup); border: 1px solid var(--borda); }
+.academia-chip { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--sup); border: 1px solid var(--borda); }
+.academia-chip .avatar { width: 40px; height: 40px; font-size: 15px; }
 .academia-chip b { display: block; }
-.academia-chip small { color: var(--suave); }
+.academia-chip small { color: var(--suave); font-size: 13px; }
 
 /* ---------- Estrutura ---------- */
 .app { max-width: 500px; margin: 0 auto; min-height: 100dvh; padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
@@ -57,7 +67,7 @@ a { color: var(--verde2); }
 .icone-btn { position: relative; width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; color: var(--texto); flex: none; }
 @media (hover: hover) { .icone-btn:hover { background: var(--sup); } }
 .icone-btn:disabled { opacity: .3; }
-svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .view { padding: 12px 16px 24px; display: flex; flex-direction: column; gap: 16px; }
 .view.cheia { padding: 0 0 24px; gap: 0; }
 
@@ -66,10 +76,10 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 .nav button { height: 100%; border: 0; background: none; display: flex; align-items: center; justify-content: center; color: var(--suave); position: relative; }
 .nav button svg.i { width: 26px; height: 26px; }
 .nav button[aria-current="page"] { color: var(--texto); }
-.nav button[aria-current="page"] svg.i { stroke-width: 2.6; }
+.nav button[aria-current="page"] svg.i { stroke-width: 2.4; }
+.nav .mais { color: var(--texto); }
 .nav .mais svg.i { width: 28px; height: 28px; }
-.nav .mais span { display: flex; width: 44px; height: 32px; border-radius: 10px; border: 2px solid currentColor; align-items: center; justify-content: center; color: var(--texto); }
-.nav .mais span svg.i { width: 20px; height: 20px; stroke-width: 2.6; }
+.nav button[aria-current="page"] .enche { fill: currentColor; }
 .nav .eu-nav { width: 28px; height: 28px; border-radius: 50%; font-size: 11px; }
 .nav button[aria-current="page"] .eu-nav { box-shadow: 0 0 0 2px var(--fundo), 0 0 0 3.5px var(--texto); }
 .bolinha { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--coracao); color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid var(--fundo); }

@@ -43,7 +43,7 @@ function ligarConsultas(raiz, a, depois) {
   }))));
 }
 const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-const TODAS_ABAS = [['geral', 'Visão geral'], ['atendimentos', 'Atendimentos'], ['agenda', 'Agenda'], ['xp', 'Alunos XP'], ['testar', 'Testar robô'], ['whatsapp', 'WhatsApp'], ['configurar', 'Configurar'], ['equipe', 'Equipe']];
+const TODAS_ABAS = [['geral', 'Visão geral'], ['atendimentos', 'Atendimentos'], ['agenda', 'Agenda'], ['xp', 'App dos alunos'], ['testar', 'Testar robô'], ['whatsapp', 'WhatsApp'], ['configurar', 'Configurar'], ['equipe', 'Equipe']];
 // Parceiro gerencia, mas não vê conversas nem agenda (são da academia)
 const veConversas = () => EU && EU.papel !== 'parceiro';
 const abas = () => TODAS_ABAS.filter(([k]) => veConversas() || !['atendimentos', 'agenda', 'xp'].includes(k));

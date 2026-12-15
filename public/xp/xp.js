@@ -1,4 +1,4 @@
-// MeuZapi XP: app do aluno (sem framework). Rotas por hash: #feed, #ranking, #conversas, #chat/ID, #perfil, #perfil/ID
+// App do aluno (integrado à MeuZapi): app do aluno (sem framework). Rotas por hash: #feed, #ranking, #conversas, #chat/ID, #perfil, #perfil/ID
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
@@ -6,22 +6,24 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const ini = (n) => esc(String(n || '?').trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase());
 const CORES = ['#4ADE80', '#F5B83D', '#60A5FA', '#F472B6', '#A78BFA', '#2DD4BF', '#FB923C'];
 const avatar = (id, nome, cls = '') => `<span class="avatar ${cls}" style="background:${CORES[id % CORES.length]}">${ini(nome)}</span>`;
+// Ícones de traço no estilo das redes sociais (desenho próprio, mesma linguagem visual)
 const ICO = {
-  heart: '<svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5c-2.2 4.5-9.2 9-9.2 9z"/></svg>',
-  com: '<svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></svg>',
-  dm: '<svg class="i" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg>',
-  mais: '<svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>',
-  voltar: '<svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
-  cam: '<svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
-  novo: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
-  halter: '<svg class="i" viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>',
-  prato: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.5"/><path d="M2.5 4v5a1.5 1.5 0 0 0 3 0V4M4 9v11M21.5 4c-2 1-2.5 4-2.5 7h2.5v9"/></svg>',
-  fogo: '<svg class="i" viewBox="0 0 24 24" style="color:var(--ouro)"><path d="M12 21c-4 0-7-2.7-7-6.5 0-3.3 2.4-5.4 4-7.5.3 2 1.3 3.3 2.6 3.9C11.2 7.6 12.4 5 15 3c.4 3.2 4 5.6 4 10.5 0 4.2-3 7.5-7 7.5z"/></svg>',
-  trofeu: '<svg class="i" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8 20h8"/></svg>',
-  cal: '<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
-  grade: '<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg>',
-  check: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-  clube: '<svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 19c.5-3.4 3-5.5 6-5.5s5.5 2.1 6 5.5M15.5 14.2c2.6-.4 4.9 1.3 5.5 4.3"/></svg>',
+  heart: '<svg class="i" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+  com: '<svg class="i" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>',
+  dm: '<svg class="i" viewBox="0 0 24 24"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg>',
+  mais: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/><circle cx="5" cy="12" r="1.2" fill="currentColor"/></svg>',
+  voltar: '<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
+  cam: '<svg class="i" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>',
+  novo: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>',
+  halter: '<svg class="i" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>',
+  prato: '<svg class="i" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+  fogo: '<svg class="i" viewBox="0 0 24 24" style="color:var(--ouro)"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+  trofeu: '<svg class="i" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+  cal: '<svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  grade: '<svg class="i" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>',
+  check: '<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  fechar: '<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  clube: '<svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
 };
 // Avatar com anel de story (quem treinou hoje)
 const avatarAnel = (id, nome, anel, cls = '') => (anel ? `<span class="com-anel">${avatar(id, nome, cls)}</span>` : avatar(id, nome, cls));
@@ -99,7 +101,7 @@ function abrirStory(i) {
   const v = document.createElement('div');
   v.className = 'visor';
   v.innerHTML = `<div class="tela"><div class="barras">${stories.map((_, j) => `<i class="${j < i ? 'feito' : j === i ? 'agora' : ''}"><b></b></i>`).join('')}</div>
-    <div class="cab-story">${avatar(x.id, x.nome)}<b>${x.id === eu.id ? 'Você' : esc(x.nome)}</b><small>${quando(x.criado_em)}</small><span style="flex:1"></span><button class="icone-btn" data-fechar-story aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="cab-story">${avatar(x.id, x.nome)}<b>${x.id === eu.id ? 'Você' : esc(x.nome)}</b><small>${quando(x.criado_em)}</small><span style="flex:1"></span><button class="icone-btn" data-fechar-story aria-label="Fechar">${ICO.fechar}</button></div>
     <div class="conteudo">${corpo}</div>
     <button class="zona esq" data-story="${i - 1}" aria-label="Anterior"></button><button class="zona dir" data-story="${i + 1}" aria-label="Próximo"></button>
     <div class="rodape-story">${x.id === eu.id ? `<button class="btn sec" data-acao="postar">${ICO.cam} Postar foto</button>` : `<button class="btn sec" data-perfil="${x.id}">Ver perfil</button><button class="btn" data-dm="${x.id}">${ICO.dm} Mensagem</button>`}</div></div>`;
@@ -373,7 +375,7 @@ async function rotear() {
   const ativo = { chat: 'conversas', exercicio: 'perfil', clube: 'ranking' }[tela] || (tela === 'comida' && arg ? 'perfil' : tela);
   document.querySelector(`[data-ir="${ativo}"]`)?.setAttribute('aria-current', 'page');
   const tit = TITULOS[tela] ?? TITULOS[ativo];
-  $('#titulo').innerHTML = tit ? esc(tit) : `${esc(eu.academia)} <span>XP</span>`;
+  $('#titulo').innerHTML = tit ? esc(tit) : esc(eu.academia);
   $('#titulo').classList.toggle('secao', !!tit);
   scrollTo(0, 0);
   try {

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{APP}} | Criar conta</title>
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/xp/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/xp/icone-180.png">
+<link rel="manifest" href="/xp/app.webmanifest">
+<link rel="stylesheet" href="/xp/xp.css?v=6">
+</head>
+<body>
+<main class="conta">
+  <div class="marca-app"><img src="/xp/icone.svg" alt=""><h1>{{APP}}</h1><p>Crie sua conta em 30 segundos. Depois é só treinar e marcar.</p></div>
+  <form id="form" novalidate>
+    <div class="academia-chip" id="chip" hidden><span class="avatar" id="chip-ini" style="background:var(--verde2)"></span><div><b id="chip-nome"></b><small>Sua academia</small></div></div>
+    <div class="campo" id="campo-academia"><label for="academia">Código da academia</label><input id="academia" autocomplete="off" autocapitalize="none" placeholder="Código da academia (peça na recepção)" required></div>
+    <div class="campo"><label for="nome">Seu nome</label><input id="nome" autocomplete="name" maxlength="60" placeholder="Seu nome" required></div>
+    <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" inputmode="email" placeholder="E-mail" required></div>
+    <div class="campo"><label for="telefone">WhatsApp com DDD (opcional)</label><input id="telefone" type="tel" autocomplete="tel" inputmode="tel" placeholder="WhatsApp com DDD (opcional)"></div>
+    <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="new-password" minlength="8" placeholder="Senha (mínimo 8 caracteres)" required></div>
+    <label class="check"><input type="checkbox" id="aceite"> <span>Li e aceito os <a href="/termos" target="_blank">Termos</a> e a <a href="/privacidade" target="_blank">Política de Privacidade</a>. Meu nome, treinos e posts aparecem para os alunos da minha academia.</span></label>
+    <div class="aviso" id="erro" role="alert" hidden></div>
+    <button class="btn total" id="botao">Criar conta</button>
+  </form>
+  <div class="rodape-conta">Já tem conta? <a id="entrar" href="/xp/entrar">Entrar</a></div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const handle = new URLSearchParams(location.search).get('a');
+fetch('/api/xp/eu').then((r) => { if (r.ok) location.replace('/xp'); });
+if (handle) {
+  $('#academia').value = handle;
+  $('#entrar').href += location.search;
+  fetch(`/api/xp/academia/${encodeURIComponent(handle)}`).then((r) => (r.ok ? r.json() : r.json().then((j) => { throw new Error(j.erro); }))).then((a) => {
+    $('#chip-nome').textContent = a.nome; $('#chip-ini').textContent = a.nome.trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+    $('#chip').hidden = false; $('#campo-academia').hidden = true;
+  }).catch((err) => { if (err.message) { $('#erro').textContent = err.message; $('#erro').hidden = false; } });
+}
+$('#form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#erro').hidden = true; $('#botao').disabled = true;
+  try {
+    const corpo = { academia: $('#academia').value, nome: $('#nome').value, email: $('#email').value, telefone: $('#telefone').value, senha: $('#senha').value, aceite: $('#aceite').checked };
+    const r = await fetch('/api/xp/cadastro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erro || 'Não deu certo. Tente de novo.');
+    location.replace('/xp');
+  } catch (err) { $('#erro').textContent = err.message; $('#erro').hidden = false; $('#botao').disabled = false; }
+});
+</script>
+</body>
+</html>

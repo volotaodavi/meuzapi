@@ -1,4 +1,4 @@
-// MeuZapi XP: alimentação. Diário do dia contra a meta, foto do prato analisada pelo assistente,
+// App do aluno (integrado à MeuZapi): alimentação. Diário do dia contra a meta, foto do prato analisada pelo assistente,
 // refeição anexada ao post. Usa $, api, esc, toast, folha, eu, view, ICO, reduzir, postar do xp.js (só em eventos).
 'use strict';
 const TIPOS_REF = { cafe: 'Café da manhã', almoco: 'Almoço', lanche: 'Lanche', jantar: 'Jantar', ceia: 'Ceia' };

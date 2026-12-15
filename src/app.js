@@ -1,6 +1,7 @@
 // API e painel da MeuZapi (Express). Roda na Vercel (api/index.js) ou local (server.js).
 const path = require('path');
 const express = require('express');
+const fs = require('fs');
 const db = require('./db');
 const A = require('./auth');
 const L = require('./logica');
@@ -13,6 +14,19 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '1mb' }));
+// Endereço próprio do app do aluno (XP_HOST): a raiz vira o app e o resto do painel não aparece por lá.
+const XP_HOST = (process.env.XP_HOST || '').trim().toLowerCase();
+if (XP_HOST) {
+  const LIVRES = /^\/(api\/xp\/|xp(\/|$)|fontes\/|termos|privacidade|cookies|favicon)/;
+  app.use((req, res, next) => {
+    if (req.hostname !== XP_HOST) return next();
+    const curto = { '/': '/xp', '/entrar': '/xp/entrar', '/criar-conta': '/xp/criar-conta' }[req.path];
+    if (curto) { req.url = curto + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''); return next(); }
+    if (LIVRES.test(req.path)) return next();
+    if (req.path.startsWith('/api/')) return res.status(404).json({ erro: 'Rota não encontrada' });
+    res.redirect(302, '/');
+  });
+}
 
 class Erro extends Error {
   constructor(status, msg) { super(msg); this.status = status; }
@@ -1021,10 +1035,25 @@ app.post('/api/infra/lembretes', rota(async (req, res) => {
 
 // ---------- Painel (arquivos estáticos) ----------
 // ---------- MeuZapi XP (app web do aluno) ----------
-require('./xp').montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, logado, soConversas, minhaAcademia });
-app.get(/^\/xp(\/[a-z-]*)?\/?$/, (req, res, next) => {
+const xp = require('./xp');
+xp.montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, logado, soConversas, minhaAcademia });
+// Páginas do app do aluno com o nome do app (XP_NOME) já aplicado
+const paginasXP = {};
+const nomeHtml = xp.APP.nome.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+function paginaXP(nome) {
+  if (!paginasXP[nome]) paginasXP[nome] = fs.readFileSync(path.join(__dirname, 'xp-paginas', `${nome}.html`), 'utf8').replaceAll('{{APP}}', nomeHtml);
+  return paginasXP[nome];
+}
+app.get(/^\/xp(\/[a-z-]*)?\/?$/, (req, res) => {
   const pagina = { '/xp/entrar': 'entrar', '/xp/criar-conta': 'criar-conta' }[req.path.replace(/\/$/, '')] || 'index';
-  res.sendFile(path.join(__dirname, '..', 'public', 'xp', `${pagina}.html`), (e) => e && next(e));
+  res.type('html').set('Cache-Control', 'no-cache').send(paginaXP(pagina));
+});
+app.get('/xp/app.webmanifest', (_req, res) => {
+  res.type('application/manifest+json').json({
+    name: xp.APP.nome, short_name: xp.APP.nome.slice(0, 12), start_url: '/xp', scope: '/xp', display: 'standalone',
+    background_color: '#000000', theme_color: '#000000', lang: 'pt-BR',
+    icons: [{ src: '/xp/icone-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' }, { src: '/xp/icone-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }],
+  });
 });
 app.get('/favicon.ico', (_req, res) => res.redirect(301, '/logo.svg'));
 app.get(/^\/@[A-Za-z0-9._-]+\/?$/, (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'academia.html')));

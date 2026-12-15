@@ -1,10 +1,11 @@
-// Aba "Alunos XP" do painel: o dono acompanha o app dos alunos (usa esc, api, toast, copiar, $ do app.js).
+// Aba "App dos alunos" do painel: o dono acompanha o app dos alunos (usa esc, api, toast, copiar, $ do app.js).
 'use strict';
 const xpDias = (d) => (d ? Math.round((Date.parse(new Date().toISOString().slice(0, 10)) - Date.parse(d)) / 864e5) : null);
 
 async function telaXP(a, C) {
   const r = await api('GET', `/api/academias/${a.id}/xp`);
-  const link = `${location.origin}/xp/criar-conta?a=${encodeURIComponent(r.handle || '')}`;
+  const link = r.link;
+  if (!r.ativo) return telaXPColocar(a, C, r);
   const sumidos = r.alunos_lista.filter((x) => x.ativo && (xpDias(x.ultimo_treino) ?? 99) >= 7);
   const linhaAluno = (x) => {
     const d = xpDias(x.ultimo_treino);
@@ -26,7 +27,7 @@ async function telaXP(a, C) {
       <div class="numero ${r.denuncias ? 'alerta' : ''}"><b>${r.denuncias}</b><span>posts denunciados</span></div>
     </div>
     <div class="folha cartao-link" style="max-width:none">
-      <div><span class="suave peq-txt">Link para os alunos criarem a conta no MeuZapi XP</span><div class="link-grande" style="word-break:break-all">${esc(link)}</div></div>
+      <div><span class="suave peq-txt">Link para os alunos criarem a conta no app ${esc(r.app)}</span><div class="link-grande" style="word-break:break-all">${esc(link)}</div></div>
       <span class="botoes"><button class="btn neutro peq" id="xp-copiar">Copiar link</button></span>
     </div>
     ${r.denunciados.length ? `<div class="folha" style="max-width:none"><h3 style="margin-top:0">Posts denunciados</h3>${r.denunciados.map((p) => `
@@ -36,7 +37,12 @@ async function telaXP(a, C) {
         <span class="botoes"><button class="btn peq" data-xp-post="${p.id}" data-acao="ocultar">Remover</button><button class="btn neutro peq" data-xp-post="${p.id}" data-acao="manter">Manter</button></span></div>`).join('')}</div>` : ''}
     <div class="folha" style="max-width:none"><h3 style="margin-top:0">Alunos (quem sumiu primeiro)</h3>
       ${r.alunos_lista.length ? r.alunos_lista.map(linhaAluno).join('') : '<p class="suave">Nenhum aluno no app ainda. Mande o link acima no grupo ou no WhatsApp da academia.</p>'}</div>
+    <div class="folha" style="max-width:none;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem"><div style="flex:1 1 260px"><b>Pausar o app</b><div class="suave peq-txt">Os alunos não conseguem entrar enquanto estiver pausado. Nada é apagado.</div></div><button class="btn neutro peq" id="xp-pausar">Pausar o app</button></div>
   </div>`;
+  $('#xp-pausar', C).onclick = async () => {
+    if (!confirm('Pausar o app para todos os alunos desta academia?')) return;
+    try { await api('POST', `/api/academias/${a.id}/xp/ativo`, { ativo: false }); toast('App pausado'); await telaXP(a, C); } catch (err) { toast(err.message, true); }
+  };
   $('#xp-copiar', C).onclick = () => copiar(link);
   C.onclick = async (e) => {
     const b = e.target.closest('[data-xp-aluno],[data-xp-post]');
@@ -50,5 +56,25 @@ async function telaXP(a, C) {
       toast('Feito');
       await telaXP(a, C);
     } catch (err) { toast(err.message, true); b.disabled = false; }
+  };
+}
+
+// Academia que ainda não colocou o app: explica e ativa com um clique.
+function telaXPColocar(a, C, r) {
+  const item = (t, d) => `<li style="margin:.5rem 0"><b>${t}</b><div class="suave peq-txt">${d}</div></li>`;
+  C.innerHTML = `<div class="largo"><div class="folha" style="max-width:640px">
+    <h2 style="margin-top:0">Coloque o app ${esc(r.app)} na sua academia</h2>
+    <p class="suave">Um app só dos seus alunos, ligado a este painel. Eles marcam o treino, postam, conversam e disputam o ranking. Você acompanha tudo daqui.</p>
+    <ul style="padding-left:1.1rem">${[
+    item('Comunidade da academia', 'Feed com fotos, stories de quem treinou hoje, curtidas e comentários.'),
+    item('Ranking e sequência', 'Cada treino vale ponto. O aluno volta para não perder a sequência.'),
+    item('Conversas e personal', 'Conversa direta e em grupo, com o personal acompanhando treino e alimentação.'),
+    item('Você no controle', 'Veja quem sumiu há 7 dias e chame no WhatsApp. Remova posts denunciados.'),
+  ].join('')}</ul>
+    <button class="btn" id="xp-colocar">Colocar o app na minha academia</button>
+    <p class="suave peq-txt" style="margin-bottom:0">Dá para pausar quando quiser. Nada é apagado.</p></div></div>`;
+  $('#xp-colocar', C).onclick = async (e) => {
+    e.target.disabled = true;
+    try { await api('POST', `/api/academias/${a.id}/xp/ativo`, { ativo: true }); toast('App colocado! Agora mande o link para os alunos.'); await telaXP(a, C); } catch (err) { toast(err.message, true); e.target.disabled = false; }
   };
 }

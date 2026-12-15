@@ -50,12 +50,17 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     };
   };
   try {
-    const dono = cliente();
+    const dono = cliente(), ana = cliente();
     const login = await dono('POST', '/api/login', { email: 'admin@teste.dev', senha: 'senha-admin-123' });
     assert.equal(login.status, 200);
     const ac = await db.q1(`INSERT INTO academias (parceiro_id, nome, instancia, webhook_token, handle) VALUES ($1, 'Academia Teste', 'inst-xp', 'tok-xp', 'acteste') RETURNING id`, [login.j.id]);
+    // Sem colocar o app no painel, ninguém se cadastra
+    assert.equal((await ana('GET', '/api/xp/academia/acteste')).status, 404, 'academia sem app não aparece');
+    assert.equal((await ana('POST', '/api/xp/cadastro', { academia: 'acteste', nome: 'Ana', email: 'ana@teste.dev', senha: '12345678', aceite: true })).status, 403, 'sem app não cria conta');
+    const colocar = await dono('POST', `/api/academias/${ac.id}/xp/ativo`, { ativo: true });
+    assert.equal(colocar.j.ativo, true);
 
-    const ana = cliente(), bruno = cliente();
+    const bruno = cliente();
     assert.equal((await ana('GET', '/api/xp/academia/acteste')).j.nome, 'Academia Teste');
     assert.equal((await ana('POST', '/api/xp/cadastro', { academia: 'acteste', nome: 'Ana', email: 'ana@teste.dev', senha: '12345678', aceite: false })).status, 400, 'sem aceite não cria');
     assert.equal((await ana('POST', '/api/xp/cadastro', { academia: 'nao-existe', nome: 'Ana', email: 'ana@teste.dev', senha: '12345678', aceite: true })).status, 404);

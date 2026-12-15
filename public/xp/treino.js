@@ -1,4 +1,4 @@
-// MeuZapi XP: musculação. Registrar treino, progresso por exercício, calendário, card para compartilhar.
+// App do aluno (integrado à MeuZapi): musculação. Registrar treino, progresso por exercício, calendário, card para compartilhar.
 // Usa $, api, esc, toast, folha, eu, view, ICO, carregarEu, telaFeed, postar, treinei do xp.js (carregado depois; só roda em eventos).
 'use strict';
 const fmt = (n, d = 0) => Number(n || 0).toLocaleString('pt-BR', { maximumFractionDigits: d });
@@ -148,7 +148,7 @@ async function compartilharCard(t) {
   g.fillStyle = fundo; g.fillRect(0, 0, 1080, 1920);
   const M = 96;
   const txt = (s, x, y, tam, cor = '#EAF2EC', peso = 700, alinhar = 'left') => { g.font = `${peso} ${tam}px Onest, sans-serif`; g.fillStyle = cor; g.textAlign = alinhar; g.fillText(s, x, y, 1080 - M * 2); };
-  txt('MeuZapi XP', M, 150, 40, '#F5B83D', 800);
+  txt(document.title, M, 150, 40, '#F5B83D', 800);
   txt(eu.academia, 1080 - M, 150, 34, '#9DB0A4', 500, 'right');
   txt(t.nome || 'Treino do dia', M, 300, 84, '#EAF2EC', 800);
   const dia = new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });

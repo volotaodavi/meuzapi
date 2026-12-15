@@ -1,4 +1,4 @@
-// MeuZapi XP: clubes (grupos de desafio dentro da academia) e o mapa de músculos do treino.
+// App do aluno (integrado à MeuZapi): clubes (grupos de desafio dentro da academia) e o mapa de músculos do treino.
 // Usa $, api, esc, toast, folha, eu, view, avatar, papelSelo, postHtml do xp.js (só em eventos).
 'use strict';
 const DESAFIO_NOME = { treinos: 'Mais treinos', xp: 'Mais XP', volume: 'Mais kg levantados' };

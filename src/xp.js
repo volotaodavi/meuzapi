@@ -7,6 +7,13 @@ const COOKIE = 'mzx';
 const HOJE = "(now() AT TIME ZONE 'America/Sao_Paulo')::date";
 const XP_TREINO = 20;
 const XP_FOTO = 10; // post com foto no dia do treino, uma vez por dia
+// Marca do app do aluno: nome e endereço próprios (definidos na Vercel). Sem XP_URL, fica em /xp no mesmo domínio.
+const APP = {
+  nome: (process.env.XP_NOME || 'XP').trim(),
+  host: (process.env.XP_HOST || '').trim().toLowerCase(),
+};
+const linkApp = (req) => (APP.host ? `https://${APP.host}` : `${req.protocol}://${req.get('host')}/xp`);
+const SEM_APP = 'Essa academia ainda não colocou o app. Fale com a recepção.';
 
 // ---------- Regras de pontos (puras, testadas) ----------
 // Nível n precisa de 100 * n * (n - 1) / 2 XP: 0, 100, 300, 600, 1000...
@@ -37,8 +44,9 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   // ---------- Sessão do aluno ----------
   const aluno = rota(async (req, _res, next) => {
     const s = A.lerSessao(req, COOKIE);
-    const a = s && await db.q1(`SELECT x.id, x.nome, x.email, x.papel, x.ativo, x.senha_hash, x.academia_id, x.bio, ac.nome AS academia, ac.handle
+    const a = s && await db.q1(`SELECT x.id, x.nome, x.email, x.papel, x.ativo, x.senha_hash, x.academia_id, x.bio, ac.nome AS academia, ac.handle, ac.xp_ativo
       FROM xp_alunos x JOIN academias ac ON ac.id = x.academia_id WHERE x.id = $1`, [s.id]);
+    if (a && !a.xp_ativo) throw new Erro(401, SEM_APP);
     if (!a || !a.ativo || !A.chaveIgual(s.v, A.versaoSenha(a.senha_hash))) throw new Erro(401, 'Entre de novo na sua conta');
     delete a.senha_hash;
     req.aluno = a;
@@ -46,7 +54,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   });
 
   app.get('/api/xp/academia/:handle', rota(async (req, res) => {
-    const a = await db.q1("SELECT nome, handle FROM academias WHERE handle = $1 AND status <> 'suspensa'", [limpar(req.params.handle, 30).toLowerCase()]);
+    const a = await db.q1("SELECT nome, handle FROM academias WHERE handle = $1 AND status <> 'suspensa' AND xp_ativo", [limpar(req.params.handle, 30).toLowerCase()]);
     if (!a) throw new Erro(404, 'Academia não encontrada. Confira o código com a recepção.');
     res.json(a);
   }));
@@ -62,8 +70,9 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     if (!emailOk(email)) throw new Erro(400, 'E-mail inválido');
     if (senha.length < 8 || senha.length > 200) throw new Erro(400, 'A senha precisa ter pelo menos 8 caracteres');
     if (req.body.aceite !== true) throw new Erro(400, 'Aceite os Termos e a Política de Privacidade para continuar');
-    const ac = await db.q1("SELECT id FROM academias WHERE handle = $1 AND status <> 'suspensa'", [handle]);
+    const ac = await db.q1("SELECT id, xp_ativo FROM academias WHERE handle = $1 AND status <> 'suspensa'", [handle]);
     if (!ac) throw new Erro(404, 'Academia não encontrada. Confira o código com a recepção.');
+    if (!ac.xp_ativo) throw new Erro(403, SEM_APP);
     const novo = await db.q1(`INSERT INTO xp_alunos (academia_id, nome, email, senha_hash, telefone) VALUES ($1, $2, $3, $4, $5)
       ON CONFLICT (email) DO NOTHING RETURNING id, senha_hash`, [ac.id, nome, email, await A.hashSenha(senha), tel || null]);
     if (!novo) throw new Erro(409, 'Esse e-mail já tem conta. Entre com sua senha.');
@@ -76,10 +85,11 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     const email = limpar(req.body.email, 200).toLowerCase(), senha = String(req.body.senha || '').slice(0, 200);
     const chaves = [`xp:${email}`, `ip:${req.ip}`];
     if (await travado(chaves)) throw new Erro(429, 'Muitas tentativas. Espere 15 minutos e tente de novo.');
-    const a = await db.q1('SELECT id, senha_hash, ativo FROM xp_alunos WHERE email = $1', [email]);
+    const a = await db.q1('SELECT x.id, x.senha_hash, x.ativo, ac.xp_ativo FROM xp_alunos x JOIN academias ac ON ac.id = x.academia_id WHERE x.email = $1', [email]);
     const ok = await A.conferirSenha(senha, a?.senha_hash);
     if (!a || !ok) { await registrarFalha(a ? chaves : [chaves[1]]); throw new Erro(401, 'E-mail ou senha incorretos'); }
     if (!a.ativo) throw new Erro(403, 'Sua conta foi pausada pela academia. Fale com a recepção.');
+    if (!a.xp_ativo) throw new Erro(403, SEM_APP);
     await db.q('DELETE FROM login_falhas WHERE chave = $1', [chaves[0]]);
     A.criarSessao(res, a, req, req.body.manter !== false, COOKIE);
     res.json({ ok: true });
@@ -315,7 +325,15 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
       db.q(`SELECT p.id, p.texto, p.foto_id, p.denuncias, p.criado_em, x.nome AS autor FROM xp_posts p JOIN xp_alunos x ON x.id = p.aluno_id
         WHERE p.academia_id = $1 AND p.denuncias > 0 AND NOT p.oculto ORDER BY p.denuncias DESC, p.id DESC LIMIT 50`, [a.id]),
     ]);
-    res.json({ handle: a.handle, nome: a.nome, ...kpi, alunos_lista: alunos.map((x) => ({ ...x, ...nivel(x.xp) })), denunciados });
+    res.json({ handle: a.handle, nome: a.nome, ativo: !!a.xp_ativo, app: APP.nome, link: `${linkApp(req)}/criar-conta?a=${encodeURIComponent(a.handle || '')}`, ...kpi, alunos_lista: alunos.map((x) => ({ ...x, ...nivel(x.xp) })), denunciados });
+  }));
+
+  // Colocar ou pausar o app do aluno nesta academia
+  app.post('/api/academias/:id/xp/ativo', logado, soConversas, rota(async (req, res) => {
+    const a = await minhaAcademia(req);
+    const ativo = req.body.ativo === true;
+    await db.q('UPDATE academias SET xp_ativo = $1, atualizado_em = now() WHERE id = $2', [ativo, a.id]);
+    res.json({ ativo });
   }));
 
   app.post('/api/academias/:id/xp/posts/:pid/:acao', logado, soConversas, rota(async (req, res) => {
@@ -351,4 +369,4 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   require('./xp-clubes').montar(app, { rota, Erro, aluno, limpar, HOJE });
 }
 
-module.exports = { montar, nivel, sequencia, xpDoTreino };
+module.exports = { montar, nivel, sequencia, xpDoTreino, APP };

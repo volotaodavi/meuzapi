@@ -8,6 +8,22 @@
   },
   "rewrites": [
     {
+      "source": "/xp",
+      "destination": "/api"
+    },
+    {
+      "source": "/xp/entrar",
+      "destination": "/api"
+    },
+    {
+      "source": "/xp/criar-conta",
+      "destination": "/api"
+    },
+    {
+      "source": "/xp/app.webmanifest",
+      "destination": "/api"
+    },
+    {
       "source": "/@:handle",
       "destination": "/academia"
     },
