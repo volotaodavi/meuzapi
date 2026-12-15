@@ -15,3 +15,4 @@ outputs/
 .claude-flow/sessions/
 .claude-flow/mods/session.json
 .claude-flow/protector-mod/
+.claude-flow/cost/
