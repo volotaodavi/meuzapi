@@ -382,3 +382,52 @@ ALTER TABLE xp_denuncias   ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_conversas   ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_membros     ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_msgs        ENABLE ROW LEVEL SECURITY;
+
+-- MeuZapi XP: musculação (treino registrado com séries, progresso por exercício, recordes)
+CREATE TABLE IF NOT EXISTS xp_exercicios (
+  id       SERIAL PRIMARY KEY,
+  nome     TEXT NOT NULL,
+  grupo    TEXT NOT NULL,
+  aluno_id INT REFERENCES xp_alunos(id) ON DELETE CASCADE -- NULL = catálogo; preenchido = criado pelo aluno
+);
+CREATE UNIQUE INDEX IF NOT EXISTS xp_exercicios_catalogo ON xp_exercicios (lower(nome)) WHERE aluno_id IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS xp_exercicios_proprio ON xp_exercicios (aluno_id, lower(nome)) WHERE aluno_id IS NOT NULL;
+INSERT INTO xp_exercicios (nome, grupo) VALUES
+  ('Supino reto','Peito'),('Supino inclinado','Peito'),('Supino declinado','Peito'),('Crucifixo','Peito'),('Crossover','Peito'),('Peck deck','Peito'),('Flexão de braço','Peito'),
+  ('Puxada frontal','Costas'),('Remada curvada','Costas'),('Remada baixa','Costas'),('Remada unilateral','Costas'),('Barra fixa','Costas'),('Pulldown','Costas'),('Levantamento terra','Costas'),
+  ('Agachamento livre','Pernas'),('Leg press','Pernas'),('Cadeira extensora','Pernas'),('Mesa flexora','Pernas'),('Cadeira flexora','Pernas'),('Afundo','Pernas'),('Stiff','Pernas'),('Hack','Pernas'),
+  ('Elevação pélvica','Glúteos'),('Cadeira abdutora','Glúteos'),('Glúteo no cabo','Glúteos'),
+  ('Panturrilha em pé','Panturrilha'),('Panturrilha sentado','Panturrilha'),
+  ('Desenvolvimento','Ombros'),('Elevação lateral','Ombros'),('Elevação frontal','Ombros'),('Crucifixo inverso','Ombros'),('Encolhimento','Ombros'),
+  ('Rosca direta','Bíceps'),('Rosca alternada','Bíceps'),('Rosca martelo','Bíceps'),('Rosca scott','Bíceps'),
+  ('Tríceps pulley','Tríceps'),('Tríceps testa','Tríceps'),('Tríceps francês','Tríceps'),('Mergulho','Tríceps'),
+  ('Abdominal supra','Abdômen'),('Abdominal infra','Abdômen'),('Prancha','Abdômen'),
+  ('Esteira','Cardio'),('Bicicleta','Cardio'),('Elíptico','Cardio')
+ON CONFLICT DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS xp_sessoes (
+  id          SERIAL PRIMARY KEY,
+  aluno_id    INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  academia_id INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  dia         DATE NOT NULL,
+  nome        TEXT,
+  duracao_min INT,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS xp_sessoes_aluno ON xp_sessoes (aluno_id, dia DESC);
+CREATE TABLE IF NOT EXISTS xp_series (
+  id           SERIAL PRIMARY KEY,
+  sessao_id    INT NOT NULL REFERENCES xp_sessoes(id) ON DELETE CASCADE,
+  exercicio_id INT NOT NULL REFERENCES xp_exercicios(id) ON DELETE CASCADE,
+  ordem        INT NOT NULL,
+  kg           NUMERIC(6,2) NOT NULL DEFAULT 0 CHECK (kg >= 0 AND kg <= 1000),
+  reps         INT NOT NULL CHECK (reps BETWEEN 0 AND 1000),
+  descanso_seg INT CHECK (descanso_seg BETWEEN 0 AND 3600)
+);
+CREATE INDEX IF NOT EXISTS xp_series_sessao ON xp_series (sessao_id, ordem);
+CREATE INDEX IF NOT EXISTS xp_series_exercicio ON xp_series (exercicio_id);
+ALTER TABLE xp_posts ADD COLUMN IF NOT EXISTS sessao_id INT REFERENCES xp_sessoes(id) ON DELETE SET NULL;
+ALTER TABLE xp_treinos ADD COLUMN IF NOT EXISTS bonus_registro BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE xp_exercicios ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_sessoes    ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_series     ENABLE ROW LEVEL SECURITY;

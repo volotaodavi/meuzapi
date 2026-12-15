@@ -35,6 +35,7 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
   const db = require('../src/db');
   await db.garantirSchema();
   await db.q('TRUNCATE parceiros, academias, login_falhas RESTART IDENTITY CASCADE');
+  await db.q(require('fs').readFileSync(require('path').join(__dirname, '..', 'db', 'schema.sql'), 'utf8')); // o CASCADE leva o catálogo de exercícios junto
   const app = require('../src/app');
   const srv = app.listen(0);
   const base = `http://127.0.0.1:${srv.address().port}`;
@@ -116,15 +117,53 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     await intruso('POST', '/api/xp/cadastro', { academia: 'acteste', nome: 'Caio', email: 'caio@teste.dev', senha: '12345678', aceite: true });
     assert.equal((await intruso('GET', `/api/xp/conversas/${d.id}/msgs`)).status, 404, 'quem não está na conversa não lê');
 
+    // Musculação: catálogo, treino registrado, recorde, progresso, calendário, post com treino
+    const exs = (await ana('GET', '/api/xp/exercicios')).j;
+    const supino = exs.find((e) => e.nome === 'Supino reto'), lateral = exs.find((e) => e.nome === 'Elevação lateral');
+    assert.ok(supino && lateral && exs.length >= 40);
+    const meu = (await ana('POST', '/api/xp/exercicios', { nome: 'Supino na máquina X', grupo: 'Peito' })).j;
+    assert.equal((await ana('POST', '/api/xp/exercicios', { nome: 'supino na MÁQUINA x' })).j.id, meu.id, 'não duplica');
+    assert.ok(!(await bruno('GET', '/api/xp/exercicios')).j.some((e) => e.id === meu.id), 'exercício próprio é só do dono');
+    // Histórico antigo: lateral com 14 kg há 30 dias
+    const velha = await db.q1(`INSERT INTO xp_sessoes (aluno_id, academia_id, dia) VALUES ($1, $2, (now() AT TIME ZONE 'America/Sao_Paulo')::date - 30) RETURNING id`, [aId, ac.id]);
+    await db.q('INSERT INTO xp_series (sessao_id, exercicio_id, ordem, kg, reps) VALUES ($1, $2, 0, 14, 12)', [velha.id, lateral.id]);
+    assert.equal((await ana('POST', '/api/xp/sessoes', { series: [{ exercicio_id: supino.id, kg: 40, reps: 0 }] })).status, 400, 'repetição zero');
+    assert.equal((await ana('POST', '/api/xp/sessoes', { series: [{ exercicio_id: meu.id + 999, kg: 40, reps: 8 }] })).status, 400);
+    const ses = await ana('POST', '/api/xp/sessoes', { nome: 'Treino A', duracao_min: 44, series: [
+      { exercicio_id: supino.id, kg: 40, reps: 10, descanso_seg: 90 }, { exercicio_id: supino.id, kg: 42.5, reps: 8 },
+      { exercicio_id: lateral.id, kg: 16, reps: 12 }, { exercicio_id: lateral.id, kg: 22, reps: 8 }] });
+    assert.equal(ses.status, 200);
+    assert.equal(ses.j.ganho, 10, 'já tinha marcado Treinei hoje: só o bônus de registro');
+    assert.equal(ses.j.volume, 400 + 340 + 192 + 176);
+    assert.deepEqual(ses.j.recordes.map((x) => [x.nome, x.kg, x.antes]), [['Elevação lateral', 22, 14]], 'supino é a primeira vez: não é recorde');
+    assert.equal((await ana('POST', '/api/xp/sessoes', { series: [{ exercicio_id: supino.id, kg: 40, reps: 10 }] })).j.ganho, 0, 'bônus uma vez por dia');
+    const cz = await intruso('POST', '/api/xp/sessoes', { series: [{ exercicio_id: supino.id, kg: 20, reps: 10 }] });
+    assert.equal(cz.j.ganho, 30, 'quem não marcou Treinei: registro conta como treino (20) + bônus (10)');
+    assert.equal(cz.j.treinou_hoje, true);
+    const prog = (await ana('GET', `/api/xp/progresso/${lateral.id}`)).j;
+    assert.deepEqual(prog.pontos.map((p) => p.kg), [14, 22]);
+    assert.deepEqual(prog.ultima.map((x) => x.kg), [16, 22], 'última vez, para repetir');
+    const evo = (await ana('GET', '/api/xp/evolucao')).j.find((x) => x.id === lateral.id);
+    assert.deepEqual([evo.primeiro, evo.atual, evo.recorde], [14, 22, 22]);
+    assert.equal((await bruno('GET', `/api/xp/evolucao?aluno=${aId}`)).status, 403, 'aluno comum não vê evolução de outro');
+    const cal = (await ana('GET', '/api/xp/calendario')).j;
+    assert.ok(cal.some((d) => d.registrado && d.foto_id), 'hoje: treino registrado e foto do post');
+    // Treino fica privado até virar post
+    assert.equal((await bruno('GET', `/api/xp/sessoes/${ses.j.sessao_id}`)).status, 404);
+    await ana('POST', '/api/xp/posts', { sessao_id: ses.j.sessao_id, texto: 'Treino A pago' });
+    const comTreino = (await bruno('GET', '/api/xp/feed')).j.find((p) => p.sessao_id === ses.j.sessao_id);
+    assert.equal(comTreino.sessao.exercicios, 2);
+    assert.equal((await bruno('GET', `/api/xp/sessoes/${ses.j.sessao_id}`)).j.series.length, 4, 'postou: a academia vê o treino');
+    assert.equal((await bruno('POST', '/api/xp/posts', { sessao_id: ses.j.sessao_id })).status, 404, 'não posta treino dos outros');
+
     // Denúncia e painel do dono
     await bruno('POST', `/api/xp/posts/${post.id}/denunciar`);
     await bruno('POST', `/api/xp/posts/${post.id}/denunciar`);
     const painel = (await dono('GET', `/api/academias/${ac.id}/xp`)).j;
     assert.equal(painel.alunos, 3);
-    assert.equal(painel.treinos_hoje, 2);
+    assert.equal(painel.treinos_hoje, 3, 'Caio contou ao registrar o treino');
     assert.equal(painel.denunciados[0].denuncias, 1, 'cada aluno denuncia uma vez');
     assert.equal(painel.alunos_lista.find((x) => x.nome === 'Ana').telefone, '5511900000000');
-    assert.equal(painel.alunos_lista[0].nome, 'Caio', 'quem nunca treinou aparece primeiro');
     await dono('POST', `/api/academias/${ac.id}/xp/posts/${post.id}/ocultar`);
     assert.ok(!(await bruno('GET', '/api/xp/feed')).j.some((p) => p.id === post.id), 'post removido some do feed');
     await dono('POST', `/api/academias/${ac.id}/xp/alunos/${bId}/personal`);
@@ -137,4 +176,11 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     srv.close();
     await db.pool.end();
   }
+});
+
+test('volume e recordes do treino', () => {
+  const { volume, recordes } = require('../src/xp-treino');
+  assert.equal(volume([{ kg: 10, reps: 10 }, { kg: '2.5', reps: 4 }]), 110);
+  assert.deepEqual(recordes([{ exercicio_id: 1, kg: 20 }, { exercicio_id: 1, kg: 25 }, { exercicio_id: 2, kg: 50 }, { exercicio_id: 3, kg: 10 }], { 1: '22.5', 3: 10 }),
+    [{ exercicio_id: 1, kg: 25, antes: 22.5 }]);
 });

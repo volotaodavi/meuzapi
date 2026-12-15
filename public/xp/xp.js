@@ -54,7 +54,7 @@ let eu = null;
 async function carregarEu() {
   eu = await api('/api/xp/eu');
   const chip = $('#chip-xp');
-  chip.textContent = `${eu.xp} XP`; chip.hidden = false;
+  chip.textContent = `${eu.sequencia ? `🔥 ${eu.sequencia} · ` : ''}${eu.xp} XP`; chip.hidden = false;
 }
 
 // ---------- Feed (Instagram) ----------
@@ -63,10 +63,10 @@ function cartaoTreino() {
   const nivelHtml = `<div><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px"><span>Nível ${eu.nivel} · ${eu.faixa}</span><span class="pontos">${eu.xp}/${eu.proximo}</span></div><div class="barra"><i style="width:${pct}%"></i></div></div>`;
   const stats = `<div class="linha"><div class="stat"><b>${eu.sequencia}</b><small>dias seguidos</small></div><div class="stat"><b>${eu.posicao_semana}º</b><small>na semana</small></div><div class="stat"><b>${eu.treinos}</b><small>treinos</small></div></div>`;
   if (eu.treinou_hoje) {
-    return `<section class="treino"><h2>Treino de hoje marcado ✓</h2><p>Posta uma foto do treino e ganha +10 XP.</p>${stats}${nivelHtml}<button class="btn sec" data-acao="postar">${ICO.cam} Postar foto do treino</button></section>`;
+    return `<section class="treino"><h2>Treino de hoje marcado ✓</h2><p>Posta uma foto do treino e ganha +10 XP.</p>${stats}${nivelHtml}<button class="btn" data-acao="registrar">🏋️ Registrar treino</button><button class="btn sec" data-acao="postar">${ICO.cam} Postar foto do treino</button></section>`;
   }
   const ganho = 20 + Math.min(eu.sequencia, 6) * 5;
-  return `<section class="treino"><h2>Treinou hoje, ${esc(eu.nome.split(' ')[0])}?</h2><p>Marque e ganhe +${ganho} XP${eu.sequencia ? ` (sequência de ${eu.sequencia} dias)` : ''}.</p><button class="btn" data-acao="treinei">Treinei hoje</button>${stats}${nivelHtml}</section>`;
+  return `<section class="treino"><h2>Treinou hoje, ${esc(eu.nome.split(' ')[0])}?</h2><p>Marque e ganhe +${ganho} XP${eu.sequencia ? ` (sequência de ${eu.sequencia} dias)` : ''}.</p><button class="btn" data-acao="treinei">Treinei hoje</button><button class="btn sec" data-acao="registrar">🏋️ Registrar treino (+10 XP)</button>${stats}${nivelHtml}</section>`;
 }
 
 function postHtml(p) {
@@ -75,7 +75,7 @@ function postHtml(p) {
     <div class="cab"><button class="avatar-btn" data-perfil="${p.autor_id}" style="border:0;background:none;padding:0">${avatar(p.autor_id, p.autor)}</button>
       <div class="meio"><button class="nome" data-perfil="${p.autor_id}">${esc(p.autor)}</button>${papelSelo(p.papel)}${p.treino ? '<span class="selo treino-selo">treinou</span>' : ''}<small>${quando(p.criado_em)}</small></div>
       <button class="icone-btn" data-menu="${p.id}" data-meu="${p.autor_id === eu.id ? 1 : 0}" aria-label="Opções">${ICO.mais}</button></div>
-    ${foto}
+    ${foto}${blocoSessao(p)}
     <div class="acoes"><button class="icone-btn ${p.curti ? 'curtido' : ''}" data-curtir="${p.id}" aria-label="Curtir">${ICO.heart}</button>
       <button class="icone-btn" data-comentar="${p.id}" aria-label="Comentar">${ICO.com}</button>
       ${p.autor_id !== eu.id ? `<button class="icone-btn" data-dm="${p.autor_id}" aria-label="Mandar mensagem">${ICO.dm}</button>` : ''}</div>
@@ -164,9 +164,9 @@ function reduzir(arquivo) {
   });
 }
 
-function postar() {
+function postar(sessaoId) {
   let foto = null;
-  const f = folha(`<h2>Novo post</h2>
+  const f = folha(`<h2>Novo post</h2>${sessaoId ? '<p style="margin:0;color:var(--suave)">🏋️ Seu treino vai junto no post.</p>' : ''}
     <input type="file" accept="image/*" id="arq" hidden>
     <button class="escolher-foto" id="escolher">${ICO.cam}<span>Escolher foto do treino</span></button>
     <img class="previa" id="previa" alt="Prévia da foto" hidden>
@@ -182,7 +182,7 @@ function postar() {
   $('#publicar', f).onclick = async (e) => {
     e.target.disabled = true;
     try {
-      const r = await api('/api/xp/posts', { method: 'POST', body: { texto: $('#legenda', f).value, foto } });
+      const r = await api('/api/xp/posts', { method: 'POST', body: { texto: $('#legenda', f).value, foto, sessao_id: sessaoId || undefined } });
       f.remove();
       toast(r.bonus ? `Publicado! +${r.bonus} XP pela foto do treino.` : 'Publicado!');
       await carregarEu();
@@ -284,6 +284,8 @@ async function telaPerfil(id) {
       <div><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px"><span>Rumo ao nível ${p.nivel + 1}</span><span class="pontos">${p.xp}/${p.proximo} XP</span></div><div class="barra"><i style="width:${pct}%"></i></div></div></section>
     <div class="grade">${posts.map((x) => `<button class="${x.foto_id ? 'com-foto' : ''}" data-ver="${x.id}">${x.foto_id ? `<img src="/api/xp/fotos/${x.foto_id}" alt="" loading="lazy">` : esc((x.texto || '').slice(0, 80))}</button>`).join('')}</div>
     ${posts.length ? '' : '<div class="vazio">Nenhum post ainda.</div>'}
+    ${await blocoCalendario(meu ? null : p.id).catch(() => '')}
+    ${meu || eu.papel === 'personal' ? await blocoEvolucao(meu ? null : p.id) : ''}
     ${meu ? '<button class="btn sec" data-acao="sair">Sair da conta</button>' : ''}`;
   view._posts = posts;
 }
@@ -296,14 +298,14 @@ function editarPerfil() {
 }
 
 // ---------- Navegação ----------
-const TITULOS = { feed: null, ranking: 'Ranking', conversas: 'Conversas', perfil: 'Perfil' };
+const TITULOS = { feed: null, ranking: 'Ranking', conversas: 'Conversas', perfil: 'Perfil', exercicio: 'Progresso' };
 async function rotear() {
   clearInterval(pollChat);
   document.querySelector('.chat')?.remove();
   document.querySelectorAll('.fundo-folha').forEach((f) => f.remove());
   const [tela, arg] = (location.hash.slice(1) || 'feed').split('/');
   document.querySelectorAll('[data-ir]').forEach((b) => b.toggleAttribute('aria-current', false));
-  const ativo = tela === 'chat' ? 'conversas' : tela;
+  const ativo = tela === 'chat' ? 'conversas' : tela === 'exercicio' ? 'perfil' : tela;
   document.querySelector(`[data-ir="${ativo}"]`)?.setAttribute('aria-current', 'page');
   $('#titulo').innerHTML = TITULOS[ativo] ? esc(TITULOS[ativo]) : `${esc(eu.academia)} <span>XP</span>`;
   scrollTo(0, 0);
@@ -312,6 +314,7 @@ async function rotear() {
     else if (tela === 'conversas') await telaConversas();
     else if (tela === 'chat') { await telaConversas(); await telaChat(arg); }
     else if (tela === 'perfil') await telaPerfil(arg);
+    else if (tela === 'exercicio') await telaExercicio(arg, location.hash.split('/')[2]);
     else await telaFeed();
   } catch (err) { view.innerHTML = `<div class="vazio">${esc(err.message)}</div>`; }
 }
@@ -322,7 +325,13 @@ document.addEventListener('click', async (e) => {
   const d = b.dataset;
   try {
     if (d.ir) location.hash = `#${d.ir}`;
-    else if (b.id === 'btn-mais') postar();
+    else if (b.id === 'btn-mais') menuMais();
+    else if (d.acao === 'registrar') abrirRegistro();
+    else if (d.verTreino) await verTreino(d.verTreino);
+    else if (d.exProg) location.hash = `#exercicio/${d.exProg}${d.aluno ? `/${d.aluno}` : ''}`;
+    else if (d.mes) { const c = $('#calendario'); if (c) c.outerHTML = await blocoCalendario(d.aluno || null, d.mes); }
+    else if (d.medida) { progEstado.medida = d.medida; await telaExercicio(...location.hash.slice(1).split('/').slice(1)); }
+    else if (d.dias) { progEstado.dias = Number(d.dias); await telaExercicio(...location.hash.slice(1).split('/').slice(1)); }
     else if (d.acao === 'treinei') { b.disabled = true; await treinei(); }
     else if (d.acao === 'postar') postar();
     else if (d.acao === 'mais-posts') await maisPosts();
