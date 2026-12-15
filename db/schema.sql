@@ -275,3 +275,110 @@ ALTER TABLE notas_fiscais ENABLE ROW LEVEL SECURITY;
 -- Follow-up de quem sumiu (24h, 3 dias, 7 dias depois da última resposta da academia). Zera quando o aluno escreve.
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS followup_n INT NOT NULL DEFAULT 0;
 ALTER TABLE leads ADD COLUMN IF NOT EXISTS followup_em TIMESTAMPTZ;
+
+-- ================= MeuZapi XP: app do aluno (conta própria, separada do painel) =================
+CREATE TABLE IF NOT EXISTS xp_alunos (
+  id                SERIAL PRIMARY KEY,
+  academia_id       INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  nome              TEXT NOT NULL,
+  email             TEXT NOT NULL UNIQUE,
+  senha_hash        TEXT NOT NULL,
+  papel             TEXT NOT NULL DEFAULT 'aluno' CHECK (papel IN ('aluno','personal')),
+  bio               TEXT,
+  ativo             BOOLEAN NOT NULL DEFAULT TRUE,
+  termos_aceitos_em TIMESTAMPTZ NOT NULL DEFAULT now(),
+  criado_em         TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS xp_alunos_academia ON xp_alunos (academia_id);
+ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS telefone TEXT; -- opcional: a academia chama quem sumiu no WhatsApp
+
+-- Um "Treinei" por dia (data de Brasília). XP fica gravado no registro.
+CREATE TABLE IF NOT EXISTS xp_treinos (
+  id          SERIAL PRIMARY KEY,
+  aluno_id    INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  academia_id INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  dia         DATE NOT NULL,
+  xp          INT NOT NULL DEFAULT 20,
+  bonus_foto  BOOLEAN NOT NULL DEFAULT FALSE,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (aluno_id, dia)
+);
+CREATE INDEX IF NOT EXISTS xp_treinos_academia_dia ON xp_treinos (academia_id, dia);
+
+-- Fotos dos posts (já reduzidas no celular, até ~400 KB)
+CREATE TABLE IF NOT EXISTS xp_fotos (
+  id        SERIAL PRIMARY KEY,
+  aluno_id  INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  mime      TEXT NOT NULL,
+  dados     BYTEA NOT NULL,
+  criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Feed estilo Instagram
+CREATE TABLE IF NOT EXISTS xp_posts (
+  id          SERIAL PRIMARY KEY,
+  academia_id INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  aluno_id    INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  texto       TEXT,
+  foto_id     INT REFERENCES xp_fotos(id) ON DELETE SET NULL,
+  treino_id   INT REFERENCES xp_treinos(id) ON DELETE SET NULL,
+  oculto      BOOLEAN NOT NULL DEFAULT FALSE,
+  denuncias   INT NOT NULL DEFAULT 0,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS xp_posts_feed ON xp_posts (academia_id, id DESC);
+CREATE TABLE IF NOT EXISTS xp_curtidas (
+  post_id  INT NOT NULL REFERENCES xp_posts(id) ON DELETE CASCADE,
+  aluno_id INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  PRIMARY KEY (post_id, aluno_id)
+);
+CREATE TABLE IF NOT EXISTS xp_comentarios (
+  id        SERIAL PRIMARY KEY,
+  post_id   INT NOT NULL REFERENCES xp_posts(id) ON DELETE CASCADE,
+  aluno_id  INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  texto     TEXT NOT NULL,
+  criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS xp_comentarios_post ON xp_comentarios (post_id, id);
+CREATE TABLE IF NOT EXISTS xp_denuncias (
+  post_id  INT NOT NULL REFERENCES xp_posts(id) ON DELETE CASCADE,
+  aluno_id INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  PRIMARY KEY (post_id, aluno_id)
+);
+
+-- Conversas estilo WhatsApp: grupo da academia + conversa a dois
+CREATE TABLE IF NOT EXISTS xp_conversas (
+  id          SERIAL PRIMARY KEY,
+  academia_id INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  tipo        TEXT NOT NULL CHECK (tipo IN ('grupo','direta')),
+  nome        TEXT,
+  chave       TEXT UNIQUE,          -- direta: "menorId-maiorId"; grupo geral: "geral-<academia>"
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS xp_membros (
+  conversa_id INT NOT NULL REFERENCES xp_conversas(id) ON DELETE CASCADE,
+  aluno_id    INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  lido_ate    INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (conversa_id, aluno_id)
+);
+CREATE INDEX IF NOT EXISTS xp_membros_aluno ON xp_membros (aluno_id);
+CREATE TABLE IF NOT EXISTS xp_msgs (
+  id          SERIAL PRIMARY KEY,
+  conversa_id INT NOT NULL REFERENCES xp_conversas(id) ON DELETE CASCADE,
+  aluno_id    INT REFERENCES xp_alunos(id) ON DELETE SET NULL,
+  texto       TEXT NOT NULL,
+  oculto      BOOLEAN NOT NULL DEFAULT FALSE,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS xp_msgs_conversa ON xp_msgs (conversa_id, id);
+
+ALTER TABLE xp_alunos      ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_treinos     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_fotos       ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_posts       ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_curtidas    ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_comentarios ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_denuncias   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_conversas   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_membros     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_msgs        ENABLE ROW LEVEL SECURITY;

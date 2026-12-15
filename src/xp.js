@@ -1,0 +1,323 @@
+// MeuZapi XP: app web do aluno (feed estilo Instagram, conversas estilo WhatsApp, treino vale XP).
+// Conta própria do aluno (cookie "mzx"), separada do painel. O dono vê tudo pelo painel da MeuZapi.
+const db = require('./db');
+const A = require('./auth');
+
+const COOKIE = 'mzx';
+const HOJE = "(now() AT TIME ZONE 'America/Sao_Paulo')::date";
+const XP_TREINO = 20;
+const XP_FOTO = 10; // post com foto no dia do treino, uma vez por dia
+
+// ---------- Regras de pontos (puras, testadas) ----------
+// Nível n precisa de 100 * n * (n - 1) / 2 XP: 0, 100, 300, 600, 1000...
+function nivel(xp) {
+  const n = Math.floor((1 + Math.sqrt(1 + (8 * Math.max(0, xp)) / 100)) / 2);
+  const base = (100 * n * (n - 1)) / 2, prox = (100 * (n + 1) * n) / 2;
+  const faixa = n >= 15 ? 'Diamante' : n >= 10 ? 'Ouro' : n >= 5 ? 'Prata' : 'Bronze';
+  return { nivel: n, faixa, xp, inicio: base, proximo: prox };
+}
+// Sequência: +5 XP por dia seguido, até +30 (dia 7 em diante).
+const xpDoTreino = (sequenciaAntes) => XP_TREINO + Math.min(sequenciaAntes, 6) * 5;
+
+// Dias seguidos até "hoje" (ou até ontem, se ainda não treinou hoje). dias: 'AAAA-MM-DD' em ordem decrescente.
+function sequencia(dias, hoje) {
+  const um = 864e5, t = (d) => Date.parse(`${d}T00:00:00Z`);
+  let ref = t(hoje), n = 0;
+  if (dias[0] !== hoje) ref -= um;
+  for (const d of dias) {
+    if (t(d) === ref) { n++; ref -= um; } else if (t(d) < ref) break;
+  }
+  return n;
+}
+
+const limpar = (s, max) => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
+const emailOk = (e) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(e);
+
+function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, logado, soConversas, minhaAcademia }) {
+  // ---------- Sessão do aluno ----------
+  const aluno = rota(async (req, _res, next) => {
+    const s = A.lerSessao(req, COOKIE);
+    const a = s && await db.q1(`SELECT x.id, x.nome, x.email, x.papel, x.ativo, x.senha_hash, x.academia_id, x.bio, ac.nome AS academia, ac.handle
+      FROM xp_alunos x JOIN academias ac ON ac.id = x.academia_id WHERE x.id = $1`, [s.id]);
+    if (!a || !a.ativo || !A.chaveIgual(s.v, A.versaoSenha(a.senha_hash))) throw new Erro(401, 'Entre de novo na sua conta');
+    delete a.senha_hash;
+    req.aluno = a;
+    next();
+  });
+
+  app.get('/api/xp/academia/:handle', rota(async (req, res) => {
+    const a = await db.q1("SELECT nome, handle FROM academias WHERE handle = $1 AND status <> 'suspensa'", [limpar(req.params.handle, 30).toLowerCase()]);
+    if (!a) throw new Erro(404, 'Academia não encontrada. Confira o código com a recepção.');
+    res.json(a);
+  }));
+
+  app.post('/api/xp/cadastro', rota(async (req, res) => {
+    if (!passaNaCatraca(req.ip)) throw new Erro(429, 'Muitas tentativas seguidas. Espere 1 minuto.');
+    const nome = limpar(req.body.nome, 60), email = limpar(req.body.email, 200).toLowerCase(), senha = String(req.body.senha || '');
+    const handle = limpar(req.body.academia, 30).replace(/^@/, '').toLowerCase();
+    let tel = String(req.body.telefone || '').replace(/\D/g, '').slice(0, 15);
+    if (tel && tel.length <= 11) tel = `55${tel}`; // DDD + número: põe o código do Brasil
+    if (tel && tel.length < 12) throw new Erro(400, 'WhatsApp inválido. Use DDD + número.');
+    if (nome.length < 2) throw new Erro(400, 'Digite seu nome');
+    if (!emailOk(email)) throw new Erro(400, 'E-mail inválido');
+    if (senha.length < 8 || senha.length > 200) throw new Erro(400, 'A senha precisa ter pelo menos 8 caracteres');
+    if (req.body.aceite !== true) throw new Erro(400, 'Aceite os Termos e a Política de Privacidade para continuar');
+    const ac = await db.q1("SELECT id FROM academias WHERE handle = $1 AND status <> 'suspensa'", [handle]);
+    if (!ac) throw new Erro(404, 'Academia não encontrada. Confira o código com a recepção.');
+    const novo = await db.q1(`INSERT INTO xp_alunos (academia_id, nome, email, senha_hash, telefone) VALUES ($1, $2, $3, $4, $5)
+      ON CONFLICT (email) DO NOTHING RETURNING id, senha_hash`, [ac.id, nome, email, await A.hashSenha(senha), tel || null]);
+    if (!novo) throw new Erro(409, 'Esse e-mail já tem conta. Entre com sua senha.');
+    A.criarSessao(res, novo, req, true, COOKIE);
+    res.json({ ok: true });
+  }));
+
+  app.post('/api/xp/entrar', rota(async (req, res) => {
+    if (!passaNaCatraca(req.ip)) throw new Erro(429, 'Muitas tentativas seguidas. Espere 1 minuto.');
+    const email = limpar(req.body.email, 200).toLowerCase(), senha = String(req.body.senha || '').slice(0, 200);
+    const chaves = [`xp:${email}`, `ip:${req.ip}`];
+    if (await travado(chaves)) throw new Erro(429, 'Muitas tentativas. Espere 15 minutos e tente de novo.');
+    const a = await db.q1('SELECT id, senha_hash, ativo FROM xp_alunos WHERE email = $1', [email]);
+    const ok = await A.conferirSenha(senha, a?.senha_hash);
+    if (!a || !ok) { await registrarFalha(a ? chaves : [chaves[1]]); throw new Erro(401, 'E-mail ou senha incorretos'); }
+    if (!a.ativo) throw new Erro(403, 'Sua conta foi pausada pela academia. Fale com a recepção.');
+    await db.q('DELETE FROM login_falhas WHERE chave = $1', [chaves[0]]);
+    A.criarSessao(res, a, req, req.body.manter !== false, COOKIE);
+    res.json({ ok: true });
+  }));
+
+  app.post('/api/xp/sair', (_req, res) => { A.encerrarSessao(res, COOKIE); res.json({ ok: true }); });
+
+  // ---------- Pontos ----------
+  async function resumo(id) {
+    const [t, dias, hoje] = await Promise.all([
+      db.q1('SELECT coalesce(sum(xp), 0)::int AS xp, count(*)::int AS treinos FROM xp_treinos WHERE aluno_id = $1', [id]),
+      db.q("SELECT to_char(dia, 'YYYY-MM-DD') AS d FROM xp_treinos WHERE aluno_id = $1 ORDER BY dia DESC LIMIT 400", [id]),
+      db.q1(`SELECT to_char(${HOJE}, 'YYYY-MM-DD') AS d`),
+    ]);
+    const lista = dias.map((r) => r.d);
+    return { ...nivel(t.xp), treinos: t.treinos, sequencia: sequencia(lista, hoje.d), treinou_hoje: lista[0] === hoje.d };
+  }
+
+  app.get('/api/xp/eu', aluno, rota(async (req, res) => {
+    const r = await resumo(req.aluno.id);
+    const pos = await db.q1(`SELECT count(*)::int + 1 AS pos FROM (SELECT aluno_id, sum(xp) s FROM xp_treinos
+      WHERE academia_id = $1 AND dia >= date_trunc('week', ${HOJE}) GROUP BY aluno_id) r
+      WHERE r.s > (SELECT coalesce(sum(xp), 0) FROM xp_treinos WHERE aluno_id = $2 AND dia >= date_trunc('week', ${HOJE}))`, [req.aluno.academia_id, req.aluno.id]);
+    res.json({ ...req.aluno, ...r, posicao_semana: pos.pos });
+  }));
+
+  app.post('/api/xp/treinei', aluno, rota(async (req, res) => {
+    const antes = await resumo(req.aluno.id);
+    if (antes.treinou_hoje) throw new Erro(409, 'Treino de hoje já está marcado. Volta amanhã!');
+    const ganho = xpDoTreino(antes.sequencia);
+    const t = await db.q1(`INSERT INTO xp_treinos (aluno_id, academia_id, dia, xp) VALUES ($1, $2, ${HOJE}, $3)
+      ON CONFLICT (aluno_id, dia) DO NOTHING RETURNING id`, [req.aluno.id, req.aluno.academia_id, ganho]);
+    if (!t) throw new Erro(409, 'Treino de hoje já está marcado. Volta amanhã!');
+    res.json({ ganho, treino_id: t.id, ...(await resumo(req.aluno.id)) });
+  }));
+
+  app.get('/api/xp/ranking', aluno, rota(async (req, res) => {
+    const desde = req.query.periodo === 'mes' ? `date_trunc('month', ${HOJE})` : `date_trunc('week', ${HOJE})`;
+    res.json(await db.q(`SELECT x.id, x.nome, x.papel, sum(t.xp)::int AS xp, count(*)::int AS treinos
+      FROM xp_treinos t JOIN xp_alunos x ON x.id = t.aluno_id
+      WHERE t.academia_id = $1 AND t.dia >= ${desde} AND x.ativo GROUP BY x.id ORDER BY xp DESC, treinos DESC, x.id LIMIT 50`, [req.aluno.academia_id]));
+  }));
+
+  // ---------- Feed estilo Instagram ----------
+  const FEED_SQL = `SELECT p.id, p.texto, p.foto_id, p.treino_id IS NOT NULL AS treino, p.criado_em, x.id AS autor_id, x.nome AS autor, x.papel,
+      (SELECT count(*)::int FROM xp_curtidas c WHERE c.post_id = p.id) AS curtidas,
+      EXISTS (SELECT 1 FROM xp_curtidas c WHERE c.post_id = p.id AND c.aluno_id = $2) AS curti,
+      (SELECT count(*)::int FROM xp_comentarios c WHERE c.post_id = p.id) AS comentarios
+    FROM xp_posts p JOIN xp_alunos x ON x.id = p.aluno_id
+    WHERE p.academia_id = $1 AND NOT p.oculto AND x.ativo`;
+
+  app.get('/api/xp/feed', aluno, rota(async (req, res) => {
+    const antes = Number(req.query.antes) || 2147483647, autor = Number(req.query.autor) || null;
+    res.json(await db.q(`${FEED_SQL} AND p.id < $3 AND ($4::int IS NULL OR p.aluno_id = $4) ORDER BY p.id DESC LIMIT 20`,
+      [req.aluno.academia_id, req.aluno.id, antes, autor]));
+  }));
+
+  app.post('/api/xp/posts', aluno, rota(async (req, res) => {
+    const texto = limpar(req.body.texto, 1000);
+    const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(req.body.foto || ''));
+    if (!texto && !m) throw new Erro(400, 'Escreva algo ou escolha uma foto');
+    const buf = m ? Buffer.from(m[2], 'base64') : null;
+    if (buf && buf.length > 450 * 1024) throw new Erro(413, 'Foto grande demais. Tente outra.');
+    res.json(await db.transacao(async (c) => {
+      const foto = buf ? (await c.query('INSERT INTO xp_fotos (aluno_id, mime, dados) VALUES ($1, $2, $3) RETURNING id', [req.aluno.id, m[1], buf])).rows[0].id : null;
+      const tr = (await c.query(`SELECT id, bonus_foto FROM xp_treinos WHERE aluno_id = $1 AND dia = ${HOJE} FOR UPDATE`, [req.aluno.id])).rows[0];
+      let bonus = 0;
+      if (foto && tr && !tr.bonus_foto) { await c.query('UPDATE xp_treinos SET xp = xp + $2, bonus_foto = TRUE WHERE id = $1', [tr.id, XP_FOTO]); bonus = XP_FOTO; }
+      const p = (await c.query('INSERT INTO xp_posts (academia_id, aluno_id, texto, foto_id, treino_id) VALUES ($1, $2, $3, $4, $5) RETURNING id',
+        [req.aluno.academia_id, req.aluno.id, texto || null, foto, tr ? tr.id : null])).rows[0];
+      return { id: p.id, bonus };
+    }));
+  }));
+
+  app.delete('/api/xp/posts/:id', aluno, rota(async (req, res) => {
+    const r = await db.q1('DELETE FROM xp_posts WHERE id = $1 AND aluno_id = $2 RETURNING foto_id', [Number(req.params.id) || 0, req.aluno.id]);
+    if (!r) throw new Erro(404, 'Post não encontrado');
+    if (r.foto_id) await db.q('DELETE FROM xp_fotos WHERE id = $1', [r.foto_id]);
+    res.json({ ok: true });
+  }));
+
+  // Post visível para este aluno (mesma academia, não oculto)?
+  async function postDaAcademia(req) {
+    const p = await db.q1('SELECT id FROM xp_posts WHERE id = $1 AND academia_id = $2 AND NOT oculto', [Number(req.params.id) || 0, req.aluno.academia_id]);
+    if (!p) throw new Erro(404, 'Post não encontrado');
+    return p.id;
+  }
+
+  app.post('/api/xp/posts/:id/curtir', aluno, rota(async (req, res) => {
+    const id = await postDaAcademia(req);
+    const tirou = await db.q1('DELETE FROM xp_curtidas WHERE post_id = $1 AND aluno_id = $2 RETURNING 1', [id, req.aluno.id]);
+    if (!tirou) await db.q('INSERT INTO xp_curtidas (post_id, aluno_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [id, req.aluno.id]);
+    const n = await db.q1('SELECT count(*)::int AS n FROM xp_curtidas WHERE post_id = $1', [id]);
+    res.json({ curti: !tirou, curtidas: n.n });
+  }));
+
+  app.get('/api/xp/posts/:id/comentarios', aluno, rota(async (req, res) => {
+    const id = await postDaAcademia(req);
+    res.json(await db.q(`SELECT c.id, c.texto, c.criado_em, x.id AS autor_id, x.nome AS autor, x.papel FROM xp_comentarios c
+      JOIN xp_alunos x ON x.id = c.aluno_id WHERE c.post_id = $1 AND x.ativo ORDER BY c.id LIMIT 200`, [id]));
+  }));
+
+  app.post('/api/xp/posts/:id/comentarios', aluno, rota(async (req, res) => {
+    const id = await postDaAcademia(req);
+    const texto = limpar(req.body.texto, 500);
+    if (!texto) throw new Erro(400, 'Escreva o comentário');
+    res.json(await db.q1('INSERT INTO xp_comentarios (post_id, aluno_id, texto) VALUES ($1, $2, $3) RETURNING id', [id, req.aluno.id, texto]));
+  }));
+
+  app.post('/api/xp/posts/:id/denunciar', aluno, rota(async (req, res) => {
+    const id = await postDaAcademia(req);
+    const novo = await db.q1('INSERT INTO xp_denuncias (post_id, aluno_id) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING 1', [id, req.aluno.id]);
+    if (novo) await db.q('UPDATE xp_posts SET denuncias = denuncias + 1 WHERE id = $1', [id]);
+    res.json({ ok: true });
+  }));
+
+  app.get('/api/xp/fotos/:id', aluno, rota(async (req, res) => {
+    const f = await db.q1(`SELECT f.mime, f.dados FROM xp_fotos f JOIN xp_alunos x ON x.id = f.aluno_id
+      WHERE f.id = $1 AND x.academia_id = $2`, [Number(req.params.id) || 0, req.aluno.academia_id]);
+    if (!f) throw new Erro(404, 'Foto não encontrada');
+    res.set({ 'Content-Type': f.mime, 'Cache-Control': 'private, max-age=604800, immutable' }).send(f.dados);
+  }));
+
+  // ---------- Pessoas e perfil público ----------
+  app.get('/api/xp/pessoas', aluno, rota(async (req, res) => {
+    res.json(await db.q('SELECT id, nome, papel FROM xp_alunos WHERE academia_id = $1 AND ativo AND id <> $2 ORDER BY papel DESC, nome LIMIT 500',
+      [req.aluno.academia_id, req.aluno.id]));
+  }));
+
+  app.get('/api/xp/perfil/:id', aluno, rota(async (req, res) => {
+    const p = await db.q1('SELECT id, nome, papel, bio, criado_em FROM xp_alunos WHERE id = $1 AND academia_id = $2 AND ativo', [Number(req.params.id) || 0, req.aluno.academia_id]);
+    if (!p) throw new Erro(404, 'Perfil não encontrado');
+    res.json({ ...p, ...(await resumo(p.id)) });
+  }));
+
+  app.put('/api/xp/eu', aluno, rota(async (req, res) => {
+    const nome = limpar(req.body.nome, 60), bio = limpar(req.body.bio, 160);
+    if (nome.length < 2) throw new Erro(400, 'Digite seu nome');
+    await db.q('UPDATE xp_alunos SET nome = $2, bio = $3 WHERE id = $1', [req.aluno.id, nome, bio || null]);
+    res.json({ ok: true });
+  }));
+
+  // ---------- Conversas estilo WhatsApp ----------
+  async function grupoGeral(a) {
+    const g = await db.q1(`INSERT INTO xp_conversas (academia_id, tipo, nome, chave) VALUES ($1, 'grupo', $2, $3)
+      ON CONFLICT (chave) DO UPDATE SET chave = EXCLUDED.chave RETURNING id`, [a.academia_id, `Galera da ${a.academia}`, `geral-${a.academia_id}`]);
+    await db.q('INSERT INTO xp_membros (conversa_id, aluno_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [g.id, a.id]);
+  }
+
+  app.get('/api/xp/conversas', aluno, rota(async (req, res) => {
+    await grupoGeral(req.aluno);
+    res.json(await db.q(`SELECT c.id, c.tipo,
+        CASE WHEN c.tipo = 'grupo' THEN c.nome ELSE o.nome END AS nome, o.id AS outro_id, o.papel AS outro_papel,
+        u.texto AS ultima, u.criado_em AS ultima_em, u.autor AS ultima_autor,
+        (SELECT count(*)::int FROM xp_msgs m WHERE m.conversa_id = c.id AND m.id > me.lido_ate AND m.aluno_id IS DISTINCT FROM $1 AND NOT m.oculto) AS nao_lidas
+      FROM xp_membros me JOIN xp_conversas c ON c.id = me.conversa_id
+      LEFT JOIN LATERAL (SELECT x.id, x.nome, x.papel FROM xp_membros mm JOIN xp_alunos x ON x.id = mm.aluno_id
+        WHERE mm.conversa_id = c.id AND mm.aluno_id <> $1 AND c.tipo = 'direta' LIMIT 1) o ON TRUE
+      LEFT JOIN LATERAL (SELECT m.texto, m.criado_em, x.nome AS autor FROM xp_msgs m LEFT JOIN xp_alunos x ON x.id = m.aluno_id
+        WHERE m.conversa_id = c.id AND NOT m.oculto ORDER BY m.id DESC LIMIT 1) u ON TRUE
+      WHERE me.aluno_id = $1 ORDER BY c.tipo = 'grupo' DESC, u.criado_em DESC NULLS LAST`, [req.aluno.id]));
+  }));
+
+  app.post('/api/xp/conversas/direta', aluno, rota(async (req, res) => {
+    const outro = await db.q1('SELECT id FROM xp_alunos WHERE id = $1 AND academia_id = $2 AND ativo', [Number(req.body.aluno_id) || 0, req.aluno.academia_id]);
+    if (!outro || outro.id === req.aluno.id) throw new Erro(404, 'Pessoa não encontrada');
+    const chave = [req.aluno.id, outro.id].sort((x, y) => x - y).join('-');
+    const c = await db.q1(`INSERT INTO xp_conversas (academia_id, tipo, chave) VALUES ($1, 'direta', $2)
+      ON CONFLICT (chave) DO UPDATE SET chave = EXCLUDED.chave RETURNING id`, [req.aluno.academia_id, `d-${chave}`]);
+    await db.q('INSERT INTO xp_membros (conversa_id, aluno_id) VALUES ($1, $2), ($1, $3) ON CONFLICT DO NOTHING', [c.id, req.aluno.id, outro.id]);
+    res.json({ id: c.id });
+  }));
+
+  async function membro(req) {
+    const m = await db.q1('SELECT conversa_id FROM xp_membros WHERE conversa_id = $1 AND aluno_id = $2', [Number(req.params.id) || 0, req.aluno.id]);
+    if (!m) throw new Erro(404, 'Conversa não encontrada');
+    return m.conversa_id;
+  }
+
+  app.get('/api/xp/conversas/:id/msgs', aluno, rota(async (req, res) => {
+    const id = await membro(req), depois = Number(req.query.depois) || 0;
+    const msgs = await db.q(`SELECT * FROM (SELECT m.id, m.texto, m.criado_em, m.aluno_id AS autor_id, x.nome AS autor, x.papel
+      FROM xp_msgs m LEFT JOIN xp_alunos x ON x.id = m.aluno_id WHERE m.conversa_id = $1 AND m.id > $2 AND NOT m.oculto
+      ORDER BY m.id DESC LIMIT 100) t ORDER BY id`, [id, depois]);
+    if (msgs.length) await db.q('UPDATE xp_membros SET lido_ate = GREATEST(lido_ate, $3) WHERE conversa_id = $1 AND aluno_id = $2', [id, req.aluno.id, msgs[msgs.length - 1].id]);
+    res.json(msgs);
+  }));
+
+  app.post('/api/xp/conversas/:id/msgs', aluno, rota(async (req, res) => {
+    const id = await membro(req), texto = limpar(req.body.texto, 2000);
+    if (!texto) throw new Erro(400, 'Mensagem vazia');
+    res.json(await db.q1('INSERT INTO xp_msgs (conversa_id, aluno_id, texto) VALUES ($1, $2, $3) RETURNING id, criado_em', [id, req.aluno.id, texto]));
+  }));
+
+  // ---------- Administração no painel da MeuZapi (equipe da academia e admin) ----------
+  app.get('/api/academias/:id/xp', logado, soConversas, rota(async (req, res) => {
+    const a = await minhaAcademia(req);
+    const [kpi, alunos, denunciados] = await Promise.all([
+      db.q1(`SELECT (SELECT count(*)::int FROM xp_alunos WHERE academia_id = $1 AND ativo) AS alunos,
+          (SELECT count(*)::int FROM xp_treinos WHERE academia_id = $1 AND dia = ${HOJE}) AS treinos_hoje,
+          (SELECT count(*)::int FROM xp_treinos WHERE academia_id = $1 AND dia >= ${HOJE} - 6) AS treinos_7d,
+          (SELECT count(*)::int FROM xp_posts WHERE academia_id = $1 AND denuncias > 0 AND NOT oculto) AS denuncias`, [a.id]),
+      db.q(`SELECT x.id, x.nome, x.email, x.telefone, x.papel, x.ativo, x.criado_em, to_char(max(t.dia), 'YYYY-MM-DD') AS ultimo_treino,
+          coalesce(sum(t.xp), 0)::int AS xp, count(t.id)::int AS treinos
+        FROM xp_alunos x LEFT JOIN xp_treinos t ON t.aluno_id = x.id WHERE x.academia_id = $1
+        GROUP BY x.id ORDER BY max(t.dia) ASC NULLS FIRST, x.nome LIMIT 1000`, [a.id]),
+      db.q(`SELECT p.id, p.texto, p.foto_id, p.denuncias, p.criado_em, x.nome AS autor FROM xp_posts p JOIN xp_alunos x ON x.id = p.aluno_id
+        WHERE p.academia_id = $1 AND p.denuncias > 0 AND NOT p.oculto ORDER BY p.denuncias DESC, p.id DESC LIMIT 50`, [a.id]),
+    ]);
+    res.json({ handle: a.handle, nome: a.nome, ...kpi, alunos_lista: alunos.map((x) => ({ ...x, ...nivel(x.xp) })), denunciados });
+  }));
+
+  app.post('/api/academias/:id/xp/posts/:pid/:acao', logado, soConversas, rota(async (req, res) => {
+    const a = await minhaAcademia(req);
+    const sql = { ocultar: 'UPDATE xp_posts SET oculto = TRUE', manter: 'UPDATE xp_posts SET denuncias = 0' }[req.params.acao];
+    if (!sql) throw new Erro(400, 'Ação inválida');
+    const r = await db.q1(`${sql} WHERE id = $1 AND academia_id = $2 RETURNING id`, [Number(req.params.pid) || 0, a.id]);
+    if (!r) throw new Erro(404, 'Post não encontrado');
+    if (req.params.acao === 'manter') await db.q('DELETE FROM xp_denuncias WHERE post_id = $1', [r.id]);
+    res.json({ ok: true });
+  }));
+
+  app.post('/api/academias/:id/xp/alunos/:aid/:acao', logado, soConversas, rota(async (req, res) => {
+    const a = await minhaAcademia(req);
+    const sql = { pausar: 'ativo = FALSE', ativar: 'ativo = TRUE', personal: "papel = 'personal'", aluno: "papel = 'aluno'" }[req.params.acao];
+    if (!sql) throw new Erro(400, 'Ação inválida');
+    const r = await db.q1(`UPDATE xp_alunos SET ${sql} WHERE id = $1 AND academia_id = $2 RETURNING id`, [Number(req.params.aid) || 0, a.id]);
+    if (!r) throw new Erro(404, 'Aluno não encontrado');
+    res.json({ ok: true });
+  }));
+
+  // Fotos de posts denunciados, para o dono decidir
+  app.get('/api/academias/:id/xp/fotos/:fid', logado, soConversas, rota(async (req, res) => {
+    const a = await minhaAcademia(req);
+    const f = await db.q1('SELECT f.mime, f.dados FROM xp_fotos f JOIN xp_alunos x ON x.id = f.aluno_id WHERE f.id = $1 AND x.academia_id = $2', [Number(req.params.fid) || 0, a.id]);
+    if (!f) throw new Erro(404, 'Foto não encontrada');
+    res.set({ 'Content-Type': f.mime, 'Cache-Control': 'private, max-age=3600' }).send(f.dados);
+  }));
+}
+
+module.exports = { montar, nivel, sequencia, xpDoTreino };

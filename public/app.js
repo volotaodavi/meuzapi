@@ -43,10 +43,10 @@ function ligarConsultas(raiz, a, depois) {
   }))));
 }
 const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-const TODAS_ABAS = [['geral', 'Visão geral'], ['atendimentos', 'Atendimentos'], ['agenda', 'Agenda'], ['testar', 'Testar robô'], ['whatsapp', 'WhatsApp'], ['configurar', 'Configurar'], ['equipe', 'Equipe']];
+const TODAS_ABAS = [['geral', 'Visão geral'], ['atendimentos', 'Atendimentos'], ['agenda', 'Agenda'], ['xp', 'Alunos XP'], ['testar', 'Testar robô'], ['whatsapp', 'WhatsApp'], ['configurar', 'Configurar'], ['equipe', 'Equipe']];
 // Parceiro gerencia, mas não vê conversas nem agenda (são da academia)
 const veConversas = () => EU && EU.papel !== 'parceiro';
-const abas = () => TODAS_ABAS.filter(([k]) => veConversas() || !['atendimentos', 'agenda'].includes(k));
+const abas = () => TODAS_ABAS.filter(([k]) => veConversas() || !['atendimentos', 'agenda', 'xp'].includes(k));
 const ICONE_ENVIAR = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>';
 
 let EU = null;
@@ -396,7 +396,7 @@ async function rotear() {
       const aba = abas().some(([k]) => k === m[2]) ? m[2] : 'geral';
       const cheia = aba === 'atendimentos';
       P.innerHTML = topoAcademia(a, aba) + `<div class="conteudo${cheia ? ' cheio' : ''}" id="conteudo"></div>`;
-      const telas = { geral: telaGeral, configurar: telaConfigurar, whatsapp: telaWhatsApp, testar: telaTestar, atendimentos: telaAtendimentos, agenda: telaAgenda, equipe: telaEquipe };
+      const telas = { geral: telaGeral, configurar: telaConfigurar, whatsapp: telaWhatsApp, testar: telaTestar, atendimentos: telaAtendimentos, agenda: telaAgenda, equipe: telaEquipe, xp: telaXP };
       await telas[aba](a, $('#conteudo'), m[3]);
     } else if (h.startsWith('#/pedidos')) {
       P.innerHTML = '<div class="topo"><div class="ident"><a class="icone voltar" href="#/" aria-label="Voltar">←</a><span class="nome">Academias interessadas</span></div></div><div class="conteudo" id="conteudo"></div>';

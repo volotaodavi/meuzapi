@@ -1020,6 +1020,12 @@ app.post('/api/infra/lembretes', rota(async (req, res) => {
 }));
 
 // ---------- Painel (arquivos estáticos) ----------
+// ---------- MeuZapi XP (app web do aluno) ----------
+require('./xp').montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, logado, soConversas, minhaAcademia });
+app.get(/^\/xp(\/[a-z-]*)?\/?$/, (req, res, next) => {
+  const pagina = { '/xp/entrar': 'entrar', '/xp/criar-conta': 'criar-conta' }[req.path.replace(/\/$/, '')] || 'index';
+  res.sendFile(path.join(__dirname, '..', 'public', 'xp', `${pagina}.html`), (e) => e && next(e));
+});
 app.get('/favicon.ico', (_req, res) => res.redirect(301, '/logo.svg'));
 app.get(/^\/@[A-Za-z0-9._-]+\/?$/, (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'academia.html')));
 app.get('/convite/:token', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'convite.html')));
