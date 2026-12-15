@@ -18,8 +18,13 @@ const ICO = {
   prato: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.5"/><path d="M2.5 4v5a1.5 1.5 0 0 0 3 0V4M4 9v11M21.5 4c-2 1-2.5 4-2.5 7h2.5v9"/></svg>',
   fogo: '<svg class="i" viewBox="0 0 24 24" style="color:var(--ouro)"><path d="M12 21c-4 0-7-2.7-7-6.5 0-3.3 2.4-5.4 4-7.5.3 2 1.3 3.3 2.6 3.9C11.2 7.6 12.4 5 15 3c.4 3.2 4 5.6 4 10.5 0 4.2-3 7.5-7 7.5z"/></svg>',
   trofeu: '<svg class="i" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8 20h8"/></svg>',
+  cal: '<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  grade: '<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg>',
+  check: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   clube: '<svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 19c.5-3.4 3-5.5 6-5.5s5.5 2.1 6 5.5M15.5 14.2c2.6-.4 4.9 1.3 5.5 4.3"/></svg>',
 };
+// Avatar com anel de story (quem treinou hoje)
+const avatarAnel = (id, nome, anel, cls = '') => (anel ? `<span class="com-anel">${avatar(id, nome, cls)}</span>` : avatar(id, nome, cls));
 const papelSelo = (p) => (p === 'personal' ? '<span class="selo">Personal</span>' : '');
 
 function quando(iso) {
@@ -60,48 +65,81 @@ async function carregarEu() {
   eu = await api('/api/xp/eu');
   const chip = $('#chip-xp');
   chip.innerHTML = `${eu.sequencia ? `${ICO.fogo}<span>${eu.sequencia}</span><span style="width:1px;height:14px;background:currentColor;opacity:.35"></span>` : ''}<span>${eu.xp} XP</span>`; chip.hidden = false;
+  const n = $('#eu-nav');
+  n.style.background = CORES[eu.id % CORES.length]; n.textContent = ini(eu.nome).replace(/&[^;]+;/g, '');
 }
 
 // ---------- Feed (Instagram) ----------
-function cartaoTreino() {
+// Faixa compacta: lembra de marcar o treino ou mostra o nível do dia.
+function faixaTreino() {
   const pct = Math.round(((eu.xp - eu.inicio) / (eu.proximo - eu.inicio)) * 100);
-  const nivelHtml = `<div><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px"><span>Nível ${eu.nivel} · ${eu.faixa}</span><span class="pontos">${eu.xp}/${eu.proximo}</span></div><div class="barra"><i style="width:${pct}%"></i></div></div>`;
-  const stats = `<div class="linha"><div class="stat"><b>${eu.sequencia}</b><small>dias seguidos</small></div><div class="stat"><b>${eu.posicao_semana}º</b><small>na semana</small></div><div class="stat"><b>${eu.treinos}</b><small>treinos</small></div></div>`;
   if (eu.treinou_hoje) {
-    return `<section class="treino"><h2>Treino de hoje marcado ✓</h2><p>Posta uma foto do treino e ganha +10 XP.</p>${stats}${nivelHtml}<button class="btn" data-acao="registrar">${ICO.halter} Registrar treino</button><button class="btn sec" data-acao="postar">${ICO.cam} Postar foto do treino</button></section>`;
+    return `<div class="faixa"><span class="avatar" style="background:var(--verde-escuro);color:var(--verde2)">${ICO.check}</span><div class="meio"><b>Nível ${eu.nivel} · ${esc(eu.faixa)}</b><small>${eu.xp}/${eu.proximo} XP · ${eu.posicao_semana}º na semana</small><div class="barra"><i style="width:${pct}%"></i></div></div><button class="btn sec peq" data-acao="registrar">${ICO.halter} Treino</button></div>`;
   }
   const ganho = 20 + Math.min(eu.sequencia, 6) * 5;
-  return `<section class="treino"><h2>Treinou hoje, ${esc(eu.nome.split(' ')[0])}?</h2><p>Marque e ganhe +${ganho} XP${eu.sequencia ? ` (sequência de ${eu.sequencia} dias)` : ''}.</p><button class="btn" data-acao="treinei">Treinei hoje</button><button class="btn sec" data-acao="registrar">${ICO.halter} Registrar treino (+10 XP)</button>${stats}${nivelHtml}</section>`;
+  return `<div class="faixa"><span class="avatar" style="background:var(--ouro-fundo)">${ICO.fogo}</span><div class="meio"><b>Treinou hoje, ${esc(eu.nome.split(' ')[0])}?</b><small>+${ganho} XP${eu.sequencia ? ` · ${eu.sequencia} ${eu.sequencia === 1 ? 'dia seguido' : 'dias seguidos'}` : ''}</small></div><button class="btn peq" data-acao="treinei">Treinei</button></div>`;
 }
+
+// Stories: quem treinou hoje na academia (você primeiro)
+let stories = [];
+function storiesHtml() {
+  const meu = stories[0]?.id === eu.id;
+  const euStory = meu ? '' : `<button class="story" data-acao="${eu.treinou_hoje ? 'postar' : 'treinei'}" aria-label="Marcar treino"><span class="anel vazio" style="position:relative">${avatar(eu.id, eu.nome)}<span class="mais-story">${ICO.novo}</span></span><small>Seu story</small></button>`;
+  return euStory + stories.map((x, i) => `<button class="story" data-story="${i}"><span class="anel">${x.foto_id ? `<img src="/api/xp/fotos/${x.foto_id}" alt="">` : avatar(x.id, x.nome)}</span><small>${x.id === eu.id ? 'Seu story' : esc(x.nome.split(' ')[0])}</small></button>`).join('');
+}
+let tStory = null;
+function abrirStory(i) {
+  clearTimeout(tStory);
+  document.querySelector('.visor')?.remove();
+  const x = stories[i];
+  if (!x) return;
+  const s = x.sessao;
+  const corpo = x.foto_id ? `<img src="/api/xp/fotos/${x.foto_id}" alt="Foto do treino de ${esc(x.nome)}">`
+    : `<div class="cartao-story"><p>${s ? esc(s.nome || 'Treino de hoje') : 'Treino de hoje'}</p><h2>${esc(x.nome.split(' ')[0])} treinou hoje</h2>${s && s.volume ? `<div><div class="numero">${s.volume.toLocaleString('pt-BR')} kg</div><p>de volume em ${s.series} ${s.series === 1 ? 'série' : 'séries'}</p></div>` : `<div><div class="numero">+${x.xp} XP</div><p>pelo treino do dia</p></div>`}</div>`;
+  const v = document.createElement('div');
+  v.className = 'visor';
+  v.innerHTML = `<div class="tela"><div class="barras">${stories.map((_, j) => `<i class="${j < i ? 'feito' : j === i ? 'agora' : ''}"><b></b></i>`).join('')}</div>
+    <div class="cab-story">${avatar(x.id, x.nome)}<b>${x.id === eu.id ? 'Você' : esc(x.nome)}</b><small>${quando(x.criado_em)}</small><span style="flex:1"></span><button class="icone-btn" data-fechar-story aria-label="Fechar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="conteudo">${corpo}</div>
+    <button class="zona esq" data-story="${i - 1}" aria-label="Anterior"></button><button class="zona dir" data-story="${i + 1}" aria-label="Próximo"></button>
+    <div class="rodape-story">${x.id === eu.id ? `<button class="btn sec" data-acao="postar">${ICO.cam} Postar foto</button>` : `<button class="btn sec" data-perfil="${x.id}">Ver perfil</button><button class="btn" data-dm="${x.id}">${ICO.dm} Mensagem</button>`}</div></div>`;
+  document.body.append(v);
+  tStory = setTimeout(() => (stories[i + 1] ? abrirStory(i + 1) : v.remove()), 5000);
+}
+function fecharStory() { clearTimeout(tStory); document.querySelector('.visor')?.remove(); }
 
 function postHtml(p) {
   const foto = p.foto_id ? `<div class="midia"><img class="foto" src="/api/xp/fotos/${p.foto_id}" alt="Foto de ${esc(p.autor)}" loading="lazy" data-duplo="${p.id}"><div class="coracao">${ICO.heart}</div></div>` : '';
+  const anexo = blocoSessao(p) + blocoRefeicao(p);
   return `<article class="post" data-post="${p.id}">
-    <div class="cab"><button class="avatar-btn" data-perfil="${p.autor_id}" style="border:0;background:none;padding:0">${avatar(p.autor_id, p.autor)}</button>
-      <div class="meio"><button class="nome" data-perfil="${p.autor_id}">${esc(p.autor)}</button>${papelSelo(p.papel)}${p.treino ? '<span class="selo treino-selo">treinou</span>' : ''}<small>${quando(p.criado_em)}</small></div>
+    <div class="cab"><button class="avatar-btn" data-perfil="${p.autor_id}" aria-label="Perfil de ${esc(p.autor)}">${avatarAnel(p.autor_id, p.autor, p.ativo_hoje)}</button>
+      <div class="meio"><button class="nome" data-perfil="${p.autor_id}">${esc(p.autor)}</button>${papelSelo(p.papel)}${p.treino ? `<small>treinou hoje</small>` : ''}</div>
       <button class="icone-btn" data-menu="${p.id}" data-meu="${p.autor_id === eu.id ? 1 : 0}" aria-label="Opções">${ICO.mais}</button></div>
-    ${foto}${blocoSessao(p)}${blocoRefeicao(p)}
+    ${foto}${anexo ? `<div class="anexo-wrap" style="padding:${foto ? '10px' : '0'} 14px 0">${anexo}</div>` : ''}
     <div class="acoes"><button class="icone-btn ${p.curti ? 'curtido' : ''}" data-curtir="${p.id}" aria-label="Curtir">${ICO.heart}</button>
       <button class="icone-btn" data-comentar="${p.id}" aria-label="Comentar">${ICO.com}</button>
       ${p.autor_id !== eu.id ? `<button class="icone-btn" data-dm="${p.autor_id}" aria-label="Mandar mensagem">${ICO.dm}</button>` : ''}</div>
     <div class="meta" data-n="${p.id}">${p.curtidas} ${p.curtidas === 1 ? 'curtida' : 'curtidas'}</div>
-    ${p.texto ? `<div class="txt"><b>${esc(p.autor)}</b>${esc(p.texto)}</div>` : '<div style="height:10px"></div>'}
+    ${p.texto ? `<div class="txt"><b>${esc(p.autor)}</b>${esc(p.texto)}</div>` : ''}
     ${p.comentarios ? `<button class="vercom" data-comentar="${p.id}">Ver ${p.comentarios === 1 ? 'o comentário' : `os ${p.comentarios} comentários`}</button>` : ''}
+    <time class="quando-post">${quando(p.criado_em)}</time>
   </article>`;
 }
 
 let ultimoPost = null;
 async function telaFeed() {
-  view.innerHTML = cartaoTreino() + '<div id="posts"></div>';
+  view.className = 'view cheia';
+  view.innerHTML = '<div class="stories" id="stories"></div>' + faixaTreino() + '<div id="posts"></div>';
   ultimoPost = null;
-  await maisPosts();
+  const st = api('/api/xp/hoje').then((r) => { stories = r; const b = $('#stories'); if (b) b.innerHTML = storiesHtml(); }).catch(() => {});
+  await Promise.all([st, maisPosts()]);
 }
 async function maisPosts() {
   const posts = await api(`/api/xp/feed${ultimoPost ? `?antes=${ultimoPost}` : ''}`);
   const box = $('#posts');
   if (!box) return;
   $('.mais-feed')?.remove();
-  if (!posts.length && !ultimoPost) box.innerHTML = '<div class="vazio">Ninguém postou ainda.<br>Seja o primeiro: toque no + e mostre seu treino.</div>';
+  if (!posts.length && !ultimoPost) box.innerHTML = '<div class="vazio"><b>Ninguém postou ainda</b>Seja o primeiro: toque no + e mostre seu treino.</div>';
   box.insertAdjacentHTML('beforeend', posts.map(postHtml).join(''));
   if (posts.length) ultimoPost = posts[posts.length - 1].id;
   if (posts.length === 20) box.insertAdjacentHTML('afterend', '<button class="btn sec mais-feed" data-acao="mais-posts">Ver mais</button>');
@@ -202,8 +240,10 @@ async function telaRanking() {
   view.innerHTML = `<div class="abas" role="group" aria-label="Período" style="grid-template-columns:repeat(3,1fr)"><button data-periodo="semana" aria-pressed="${periodo === 'semana'}">Semana</button><button data-periodo="mes" aria-pressed="${periodo === 'mes'}">Mês</button><button data-periodo="clubes" aria-pressed="${periodo === 'clubes'}">Clubes</button></div>${periodo === 'clubes' ? '<div id="clubes" style="display:flex;flex-direction:column;gap:12px"></div>' : '<div class="lista" id="rk"><div class="vazio">Carregando...</div></div>'}`;
   if (periodo === 'clubes') return telaClubes();
   const r = await api(`/api/xp/ranking?periodo=${periodo}`);
-  const medalha = ['🥇', '🥈', '🥉'];
-  $('#rk').innerHTML = r.length ? r.map((x, i) => `<button class="item ${x.id === eu.id ? 'eu' : ''}" data-perfil="${x.id}"><span class="pos">${medalha[i] || i + 1}</span>${avatar(x.id, x.nome)}<span class="meio"><b>${x.id === eu.id ? 'Você' : esc(x.nome)}${papelSelo(x.papel)}</b><small>${x.treinos} ${x.treinos === 1 ? 'treino' : 'treinos'}</small></span><span class="dir pontos">${x.xp} XP</span></button>`).join('')
+  const nome = (x) => (x.id === eu.id ? 'Você' : esc(x.nome.split(' ')[0]));
+  const degrau = (x, n) => (x ? `<button class="p${n}" data-perfil="${x.id}">${avatar(x.id, x.nome)}<span class="nome-p">${nome(x)}</span><span class="degrau"><b>${n}</b><span class="pontos" style="font-size:13px">${x.xp} XP</span></span></button>` : '<span></span>');
+  const podio = r.length ? `<div class="podio">${degrau(r[1], 2)}${degrau(r[0], 1)}${degrau(r[2], 3)}</div>` : '';
+  $('#rk').innerHTML = r.length ? podio + r.slice(3).map((x, j) => { const i = j + 3; return `<button class="item ${x.id === eu.id ? 'eu' : ''}" data-perfil="${x.id}"><span class="pos">${i + 1}</span>${avatar(x.id, x.nome)}<span class="meio"><b>${x.id === eu.id ? 'Você' : esc(x.nome)}${papelSelo(x.papel)}</b><small>${x.treinos} ${x.treinos === 1 ? 'treino' : 'treinos'}</small></span><span class="dir pontos">${x.xp} XP</span></button>`; }).join('')
     : '<div class="vazio">Ninguém marcou treino nesse período ainda.<br>Marque o seu e saia na frente.</div>';
 }
 
@@ -279,42 +319,62 @@ async function telaChat(id) {
 }
 
 // ---------- Perfil ----------
-async function telaPerfil(id) {
+let perfilAtual = null;
+async function telaPerfil(id, aba = 'posts') {
   const meu = !id || Number(id) === eu.id;
-  const p = meu ? eu : await api(`/api/xp/perfil/${id}`);
-  const posts = await api(`/api/xp/feed?autor=${p.id}`);
+  const [p, posts] = await Promise.all([meu ? eu : api(`/api/xp/perfil/${id}`), api(`/api/xp/feed?autor=${meu ? eu.id : id}`)]);
   const pct = Math.round(((p.xp - p.inicio) / (p.proximo - p.inicio)) * 100);
-  view.innerHTML = `<section class="perfil-cab">${avatar(p.id, p.nome, 'xg')}<h2>${esc(p.nome)}${papelSelo(p.papel)}</h2>${p.bio ? `<p>${esc(p.bio)}</p>` : ''}
-      ${meu ? '<div style="display:flex;gap:8px"><button class="btn sec peq" data-acao="editar">Editar perfil</button><button class="btn sec peq" data-ir="comida">' + ICO.prato + ' Alimentação</button></div>'
-    : `<div style="display:flex;gap:8px"><button class="btn peq" data-dm="${p.id}">Mandar mensagem</button>${eu.papel === 'personal' ? `<button class="btn sec peq" data-ir="comida/${p.id}">${ICO.prato} Alimentação</button>` : ''}</div>`}</section>
-    <section class="treino"><div class="linha"><div class="stat"><b>${p.nivel}</b><small>nível · ${p.faixa}</small></div><div class="stat"><b>${p.sequencia}</b><small>dias seguidos</small></div><div class="stat"><b>${p.treinos}</b><small>treinos</small></div></div>
-      <div><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px"><span>Rumo ao nível ${p.nivel + 1}</span><span class="pontos">${p.xp}/${p.proximo} XP</span></div><div class="barra"><i style="width:${pct}%"></i></div></div></section>
-    <div class="grade">${posts.map((x) => `<button class="${x.foto_id ? 'com-foto' : ''}" data-ver="${x.id}">${x.foto_id ? `<img src="/api/xp/fotos/${x.foto_id}" alt="" loading="lazy">` : esc((x.texto || '').slice(0, 80))}</button>`).join('')}</div>
-    ${posts.length ? '' : '<div class="vazio">Nenhum post ainda.</div>'}
-    ${await blocoCalendario(meu ? null : p.id).catch(() => '')}
-    ${meu || eu.papel === 'personal' ? await blocoEvolucao(meu ? null : p.id) : ''}
-    ${meu ? '<button class="btn sec" data-acao="sair">Sair da conta</button>' : ''}`;
+  const evolucao = meu || eu.papel === 'personal';
+  perfilAtual = { p, meu, posts };
+  $('#titulo').innerHTML = esc(meu ? eu.nome : p.nome);
+  view.innerHTML = `<section style="display:flex;flex-direction:column;gap:12px">
+      <div class="perfil-topo">${avatarAnel(p.id, p.nome, p.treinou_hoje, 'xg')}<div class="numeros"><div><b>${posts.length === 20 ? '20+' : posts.length}</b><small>posts</small></div><div><b>${p.treinos}</b><small>treinos</small></div><div><b>${p.xp}</b><small>XP</small></div></div></div>
+      <div class="perfil-info"><h2>${esc(p.nome)}${papelSelo(p.papel)}</h2><span class="nivel">${p.sequencia ? `${ICO.fogo} ${p.sequencia} ${p.sequencia === 1 ? 'dia' : 'dias'} · ` : ''}Nível ${p.nivel} · ${esc(p.faixa)}</span>${p.bio ? `<p>${esc(p.bio)}</p>` : ''}
+        <div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div class="barra" style="flex:1"><i style="width:${pct}%"></i></div><small style="color:var(--suave);font-size:12px">${p.proximo - p.xp} XP p/ nível ${p.nivel + 1}</small></div></div>
+      <div class="perfil-botoes">${meu ? `<button class="btn sec peq" data-acao="editar">Editar perfil</button><button class="btn sec peq" data-ir="comida">Alimentação</button>`
+        : `<button class="btn peq" data-dm="${p.id}">Mensagem</button>${eu.papel === 'personal' ? `<button class="btn sec peq" data-ir="comida/${p.id}">Alimentação</button>` : ''}`}</div></section>
+    <div><div class="abas-perfil" style="grid-template-columns:repeat(${evolucao ? 3 : 2},1fr)"><button data-aba-perfil="posts" aria-pressed="${aba === 'posts'}" aria-label="Posts">${ICO.grade}</button>${evolucao ? `<button data-aba-perfil="evolucao" aria-pressed="${aba === 'evolucao'}" aria-label="Evolução">${ICO.halter}</button>` : ''}<button data-aba-perfil="calendario" aria-pressed="${aba === 'calendario'}" aria-label="Calendário">${ICO.cal}</button></div>
+      <div id="aba-perfil"></div></div>`;
   view._posts = posts;
+  await abaPerfil(aba);
+}
+async function abaPerfil(aba) {
+  const { p, meu, posts } = perfilAtual;
+  document.querySelectorAll('[data-aba-perfil]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.abaPerfil === aba));
+  const box = $('#aba-perfil');
+  const outro = meu ? null : p.id;
+  if (aba === 'posts') {
+    box.innerHTML = posts.length ? `<div class="grade">${posts.map((x) => `<button class="${x.foto_id ? 'com-foto' : ''}" data-ver="${x.id}">${x.foto_id ? `<img src="/api/xp/fotos/${x.foto_id}" alt="" loading="lazy">` : esc((x.texto || '').slice(0, 80))}${x.sessao_id ? `<span class="marca">${ICO.halter}</span>` : x.refeicao_id ? `<span class="marca">${ICO.prato}</span>` : ''}</button>`).join('')}</div>`
+      : `<div class="vazio"><b>Nenhum post ainda</b>${meu ? 'Toque no + e mostre seu treino.' : ''}</div>`;
+  } else {
+    box.innerHTML = '<div class="vazio">Carregando...</div>';
+    const html = aba === 'evolucao' ? await blocoEvolucao(outro) : await blocoCalendario(outro).catch(() => '<div class="vazio">Sem dados.</div>');
+    box.innerHTML = `<div style="padding-top:16px;display:flex;flex-direction:column;gap:12px">${html}</div>`;
+  }
 }
 function editarPerfil() {
   const f = folha(`<h2>Editar perfil</h2><div class="campo"><label for="pn">Nome</label><input id="pn" maxlength="60" value="${esc(eu.nome)}"></div>
-    <div class="campo"><label for="pb">Bio</label><textarea id="pb" rows="2" maxlength="160" placeholder="Ex.: foco em hipertrofia, treino de manhã">${esc(eu.bio || '')}</textarea></div><button class="btn total" id="salvar">Salvar</button>`);
+    <div class="campo"><label for="pb">Bio</label><textarea id="pb" rows="2" maxlength="160" placeholder="Ex.: foco em hipertrofia, treino de manhã">${esc(eu.bio || '')}</textarea></div><button class="btn total" id="salvar">Salvar</button><button class="btn sec total" data-acao="sair">Sair da conta</button>`);
   $('#salvar', f).onclick = async () => {
     try { await api('/api/xp/eu', { method: 'PUT', body: { nome: $('#pn', f).value, bio: $('#pb', f).value } }); f.remove(); await carregarEu(); telaPerfil(); toast('Perfil salvo'); } catch (err) { toast(err.message); }
   };
 }
 
 // ---------- Navegação ----------
-const TITULOS = { feed: null, ranking: 'Ranking', conversas: 'Conversas', perfil: 'Perfil', exercicio: 'Progresso', comida: 'Alimentação', clube: 'Clube' };
+const TITULOS = { feed: null, ranking: 'Ranking', conversas: 'Conversas', perfil: 'Perfil', exercicio: 'Progresso', comida: 'Alimentação', clube: 'Clube', chat: 'Conversas' };
 async function rotear() {
   clearInterval(pollChat);
   document.querySelector('.chat')?.remove();
   document.querySelectorAll('.fundo-folha').forEach((f) => f.remove());
+  fecharStory();
+  view.className = 'view';
   const [tela, arg] = (location.hash.slice(1) || 'feed').split('/');
   document.querySelectorAll('[data-ir]').forEach((b) => b.toggleAttribute('aria-current', false));
-  const ativo = { chat: 'conversas', exercicio: 'perfil', comida: 'perfil', clube: 'ranking' }[tela] || tela;
+  const ativo = { chat: 'conversas', exercicio: 'perfil', clube: 'ranking' }[tela] || (tela === 'comida' && arg ? 'perfil' : tela);
   document.querySelector(`[data-ir="${ativo}"]`)?.setAttribute('aria-current', 'page');
-  $('#titulo').innerHTML = (TITULOS[tela] ?? TITULOS[ativo]) ? esc(TITULOS[tela] ?? TITULOS[ativo]) : `${esc(eu.academia)} <span>XP</span>`;
+  const tit = TITULOS[tela] ?? TITULOS[ativo];
+  $('#titulo').innerHTML = tit ? esc(tit) : `${esc(eu.academia)} <span>XP</span>`;
+  $('#titulo').classList.toggle('secao', !!tit);
   scrollTo(0, 0);
   try {
     if (tela === 'ranking') await telaRanking();
@@ -333,7 +393,10 @@ document.addEventListener('click', async (e) => {
   if (!b) return;
   const d = b.dataset;
   try {
-    if (d.ir) location.hash = `#${d.ir}`;
+    if (d.fecharStory !== undefined) fecharStory();
+    else if (d.story !== undefined) { const i = Number(d.story); if (stories[i]) abrirStory(i); else if (i >= stories.length) fecharStory(); }
+    else if (d.abaPerfil) await abaPerfil(d.abaPerfil);
+    else if (d.ir) location.hash = `#${d.ir}`;
     else if (b.id === 'btn-mais') menuMais();
     else if (d.acao === 'registrar') abrirRegistro();
     else if (d.acao === 'refeicao') registrarRefeicao();
@@ -351,7 +414,7 @@ document.addEventListener('click', async (e) => {
     else if (d.medida) { progEstado.medida = d.medida; await telaExercicio(...location.hash.slice(1).split('/').slice(1)); }
     else if (d.dias) { progEstado.dias = Number(d.dias); await telaExercicio(...location.hash.slice(1).split('/').slice(1)); }
     else if (d.acao === 'treinei') { b.disabled = true; await treinei(); }
-    else if (d.acao === 'postar') postar();
+    else if (d.acao === 'postar') { fecharStory(); postar(); }
     else if (d.acao === 'mais-posts') await maisPosts();
     else if (d.acao === 'nova-conversa') await novaConversa();
     else if (d.acao === 'editar') editarPerfil();
@@ -360,10 +423,10 @@ document.addEventListener('click', async (e) => {
     else if (d.curtir) await curtir(d.curtir, b);
     else if (d.comentar) await comentarios(d.comentar);
     else if (d.menu) menuPost(d.menu, d.meu === '1');
-    else if (d.dm) await abrirDireta(d.dm);
+    else if (d.dm) { fecharStory(); await abrirDireta(d.dm); }
     else if (d.chat) location.hash = `#chat/${d.chat}`;
-    else if (d.perfil) location.hash = Number(d.perfil) === eu.id ? '#perfil' : `#perfil/${d.perfil}`;
-    else if (d.ver) { const p = view._posts.find((x) => String(x.id) === d.ver); if (p) { const f = folha(postHtml(p)); f.querySelector('.post').style.border = '0'; } }
+    else if (d.perfil) { fecharStory(); location.hash = Number(d.perfil) === eu.id ? '#perfil' : `#perfil/${d.perfil}`; }
+    else if (d.ver) { const p = view._posts.find((x) => String(x.id) === d.ver); if (p) { const f = folha(postHtml(p)); f.querySelector('.folha').style.padding = '8px 0 20px'; } }
   } catch (err) { toast(err.message); b.disabled = false; }
 });
 

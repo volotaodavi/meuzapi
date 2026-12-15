@@ -156,6 +156,12 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     assert.equal((await bruno('GET', `/api/xp/sessoes/${ses.j.sessao_id}`)).j.series.length, 4, 'postou: a academia vê o treino');
     assert.equal((await bruno('POST', '/api/xp/posts', { sessao_id: ses.j.sessao_id })).status, 404, 'não posta treino dos outros');
 
+    // Stories: quem treinou hoje, eu primeiro
+    const st = (await bruno('GET', '/api/xp/hoje')).j;
+    assert.equal(st[0].id, bId, 'eu primeiro');
+    assert.ok(st.some((s) => s.id === aId && s.foto_id && s.sessao), 'Ana: foto e treino do dia');
+    assert.ok((await bruno('GET', '/api/xp/feed')).j.every((p) => p.ativo_hoje === true || p.ativo_hoje === false));
+
     // Alimentação: assistente estima, aluno salva, diário do dia, meta, foto privada até virar post
     assert.equal((await ana('POST', '/api/xp/refeicoes/analisar', {})).status, 400);
     const est = (await ana('POST', '/api/xp/refeicoes/analisar', { foto: png })).j;

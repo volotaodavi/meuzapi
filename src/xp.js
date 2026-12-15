@@ -129,6 +129,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
         FROM xp_refeicoes r WHERE r.id = p.refeicao_id) AS refeicao,
       (SELECT json_build_object('nome', ss.nome, 'duracao_min', ss.duracao_min, 'exercicios', count(DISTINCT se.exercicio_id), 'series', count(se.id), 'volume', coalesce(sum(se.kg * se.reps), 0)::int)
         FROM xp_sessoes ss LEFT JOIN xp_series se ON se.sessao_id = ss.id WHERE ss.id = p.sessao_id GROUP BY ss.id) AS sessao, x.id AS autor_id, x.nome AS autor, x.papel,
+      EXISTS (SELECT 1 FROM xp_treinos tt WHERE tt.aluno_id = x.id AND tt.dia = ${HOJE}) AS ativo_hoje,
       (SELECT count(*)::int FROM xp_curtidas c WHERE c.post_id = p.id) AS curtidas,
       EXISTS (SELECT 1 FROM xp_curtidas c WHERE c.post_id = p.id AND c.aluno_id = $2) AS curti,
       (SELECT count(*)::int FROM xp_comentarios c WHERE c.post_id = p.id) AS comentarios
@@ -213,6 +214,19 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     [Number(req.params.id) || 0, req.aluno.academia_id, req.aluno.id, req.aluno.papel]);
     if (!f) throw new Erro(404, 'Foto não encontrada');
     res.set({ 'Content-Type': f.mime, 'Cache-Control': 'private, max-age=604800, immutable' }).send(f.dados);
+  }));
+
+  // ---------- Stories: quem treinou hoje (com a foto e o treino do dia, se houver) ----------
+  app.get('/api/xp/hoje', aluno, rota(async (req, res) => {
+    res.json(await db.q(`SELECT x.id, x.nome, x.papel, t.xp, t.criado_em,
+        (SELECT p.foto_id FROM xp_posts p WHERE p.aluno_id = x.id AND p.foto_id IS NOT NULL AND NOT p.oculto
+          AND (p.criado_em AT TIME ZONE 'America/Sao_Paulo')::date = t.dia ORDER BY p.id DESC LIMIT 1) AS foto_id,
+        (SELECT json_build_object('id', s.id, 'nome', s.nome, 'volume', coalesce((SELECT sum(se.kg * se.reps) FROM xp_series se WHERE se.sessao_id = s.id), 0)::int,
+            'series', (SELECT count(*) FROM xp_series se WHERE se.sessao_id = s.id))
+          FROM xp_sessoes s WHERE s.aluno_id = x.id AND s.dia = t.dia ORDER BY s.id DESC LIMIT 1) AS sessao
+      FROM xp_treinos t JOIN xp_alunos x ON x.id = t.aluno_id
+      WHERE t.academia_id = $1 AND t.dia = ${HOJE} AND x.ativo
+      ORDER BY (x.id = $2) DESC, t.criado_em DESC LIMIT 60`, [req.aluno.academia_id, req.aluno.id]));
   }));
 
   // ---------- Pessoas e perfil público ----------
