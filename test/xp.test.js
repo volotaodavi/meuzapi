@@ -242,10 +242,14 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     assert.equal((await cliente()('GET', '/api/xp/musculos')).status, 401);
 
     // Aluno escolhe o personal; o personal é avisado e vê o aluno em destaque
+    assert.equal((await bruno('GET', `/api/xp/refeicoes?aluno=${aId}`)).status, 403, 'personal não escolhido não vê a alimentação');
+    assert.equal((await bruno('GET', `/api/xp/refeicoes/${ref.id}`)).status, 200, 'refeição postada continua visível pelo post');
     assert.deepEqual((await ana('GET', '/api/xp/personais')).j.map((x) => x.nome), ['Bruno']);
     assert.equal((await ana('PUT', '/api/xp/meu-personal', { personal_id: aId })).status, 404, 'só personal pode ser escolhido');
     assert.equal((await ana('PUT', '/api/xp/meu-personal', { personal_id: bId })).status, 200);
     assert.equal((await ana('GET', '/api/xp/eu')).j.personal.nome, 'Bruno');
+    assert.equal((await bruno('GET', `/api/xp/refeicoes?aluno=${aId}`)).j.totais.kcal, 626, 'personal escolhido vê a alimentação');
+    assert.equal((await bruno('PUT', `/api/xp/metas?aluno=${aId}`, { peso: 80, objetivo: 'perder' })).status, 200, 'e ajusta a meta');
     assert.equal((await bruno('GET', '/api/xp/alunos')).j[0].meu, true, 'aluno dele vem primeiro');
     assert.ok((await bruno('GET', '/api/xp/notificacoes')).j.some((n) => n.tipo === 'personal' && n.autor === 'Ana'));
     await ana('PUT', '/api/xp/meu-personal', { personal_id: bId });

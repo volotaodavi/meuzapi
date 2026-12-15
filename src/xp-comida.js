@@ -93,9 +93,18 @@ function montar(app, { rota, Erro, aluno, limpar, HOJE, alvo }) {
     res.json({ id: r.id, ...t });
   }));
 
+  // Alimentação é mais íntima que o treino: além do próprio aluno, só o personal que ELE escolheu
+  async function alvoComida(req) {
+    const id = Number(req.query.aluno) || req.aluno.id;
+    if (id === req.aluno.id) return id;
+    const x = await db.q1('SELECT id FROM xp_alunos WHERE id = $1 AND academia_id = $2 AND personal_id = $3', [id, req.aluno.academia_id, req.aluno.id]);
+    if (!x) throw new Erro(403, 'A alimentação é só do aluno e do personal que ele escolheu');
+    return id;
+  }
+
   // Diário do dia: refeições, total, meta e os últimos 7 dias (para o mini gráfico)
   app.get('/api/xp/refeicoes', aluno, rota(async (req, res) => {
-    const id = await alvo(req), dia = diaOk(req.query.dia);
+    const id = await alvoComida(req), dia = diaOk(req.query.dia);
     const refeicoes = await db.q(`SELECT id, tipo, descricao, foto_id, itens, kcal, prot::float, carb::float, gord::float, to_char(dia, 'YYYY-MM-DD') AS dia, criado_em
       FROM xp_refeicoes WHERE aluno_id = $1 AND dia = coalesce($2::date, ${HOJE}) ORDER BY criado_em`, [id, dia]);
     const semana = await db.q(`SELECT to_char(d, 'YYYY-MM-DD') AS dia, coalesce(sum(r.kcal), 0)::int AS kcal, coalesce(sum(r.prot), 0)::float AS prot
@@ -106,13 +115,13 @@ function montar(app, { rota, Erro, aluno, limpar, HOJE, alvo }) {
     res.json({ dia: dia || hoje, hoje, refeicoes, totais: totais(refeicoes), metas: m || { ...metasPadrao(70, 'manter'), padrao: true }, semana });
   }));
 
-  // Uma refeição: do dono, do personal, ou de qualquer um da academia se estiver num post visível
+  // Uma refeição: do dono, do personal escolhido, ou de qualquer um se estiver num post visível
   app.get('/api/xp/refeicoes/:id', aluno, rota(async (req, res) => {
     const r = await db.q1(`SELECT r.id, r.tipo, r.descricao, r.foto_id, r.itens, r.kcal, r.prot::float, r.carb::float, r.gord::float, to_char(r.dia, 'YYYY-MM-DD') AS dia, x.nome AS aluno, r.aluno_id
       FROM xp_refeicoes r JOIN xp_alunos x ON x.id = r.aluno_id
-      WHERE r.id = $1 AND ((r.academia_id = $2 AND (r.aluno_id = $3 OR $4 = 'personal'
+      WHERE r.id = $1 AND ((r.academia_id = $2 AND (r.aluno_id = $3 OR x.personal_id = $3
         OR EXISTS (SELECT 1 FROM xp_posts p WHERE p.refeicao_id = r.id AND NOT p.oculto)))
-        OR EXISTS (SELECT 1 FROM xp_posts p JOIN academias ac ON ac.id = p.academia_id WHERE p.refeicao_id = r.id AND p.publico AND NOT p.oculto AND ac.xp_ativo))`, [Number(req.params.id) || 0, req.aluno.academia_id, req.aluno.id, req.aluno.papel]);
+        OR EXISTS (SELECT 1 FROM xp_posts p JOIN academias ac ON ac.id = p.academia_id WHERE p.refeicao_id = r.id AND p.publico AND NOT p.oculto AND ac.xp_ativo))`, [Number(req.params.id) || 0, req.aluno.academia_id, req.aluno.id]);
     if (!r) throw new Erro(404, 'Refeição não encontrada');
     res.json(r);
   }));
@@ -124,9 +133,9 @@ function montar(app, { rota, Erro, aluno, limpar, HOJE, alvo }) {
     res.json({ ok: true });
   }));
 
-  // Meta: o aluno informa peso e objetivo (e pode ajustar os números); o personal também pode definir
+  // Meta: o aluno informa peso e objetivo (e pode ajustar os números); o personal escolhido também pode definir
   app.put('/api/xp/metas', aluno, rota(async (req, res) => {
-    const id = await alvo(req);
+    const id = await alvoComida(req);
     const objetivo = OBJETIVOS[req.body.objetivo] ? req.body.objetivo : 'manter';
     const peso = Number(req.body.peso) > 0 ? Math.min(Math.max(Number(req.body.peso), 30), 250) : null;
     const base = metasPadrao(peso, objetivo);
