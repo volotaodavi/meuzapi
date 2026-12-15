@@ -431,3 +431,64 @@ ALTER TABLE xp_treinos ADD COLUMN IF NOT EXISTS bonus_registro BOOLEAN NOT NULL 
 ALTER TABLE xp_exercicios ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_sessoes    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_series     ENABLE ROW LEVEL SECURITY;
+
+-- ---------- MeuZapi XP: alimentação (foto do prato vira macros pelo assistente) ----------
+CREATE TABLE IF NOT EXISTS xp_refeicoes (
+  id          SERIAL PRIMARY KEY,
+  aluno_id    INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  academia_id INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  dia         DATE NOT NULL,
+  tipo        TEXT NOT NULL DEFAULT 'lanche' CHECK (tipo IN ('cafe','almoco','lanche','jantar','ceia')),
+  descricao   TEXT,
+  foto_id     INT REFERENCES xp_fotos(id) ON DELETE SET NULL,
+  itens       JSONB NOT NULL DEFAULT '[]',
+  kcal        INT NOT NULL DEFAULT 0,
+  prot        NUMERIC(7,1) NOT NULL DEFAULT 0,
+  carb        NUMERIC(7,1) NOT NULL DEFAULT 0,
+  gord        NUMERIC(7,1) NOT NULL DEFAULT 0,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS xp_refeicoes_aluno_dia ON xp_refeicoes (aluno_id, dia);
+CREATE TABLE IF NOT EXISTS xp_metas (
+  aluno_id      INT PRIMARY KEY REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  peso          NUMERIC(5,1),
+  objetivo      TEXT NOT NULL DEFAULT 'manter' CHECK (objetivo IN ('perder','manter','ganhar')),
+  kcal          INT NOT NULL,
+  prot          INT NOT NULL,
+  carb          INT NOT NULL,
+  gord          INT NOT NULL,
+  atualizado_em TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS xp_uso_ia (
+  aluno_id INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  dia      DATE NOT NULL,
+  n        INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (aluno_id, dia)
+);
+ALTER TABLE xp_posts ADD COLUMN IF NOT EXISTS refeicao_id INT REFERENCES xp_refeicoes(id) ON DELETE SET NULL;
+
+-- ---------- MeuZapi XP: clubes (grupos de desafio dentro da academia) ----------
+CREATE TABLE IF NOT EXISTS xp_clubes (
+  id          SERIAL PRIMARY KEY,
+  academia_id INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  nome        TEXT NOT NULL,
+  descricao   TEXT,
+  desafio     TEXT NOT NULL DEFAULT 'treinos' CHECK (desafio IN ('treinos','xp','volume')),
+  fim         DATE,
+  criador_id  INT REFERENCES xp_alunos(id) ON DELETE SET NULL,
+  conversa_id INT REFERENCES xp_conversas(id) ON DELETE SET NULL,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS xp_clubes_academia ON xp_clubes (academia_id);
+CREATE TABLE IF NOT EXISTS xp_clube_membros (
+  clube_id INT NOT NULL REFERENCES xp_clubes(id) ON DELETE CASCADE,
+  aluno_id INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  entrou_em TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (clube_id, aluno_id)
+);
+CREATE INDEX IF NOT EXISTS xp_clube_membros_aluno ON xp_clube_membros (aluno_id);
+ALTER TABLE xp_refeicoes     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_metas         ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_uso_ia        ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_clubes        ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_clube_membros ENABLE ROW LEVEL SECURITY;

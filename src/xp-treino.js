@@ -131,6 +131,7 @@ function montar(app, { rota, Erro, aluno, resumo, limpar, HOJE }) {
         AND t.dia < coalesce(to_date($2, 'YYYY-MM'), date_trunc('month', ${HOJE})::date) + interval '1 month'
       ORDER BY t.dia`, [id, mes]));
   }));
+  return { alvo };
 }
 
 module.exports = { montar, volume, recordes };

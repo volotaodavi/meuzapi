@@ -11,6 +11,7 @@ const ler = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null');
 function menuMais() {
   const f = folha(`<h2>O que vai fazer?</h2>
     <button class="btn total" data-m="registrar">🏋️ Registrar treino de musculação</button>
+    <button class="btn sec total" data-m="refeicao">📸 Registrar refeição (foto do prato)</button>
     <button class="btn sec total" data-m="postar">${ICO.cam} Postar foto</button>
     ${eu.treinou_hoje ? '' : '<button class="btn sec total" data-m="treinei">✓ Só marcar que treinei hoje</button>'}`);
   f.addEventListener('click', async (e) => {
@@ -19,6 +20,7 @@ function menuMais() {
     f.remove();
     if (m === 'registrar') abrirRegistro();
     if (m === 'postar') postar();
+    if (m === 'refeicao') registrarRefeicao();
     if (m === 'treinei') await treinei().catch((err) => toast(err.message));
   });
 }
@@ -122,6 +124,7 @@ function resultado(res, rascunho) {
   const f = folha(`<h2>Treino salvo! ${res.ganho ? `<span class="pontos">+${res.ganho} XP</span>` : ''}</h2>
     <div class="treino"><div class="linha"><div class="stat"><b>${res.exercicios}</b><small>exercícios</small></div><div class="stat"><b>${res.series}</b><small>séries</small></div><div class="stat"><b>${fmt(res.volume)}</b><small>kg de volume</small></div></div>
     <p>🔥 Sequência de ${res.sequencia} ${res.sequencia === 1 ? 'dia' : 'dias'} · nível ${res.nivel}</p></div>
+    <div style="display:flex;justify-content:center">${corpoSVG(grupos)}</div>
     ${res.recordes.length ? `<div class="lista">${res.recordes.map((x) => `<div class="item"><span style="font-size:22px">🏆</span><span class="meio"><b>Recorde no ${esc(x.nome)}</b><small>${kgTxt(x.antes)} → ${kgTxt(x.kg)}</small></span></div>`).join('')}</div>` : ''}
     <button class="btn total" data-r="postar">Postar no feed</button>
     <button class="btn sec total" data-r="card">Compartilhar card (Stories)</button>
@@ -146,10 +149,12 @@ async function compartilharCard(t) {
   txt(eu.academia, 540, 262, 36, '#9DB0A4', 500);
   txt(t.nome || 'Treino do dia', 540, 420, 72);
   const stats = [[fmt(t.exercicios), 'exercícios'], [fmt(t.series), 'séries'], [`${fmt(t.volume)} kg`, 'volume'], [`${t.sequencia} 🔥`, 'dias seguidos']];
-  stats.forEach(([v, r], i) => { const y = 620 + i * 230; txt(v, 540, y, 120, i === 3 ? '#F5B83D' : '#4ADE80', 800); txt(r, 540, y + 60, 38, '#9DB0A4', 500); });
-  if (t.grupos.length) txt(t.grupos.join(' · '), 540, 1600, 40, '#EAF2EC', 600);
-  if (t.recordes.length) txt(`🏆 ${t.recordes.length} ${t.recordes.length === 1 ? 'recorde pessoal' : 'recordes pessoais'}`, 540, 1680, 44, '#F5B83D', 700);
-  txt(eu.nome, 540, 1800, 40, '#9DB0A4', 600);
+  stats.forEach(([v, r], i) => { const x = i % 2 ? 790 : 290, y = 600 + Math.floor(i / 2) * 230; txt(v, x, y, 96, i === 3 ? '#F5B83D' : '#4ADE80', 800); txt(r, x, y + 56, 36, '#9DB0A4', 500); });
+  const corpo = await imagemCorpo(t.grupos);
+  if (corpo) g.drawImage(corpo, 225, 1000, 630, 570);
+  if (t.grupos.length) txt(t.grupos.join(' · '), 540, 1640, 40, '#EAF2EC', 600);
+  if (t.recordes.length) txt(`🏆 ${t.recordes.length} ${t.recordes.length === 1 ? 'recorde pessoal' : 'recordes pessoais'}`, 540, 1720, 44, '#F5B83D', 700);
+  txt(eu.nome, 540, 1830, 40, '#9DB0A4', 600);
   const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
   const arq = new File([blob], 'treino-meuzapi-xp.png', { type: 'image/png' });
   if (navigator.canShare?.({ files: [arq] })) { await navigator.share({ files: [arq] }).catch(() => {}); return; }
@@ -171,6 +176,7 @@ async function verTreino(id) {
   const porEx = [];
   for (const x of s.series) { let b = porEx.find((y) => y.id === x.exercicio_id); if (!b) porEx.push(b = { id: x.exercicio_id, nome: x.nome, grupo: x.grupo, series: [] }); b.series.push(x); }
   folha(`<h2>${esc(s.nome || 'Treino de musculação')}</h2><p style="margin:0;color:var(--suave)">${esc(s.aluno)} · ${new Date(`${s.dia}T12:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' })} · ${fmt(s.volume)} kg${s.duracao_min ? ` · ${s.duracao_min} min` : ''}</p>
+    <div style="display:flex;justify-content:center">${corpoSVG([...new Set(porEx.map((b) => b.grupo))])}</div>
     <div class="lista">${porEx.map((b) => `<div class="item" style="align-items:flex-start"><span class="meio"><b>${esc(b.nome)}</b><small>${esc(b.grupo)}</small>
       <span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${b.series.map((x) => `<span class="xp-chip" style="background:var(--sup2);color:var(--texto)">${fmt(x.kg, 1)} kg × ${x.reps}</span>`).join('')}</span></span></div>`).join('')}</div>`);
 }

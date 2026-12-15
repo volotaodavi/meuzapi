@@ -31,7 +31,7 @@ test('XP do treino: 20 + 5 por dia seguido, até 50', () => {
 });
 
 test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e painel do dono', { skip: !URL_BANCO && 'defina TEST_DATABASE_URL' }, async () => {
-  Object.assign(process.env, { DATABASE_URL: URL_BANCO, SESSION_SECRET: 'x'.repeat(40), ADMIN_EMAIL: 'admin@teste.dev', ADMIN_SENHA: 'senha-admin-123', LOGIN_POR_MINUTO: '1000' });
+  Object.assign(process.env, { DATABASE_URL: URL_BANCO, SESSION_SECRET: 'x'.repeat(40), ADMIN_EMAIL: 'admin@teste.dev', ADMIN_SENHA: 'senha-admin-123', LOGIN_POR_MINUTO: '1000', GEMINI_API_KEY: 'simulado' });
   const db = require('../src/db');
   await db.garantirSchema();
   await db.q('TRUNCATE parceiros, academias, login_falhas RESTART IDENTITY CASCADE');
@@ -156,6 +156,48 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     assert.equal((await bruno('GET', `/api/xp/sessoes/${ses.j.sessao_id}`)).j.series.length, 4, 'postou: a academia vê o treino');
     assert.equal((await bruno('POST', '/api/xp/posts', { sessao_id: ses.j.sessao_id })).status, 404, 'não posta treino dos outros');
 
+    // Alimentação: assistente estima, aluno salva, diário do dia, meta, foto privada até virar post
+    assert.equal((await ana('POST', '/api/xp/refeicoes/analisar', {})).status, 400);
+    const est = (await ana('POST', '/api/xp/refeicoes/analisar', { foto: png })).j;
+    assert.ok(est.simulado && est.itens.length === 4 && est.kcal === 471, 'modo de teste devolve exemplo com totais');
+    assert.equal((await ana('POST', '/api/xp/refeicoes', { itens: [] })).status, 400);
+    const ref = (await ana('POST', '/api/xp/refeicoes', { tipo: 'almoco', foto: png, itens: [...est.itens, { nome: 'Suco', kcal: 'x', prot: -3 }] })).j;
+    assert.equal(ref.kcal, 471, 'valores inválidos viram zero e o total é recalculado no servidor');
+    await ana('POST', '/api/xp/refeicoes', { tipo: 'cafe', itens: [{ nome: 'Ovos', porcao_g: 100, kcal: 155, prot: 13, carb: 1, gord: 11 }] });
+    let diario = (await ana('GET', '/api/xp/refeicoes')).j;
+    assert.equal(diario.totais.kcal, 626);
+    assert.ok(diario.metas.padrao && diario.semana.length === 7);
+    const meta = (await ana('PUT', '/api/xp/metas', { peso: 80, objetivo: 'ganhar' })).j;
+    assert.deepEqual([meta.kcal, meta.prot, meta.gord, meta.carb], [2800, 160, 72, 378]);
+    assert.equal((await ana('PUT', '/api/xp/metas', { peso: 80, objetivo: 'ganhar', prot: 180 })).j.prot, 180, 'ajuste à mão');
+    assert.equal((await ana('GET', '/api/xp/refeicoes')).j.metas.prot, 180);
+    assert.equal((await bruno('GET', `/api/xp/refeicoes?aluno=${aId}`)).status, 403, 'diário é do aluno e do personal');
+    const fotoRef = (await ana('GET', `/api/xp/refeicoes/${ref.id}`)).j.foto_id;
+    assert.equal((await bruno('GET', `/api/xp/fotos/${fotoRef}`)).status, 404, 'foto do prato é privada');
+    assert.equal((await bruno('GET', `/api/xp/refeicoes/${ref.id}`)).status, 404);
+    await ana('POST', '/api/xp/posts', { refeicao_id: ref.id, texto: 'Almoço pós treino' });
+    const comRef = (await bruno('GET', '/api/xp/feed')).j.find((p) => p.refeicao_id === ref.id);
+    assert.equal(comRef.refeicao.kcal, 471);
+    assert.equal((await bruno('GET', `/api/xp/fotos/${fotoRef}`)).status, 200, 'postou: a academia vê');
+    assert.equal((await bruno('POST', '/api/xp/posts', { refeicao_id: ref.id })).status, 404, 'não posta refeição dos outros');
+
+    // Clubes: cria, entra, ranking do desafio, feed do clube e conversa em grupo
+    assert.equal((await ana('POST', '/api/xp/clubes', { nome: 'x' })).status, 400);
+    const clube = (await ana('POST', '/api/xp/clubes', { nome: 'Turma das 6h', desafio: 'volume', dias: 30 })).j;
+    await bruno('POST', `/api/xp/clubes/${clube.id}/entrar`);
+    await bruno('POST', `/api/xp/clubes/${clube.id}/entrar`);
+    const cl = (await bruno('GET', `/api/xp/clubes/${clube.id}`)).j;
+    assert.equal(cl.membros.length, 2);
+    assert.equal(cl.membros[0].nome, 'Ana', 'Ana levantou mais kg no período');
+    assert.ok(cl.fim && cl.sou_membro);
+    assert.equal((await bruno('GET', '/api/xp/clubes')).j[0].membros, 2);
+    assert.ok((await bruno('GET', '/api/xp/conversas')).j.some((c) => c.id === cl.conversa_id), 'entrou na conversa do clube');
+    assert.ok((await bruno('GET', `/api/xp/feed?clube=${clube.id}`)).j.every((p) => [aId, bId].includes(p.autor_id)));
+    assert.equal((await bruno('DELETE', `/api/xp/clubes/${clube.id}`)).status, 403, 'só quem criou apaga');
+    await bruno('POST', `/api/xp/clubes/${clube.id}/sair`);
+    assert.ok(!(await bruno('GET', '/api/xp/conversas')).j.some((c) => c.id === cl.conversa_id), 'saiu da conversa');
+    assert.equal((await ana('DELETE', `/api/xp/clubes/${clube.id}`)).status, 200);
+
     // Denúncia e painel do dono
     await bruno('POST', `/api/xp/posts/${post.id}/denunciar`);
     await bruno('POST', `/api/xp/posts/${post.id}/denunciar`);
@@ -183,4 +225,13 @@ test('volume e recordes do treino', () => {
   assert.equal(volume([{ kg: 10, reps: 10 }, { kg: '2.5', reps: 4 }]), 110);
   assert.deepEqual(recordes([{ exercicio_id: 1, kg: 20 }, { exercicio_id: 1, kg: 25 }, { exercicio_id: 2, kg: 50 }, { exercicio_id: 3, kg: 10 }], { 1: '22.5', 3: 10 }),
     [{ exercicio_id: 1, kg: 25, antes: 22.5 }]);
+});
+
+test('alimentação: itens, totais e meta de partida', () => {
+  const { limparItens, totais, metasPadrao } = require('../src/xp-comida');
+  const itens = limparItens([{ nome: ' Arroz ', porcao_g: 150, kcal: 192.4, prot: 3.84, carb: 42, gord: 0.3 }, { nome: '', kcal: 999 }, { nome: 'Doce', kcal: 99999, prot: -1 }]);
+  assert.deepEqual(itens.map((x) => [x.nome, x.kcal, x.prot]), [['Arroz', 192, 3.8], ['Doce', 5000, 0]]);
+  assert.deepEqual(totais(itens), { kcal: 5192, prot: 3.8, carb: 42, gord: 0.3 });
+  assert.deepEqual(metasPadrao(60, 'perder'), { kcal: 1560, prot: 132, gord: 54, carb: 137 });
+  assert.equal(metasPadrao(undefined, 'xyz').kcal, 2170, 'sem peso usa 70 kg e objetivo manter');
 });

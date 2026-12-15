@@ -124,7 +124,9 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   }));
 
   // ---------- Feed estilo Instagram ----------
-  const FEED_SQL = `SELECT p.id, p.texto, p.foto_id, p.treino_id IS NOT NULL AS treino, p.sessao_id, p.criado_em,
+  const FEED_SQL = `SELECT p.id, p.texto, p.foto_id, p.treino_id IS NOT NULL AS treino, p.sessao_id, p.refeicao_id, p.criado_em,
+      (SELECT json_build_object('tipo', r.tipo, 'kcal', r.kcal, 'prot', r.prot, 'carb', r.carb, 'gord', r.gord, 'foto_id', r.foto_id, 'itens', jsonb_array_length(r.itens))
+        FROM xp_refeicoes r WHERE r.id = p.refeicao_id) AS refeicao,
       (SELECT json_build_object('nome', ss.nome, 'duracao_min', ss.duracao_min, 'exercicios', count(DISTINCT se.exercicio_id), 'series', count(se.id), 'volume', coalesce(sum(se.kg * se.reps), 0)::int)
         FROM xp_sessoes ss LEFT JOIN xp_series se ON se.sessao_id = ss.id WHERE ss.id = p.sessao_id GROUP BY ss.id) AS sessao, x.id AS autor_id, x.nome AS autor, x.papel,
       (SELECT count(*)::int FROM xp_curtidas c WHERE c.post_id = p.id) AS curtidas,
@@ -134,17 +136,20 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     WHERE p.academia_id = $1 AND NOT p.oculto AND x.ativo`;
 
   app.get('/api/xp/feed', aluno, rota(async (req, res) => {
-    const antes = Number(req.query.antes) || 2147483647, autor = Number(req.query.autor) || null;
-    res.json(await db.q(`${FEED_SQL} AND p.id < $3 AND ($4::int IS NULL OR p.aluno_id = $4) ORDER BY p.id DESC LIMIT 20`,
-      [req.aluno.academia_id, req.aluno.id, antes, autor]));
+    const antes = Number(req.query.antes) || 2147483647, autor = Number(req.query.autor) || null, clube = Number(req.query.clube) || null;
+    res.json(await db.q(`${FEED_SQL} AND p.id < $3 AND ($4::int IS NULL OR p.aluno_id = $4)
+      AND ($5::int IS NULL OR p.aluno_id IN (SELECT aluno_id FROM xp_clube_membros WHERE clube_id = $5)) ORDER BY p.id DESC LIMIT 20`,
+      [req.aluno.academia_id, req.aluno.id, antes, autor, clube]));
   }));
 
   app.post('/api/xp/posts', aluno, rota(async (req, res) => {
     const texto = limpar(req.body.texto, 1000);
     const sessao = Number(req.body.sessao_id) || null;
     if (sessao && !(await db.q1('SELECT 1 FROM xp_sessoes WHERE id = $1 AND aluno_id = $2', [sessao, req.aluno.id]))) throw new Erro(404, 'Treino não encontrado');
+    const refeicao = Number(req.body.refeicao_id) || null;
+    if (refeicao && !(await db.q1('SELECT 1 FROM xp_refeicoes WHERE id = $1 AND aluno_id = $2', [refeicao, req.aluno.id]))) throw new Erro(404, 'Refeição não encontrada');
     const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(req.body.foto || ''));
-    if (!texto && !m && !sessao) throw new Erro(400, 'Escreva algo ou escolha uma foto');
+    if (!texto && !m && !sessao && !refeicao) throw new Erro(400, 'Escreva algo ou escolha uma foto');
     const buf = m ? Buffer.from(m[2], 'base64') : null;
     if (buf && buf.length > 450 * 1024) throw new Erro(413, 'Foto grande demais. Tente outra.');
     res.json(await db.transacao(async (c) => {
@@ -152,8 +157,8 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
       const tr = (await c.query(`SELECT id, bonus_foto FROM xp_treinos WHERE aluno_id = $1 AND dia = ${HOJE} FOR UPDATE`, [req.aluno.id])).rows[0];
       let bonus = 0;
       if (foto && tr && !tr.bonus_foto) { await c.query('UPDATE xp_treinos SET xp = xp + $2, bonus_foto = TRUE WHERE id = $1', [tr.id, XP_FOTO]); bonus = XP_FOTO; }
-      const p = (await c.query('INSERT INTO xp_posts (academia_id, aluno_id, texto, foto_id, treino_id, sessao_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id',
-        [req.aluno.academia_id, req.aluno.id, texto || null, foto, tr ? tr.id : null, sessao])).rows[0];
+      const p = (await c.query('INSERT INTO xp_posts (academia_id, aluno_id, texto, foto_id, treino_id, sessao_id, refeicao_id) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id',
+        [req.aluno.academia_id, req.aluno.id, texto || null, foto, tr ? tr.id : null, sessao, refeicao])).rows[0];
       return { id: p.id, bonus };
     }));
   }));
@@ -202,7 +207,10 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
 
   app.get('/api/xp/fotos/:id', aluno, rota(async (req, res) => {
     const f = await db.q1(`SELECT f.mime, f.dados FROM xp_fotos f JOIN xp_alunos x ON x.id = f.aluno_id
-      WHERE f.id = $1 AND x.academia_id = $2`, [Number(req.params.id) || 0, req.aluno.academia_id]);
+      WHERE f.id = $1 AND x.academia_id = $2 AND (f.aluno_id = $3 OR $4 = 'personal'
+        OR NOT EXISTS (SELECT 1 FROM xp_refeicoes r WHERE r.foto_id = f.id)
+        OR EXISTS (SELECT 1 FROM xp_refeicoes r JOIN xp_posts p ON p.refeicao_id = r.id WHERE r.foto_id = f.id AND NOT p.oculto))`,
+    [Number(req.params.id) || 0, req.aluno.academia_id, req.aluno.id, req.aluno.papel]);
     if (!f) throw new Erro(404, 'Foto não encontrada');
     res.set({ 'Content-Type': f.mime, 'Cache-Control': 'private, max-age=604800, immutable' }).send(f.dados);
   }));
@@ -324,7 +332,9 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   }));
 
   // Musculação: treino registrado, progresso por exercício, recordes e calendário
-  require('./xp-treino').montar(app, { rota, Erro, aluno, resumo, limpar, HOJE });
+  const { alvo } = require('./xp-treino').montar(app, { rota, Erro, aluno, resumo, limpar, HOJE });
+  require('./xp-comida').montar(app, { rota, Erro, aluno, limpar, HOJE, alvo });
+  require('./xp-clubes').montar(app, { rota, Erro, aluno, limpar, HOJE });
 }
 
 module.exports = { montar, nivel, sequencia, xpDoTreino };
