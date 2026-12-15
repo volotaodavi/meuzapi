@@ -99,6 +99,15 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     assert.deepEqual((await bruno('POST', `/api/xp/posts/${post.id}/curtir`)).j, { curti: false, curtidas: 0 });
     await bruno('POST', `/api/xp/posts/${post.id}/comentarios`, { texto: 'Boa!' });
     assert.equal((await ana('GET', `/api/xp/posts/${post.id}/comentarios`)).j[0].texto, 'Boa!');
+    // Notificações: curtir, descurtir e curtir de novo avisa uma vez só; comentário avisa o dono
+    await bruno('POST', `/api/xp/posts/${post.id}/curtir`);
+    assert.equal((await ana('GET', '/api/xp/notificacoes/novas')).j.n, 2);
+    const ns = (await ana('GET', '/api/xp/notificacoes')).j;
+    assert.deepEqual(ns.map((n) => n.tipo), ['comentario', 'curtida']);
+    assert.equal(ns[0].texto, 'Boa!');
+    assert.equal((await ana('GET', '/api/xp/notificacoes/novas')).j.n, 0, 'abrir a lista marca como lidas');
+    assert.equal((await bruno('GET', '/api/xp/notificacoes/novas')).j.n, 0, 'ninguém é avisado da própria ação');
+    assert.equal((await bruno('GET', `/api/xp/posts/${post.id}`)).j.id, post.id);
     assert.equal((await bruno('GET', `/api/xp/fotos/${post.foto_id}`)).status, 200);
     assert.equal((await bruno('DELETE', `/api/xp/posts/${post.id}`)).status, 404, 'só o autor apaga');
 
@@ -221,6 +230,9 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     assert.ok(!(await bruno('GET', '/api/xp/feed')).j.some((p) => p.id === post.id), 'post removido some do feed');
     await dono('POST', `/api/academias/${ac.id}/xp/alunos/${bId}/personal`);
     assert.equal((await bruno('GET', '/api/xp/eu')).j.papel, 'personal');
+    const lista = (await bruno('GET', '/api/xp/alunos')).j;
+    assert.ok(lista.some((x) => x.nome === 'Ana') && lista.every((x) => typeof x.treinos_7d === 'number'), 'personal vê os alunos');
+    assert.equal((await ana('GET', '/api/xp/alunos')).status, 403, 'aluno não vê a lista');
     await dono('POST', `/api/academias/${ac.id}/xp/alunos/${bId}/pausar`);
     assert.equal((await bruno('GET', '/api/xp/eu')).status, 401, 'pausado sai do app');
     assert.equal((await cliente()('POST', '/api/xp/entrar', { email: 'bruno@teste.dev', senha: '12345678' })).status, 403);

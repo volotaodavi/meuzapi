@@ -9,7 +9,7 @@ const XP_TREINO = 20;
 const XP_FOTO = 10; // post com foto no dia do treino, uma vez por dia
 // Marca do app do aluno: nome e endereço próprios (definidos na Vercel). Sem XP_URL, fica em /xp no mesmo domínio.
 const APP = {
-  nome: (process.env.XP_NOME || 'XP').trim(),
+  nome: (process.env.XP_NOME || 'Malhô').trim(),
   host: (process.env.XP_HOST || '').trim().toLowerCase(),
 };
 const linkApp = (req) => (APP.host ? `https://${APP.host}` : `${req.protocol}://${req.get('host')}/xp`);
@@ -153,6 +153,12 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
       [req.aluno.academia_id, req.aluno.id, antes, autor, clube]));
   }));
 
+  app.get('/api/xp/posts/:id', aluno, rota(async (req, res) => {
+    const p = await db.q1(`${FEED_SQL} AND p.id = $3`, [req.aluno.academia_id, req.aluno.id, Number(req.params.id) || 0]);
+    if (!p) throw new Erro(404, 'Esse post não está mais disponível');
+    res.json(p);
+  }));
+
   app.post('/api/xp/posts', aluno, rota(async (req, res) => {
     const texto = limpar(req.body.texto, 1000);
     const sessao = Number(req.body.sessao_id) || null;
@@ -191,7 +197,13 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   app.post('/api/xp/posts/:id/curtir', aluno, rota(async (req, res) => {
     const id = await postDaAcademia(req);
     const tirou = await db.q1('DELETE FROM xp_curtidas WHERE post_id = $1 AND aluno_id = $2 RETURNING 1', [id, req.aluno.id]);
-    if (!tirou) await db.q('INSERT INTO xp_curtidas (post_id, aluno_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [id, req.aluno.id]);
+    if (!tirou) {
+      await db.q('INSERT INTO xp_curtidas (post_id, aluno_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [id, req.aluno.id]);
+      // Um aviso por pessoa e post: curtir, descurtir e curtir de novo não repete
+      await db.q(`INSERT INTO xp_notificacoes (aluno_id, autor_id, tipo, post_id)
+        SELECT p.aluno_id, $2, 'curtida', p.id FROM xp_posts p WHERE p.id = $1 AND p.aluno_id <> $2
+          AND NOT EXISTS (SELECT 1 FROM xp_notificacoes n WHERE n.post_id = p.id AND n.autor_id = $2 AND n.tipo = 'curtida')`, [id, req.aluno.id]);
+    }
     const n = await db.q1('SELECT count(*)::int AS n FROM xp_curtidas WHERE post_id = $1', [id]);
     res.json({ curti: !tirou, curtidas: n.n });
   }));
@@ -206,7 +218,12 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     const id = await postDaAcademia(req);
     const texto = limpar(req.body.texto, 500);
     if (!texto) throw new Erro(400, 'Escreva o comentário');
-    res.json(await db.q1('INSERT INTO xp_comentarios (post_id, aluno_id, texto) VALUES ($1, $2, $3) RETURNING id', [id, req.aluno.id, texto]));
+    const c = await db.q1('INSERT INTO xp_comentarios (post_id, aluno_id, texto) VALUES ($1, $2, $3) RETURNING id', [id, req.aluno.id, texto]);
+    // Avisa o dono do post e quem já comentou nele (menos quem acabou de comentar)
+    await db.q(`INSERT INTO xp_notificacoes (aluno_id, autor_id, tipo, post_id, texto)
+      SELECT d.aluno_id, $2, 'comentario', $1, $3 FROM (SELECT aluno_id FROM xp_posts WHERE id = $1 UNION SELECT aluno_id FROM xp_comentarios WHERE post_id = $1) d
+      WHERE d.aluno_id <> $2`, [id, req.aluno.id, texto.slice(0, 120)]);
+    res.json(c);
   }));
 
   app.post('/api/xp/posts/:id/denunciar', aluno, rota(async (req, res) => {
@@ -237,6 +254,31 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
       FROM xp_treinos t JOIN xp_alunos x ON x.id = t.aluno_id
       WHERE t.academia_id = $1 AND t.dia = ${HOJE} AND x.ativo
       ORDER BY (x.id = $2) DESC, t.criado_em DESC LIMIT 60`, [req.aluno.academia_id, req.aluno.id]));
+  }));
+
+  // ---------- Notificações ----------
+  app.get('/api/xp/notificacoes', aluno, rota(async (req, res) => {
+    const ns = await db.q(`SELECT n.id, n.tipo, n.post_id, n.clube_id, n.texto, n.lida, n.criado_em, x.id AS autor_id, x.nome AS autor, x.papel,
+        p.foto_id, cl.nome AS clube
+      FROM xp_notificacoes n JOIN xp_alunos x ON x.id = n.autor_id LEFT JOIN xp_posts p ON p.id = n.post_id LEFT JOIN xp_clubes cl ON cl.id = n.clube_id
+      WHERE n.aluno_id = $1 AND x.ativo AND (p.id IS NULL OR NOT p.oculto) ORDER BY n.id DESC LIMIT 60`, [req.aluno.id]);
+    await db.q('UPDATE xp_notificacoes SET lida = true WHERE aluno_id = $1 AND NOT lida', [req.aluno.id]);
+    res.json(ns);
+  }));
+  app.get('/api/xp/notificacoes/novas', aluno, rota(async (req, res) => {
+    res.json(await db.q1('SELECT count(*)::int AS n FROM xp_notificacoes WHERE aluno_id = $1 AND NOT lida', [req.aluno.id]));
+  }));
+
+  // Personal: os alunos da academia, de quem sumiu para quem treinou hoje
+  app.get('/api/xp/alunos', aluno, rota(async (req, res) => {
+    if (req.aluno.papel !== 'personal') throw new Erro(403, 'Só o personal vê essa lista');
+    res.json(await db.q(`SELECT x.id, x.nome, to_char(max(t.dia), 'YYYY-MM-DD') AS ultimo_treino,
+        count(t.id) FILTER (WHERE t.dia >= ${HOJE} - 6)::int AS treinos_7d,
+        (SELECT coalesce(sum(r.kcal), 0)::int FROM xp_refeicoes r WHERE r.aluno_id = x.id AND r.dia = ${HOJE}) AS kcal_hoje,
+        (SELECT s.nome FROM xp_sessoes s WHERE s.aluno_id = x.id ORDER BY s.dia DESC, s.id DESC LIMIT 1) AS ultima_sessao
+      FROM xp_alunos x LEFT JOIN xp_treinos t ON t.aluno_id = x.id
+      WHERE x.academia_id = $1 AND x.ativo AND x.papel = 'aluno'
+      GROUP BY x.id ORDER BY max(t.dia) ASC NULLS FIRST, x.nome LIMIT 500`, [req.aluno.academia_id]));
   }));
 
   // ---------- Pessoas e perfil público ----------

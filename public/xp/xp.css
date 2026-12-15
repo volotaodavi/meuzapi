@@ -258,3 +258,29 @@ h3 { font-size: 16px; letter-spacing: -.01em; }
 .toast { position: fixed; left: 50%; bottom: calc(72px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; background: #F5F5F5; color: #000; padding: 11px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; max-width: calc(100% - 32px); text-align: center; animation: aparecer .2s; }
 .mais-feed { align-self: center; margin: 16px; }
 .avatar svg.i { width: 22px; height: 22px; }
+
+/* Voltar, notificações, busca, personal */
+.topo .voltar-topo { margin-left: -12px; }
+.ponto { position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--coracao); box-shadow: 0 0 0 2px var(--fundo); }
+.notif { display: flex; align-items: center; gap: 12px; padding: 10px 0; border: 0; background: none; text-align: left; width: 100%; font-size: 14px; line-height: 1.4; }
+.notif .meio { flex: 1; min-width: 0; }
+.notif .meio small { color: var(--suave); margin-left: 4px; }
+.notif .miniatura { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; flex: none; background: var(--sup); }
+.notif.nova { position: relative; }
+.notif.nova::before { content: ''; position: absolute; left: -10px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--verde2); }
+.grupo-notif { margin: 8px 0 2px; font-size: 16px; }
+.busca { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 10px; background: var(--sup2); color: var(--suave); }
+.busca svg.i { width: 18px; height: 18px; flex: none; }
+.busca input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; color: var(--texto); font-size: 15px; }
+.pilulas { display: flex; gap: 8px; }
+.pilulas button { height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borda); background: none; color: var(--suave); font-weight: 600; font-size: 13px; }
+.pilulas button[aria-pressed="true"] { background: var(--texto); border-color: var(--texto); color: #000; }
+.etiqueta { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+.etiqueta.ok { background: var(--verde-escuro); color: var(--verde2); }
+.etiqueta.alerta { background: #3A1515; color: #FCA5A5; }
+.etiqueta.meio-tom { background: var(--sup2); color: var(--suave); }
+.abas button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.abas button svg.i { width: 17px; height: 17px; }
+.marca-txt { white-space: nowrap; }
+.marca-txt svg { height: .8em; width: auto; margin-left: .01em; vertical-align: baseline; }
+.conta .marca-app h1 { font-size: 56px; letter-spacing: -.055em; }

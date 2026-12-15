@@ -13,6 +13,7 @@ function menuMais() {
     <button class="btn total" data-m="registrar">${ICO.halter} Registrar treino de musculação</button>
     <button class="btn sec total" data-m="refeicao">${ICO.prato} Registrar refeição (foto do prato)</button>
     <button class="btn sec total" data-m="postar">${ICO.cam} Postar foto</button>
+    <button class="btn sec total" data-m="clube">${ICO.clube} Criar clube com a turma</button>
     ${eu.treinou_hoje ? '' : '<button class="btn sec total" data-m="treinei">✓ Só marcar que treinei hoje</button>'}`);
   f.addEventListener('click', async (e) => {
     const m = e.target.closest('[data-m]')?.dataset.m;
@@ -21,6 +22,7 @@ function menuMais() {
     if (m === 'registrar') abrirRegistro();
     if (m === 'postar') postar();
     if (m === 'refeicao') registrarRefeicao();
+    if (m === 'clube') criarClube();
     if (m === 'treinei') await treinei().catch((err) => toast(err.message));
   });
 }

@@ -11,12 +11,13 @@
 <link rel="manifest" href="/xp/app.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="{{APP}}">
-<link rel="stylesheet" href="/xp/xp.css?v=6">
+<link rel="stylesheet" href="/xp/xp.css?v=7">
 </head>
 <body>
 <div class="app">
-  <header class="topo"><h1 id="titulo">{{APP}}</h1><div class="acoes-topo">
+  <header class="topo"><button class="icone-btn voltar-topo" id="voltar" aria-label="Voltar" hidden><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h1 id="titulo">{{APP}}</h1><div class="acoes-topo">
     <button class="xp-chip" id="chip-xp" data-ir="perfil" aria-label="Seu XP" hidden></button>
+    <button class="icone-btn" data-ir="notificacoes" aria-label="Notificações"><svg class="i" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span class="ponto" id="novas" hidden></span></button>
     <button class="icone-btn" data-ir="conversas" aria-label="Conversas"><svg class="i" viewBox="0 0 24 24"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg><span class="bolinha" id="nao-lidas" hidden></span></button>
   </div></header>
   <main class="view" id="view" aria-live="polite"></main>
@@ -31,6 +32,6 @@
 <script src="/xp/treino.js?v=5"></script>
 <script src="/xp/comida.js?v=2"></script>
 <script src="/xp/clubes.js?v=3"></script>
-<script src="/xp/xp.js?v=7"></script>
+<script src="/xp/xp.js?v=8"></script>
 </body>
 </html>

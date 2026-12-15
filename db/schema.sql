@@ -495,3 +495,18 @@ ALTER TABLE xp_clube_membros ENABLE ROW LEVEL SECURITY;
 
 -- App do aluno: cada academia escolhe colocar (ou pausar) o app no painel
 ALTER TABLE academias ADD COLUMN IF NOT EXISTS xp_ativo BOOLEAN NOT NULL DEFAULT false;
+
+-- Notificações do app do aluno (curtida, comentário, alguém entrou no seu clube)
+CREATE TABLE IF NOT EXISTS xp_notificacoes (
+  id          SERIAL PRIMARY KEY,
+  aluno_id    INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,  -- quem recebe
+  autor_id    INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,  -- quem fez
+  tipo        TEXT NOT NULL CHECK (tipo IN ('curtida','comentario','clube')),
+  post_id     INT REFERENCES xp_posts(id) ON DELETE CASCADE,
+  clube_id    INT REFERENCES xp_clubes(id) ON DELETE CASCADE,
+  texto       TEXT,
+  lida        BOOLEAN NOT NULL DEFAULT false,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS xp_notificacoes_aluno ON xp_notificacoes (aluno_id, id DESC);
+ALTER TABLE xp_notificacoes ENABLE ROW LEVEL SECURITY;
