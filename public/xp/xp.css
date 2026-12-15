@@ -142,3 +142,6 @@ svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-widt
 .comentario small { color: var(--suave); display: block; font-size: 12px; }
 .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 40; background: var(--texto); color: var(--fundo); padding: 12px 18px; border-radius: 12px; font-weight: 600; max-width: calc(100% - 32px); text-align: center; }
 .mais-feed { align-self: center; }
+.xp-chip svg.i { width: 16px; height: 16px; }
+.avatar svg.i { width: 22px; height: 22px; }
+.folha > * { flex-shrink: 0; }

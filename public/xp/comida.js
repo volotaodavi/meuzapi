@@ -29,10 +29,10 @@ async function telaComida(alunoId, dia) {
       ${MACROS.map(([k, nome, cor]) => `<div><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px"><span>${nome}</span><span><b>${g1(t[k])}</b> / ${m[k]} g</span></div>
         <div class="barra"><i style="width:${pct(t[k], m[k])}%;background:${cor}"></i></div></div>`).join('')}
       ${meu ? `<button class="btn sec peq" data-acao="meta">${m.padrao ? 'Definir minha meta' : 'Ajustar meta'}</button>` : ''}</section>
-    ${meu && ehHoje ? '<button class="btn" data-acao="refeicao">📸 Registrar refeição</button>' : ''}
+    ${meu && ehHoje ? `<button class="btn" data-acao="refeicao">${ICO.cam} Registrar refeição</button>` : ''}
     ${porTipo.map(([k, rs]) => `<h3 style="margin:4px 0 0">${TIPOS_REF[k]} <small style="color:var(--suave);font-weight:500">${rs.reduce((s, r) => s + r.kcal, 0)} kcal</small></h3>
       <div class="lista">${rs.map((r) => `<button class="item" data-ver-ref="${r.id}">
-        ${r.foto_id ? `<img src="/api/xp/fotos/${r.foto_id}" alt="" style="width:48px;height:48px;border-radius:12px;object-fit:cover">` : '<span class="avatar" style="background:var(--sup2)">🍽️</span>'}
+        ${r.foto_id ? `<img src="/api/xp/fotos/${r.foto_id}" alt="" style="width:48px;height:48px;border-radius:12px;object-fit:cover">` : `<span class="avatar" style="border-radius:12px;background:var(--sup2);color:var(--suave)">${ICO.prato}</span>`}
         <span class="meio"><b>${esc(r.itens.map((i) => i.nome).slice(0, 3).join(', '))}${r.itens.length > 3 ? '…' : ''}</b><small>${macrosTxt(r)}</small></span><span class="dir pontos">${r.kcal}</span></button>`).join('')}</div>`).join('')
     || `<div class="vazio">${meu ? 'Nada registrado nesse dia.<br>Tire uma foto do prato e o assistente calcula os macros.' : 'Nada registrado nesse dia.'}</div>`}
     <h3 style="margin:4px 0 0">Últimos 7 dias</h3>
@@ -152,7 +152,7 @@ function blocoRefeicao(p) {
   if (!p.refeicao) return '';
   const r = p.refeicao;
   return `<div style="margin:8px 14px 0;padding:12px 14px;border-radius:12px;background:var(--sup2);display:flex;align-items:center;gap:10px">
-    <span style="font-size:22px">🍽️</span><div style="flex:1;min-width:0"><b>${TIPOS_REF[r.tipo] || 'Refeição'} · ${r.kcal} kcal</b><small style="display:block;color:var(--suave)">${macrosTxt(r)}</small></div>
+    <span class="avatar" style="background:var(--sup);color:var(--ouro)">${ICO.prato}</span><div style="flex:1;min-width:0"><b>${TIPOS_REF[r.tipo] || 'Refeição'} · ${r.kcal} kcal</b><small style="display:block;color:var(--suave)">${macrosTxt(r)}</small></div>
     <button class="btn sec peq" data-ver-ref="${p.refeicao_id}">Ver refeição</button></div>`;
 }
 async function verRefeicao(id) {

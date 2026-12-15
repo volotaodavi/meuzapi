@@ -14,6 +14,11 @@ const ICO = {
   voltar: '<svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
   cam: '<svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
   novo: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  halter: '<svg class="i" viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>',
+  prato: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.5"/><path d="M2.5 4v5a1.5 1.5 0 0 0 3 0V4M4 9v11M21.5 4c-2 1-2.5 4-2.5 7h2.5v9"/></svg>',
+  fogo: '<svg class="i" viewBox="0 0 24 24" style="color:var(--ouro)"><path d="M12 21c-4 0-7-2.7-7-6.5 0-3.3 2.4-5.4 4-7.5.3 2 1.3 3.3 2.6 3.9C11.2 7.6 12.4 5 15 3c.4 3.2 4 5.6 4 10.5 0 4.2-3 7.5-7 7.5z"/></svg>',
+  trofeu: '<svg class="i" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8 20h8"/></svg>',
+  clube: '<svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 19c.5-3.4 3-5.5 6-5.5s5.5 2.1 6 5.5M15.5 14.2c2.6-.4 4.9 1.3 5.5 4.3"/></svg>',
 };
 const papelSelo = (p) => (p === 'personal' ? '<span class="selo">Personal</span>' : '');
 
@@ -54,7 +59,7 @@ let eu = null;
 async function carregarEu() {
   eu = await api('/api/xp/eu');
   const chip = $('#chip-xp');
-  chip.textContent = `${eu.sequencia ? `🔥 ${eu.sequencia} · ` : ''}${eu.xp} XP`; chip.hidden = false;
+  chip.innerHTML = `${eu.sequencia ? `${ICO.fogo}<span>${eu.sequencia}</span><span style="width:1px;height:14px;background:currentColor;opacity:.35"></span>` : ''}<span>${eu.xp} XP</span>`; chip.hidden = false;
 }
 
 // ---------- Feed (Instagram) ----------
@@ -63,10 +68,10 @@ function cartaoTreino() {
   const nivelHtml = `<div><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px"><span>Nível ${eu.nivel} · ${eu.faixa}</span><span class="pontos">${eu.xp}/${eu.proximo}</span></div><div class="barra"><i style="width:${pct}%"></i></div></div>`;
   const stats = `<div class="linha"><div class="stat"><b>${eu.sequencia}</b><small>dias seguidos</small></div><div class="stat"><b>${eu.posicao_semana}º</b><small>na semana</small></div><div class="stat"><b>${eu.treinos}</b><small>treinos</small></div></div>`;
   if (eu.treinou_hoje) {
-    return `<section class="treino"><h2>Treino de hoje marcado ✓</h2><p>Posta uma foto do treino e ganha +10 XP.</p>${stats}${nivelHtml}<button class="btn" data-acao="registrar">🏋️ Registrar treino</button><button class="btn sec" data-acao="postar">${ICO.cam} Postar foto do treino</button></section>`;
+    return `<section class="treino"><h2>Treino de hoje marcado ✓</h2><p>Posta uma foto do treino e ganha +10 XP.</p>${stats}${nivelHtml}<button class="btn" data-acao="registrar">${ICO.halter} Registrar treino</button><button class="btn sec" data-acao="postar">${ICO.cam} Postar foto do treino</button></section>`;
   }
   const ganho = 20 + Math.min(eu.sequencia, 6) * 5;
-  return `<section class="treino"><h2>Treinou hoje, ${esc(eu.nome.split(' ')[0])}?</h2><p>Marque e ganhe +${ganho} XP${eu.sequencia ? ` (sequência de ${eu.sequencia} dias)` : ''}.</p><button class="btn" data-acao="treinei">Treinei hoje</button><button class="btn sec" data-acao="registrar">🏋️ Registrar treino (+10 XP)</button>${stats}${nivelHtml}</section>`;
+  return `<section class="treino"><h2>Treinou hoje, ${esc(eu.nome.split(' ')[0])}?</h2><p>Marque e ganhe +${ganho} XP${eu.sequencia ? ` (sequência de ${eu.sequencia} dias)` : ''}.</p><button class="btn" data-acao="treinei">Treinei hoje</button><button class="btn sec" data-acao="registrar">${ICO.halter} Registrar treino (+10 XP)</button>${stats}${nivelHtml}</section>`;
 }
 
 function postHtml(p) {
@@ -166,7 +171,7 @@ function reduzir(arquivo) {
 
 function postar(sessaoId, refeicaoId) {
   let foto = null;
-  const f = folha(`<h2>Novo post</h2>${sessaoId ? '<p style="margin:0;color:var(--suave)">🏋️ Seu treino vai junto no post.</p>' : ''}${refeicaoId ? '<p style="margin:0;color:var(--suave)">🍽️ Sua refeição vai junto no post.</p>' : ''}
+  const f = folha(`<h2>Novo post</h2>${sessaoId ? `<p style="margin:0;color:var(--suave);display:flex;gap:8px;align-items:center">${ICO.halter} Seu treino vai junto no post.</p>` : ''}${refeicaoId ? `<p style="margin:0;color:var(--suave);display:flex;gap:8px;align-items:center">${ICO.prato} Sua refeição vai junto no post.</p>` : ''}
     <input type="file" accept="image/*" id="arq" hidden>
     <button class="escolher-foto" id="escolher">${ICO.cam}<span>Escolher foto do treino</span></button>
     <img class="previa" id="previa" alt="Prévia da foto" hidden>
@@ -280,8 +285,8 @@ async function telaPerfil(id) {
   const posts = await api(`/api/xp/feed?autor=${p.id}`);
   const pct = Math.round(((p.xp - p.inicio) / (p.proximo - p.inicio)) * 100);
   view.innerHTML = `<section class="perfil-cab">${avatar(p.id, p.nome, 'xg')}<h2>${esc(p.nome)}${papelSelo(p.papel)}</h2>${p.bio ? `<p>${esc(p.bio)}</p>` : ''}
-      ${meu ? '<div style="display:flex;gap:8px"><button class="btn sec peq" data-acao="editar">Editar perfil</button><button class="btn sec peq" data-ir="comida">🍽️ Alimentação</button></div>'
-    : `<div style="display:flex;gap:8px"><button class="btn peq" data-dm="${p.id}">Mandar mensagem</button>${eu.papel === 'personal' ? `<button class="btn sec peq" data-ir="comida/${p.id}">🍽️ Alimentação</button>` : ''}</div>`}</section>
+      ${meu ? '<div style="display:flex;gap:8px"><button class="btn sec peq" data-acao="editar">Editar perfil</button><button class="btn sec peq" data-ir="comida">' + ICO.prato + ' Alimentação</button></div>'
+    : `<div style="display:flex;gap:8px"><button class="btn peq" data-dm="${p.id}">Mandar mensagem</button>${eu.papel === 'personal' ? `<button class="btn sec peq" data-ir="comida/${p.id}">${ICO.prato} Alimentação</button>` : ''}</div>`}</section>
     <section class="treino"><div class="linha"><div class="stat"><b>${p.nivel}</b><small>nível · ${p.faixa}</small></div><div class="stat"><b>${p.sequencia}</b><small>dias seguidos</small></div><div class="stat"><b>${p.treinos}</b><small>treinos</small></div></div>
       <div><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px"><span>Rumo ao nível ${p.nivel + 1}</span><span class="pontos">${p.xp}/${p.proximo} XP</span></div><div class="barra"><i style="width:${pct}%"></i></div></div></section>
     <div class="grade">${posts.map((x) => `<button class="${x.foto_id ? 'com-foto' : ''}" data-ver="${x.id}">${x.foto_id ? `<img src="/api/xp/fotos/${x.foto_id}" alt="" loading="lazy">` : esc((x.texto || '').slice(0, 80))}</button>`).join('')}</div>
