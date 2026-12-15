@@ -10,10 +10,14 @@ async function telaXP(a, C) {
   const linhaAluno = (x) => {
     const d = xpDias(x.ultimo_treino);
     const quando = d === null ? 'nunca marcou treino' : d === 0 ? 'treinou hoje' : d === 1 ? 'treinou ontem' : `último treino há ${d} dias`;
-    const wa = x.telefone ? `<a class="btn neutro peq" href="https://wa.me/${esc(x.telefone)}" target="_blank" rel="noopener">Chamar no WhatsApp</a>` : '';
+    // Mensagem pronta: quem sumiu recebe um convite para voltar; os outros, só um oi
+    const primeiro = String(x.nome || '').split(' ')[0];
+    const texto = d !== null && d >= 7 ? `Oi, ${primeiro}! Sentimos sua falta aqui na ${r.nome}. Bora voltar essa semana? Se precisar mudar o horário ou o treino, é só falar.` : `Oi, ${primeiro}! Tudo certo com os treinos?`;
+    const wa = x.telefone ? `<a class="btn neutro peq" href="https://wa.me/${esc(x.telefone)}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Chamar no WhatsApp</a>` : '';
     return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;padding:.75rem 0;border-top:1px solid var(--linha)">
       <div style="flex:1 1 220px;min-width:0"><b>${esc(x.nome)}</b>${x.papel === 'personal' ? ' <span class="pilula ativa">Personal</span>' : ''}${x.ativo ? '' : ' <span class="pilula suspensa">Pausado</span>'}
-        <div class="suave peq-txt">${esc(quando)} · nível ${x.nivel} · ${x.xp} XP · ${esc(x.email)}</div></div>
+        <div class="suave peq-txt">${esc(quando)} · nível ${x.nivel} · ${x.xp} XP · ${esc(x.email)}</div>
+        ${x.papel === 'personal' ? `<div class="suave peq-txt">${x.meus_alunos ? `${x.meus_alunos} ${x.meus_alunos === 1 ? 'aluno escolheu' : 'alunos escolheram'} como personal` : 'Nenhum aluno escolheu ainda'}</div>` : x.personal ? `<div class="suave peq-txt">Personal: ${esc(x.personal)}</div>` : ''}</div>
       <span class="botoes">${wa}
         <button class="btn neutro peq" data-xp-aluno="${x.id}" data-acao="${x.papel === 'personal' ? 'aluno' : 'personal'}">${x.papel === 'personal' ? 'Tirar personal' : 'Marcar como personal'}</button>
         <button class="btn neutro peq" data-xp-aluno="${x.id}" data-acao="${x.ativo ? 'pausar' : 'ativar'}">${x.ativo ? 'Pausar' : 'Reativar'}</button></span></div>`;

@@ -252,7 +252,7 @@ async function responder(academia, lead, msg) {
   const pendente = await db.q1("SELECT inicio FROM consultas WHERE lead_id = $1 AND status = 'pendente' ORDER BY id DESC LIMIT 1", [lead.id]);
   const material = await buscarMaterial(academia.id, historico);
   const agendaResp = await respostaDaAgenda(lead, msg.texto, cfg);
-  const corpo = L.montarPedidoGemini(L.montarPrompt(cfg), { ...lead, material, remarcando: agendaResp?.remarcando, aguardando: pendente && L.rotuloHorario(L.fmt(new Date(pendente.inicio))) }, historico, livres);
+  const corpo = L.montarPedidoGemini(L.montarPrompt(cfg, appDoAluno(academia)), { ...lead, material, remarcando: agendaResp?.remarcando, aguardando: pendente && L.rotuloHorario(L.fmt(new Date(pendente.inicio))) }, historico, livres);
   const freio = await freioIA(academia.id, lead.id);
   const dec = agendaResp?.dec ? agendaResp.dec : freio
     ? L.corrigirDecisao({ resposta: L.FALLBACK, acao: 'transbordo', motivo: `IA pausada: ${freio}` }, msg.texto, cfg)
@@ -282,12 +282,19 @@ async function responder(academia, lead, msg) {
 
 const resumoLead = (l) => ({ id: l.id, telefone: l.telefone, nome: l.nome, etapa: l.etapa });
 
+// App dos alunos: o robô só fala dele se a academia colocou o app no painel
+function appDoAluno(academia) {
+  if (!academia.xp_ativo || !academia.handle) return {};
+  const xp = require('./xp');
+  return { app: { nome: xp.APP.nome, link: xp.linkCadastro(academia.handle) } };
+}
+
 // "Testar o robô": mesma IA e mesmas regras, sem gravar nada e sem WhatsApp.
 async function simularConversa(academia, configRascunho, historico) {
   const cfg = L.normalizarConfig(configRascunho || academia.config);
   const livres = L.horariosLivres(await ocupados(academia.id), cfg.agenda);
   const material = await buscarMaterial(academia.id, historico);
-  const corpo = L.montarPedidoGemini(L.montarPrompt(cfg), { nome: null, material }, historico.slice(-20), livres);
+  const corpo = L.montarPedidoGemini(L.montarPrompt(cfg, appDoAluno(academia)), { nome: null, material }, historico.slice(-20), livres);
   const chave = cfg.gemini_key || process.env.GEMINI_API_KEY;
   const bruto = await ia.chamarGemini(corpo, chave);
   const ultima = [...historico].reverse().find((m) => m.direcao === 'entrada');

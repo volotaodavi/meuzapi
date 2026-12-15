@@ -297,3 +297,12 @@ test('alimentação: itens, totais e meta de partida', () => {
   assert.deepEqual(metasPadrao(60, 'perder'), { kcal: 1560, prot: 132, gord: 54, carb: 137 });
   assert.equal(metasPadrao(undefined, 'xyz').kcal, 2170, 'sem peso usa 70 kg e objetivo manter');
 });
+
+test('robô do WhatsApp só cita o app quando a academia colocou o app', () => {
+  const L = require('../src/logica');
+  const { linkCadastro } = require('../src/xp');
+  const link = linkCadastro('acteste');
+  assert.match(link, /\/criar-conta\?a=acteste$/);
+  assert.ok(L.montarPrompt({ dados: { nome: 'X' } }, { app: { nome: 'Gymates', link } }).includes(link));
+  assert.ok(!L.montarPrompt({ dados: { nome: 'X' } }).includes('criar-conta'));
+});

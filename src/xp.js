@@ -12,7 +12,10 @@ const APP = {
   nome: (process.env.XP_NOME || 'Gymates').trim(),
   host: (process.env.XP_HOST || '').trim().toLowerCase(),
 };
-const linkApp = (req) => (APP.host ? `https://${APP.host}` : `${req.protocol}://${req.get('host')}/xp`);
+const linkApp = (req) => (APP.host ? `https://${APP.host}`
+  : `${(process.env.PUBLIC_URL || `${req.get('x-forwarded-proto') || req.protocol}://${req.get('host')}`).replace(/\/$/, '')}/xp`);
+// Link de cadastro sem requisição (usado pelo robô do WhatsApp)
+const linkCadastro = (handle) => `${APP.host ? `https://${APP.host}` : `${(process.env.PUBLIC_URL || 'https://meuzapi.vercel.app').replace(/\/$/, '')}/xp`}/criar-conta?a=${encodeURIComponent(handle || '')}`;
 const SEM_APP = 'Essa academia ainda não colocou o app. Fale com a recepção.';
 
 // ---------- Regras de pontos (puras, testadas) ----------
@@ -390,6 +393,8 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
           (SELECT count(*)::int FROM xp_treinos WHERE academia_id = $1 AND dia >= ${HOJE} - 6) AS treinos_7d,
           (SELECT count(*)::int FROM xp_posts WHERE academia_id = $1 AND denuncias > 0 AND NOT oculto) AS denuncias`, [a.id]),
       db.q(`SELECT x.id, x.nome, x.email, x.telefone, x.papel, x.ativo, x.criado_em, to_char(max(t.dia), 'YYYY-MM-DD') AS ultimo_treino,
+          (SELECT pe.nome FROM xp_alunos pe WHERE pe.id = x.personal_id) AS personal,
+          (SELECT count(*)::int FROM xp_alunos al WHERE al.personal_id = x.id AND al.ativo) AS meus_alunos,
           coalesce(sum(t.xp), 0)::int AS xp, count(t.id)::int AS treinos
         FROM xp_alunos x LEFT JOIN xp_treinos t ON t.aluno_id = x.id WHERE x.academia_id = $1
         GROUP BY x.id ORDER BY max(t.dia) ASC NULLS FIRST, x.nome LIMIT 1000`, [a.id]),
@@ -440,4 +445,4 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   require('./xp-clubes').montar(app, { rota, Erro, aluno, limpar, HOJE });
 }
 
-module.exports = { montar, nivel, sequencia, xpDoTreino, APP };
+module.exports = { montar, nivel, sequencia, xpDoTreino, APP, linkCadastro };

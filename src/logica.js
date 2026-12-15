@@ -105,7 +105,7 @@ const TAMANHOS = {
 };
 
 // Monta as instruções da IA a partir do que o parceiro preencheu no painel.
-function montarPrompt(configBruta) {
+function montarPrompt(configBruta, { app } = {}) {
   const c = normalizarConfig(configBruta);
   const d = c.dados;
   const pe = c.persona;
@@ -136,6 +136,7 @@ function montarPrompt(configBruta) {
 
   L.push('', 'COMO CONDUZIR A CONVERSA:');
   if (pe.boas_vindas) L.push(`- No primeiro contato, cumprimente usando esta ideia de boas-vindas: "${pe.boas_vindas}"`);
+  if (app && app.link) L.push(`- A academia tem o app dos alunos "${app.nome}" (marcar treino, evolução, ranking, comunidade e alimentação). Se a pessoa já for aluna, acabou de se matricular ou perguntar sobre app, treino, ranking ou acompanhamento, mande este link para ela criar a conta: ${app.link}`);
   L.push('- Se a pessoa só cumprimentar ("oi", "boa tarde", "tudo bem?"), cumprimente de volta com calor (use bom dia/boa tarde/boa noite conforme o horário de HOJE), apresente-se e pergunte como pode ajudar ou qual o objetivo dela.',
     '- Se o contexto trouxer MATERIAL DA ACADEMIA, ele também é fonte de verdade: use-o para responder com suas palavras, sem copiar trechos enormes.',
     '- Tire dúvidas usando só as informações acima. Depois de responder, puxe a conversa para o objetivo da pessoa (emagrecer, ganhar massa, saúde, condicionamento...).');
