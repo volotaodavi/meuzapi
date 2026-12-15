@@ -13,3 +13,5 @@ outputs/
 .claude-flow/data/
 .claude-flow/logs/
 .claude-flow/sessions/
+.claude-flow/mods/session.json
+.claude-flow/protector-mod/
