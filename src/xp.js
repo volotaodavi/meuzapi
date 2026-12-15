@@ -9,7 +9,7 @@ const XP_TREINO = 20;
 const XP_FOTO = 10; // post com foto no dia do treino, uma vez por dia
 // Marca do app do aluno: nome e endereço próprios (definidos na Vercel). Sem XP_URL, fica em /xp no mesmo domínio.
 const APP = {
-  nome: (process.env.XP_NOME || 'Malhô').trim(),
+  nome: (process.env.XP_NOME || 'Gymates').trim(),
   host: (process.env.XP_HOST || '').trim().toLowerCase(),
 };
 const linkApp = (req) => (APP.host ? `https://${APP.host}` : `${req.protocol}://${req.get('host')}/xp`);

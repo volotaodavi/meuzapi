@@ -1040,9 +1040,9 @@ xp.montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, logado, so
 // Páginas do app do aluno com o nome do app (XP_NOME) já aplicado
 const paginasXP = {};
 const nomeHtml = xp.APP.nome.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-// Logo "malhô": o acento vira a seta de subir de nível e o "o" vira o anel de quem treinou hoje
-const marcaHtml = /^malh[oô]$/i.test(xp.APP.nome)
-  ? '<span class="marca-txt" aria-label="Malhô">malh<svg viewBox="0 0 100 150" aria-hidden="true"><defs><linearGradient id="mg" x1=".1" y1="1" x2=".9" y2="0"><stop offset="0" stop-color="#22C55E"/><stop offset=".6" stop-color="#A3E635"/><stop offset="1" stop-color="#F5B83D"/></linearGradient></defs><circle cx="50" cy="100" r="38" fill="none" stroke="url(#mg)" stroke-width="22"/><path d="M24 38 50 17l26 21" fill="none" stroke="#F5B83D" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+// Logo "gymates": dois anéis entrelaçados (você e seu parceiro de treino, ou as anilhas vistas de lado)
+const marcaHtml = /^gymates$/i.test(xp.APP.nome)
+  ? '<span class="marca-txt" aria-label="Gymates"><svg viewBox="88 138 336 236" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#22C55E"/><stop offset="1" stop-color="#A3E635"/></linearGradient></defs><clipPath id="mcx"><rect x="0" y="0" width="512" height="256"/></clipPath><circle cx="206" cy="256" r="92" fill="none" stroke="url(#mg)" stroke-width="44"/><circle cx="306" cy="256" r="92" fill="none" stroke="#000" stroke-width="60"/><circle cx="306" cy="256" r="92" fill="none" stroke="#F5B83D" stroke-width="44"/><g clip-path="url(#mcx)"><circle cx="206" cy="256" r="92" fill="none" stroke="#000" stroke-width="60"/><circle cx="206" cy="256" r="92" fill="none" stroke="url(#mg)" stroke-width="44"/></g></svg>gymates</span>'
   : nomeHtml;
 function paginaXP(nome) {
   if (!paginasXP[nome]) paginasXP[nome] = fs.readFileSync(path.join(__dirname, 'xp-paginas', `${nome}.html`), 'utf8').replaceAll('{{MARCA}}', marcaHtml).replaceAll('{{APP}}', nomeHtml);

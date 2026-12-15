@@ -281,8 +281,8 @@ h3 { font-size: 16px; letter-spacing: -.01em; }
 .etiqueta.meio-tom { background: var(--sup2); color: var(--suave); }
 .abas button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .abas button svg.i { width: 17px; height: 17px; }
-.marca-txt { white-space: nowrap; }
-.marca-txt svg { height: .8em; width: auto; margin-left: .01em; vertical-align: baseline; }
+.marca-txt { white-space: nowrap; display: inline-flex; align-items: center; gap: .18em; }
+.marca-txt svg { height: .78em; width: auto; }
 .conta .marca-app h1 { font-size: 56px; letter-spacing: -.055em; }
 
 /* Comunidade: Minha academia x Geral */
