@@ -9,99 +9,46 @@
 <link rel="icon" href="/xp/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/xp/icone-180.png">
 <link rel="manifest" href="/xp/app.webmanifest">
+<link rel="preload" as="image" href="/xp/abertura.webp">
 <link rel="stylesheet" href="/xp/xp.css?v=15">
 <style>
-  /* Abertura estilo app: pedaços do próprio app flutuando; embaixo, a marca e os dois botões */
-  .ab { min-height: 100dvh; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; box-sizing: border-box;
-    padding: calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 20px); overflow: hidden; }
-  .palco { position: relative; flex: 1; min-height: 240px; }
-  .cena { position: absolute; left: 50%; top: 50%; width: 360px; height: 390px; transform: translate(-50%, -50%) scale(var(--k, 1)); }
-  .cartao, .cartao * { white-space: nowrap; }
-  .palco::before { content: ''; position: absolute; inset: 0 -20%; background:
-    radial-gradient(40% 45% at 70% 35%, rgba(245, 184, 61, .16), transparent 70%),
-    radial-gradient(45% 50% at 30% 65%, rgba(34, 197, 94, .20), transparent 70%); }
-  .cartao { position: absolute; background: #141414; border: 1px solid #2A2A2A; border-radius: 18px; padding: 12px 14px;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, .55); color: var(--texto); }
-  .cartao small { color: var(--suave); font-size: 12px; }
-  .cartao svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .num { font-family: Oxanium, Onest, sans-serif; font-weight: 700; }
-
-  .c-seq { top: 3%; left: 2%; width: 34%; transform: rotate(-7deg); text-align: center; padding: 14px 10px; }
-  .c-seq svg { width: 30px; height: 30px; color: var(--ouro); fill: rgba(245, 184, 61, .25); }
-  .c-seq .num { display: block; font-size: 40px; line-height: 1; margin: 4px 0 2px; }
-
-  .c-rank { top: 0; right: 1%; width: 58%; transform: rotate(4deg); }
-  .c-rank .tit { display: block; margin-bottom: 8px; }
-  .c-rank .linha { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 10px; font-size: 13px; }
-  .c-rank .linha .p { width: 14px; color: var(--suave); }
-  .c-rank .linha .av { width: 22px; height: 22px; border-radius: 50%; background: #2A2A2A; }
-  .c-rank .linha .num { margin-left: auto; font-size: 12px; color: var(--suave); }
-  .c-rank .eu { background: rgba(245, 184, 61, .14); }
-  .c-rank .eu .av { background: linear-gradient(135deg, #22C55E, #A3E635); }
-  .c-rank .eu b, .c-rank .eu .num { color: var(--ouro); }
-
-  .c-chat { top: 44%; left: 0; width: 60%; transform: rotate(-3deg); }
-  .c-chat .bolha { margin: 6px 0 0; padding: 7px 11px; border-radius: 14px 14px 14px 4px; background: #262626; font-size: 13px; width: fit-content; max-width: 100%; }
-  .c-chat .bolha.eu { margin-left: auto; border-radius: 14px 14px 4px 14px; background: #14532D; }
-
-  .c-treino { bottom: 2%; right: 0; width: 76%; transform: rotate(2.5deg); display: flex; align-items: center; gap: 10px; border-color: rgba(34, 197, 94, .45); }
-  .c-treino .ok { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--verde); color: #03210F; }
-  .c-treino .ok svg { stroke-width: 3; }
-  .c-treino div { min-width: 0; }
-  .c-treino b { display: block; font-size: 14px; }
-  .c-treino .xp { margin-left: auto; flex: none; padding: 5px 9px; border-radius: 999px; background: rgba(245, 184, 61, .16); color: var(--ouro); font-size: 13px; }
-
-  .base { text-align: center; padding-top: 14px; margin-top: auto; }
-  .base .logo { margin: 0; font-size: 46px; line-height: 1; font-weight: 800; letter-spacing: -.05em; display: flex; justify-content: center; }
-  .base p { margin: 12px auto 22px; color: var(--suave); font-size: 16px; line-height: 1.45; max-width: 30ch; }
-  .acoes { display: grid; gap: 10px; }
-  .acoes .btn { min-height: 52px; border-radius: 999px; font-size: 16px; display: flex; align-items: center; justify-content: center; text-decoration: none; }
-  .acoes .entrar { background: transparent; color: var(--texto); box-shadow: inset 0 0 0 1.5px #3A3A3A; }
-  .legal { margin: 14px 0 0; font-size: 12px; color: #7A7A7A; }
+  /* Abertura: foto da academia com as faixas verdes; marca e botões na faixa escura do meio, halter visível embaixo */
+  body { background: #000; }
+  .ab { position: relative; min-height: 100dvh; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; justify-content: flex-end; box-sizing: border-box;
+    padding: calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + max(26dvh, 170px));
+    background: url('/xp/abertura.webp') center bottom / cover no-repeat #000; overflow: hidden; }
+  /* Escurece só o miolo, para o texto ler bem sem apagar as faixas e o halter */
+  .ab::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(90% 32% at 50% 52%, rgba(0, 0, 0, .7), transparent 75%); }
+  .ab > * { position: relative; }
+  .logo { margin: 0; display: flex; justify-content: center; font-size: 48px; line-height: 1; font-weight: 800; letter-spacing: -.05em; }
+  .frase { margin: 14px auto 26px; text-align: center; color: #D4D4D4; font-size: 17px; line-height: 1.4; max-width: 28ch; text-shadow: 0 2px 12px #000; }
+  .acoes { display: grid; gap: 12px; }
+  .acoes .btn { min-height: 54px; border-radius: 999px; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+  .acoes .criar { background: linear-gradient(90deg, #22C55E, #A3E635); color: #04130A; box-shadow: 0 8px 28px rgba(132, 204, 22, .35); }
+  .acoes .entrar { background: rgba(0, 0, 0, .55); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .35); backdrop-filter: blur(6px); }
+  .legal { margin: 14px 0 0; text-align: center; font-size: 12px; color: #8A8A8A; }
   .legal a { color: inherit; }
-  .ab a:focus-visible { outline: 2px solid var(--verde2); outline-offset: 3px; }
-
-  /* Entrada: um cartão de cada vez, como se o app estivesse acontecendo */
+  .ab a:focus-visible { outline: 2px solid #A3E635; outline-offset: 3px; }
   @media (prefers-reduced-motion: no-preference) {
-    .cartao { opacity: 0; animation: chega .6s cubic-bezier(.2, .8, .2, 1) forwards; }
-    .c-seq { animation-delay: .1s; } .c-rank { animation-delay: .25s; } .c-chat { animation-delay: .4s; } .c-treino { animation-delay: .6s; }
-    .c-treino .xp { animation: pulso .5s 1.3s ease-out; }
-    @keyframes chega { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
-    @keyframes pulso { 50% { scale: 1.18; } }
+    .ab > * { opacity: 0; animation: sobe .7s cubic-bezier(.2, .8, .2, 1) forwards; }
+    .logo { animation-delay: .1s; } .frase { animation-delay: .25s; } .acoes { animation-delay: .4s; } .legal { animation-delay: .5s; }
+    @keyframes sobe { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
   }
-  @media (max-height: 700px) {
-    .base .logo { font-size: 38px; } .base p { margin: 8px auto 14px; font-size: 15px; }
-    .acoes .btn { min-height: 48px; }
-  }
+  @media (max-height: 640px) { .logo { font-size: 40px; } .frase { margin: 10px auto 18px; font-size: 15px; } .acoes .btn { min-height: 48px; } }
 </style>
 </head>
 <body>
 <main class="ab">
-  <div class="palco" aria-hidden="true"><div class="cena">
-    <div class="cartao c-rank"><small class="tit">Ranking da academia</small>
-      <div class="linha"><span class="p">1</span><span class="av"></span><span>M. Costa</span><span class="num">1.240</span></div>
-      <div class="linha eu"><span class="p">2</span><span class="av"></span><b>Você</b><span class="num">1.180</span></div>
-      <div class="linha"><span class="p">3</span><span class="av"></span><span>J. Lima</span><span class="num">990</span></div>
-    </div>
-    <div class="cartao c-seq"><svg viewBox="0 0 24 24"><path d="M12 21a6 6 0 0 0 6-6c0-3.6-2.6-5.6-3.6-8.6-.5 2-1.4 3.1-2.4 3.6C12 7 11 4.6 9 3c.3 3-3 5.6-3 10a6 6 0 0 0 6 8Z"/></svg><span class="num">7</span><small>dias seguidos</small></div>
-    <div class="cartao c-chat"><small>Galera das 18h</small><p class="bolha">Hoje é perna, bora?</p><p class="bolha eu">Tô chegando</p></div>
-    <div class="cartao c-treino"><span class="ok"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>Treinei hoje</b><small>Peito e tríceps</small></div><span class="xp num">+20 XP</span></div>
-  </div></div>
-  <div class="base">
-    <h1 class="logo">{{MARCA}}</h1>
-    <p>Marque o treino, ganhe XP e suba no ranking da sua academia.</p>
-    <div class="acoes">
-      <a class="btn" href="/xp/criar-conta" id="criar">Criar conta</a>
-      <a class="btn entrar" href="/xp/entrar" id="entrar">Entrar</a>
-    </div>
-    <p class="legal"><a href="/termos">Termos</a> e <a href="/privacidade">Privacidade</a></p>
+  <h1 class="logo">{{MARCA}}</h1>
+  <p class="frase">Marque o treino, ganhe XP e suba no ranking da sua academia.</p>
+  <div class="acoes">
+    <a class="btn criar" href="/xp/criar-conta" id="criar">Criar conta</a>
+    <a class="btn entrar" href="/xp/entrar" id="entrar">Entrar</a>
   </div>
+  <p class="legal"><a href="/termos">Termos</a> e <a href="/privacidade">Privacidade</a></p>
 </main>
 <script>
-// A cena tem tamanho fixo e encolhe por igual para caber em qualquer celular
-const palco = document.querySelector('.palco'), cena = document.querySelector('.cena');
-const ajustar = () => cena.style.setProperty('--k', Math.min(1.15, palco.clientWidth / 360, palco.clientHeight / 390));
-ajustar(); addEventListener('resize', ajustar);
 fetch('/api/xp/eu').then((r) => { if (r.ok) location.replace('/xp'); }).catch(() => {});
 if (location.search) { document.getElementById('criar').href += location.search; document.getElementById('entrar').href += location.search; }
 </script>
