@@ -50,6 +50,11 @@ a { color: var(--verde2); }
 .conta .rodape-conta a { color: var(--texto); font-weight: 700; text-decoration: none; }
 .conta .legal { text-align: center; color: var(--suave); font-size: 12px; margin-top: 8px; }
 .conta .legal a { color: var(--suave); }
+.conta { position: relative; }
+.voltar-conta { position: absolute; top: calc(env(safe-area-inset-top) + 12px); left: 12px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--texto); }
+.voltar-conta svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.link-esqueci { align-self: center; background: none; border: 0; color: var(--suave); font-size: 14px; padding: 8px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.aviso.ok { background: #0F2A1A; color: #BBF7D0; }
 .check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--suave); line-height: 1.45; margin: 4px 0; }
 .check input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--verde); flex: none; }
 .academia-chip { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--sup); border: 1px solid var(--borda); }

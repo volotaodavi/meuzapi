@@ -6,6 +6,7 @@ async function telaXP(a, C) {
   const r = await api('GET', `/api/academias/${a.id}/xp`);
   const link = r.link;
   if (!r.ativo) return telaXPColocar(a, C, r);
+  const pedidos = await api('GET', `/api/academias/${a.id}/xp/pedidos-senha`).catch(() => []);
   const sumidos = r.alunos_lista.filter((x) => x.ativo && (xpDias(x.ultimo_treino) ?? 99) >= 7);
   const linhaAluno = (x) => {
     const d = xpDias(x.ultimo_treino);
@@ -35,6 +36,11 @@ async function telaXP(a, C) {
       <div><span class="suave peq-txt">Link para os alunos criarem a conta no app ${esc(r.app)}</span><div class="link-grande" style="word-break:break-all">${esc(link)}</div></div>
       <span class="botoes"><button class="btn neutro peq" id="xp-copiar">Copiar link</button></span>
     </div>
+    ${pedidos.length ? `<div class="folha" style="max-width:none"><h3 style="margin-top:0">Pedidos de senha nova</h3>
+      <p class="suave peq-txt" style="margin-top:0">Confira se o WhatsApp é mesmo do aluno antes de mandar a senha.</p>${pedidos.map((p) => `
+      <div id="xp-ped-${p.id}" style="display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;padding:.75rem 0;border-top:1px solid var(--linha)">
+        <div style="flex:1 1 220px;min-width:0"><b>${esc(p.nome)}</b><div class="suave peq-txt">${esc(p.email)} · WhatsApp ${esc(p.whatsapp || '')}</div></div>
+        <span class="botoes"><button class="btn peq" data-xp-ped="${p.id}">Gerar senha provisória</button><button class="btn neutro peq" data-xp-ped="${p.id}" data-descartar="1">Descartar</button></span></div>`).join('')}</div>` : ''}
     ${r.denunciados.length ? `<div class="folha" style="max-width:none"><h3 style="margin-top:0">Posts denunciados</h3>${r.denunciados.map((p) => `
       <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;padding:.75rem 0;border-top:1px solid var(--linha)">
         ${p.foto_id ? `<img src="/api/academias/${a.id}/xp/fotos/${p.foto_id}" alt="" width="72" height="72" style="object-fit:cover;border-radius:8px">` : ''}
@@ -60,6 +66,21 @@ async function telaXP(a, C) {
     } catch (err) { toast(err.message, true); e.target.disabled = false; }
   };
   C.onclick = async (e) => {
+    const pd = e.target.closest('[data-xp-ped]');
+    if (pd) {
+      const descartar = !!pd.dataset.descartar;
+      if (descartar && !confirm('Descartar este pedido?')) return;
+      pd.disabled = true;
+      try {
+        const s = await api('POST', `/api/academias/${a.id}/xp/pedidos-senha/${pd.dataset.xpPed}`, descartar ? { descartar: true } : {});
+        if (descartar) { toast('Pedido descartado'); return telaXP(a, C); }
+        // A senha só aparece aqui, uma vez: a equipe manda no WhatsApp com um toque
+        const texto = `Oi, ${String(s.nome || '').split(' ')[0]}! Sua senha provisória do app ${r.app} é: ${s.senha}\nEntre e troque em Perfil > Editar perfil > Trocar senha.`;
+        $(`#xp-ped-${pd.dataset.xpPed}`, C).innerHTML = `<div style="flex:1 1 220px"><b>${esc(s.nome)}</b><div>Senha provisória: <b style="font-family:monospace;font-size:1.1em">${esc(s.senha)}</b></div><div class="suave peq-txt">Ela aparece só agora. Mande pelo WhatsApp.</div></div>
+          <span class="botoes"><a class="btn peq" href="https://wa.me/${esc(s.whatsapp || '')}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Mandar no WhatsApp</a></span>`;
+      } catch (err) { toast(err.message, true); pd.disabled = false; }
+      return;
+    }
     const v = e.target.closest('[data-xp-verif]');
     if (v) {
       v.disabled = true;

@@ -20,7 +20,7 @@ if (XP_HOST) {
   const LIVRES = /^\/(api\/xp\/|xp(\/|$)|fontes\/|termos|privacidade|cookies|favicon)/;
   app.use((req, res, next) => {
     if (req.hostname !== XP_HOST) return next();
-    const curto = { '/': '/xp', '/entrar': '/xp/entrar', '/criar-conta': '/xp/criar-conta' }[req.path];
+    const curto = { '/': '/xp', '/inicio': '/xp/inicio', '/entrar': '/xp/entrar', '/criar-conta': '/xp/criar-conta' }[req.path];
     if (curto) { req.url = curto + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''); return next(); }
     if (LIVRES.test(req.path)) return next();
     if (req.path.startsWith('/api/')) return res.status(404).json({ erro: 'Rota não encontrada' });
@@ -1049,7 +1049,7 @@ function paginaXP(nome) {
   return paginasXP[nome];
 }
 app.get(/^\/xp(\/[a-z-]*)?\/?$/, (req, res) => {
-  const pagina = { '/xp/entrar': 'entrar', '/xp/criar-conta': 'criar-conta' }[req.path.replace(/\/$/, '')] || 'index';
+  const pagina = { '/xp/inicio': 'inicio', '/xp/entrar': 'entrar', '/xp/criar-conta': 'criar-conta' }[req.path.replace(/\/$/, '')] || 'index';
   res.type('html').set('Cache-Control', 'no-cache').send(paginaXP(pagina));
 });
 app.get('/xp/app.webmanifest', (_req, res) => {

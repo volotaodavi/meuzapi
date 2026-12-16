@@ -517,7 +517,7 @@ ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS personal_id INT REFERENCES xp_alu
 ALTER TABLE xp_posts ADD COLUMN IF NOT EXISTS publico BOOLEAN NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS xp_posts_geral ON xp_posts (id DESC) WHERE publico AND NOT oculto;
 ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
-ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal'));
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir'));
 
 -- @ do aluno no app (aparece no card de compartilhar e no perfil)
 ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS usuario TEXT;
@@ -542,3 +542,14 @@ CREATE INDEX IF NOT EXISTS xp_seguir_seguido ON xp_seguir (seguido_id);
 ALTER TABLE xp_seguir ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
 ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir'));
+
+-- Esqueci minha senha (sem e-mail por enquanto): o pedido aparece no painel e a equipe manda uma senha provisória no WhatsApp
+CREATE TABLE IF NOT EXISTS xp_pedidos_senha (
+  id           SERIAL PRIMARY KEY,
+  aluno_id     INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  whatsapp     TEXT,
+  criado_em    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  resolvido_em TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS xp_pedidos_senha_aluno ON xp_pedidos_senha (aluno_id);
+ALTER TABLE xp_pedidos_senha ENABLE ROW LEVEL SECURITY;

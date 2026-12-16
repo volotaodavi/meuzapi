@@ -14,7 +14,65 @@ async function rede(id, euId) {
       EXISTS (SELECT 1 FROM xp_seguir WHERE seguidor_id = $2 AND seguido_id = $1) AS eu_sigo`, [id, euId]);
 }
 
-function montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia }) {
+// Senha provisória fácil de ditar/digitar (sem 0/O, 1/l/I)
+function senhaProvisoria() {
+  const alfa = 'abcdefghjkmnpqrstuvwxyz23456789';
+  return Array.from(require('crypto').randomBytes(10), (b) => alfa[b % alfa.length]).join('');
+}
+
+function montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, passaNaCatraca, porMinutoIp, COOKIE }) {
+  // ---------- Esqueci minha senha (sem e-mail): o pedido vai para o painel ----------
+  app.post('/api/xp/esqueci', rota(async (req, res) => {
+    if (!passaNaCatraca(`xp:${req.ip}`, porMinutoIp())) throw new Erro(429, 'Muitas tentativas seguidas. Espere 1 minuto.');
+    const email = String(req.body.email || '').trim().toLowerCase().slice(0, 200);
+    let tel = String(req.body.whatsapp || '').replace(/\D/g, '').slice(0, 15);
+    if (tel && tel.length <= 11) tel = `55${tel}`;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Erro(400, 'Digite o e-mail da sua conta');
+    if (tel.length < 12) throw new Erro(400, 'Coloque seu WhatsApp com DDD para receber a senha nova');
+    const a = await db.q1('SELECT id FROM xp_alunos WHERE email = $1 AND ativo', [email]);
+    // Um pedido aberto por conta; a resposta é sempre a mesma (não revela se o e-mail existe)
+    if (a) {
+      await db.q(`INSERT INTO xp_pedidos_senha (aluno_id, whatsapp) SELECT $1, $2
+        WHERE NOT EXISTS (SELECT 1 FROM xp_pedidos_senha WHERE aluno_id = $1 AND resolvido_em IS NULL)`, [a.id, tel]);
+      await db.q('UPDATE xp_pedidos_senha SET whatsapp = $2 WHERE aluno_id = $1 AND resolvido_em IS NULL', [a.id, tel]);
+    }
+    res.json({ ok: true });
+  }));
+
+  // Trocar a senha dentro do app (ex.: depois de receber a provisória)
+  app.put('/api/xp/eu/senha', aluno, rota(async (req, res) => {
+    const nova = String(req.body.nova || '');
+    const { senha_hash: atual } = await db.q1('SELECT senha_hash FROM xp_alunos WHERE id = $1', [req.aluno.id]); // o middleware não expõe o hash
+    if (!(await A.conferirSenha(String(req.body.atual || ''), atual))) throw new Erro(400, 'A senha atual não confere');
+    if (nova.length < 8 || nova.length > 200) throw new Erro(400, 'A senha nova precisa ter pelo menos 8 caracteres');
+    const hash = await A.hashSenha(nova);
+    await db.q('UPDATE xp_alunos SET senha_hash = $2 WHERE id = $1', [req.aluno.id, hash]);
+    A.criarSessao(res, { id: req.aluno.id, senha_hash: hash }, req, true, COOKIE); // outras sessões caem, esta continua
+    res.json({ ok: true });
+  }));
+
+  // Painel: pedidos abertos e geração da senha provisória
+  app.get('/api/academias/:id/xp/pedidos-senha', logado, soConversas, rota(async (req, res) => {
+    const a = await minhaAcademia(req);
+    res.json(await db.q(`SELECT p.id, x.nome, x.email, p.whatsapp, p.criado_em FROM xp_pedidos_senha p JOIN xp_alunos x ON x.id = p.aluno_id
+      WHERE x.academia_id = $1 AND p.resolvido_em IS NULL ORDER BY p.id`, [a.id]));
+  }));
+  app.post('/api/academias/:id/xp/pedidos-senha/:pid', logado, soConversas, rota(async (req, res) => {
+    const a = await minhaAcademia(req);
+    const p = await db.q1(`SELECT p.id, p.aluno_id, p.whatsapp, x.nome FROM xp_pedidos_senha p JOIN xp_alunos x ON x.id = p.aluno_id
+      WHERE p.id = $1 AND x.academia_id = $2 AND p.resolvido_em IS NULL`, [Number(req.params.pid) || 0, a.id]);
+    if (!p) throw new Erro(404, 'Pedido não encontrado');
+    if (req.body.descartar === true) {
+      await db.q('UPDATE xp_pedidos_senha SET resolvido_em = now() WHERE id = $1', [p.id]);
+      return res.json({ ok: true });
+    }
+    const senha = senhaProvisoria();
+    await db.q('UPDATE xp_alunos SET senha_hash = $2 WHERE id = $1', [p.aluno_id, await A.hashSenha(senha)]);
+    await db.q('UPDATE xp_pedidos_senha SET resolvido_em = now() WHERE id = $1', [p.id]);
+    await db.q("DELETE FROM login_falhas WHERE chave = (SELECT 'xp:' || email FROM xp_alunos WHERE id = $1)", [p.aluno_id]);
+    res.json({ senha, whatsapp: p.whatsapp, nome: p.nome });
+  }));
+
   // Foto de perfil: o aluno troca ou remove a própria (até 450 KB, já reduzida no celular)
   app.put('/api/xp/eu/foto', aluno, rota(async (req, res) => {
     const antiga = (await db.q1('SELECT foto_id FROM xp_alunos WHERE id = $1', [req.aluno.id])).foto_id;

@@ -46,7 +46,7 @@ const hora = (iso) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit
 
 async function api(url, opt = {}) {
   const r = await fetch(url, { ...opt, headers: opt.body ? { 'Content-Type': 'application/json' } : undefined, body: opt.body ? JSON.stringify(opt.body) : undefined });
-  if (r.status === 401) { location.replace('/xp/entrar'); throw new Error('Entre de novo'); }
+  if (r.status === 401) { location.replace('/xp/inicio'); throw new Error('Entre de novo'); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.erro || 'Algo deu errado. Tente de novo.');
   return j;
@@ -466,7 +466,8 @@ function editarPerfil() {
     <div class="campo"><label for="pu">Seu @ no ${esc(document.title)}</label><input id="pu" maxlength="21" autocapitalize="none" autocomplete="off" spellcheck="false" value="@${esc(eu.usuario || '')}"></div>
     <div class="campo"><label for="pb">Bio</label><textarea id="pb" rows="2" maxlength="160" placeholder="${eu.papel === 'academia' ? 'Ex.: horários, endereço, modalidades' : 'Ex.: foco em hipertrofia, treino de manhã'}">${esc(eu.bio || '')}</textarea></div>
     <div class="campo"><label for="pl">Link</label><input id="pl" maxlength="200" inputmode="url" autocapitalize="none" placeholder="Ex.: seu Instagram ou site" value="${esc(eu.link || '')}"></div>
-    <button class="btn total" id="salvar">Salvar</button><button class="btn sec total" data-acao="sair">Sair da conta</button>`);
+    <button class="btn total" id="salvar">Salvar</button><button class="btn sec total" id="trocar-senha">Trocar senha</button><button class="btn sec total" data-acao="sair">Sair da conta</button>`);
+  $('#trocar-senha', f).onclick = () => { f.remove(); trocarSenha(); };
   const foto = async (dados) => {
     try {
       await api('/api/xp/eu/foto', { method: 'PUT', body: { foto: dados } });
@@ -480,6 +481,16 @@ function editarPerfil() {
   if ($('#pf-tirar', f)) $('#pf-tirar', f).onclick = () => foto(null);
   $('#salvar', f).onclick = async () => {
     try { await api('/api/xp/eu', { method: 'PUT', body: { nome: $('#pn', f).value, usuario: $('#pu', f).value, bio: $('#pb', f).value, link: $('#pl', f).value } }); f.remove(); await carregarEu(); telaPerfil(); toast('Perfil salvo'); } catch (err) { toast(err.message); }
+  };
+}
+
+function trocarSenha() {
+  const f = folha(`<h2>Trocar senha</h2>
+    <div class="campo"><label for="sa">Senha atual (ou a provisória)</label><input id="sa" type="password" autocomplete="current-password"></div>
+    <div class="campo"><label for="sn">Senha nova (mínimo 8)</label><input id="sn" type="password" autocomplete="new-password" minlength="8"></div>
+    <button class="btn total" id="s-ok">Trocar senha</button>`);
+  $('#s-ok', f).onclick = async () => {
+    try { await api('/api/xp/eu/senha', { method: 'PUT', body: { atual: $('#sa', f).value, nova: $('#sn', f).value } }); f.remove(); toast('Senha trocada'); } catch (err) { toast(err.message); }
   };
 }
 
@@ -561,7 +572,7 @@ document.addEventListener('click', async (e) => {
     else if (d.acao === 'mais-posts') await maisPosts();
     else if (d.acao === 'nova-conversa') await novaConversa();
     else if (d.acao === 'editar') editarPerfil();
-    else if (d.acao === 'sair') { await api('/api/xp/sair', { method: 'POST' }); location.replace('/xp/entrar'); }
+    else if (d.acao === 'sair') { await api('/api/xp/sair', { method: 'POST' }); location.replace('/xp/inicio'); }
     else if (d.periodo) { periodo = d.periodo; secaoRank = 'ranking'; await telaRanking(); }
     else if (d.curtir) await curtir(d.curtir, b);
     else if (d.comentar) await comentarios(d.comentar);

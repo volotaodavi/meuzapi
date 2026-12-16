@@ -342,6 +342,24 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     assert.equal((await cliente()('POST', '/api/xp/entrar', { email: 'ana@teste.dev', senha: '12345678' })).status, 200, 'mesmo IP continua entrando');
     for (let i = 0; i < 8; i++) await cliente()('POST', '/api/xp/entrar', { email: 'caio@teste.dev', senha: 'errada123' });
     assert.equal((await cliente()('POST', '/api/xp/entrar', { email: 'caio@teste.dev', senha: '12345678' })).status, 429, 'conta com 8 erros trava');
+    // Esqueci a senha: pede pelo WhatsApp, a academia gera a provisória no painel
+    assert.equal((await cliente()('POST', '/api/xp/esqueci', { email: 'caio@teste.dev' })).status, 400, 'sem WhatsApp não pede');
+    assert.equal((await cliente()('POST', '/api/xp/esqueci', { email: 'ninguem@teste.dev', whatsapp: '(21) 99999-0000' })).j.ok, true, 'e-mail sem conta responde igual');
+    assert.equal((await cliente()('POST', '/api/xp/esqueci', { email: 'caio@teste.dev', whatsapp: '(21) 98888-7777' })).j.ok, true);
+    await cliente()('POST', '/api/xp/esqueci', { email: 'caio@teste.dev', whatsapp: '(21) 98888-7777' });
+    const peds = (await dono('GET', `/api/academias/${ac.id}/xp/pedidos-senha`)).j;
+    assert.deepEqual(peds.map((p) => [p.email, p.whatsapp]), [['caio@teste.dev', '5521988887777']], 'um pedido só, sem o e-mail que não existe');
+    assert.equal((await ana('GET', `/api/academias/${ac.id}/xp/pedidos-senha`)).status, 401, 'aluno não vê pedidos');
+    const prov = (await dono('POST', `/api/academias/${ac.id}/xp/pedidos-senha/${peds[0].id}`)).j;
+    assert.equal(prov.senha.length, 10);
+    assert.equal((await dono('GET', `/api/academias/${ac.id}/xp/pedidos-senha`)).j.length, 0, 'pedido resolvido some');
+    const caioV = cliente();
+    assert.equal((await caioV('POST', '/api/xp/entrar', { email: 'caio@teste.dev', senha: prov.senha })).status, 200, 'provisória destrava e entra');
+    assert.equal((await caioV('PUT', '/api/xp/eu/senha', { atual: 'errada123', nova: 'novasenha1' })).status, 400, 'senha atual errada');
+    assert.equal((await caioV('PUT', '/api/xp/eu/senha', { atual: prov.senha, nova: 'curta' })).status, 400, 'senha nova curta');
+    assert.equal((await caioV('PUT', '/api/xp/eu/senha', { atual: prov.senha, nova: 'novasenha1' })).status, 200);
+    assert.equal((await caioV('GET', '/api/xp/eu')).status, 200, 'continua logado depois de trocar');
+    assert.equal((await cliente()('POST', '/api/xp/entrar', { email: 'caio@teste.dev', senha: 'novasenha1' })).status, 200, 'entra com a nova');
     await dono('POST', `/api/academias/${ac.id}/xp/alunos/${bId}/pausar`);
     assert.equal((await bruno('GET', '/api/xp/eu')).status, 401, 'pausado sai do app');
     assert.equal((await cliente()('POST', '/api/xp/entrar', { email: 'bruno@teste.dev', senha: '12345678' })).status, 403);

@@ -470,7 +470,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   const { alvo } = require('./xp-treino').montar(app, { rota, Erro, aluno, resumo, limpar, HOJE });
   require('./xp-comida').montar(app, { rota, Erro, aluno, limpar, HOJE, alvo });
   require('./xp-clubes').montar(app, { rota, Erro, aluno, limpar, HOJE });
-  require('./xp-perfil').montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia });
+  require('./xp-perfil').montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, passaNaCatraca, porMinutoIp, COOKIE });
 }
 
 module.exports = { montar, nivel, sequencia, xpDoTreino, APP, linkCadastro };

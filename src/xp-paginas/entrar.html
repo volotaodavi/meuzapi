@@ -9,16 +9,26 @@
 <link rel="icon" href="/xp/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/xp/icone-180.png">
 <link rel="manifest" href="/xp/app.webmanifest">
-<link rel="stylesheet" href="/xp/xp.css?v=7">
+<link rel="stylesheet" href="/xp/xp.css?v=15">
 </head>
 <body>
 <main class="conta">
+  <a class="voltar-conta" href="/xp/inicio" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></a>
   <div class="marca-app"><h1>{{MARCA}}</h1><p>Cada treino vale ponto. Veja quem treinou hoje e fale com a galera da academia.</p></div>
   <form id="form" novalidate>
     <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" inputmode="email" placeholder="E-mail" required></div>
     <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" placeholder="Senha" required></div>
     <div class="aviso" id="erro" role="alert" hidden></div>
     <button class="btn total" id="botao">Entrar</button>
+    <button type="button" class="link-esqueci" id="abrir-esqueci">Esqueci minha senha</button>
+  </form>
+  <form id="esqueci" novalidate hidden>
+    <p style="margin:0;color:var(--suave);font-size:14px;line-height:1.45">Coloque seu e-mail e seu WhatsApp. A equipe da academia te manda uma senha provisória por lá.</p>
+    <div class="campo"><label for="e-email">E-mail da conta</label><input id="e-email" type="email" autocomplete="email" inputmode="email" placeholder="E-mail da conta" required></div>
+    <div class="campo"><label for="e-zap">WhatsApp com DDD</label><input id="e-zap" type="tel" autocomplete="tel" inputmode="tel" placeholder="WhatsApp com DDD" required></div>
+    <div class="aviso" id="e-msg" role="status" hidden></div>
+    <button class="btn total" id="e-botao">Pedir senha nova</button>
+    <button type="button" class="link-esqueci" id="fechar-esqueci">Voltar para entrar</button>
   </form>
   <div class="ou">OU</div>
   <div class="rodape-conta">Não tem conta? <a id="criar" href="/xp/criar-conta">Cadastre-se</a></div>
@@ -36,6 +46,20 @@ $('#form').addEventListener('submit', async (e) => {
     if (!r.ok) throw new Error(j.erro || 'Não deu certo. Tente de novo.');
     location.replace('/xp');
   } catch (err) { $('#erro').textContent = err.message; $('#erro').hidden = false; $('#botao').disabled = false; }
+});
+const trocar = (esqueci) => { $('#form').hidden = esqueci; $('#esqueci').hidden = !esqueci; if (esqueci) { $('#e-email').value = $('#email').value; $('#e-email').focus(); } };
+$('#abrir-esqueci').onclick = () => trocar(true);
+$('#fechar-esqueci').onclick = () => trocar(false);
+$('#esqueci').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = $('#e-msg'); msg.hidden = true; msg.classList.remove('ok'); $('#e-botao').disabled = true;
+  try {
+    const r = await fetch('/api/xp/esqueci', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('#e-email').value, whatsapp: $('#e-zap').value }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erro || 'Não deu certo. Tente de novo.');
+    msg.textContent = 'Pedido enviado. Se esse e-mail tiver conta, a academia te chama no WhatsApp com uma senha provisória.';
+    msg.classList.add('ok'); msg.hidden = false;
+  } catch (err) { msg.textContent = err.message; msg.hidden = false; $('#e-botao').disabled = false; }
 });
 </script>
 </body>
