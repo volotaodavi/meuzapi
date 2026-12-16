@@ -86,6 +86,9 @@ function faixaTreino() {
   return `<div class="faixa"><span class="avatar" style="background:var(--ouro-fundo)">${ICO.fogo}</span><div class="meio"><b>Treinou hoje, ${esc(eu.nome.split(' ')[0])}?</b><small>+${ganho} XP${eu.sequencia ? ` · ${eu.sequencia} ${eu.sequencia === 1 ? 'dia seguido' : 'dias seguidos'}` : ''}</small></div><button class="btn peq" data-acao="treinei">Treinei</button></div>`;
 }
 
+// Atalho para a Evolução (fica escondida numa aba de ícone do Perfil)
+const atalhoEvolucao = () => `<button class="atalho-evo" data-ir="evolucao"><span>${ICO.halter}</span><b>Ver minha evolução</b><small>corpo, músculos e cargas</small><svg class="i seta" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>`;
+
 // Stories: quem treinou hoje na academia (você primeiro)
 let stories = [];
 function storiesHtml() {
@@ -137,7 +140,7 @@ async function telaFeed() {
   view.className = 'view cheia';
   const geral = escopoFeed === 'geral';
   view.innerHTML = `<div class="pilulas escopo" role="group" aria-label="Comunidade"><button data-escopo="academia" aria-pressed="${!geral}">${ICO.clube} Minha academia</button><button data-escopo="geral" aria-pressed="${geral}">${ICO.globo} Geral</button></div>`
-    + (geral ? '<p class="dica-geral">Posts de alunos de todas as academias que usam o app. Só aparece aqui quem escolheu "Todos" ao postar.</p>' : '<div class="stories" id="stories"></div>' + faixaTreino()) + '<div id="posts"></div>';
+    + (geral ? '<p class="dica-geral">Posts de alunos de todas as academias que usam o app. Só aparece aqui quem escolheu "Todos" ao postar.</p>' : '<div class="stories" id="stories"></div>' + faixaTreino() + atalhoEvolucao()) + '<div id="posts"></div>';
   ultimoPost = null;
   const st = geral ? null : api('/api/xp/hoje').then((r) => { stories = r; const b = $('#stories'); if (b) b.innerHTML = storiesHtml(); }).catch(() => {});
   await Promise.all([st, maisPosts()]);
@@ -434,9 +437,9 @@ function editarPerfil() {
 }
 
 // ---------- Navegação ----------
-const TITULOS = { feed: null, ranking: 'Comunidade', conversas: 'Conversas', perfil: 'Perfil', exercicio: 'Progresso', comida: 'Alimentação', clube: 'Clube', chat: 'Conversas', notificacoes: 'Notificações', alunos: 'Meus alunos' };
+const TITULOS = { feed: null, ranking: 'Comunidade', conversas: 'Conversas', perfil: 'Perfil', exercicio: 'Progresso', comida: 'Alimentação', clube: 'Clube', chat: 'Conversas', notificacoes: 'Notificações', alunos: 'Meus alunos', evolucao: 'Sua evolução' };
 // Telas internas ganham a seta de voltar (no app instalado não existe o voltar do navegador)
-const PAI = { exercicio: 'perfil', clube: 'ranking', notificacoes: 'feed', alunos: 'perfil' };
+const PAI = { evolucao: 'feed', exercicio: 'perfil', clube: 'ranking', notificacoes: 'feed', alunos: 'perfil' };
 const telaInterna = (tela, arg) => !!PAI[tela] || ((tela === 'perfil' || tela === 'comida') && !!arg);
 let navegou = false;
 window.addEventListener('hashchange', () => { navegou = true; }, { once: true });
@@ -448,7 +451,7 @@ async function rotear() {
   view.className = 'view';
   const [tela, arg] = (location.hash.slice(1) || 'feed').split('/');
   document.querySelectorAll('[data-ir]').forEach((b) => b.toggleAttribute('aria-current', false));
-  const ativo = { chat: 'conversas', exercicio: 'perfil', clube: 'ranking' }[tela] || (tela === 'comida' && arg ? 'perfil' : tela);
+  const ativo = { evolucao: 'perfil', chat: 'conversas', exercicio: 'perfil', clube: 'ranking' }[tela] || (tela === 'comida' && arg ? 'perfil' : tela);
   document.querySelector(`[data-ir="${ativo}"]`)?.setAttribute('aria-current', 'page');
   const tit = TITULOS[tela] ?? TITULOS[ativo];
   $('#titulo').innerHTML = tit ? esc(tit) : esc(eu.academia);
@@ -461,6 +464,7 @@ async function rotear() {
     else if (tela === 'conversas') await telaConversas();
     else if (tela === 'chat') { await telaConversas(); await telaChat(arg); }
     else if (tela === 'perfil') await telaPerfil(arg);
+    else if (tela === 'evolucao') await telaPerfil(null, 'evolucao');
     else if (tela === 'comida') await telaComida(arg);
     else if (tela === 'clube') await telaClube(arg);
     else if (tela === 'exercicio') await telaExercicio(arg, location.hash.split('/')[2]);

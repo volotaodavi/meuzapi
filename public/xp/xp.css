@@ -328,3 +328,11 @@ svg.i { stroke-width: 1.9; }
 .coracao svg { fill: var(--curtir); }
 .post .acoes .icone-btn.curtido svg { fill: currentColor; }
 @media (prefers-reduced-motion: reduce) { .nav .mais .anilha, .nav button svg.i, .btn, .icone-btn { transition: none; } }
+
+/* Atalho Início -> Evolução */
+.atalho-evo { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center; width: calc(100% - 32px); margin: 8px 16px 4px; padding: 10px 12px 10px 14px; border: 0; border-radius: 14px; background: var(--sup); color: inherit; text-align: left; font: inherit; cursor: pointer; transition: transform .12s; }
+.atalho-evo > span { grid-row: 1 / 3; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--verde-escuro); color: var(--verde2); }
+.atalho-evo b { font-size: 15px; }
+.atalho-evo small { grid-column: 2; color: var(--suave); font-size: 13px; }
+.atalho-evo .seta { grid-row: 1 / 3; grid-column: 3; color: var(--suave); }
+.atalho-evo:active { transform: scale(.98); }
