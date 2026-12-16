@@ -80,3 +80,10 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 - Sem mudança desde 14/12. Reels SUMIU A: alcance 104, retenção 4,2s de 10s (42%), skip 48,1%, envios 0. Bateu % assistido; não bateu skip nem envios.
 - Nenhum post novo desde 11/12 (4 dias). Reels "3 erros" refeito com 12 cenas geradas localmente e áudio corrigido (estéreo 48 kHz); Davi testa o som hoje.
 - Decisão: publicar o "3 erros" hoje às 20h assim que o Davi confirmar o áudio.
+
+## Métricas 16/12 (leitura diária 9h43)
+- Reels SUMIU A (11/12): alcance 104, views 119, retenção 4,3s de 10s (43%), skip 48,1%, envios 0. Bateu % assistido; não bateu skip nem envios.
+- Reels 23h47 (09/12): alcance 7, views 11, retenção 12,0s, skip 42,9%, 1 envio (14 por 100 de alcance). Bateu envios; skip perto da meta.
+- Post tweet preço (11/12): alcance 3, views 14. Carrossel Kit Janeiro (10/12): alcance 3. 0 envios.
+- Nenhum post novo desde 11/12 (5 dias). Reels "3 erros" segue aguardando o ok do Davi no áudio.
+- Decisão: publicar o "3 erros" hoje às 20h com o ok do Davi; gancho em close no 1º segundo para baixar o skip e pedido de envio no final.
