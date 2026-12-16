@@ -12,6 +12,10 @@
       "destination": "/api"
     },
     {
+      "source": "/xp/inicio",
+      "destination": "/api"
+    },
+    {
       "source": "/xp/entrar",
       "destination": "/api"
     },
