@@ -31,12 +31,14 @@
 const $ = (s) => document.querySelector(s);
 const handle = new URLSearchParams(location.search).get('a');
 fetch('/api/xp/eu').then((r) => { if (r.ok) location.replace('/xp'); });
+// Sem código: cadastro aberto, sem campo de academia (entra na comunidade Gymates)
+if (!handle) { $('#campo-academia').hidden = true; $('#academia').required = false; }
 if (handle) {
   $('#academia').value = handle;
   $('#entrar').href += location.search;
   fetch(`/api/xp/academia/${encodeURIComponent(handle)}`).then((r) => (r.ok ? r.json() : r.json().then((j) => { throw new Error(j.erro); }))).then((a) => {
     $('#chip-nome').textContent = a.nome; $('#chip-ini').textContent = a.nome.trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
-    $('#chip').hidden = false; $('#campo-academia').hidden = true;
+    $('#chip').hidden = !!a.aberta; $('#campo-academia').hidden = true; $('#academia').required = false;
   }).catch((err) => { if (err.message) { $('#erro').textContent = err.message; $('#erro').hidden = false; } });
 }
 $('#form').addEventListener('submit', async (e) => {

@@ -314,6 +314,13 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     assert.equal((await caio('GET', `/api/xp/musculos?aluno=${aId}`)).status, 403, 'evolução continua privada');
     assert.equal(ac2.id > 0, true);
 
+    // Cadastro aberto: sem código de academia, entra na comunidade Gymates
+    const aberta = await db.q1(`INSERT INTO academias (parceiro_id, nome, instancia, webhook_token, handle, xp_ativo) VALUES ($1, 'Gymates', 'inst-gm', 'tok-gm', 'gymates', true) RETURNING id`, [login.j.id]);
+    const livre = cliente();
+    assert.equal((await livre('POST', '/api/xp/cadastro', { nome: 'Livre', email: 'livre@teste.dev', senha: '12345678', aceite: true })).status, 200);
+    assert.equal((await db.q1("SELECT academia_id FROM xp_alunos WHERE email = 'livre@teste.dev'")).academia_id, aberta.id);
+    assert.equal((await livre('GET', '/api/xp/academia/gymates')).j.aberta, true, 'tela de cadastro não mostra "sua academia"');
+
     // Seguidores e seguindo
     assert.equal((await bruno('POST', `/api/xp/seguir/${aId}`)).j.seguidores, 1, 'Bruno segue Ana');
     assert.equal((await bruno('POST', `/api/xp/seguir/${aId}`)).j.seguidores, 1, 'seguir de novo não duplica');

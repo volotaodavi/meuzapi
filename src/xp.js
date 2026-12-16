@@ -19,6 +19,8 @@ const linkApp = (req) => (APP.host ? `https://${APP.host}`
 const linkCadastro = (handle) => `${APP.host ? `https://${APP.host}` : `${(process.env.PUBLIC_URL || 'https://meuzapi.vercel.app').replace(/\/$/, '')}/xp`}/criar-conta?a=${encodeURIComponent(handle || '')}`;
 // No app do aluno, muita gente entra pelo mesmo Wi-Fi da academia
 const FALHAS_POR_IP = 40;
+// Comunidade aberta: quem se cadastra sem código de academia
+const ABERTA = (process.env.XP_COMUNIDADE || 'gymates').toLowerCase();
 const porMinutoIp = () => Math.max(30, Number(process.env.LOGIN_POR_MINUTO) || 0);
 const SEM_APP = 'Essa academia ainda não colocou o app. Fale com a recepção.';
 
@@ -63,13 +65,14 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   app.get('/api/xp/academia/:handle', rota(async (req, res) => {
     const a = await db.q1("SELECT nome, handle FROM academias WHERE handle = $1 AND status <> 'suspensa' AND xp_ativo", [limpar(req.params.handle, 30).toLowerCase()]);
     if (!a) throw new Erro(404, 'Academia não encontrada. Confira o código com a recepção.');
-    res.json(a);
+    res.json({ ...a, aberta: a.handle === ABERTA });
   }));
 
   app.post('/api/xp/cadastro', rota(async (req, res) => {
     if (!passaNaCatraca(`xp:${req.ip}`, porMinutoIp())) throw new Erro(429, 'Muitas tentativas seguidas. Espere 1 minuto.');
     const nome = limpar(req.body.nome, 60), email = limpar(req.body.email, 200).toLowerCase(), senha = String(req.body.senha || '');
-    const handle = limpar(req.body.academia, 30).replace(/^@/, '').toLowerCase();
+    // Sem código de academia: entra na comunidade aberta do Gymates (fase de testes; depois cada um é direcionado à sua academia)
+    const handle = limpar(req.body.academia, 30).replace(/^@/, '').toLowerCase() || ABERTA;
     let tel = String(req.body.telefone || '').replace(/\D/g, '').slice(0, 15);
     if (tel && tel.length <= 11) tel = `55${tel}`; // DDD + número: põe o código do Brasil
     if (tel && tel.length < 12) throw new Erro(400, 'WhatsApp inválido. Use DDD + número.');
