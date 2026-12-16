@@ -283,15 +283,15 @@ async function buscarPessoas(e) {
 }
 
 // ---------- Notificações ----------
-const FRASE_NOTIF = { curtida: 'curtiu seu post.', comentario: 'comentou:', clube: 'entrou no seu clube', personal: 'escolheu você como personal. Veja a evolução e a alimentação no perfil.' };
+const FRASE_NOTIF = { curtida: 'curtiu seu post.', comentario: 'comentou:', clube: 'entrou no seu clube', personal: 'escolheu você como personal. Veja a evolução e a alimentação no perfil.', seguir: 'começou a seguir você.' };
 async function telaNotificacoes() {
   const ns = await api('/api/xp/notificacoes');
   $('#novas').hidden = true;
-  if (!ns.length) { view.innerHTML = '<div class="vazio"><b>Nenhuma notificação ainda</b>Quando curtirem, comentarem ou entrarem no seu clube, aparece aqui.</div>'; return; }
+  if (!ns.length) { view.innerHTML = '<div class="vazio"><b>Nenhuma notificação ainda</b>Quando curtirem, comentarem, seguirem você ou entrarem no seu clube, aparece aqui.</div>'; return; }
   const hoje = new Date().toDateString();
   const grupos = [['Hoje', ns.filter((n) => new Date(n.criado_em).toDateString() === hoje)], ['Antes', ns.filter((n) => new Date(n.criado_em).toDateString() !== hoje)]];
   view.innerHTML = grupos.filter(([, l]) => l.length).map(([t, l]) => `<section><h3 class="grupo-notif">${t}</h3><div class="lista">${l.map((n) => {
-    const alvo = n.tipo === 'clube' ? `data-clube="${n.clube_id}"` : n.tipo === 'personal' ? `data-perfil="${n.autor_id}"` : `data-notif-post="${n.post_id}"`;
+    const alvo = n.tipo === 'clube' ? `data-clube="${n.clube_id}"` : n.tipo === 'personal' || n.tipo === 'seguir' ? `data-perfil="${n.autor_id}"` : `data-notif-post="${n.post_id}"`;
     const extra = n.tipo === 'comentario' ? ` ${esc(n.texto)}` : n.tipo === 'clube' ? ` ${esc(n.clube)}.` : '';
     return `<button class="notif ${n.lida ? '' : 'nova'}" ${alvo}>${avatar(n.autor_id, n.autor, '')}<span class="meio"><b>${esc(n.autor)}</b> ${FRASE_NOTIF[n.tipo]}${extra}<small>${quando(n.criado_em)}</small></span>${n.foto_id ? `<img class="miniatura" src="/api/xp/fotos/${n.foto_id}" alt="">` : ''}</button>`;
   }).join('')}</div></section>`).join('');
@@ -407,16 +407,43 @@ async function telaPerfil(id, aba = 'posts') {
   perfilAtual = { p, meu, posts };
   $('#titulo').innerHTML = esc(meu ? eu.nome : p.nome);
   view.innerHTML = `<section style="display:flex;flex-direction:column;gap:12px">
-      <div class="perfil-topo">${avatarAnel(p.id, p.nome, p.treinou_hoje, 'xg')}<div class="numeros"><div><b>${posts.length === 20 ? '20+' : posts.length}</b><small>posts</small></div>${p.papel === 'academia' ? '' : `<div><b>${p.treinos}</b><small>treinos</small></div><div><b>${p.xp}</b><small>XP</small></div>`}</div></div>
-      <div class="perfil-info"><h2>${esc(p.nome)}${papelSelo(p.papel, p.verificado)}</h2>${p.usuario ? `<span class="usuario">@${esc(p.usuario)}</span>` : ''}${p.papel === 'academia' ? '' : `<span class="nivel">${p.sequencia ? `${ICO.fogo} ${p.sequencia} ${p.sequencia === 1 ? 'dia' : 'dias'} · ` : ''}Nível ${p.nivel} · ${esc(p.faixa)}</span>`}${p.de_fora ? `<p style="color:var(--suave)">${ICO.globo} ${esc(p.academia)}</p>` : ''}${p.bio ? `<p>${esc(p.bio)}</p>` : ''}${p.link ? `<a class="link-bio" href="${esc(p.link)}" target="_blank" rel="noopener nofollow ugc">${ICO.globo} ${esc(p.link.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''))}</a>` : ''}${p.personal ? `<p style="color:var(--suave);font-size:14px">Personal: <button class="link" data-perfil="${p.personal.id}">${esc(p.personal.nome)}</button></p>` : ''}
-        ${p.papel === 'academia' ? '' : `<div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div class="barra" style="flex:1"><i style="width:${pct}%"></i></div><small style="color:var(--suave);font-size:12px">${p.proximo - p.xp} XP p/ nível ${p.nivel + 1}</small></div>`}</div>
+      <div class="perfil-topo">${avatarAnel(p.id, p.nome, p.treinou_hoje, 'xg')}<div class="numeros"><div><b>${posts.length === 20 ? '20+' : posts.length}</b><small>posts</small></div><button data-rede="seguidores"><b>${p.seguidores || 0}</b><small>seguidores</small></button><button data-rede="seguindo"><b>${p.seguindo || 0}</b><small>seguindo</small></button></div></div>
+      <div class="perfil-info"><h2>${esc(p.nome)}${papelSelo(p.papel, p.verificado)}</h2>${p.usuario ? `<span class="usuario">@${esc(p.usuario)}</span>` : ''}${p.papel === 'academia' ? '' : `<span class="nivel">${p.sequencia ? `${ICO.fogo} ${p.sequencia} ${p.sequencia === 1 ? 'dia' : 'dias'} · ` : ''}Nível ${p.nivel} · ${esc(p.faixa)} · ${p.treinos} ${p.treinos === 1 ? 'treino' : 'treinos'}</span>`}${p.de_fora ? `<p style="color:var(--suave)">${ICO.globo} ${esc(p.academia)}</p>` : ''}${p.bio ? `<p>${esc(p.bio)}</p>` : ''}${p.link ? `<a class="link-bio" href="${esc(p.link)}" target="_blank" rel="noopener nofollow ugc">${ICO.globo} ${esc(p.link.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''))}</a>` : ''}${p.personal ? `<p style="color:var(--suave);font-size:14px">Personal: <button class="link" data-perfil="${p.personal.id}">${esc(p.personal.nome)}</button></p>` : ''}
+        ${p.papel === 'academia' ? '' : `<div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div class="barra" style="flex:1"><i style="width:${pct}%"></i></div><small style="color:var(--suave);font-size:12px">${p.xp} XP · faltam ${p.proximo - p.xp} p/ nível ${p.nivel + 1}</small></div>`}</div>
       <div class="perfil-botoes">${meu ? `<button class="btn sec peq" data-acao="editar">Editar perfil</button>${eu.papel === 'academia' ? '' : eu.papel === 'personal' ? '<button class="btn peq" data-ir="alunos">Meus alunos</button>' : `<button class="btn sec peq" data-ir="comida">Alimentação</button><button class="btn sec peq" data-acao="personal">Personal</button>`}`
-        : p.de_fora ? '' : `<button class="btn peq" data-dm="${p.id}">Mensagem</button>${p.personal?.id === eu.id ? `<button class="btn sec peq" data-ir="comida/${p.id}">Alimentação</button>` : ''}${p.papel === 'personal' && eu.papel !== 'personal' && eu.personal?.id !== p.id ? `<button class="btn sec peq" data-ser-personal="${p.id}">Escolher como meu personal</button>` : ''}`}</div></section>
+        : p.de_fora ? botaoSeguir(p) : `${botaoSeguir(p)}<button class="btn sec peq" data-dm="${p.id}">Mensagem</button>${p.personal?.id === eu.id ? `<button class="btn sec peq" data-ir="comida/${p.id}">Alimentação</button>` : ''}${p.papel === 'personal' && eu.papel !== 'personal' && eu.personal?.id !== p.id ? `<button class="btn sec peq" data-ser-personal="${p.id}">Escolher como meu personal</button>` : ''}`}</div></section>
     <div><div class="abas-perfil" style="grid-template-columns:repeat(${(evolucao ? 2 : 1) + (p.de_fora || academia ? 0 : 1)},1fr)"><button data-aba-perfil="posts" aria-pressed="${aba === 'posts'}" aria-label="Posts">${ICO.grade}</button>${evolucao ? `<button data-aba-perfil="evolucao" aria-pressed="${aba === 'evolucao'}" aria-label="Evolução">${ICO.halter}</button>` : ''}${p.de_fora || academia ? '' : `<button data-aba-perfil="calendario" aria-pressed="${aba === 'calendario'}" aria-label="Calendário">${ICO.cal}</button>`}</div>
       <div id="aba-perfil"></div></div>`;
   view._posts = posts;
   await abaPerfil(aba);
 }
+const botaoSeguir = (p, peq = 'peq') => `<button class="btn ${p.eu_sigo ? 'sec' : ''} ${peq}" data-seguir="${p.id}" data-sigo="${p.eu_sigo ? 1 : 0}">${p.eu_sigo ? 'Seguindo' : 'Seguir'}</button>`;
+
+// Seguir / deixar de seguir: atualiza o botão e os números na hora
+async function seguir(b) {
+  const id = Number(b.dataset.seguir), sigo = b.dataset.sigo === '1';
+  if (sigo && !confirm('Deixar de seguir?')) return;
+  b.disabled = true;
+  const r = await api(`/api/xp/seguir/${id}`, { method: 'POST', body: { seguir: !sigo } });
+  eu.seguindo = Math.max(0, (eu.seguindo || 0) + (sigo ? -1 : 1));
+  b.outerHTML = botaoSeguir({ id, eu_sigo: r.eu_sigo }, b.classList.contains('peq') ? 'peq' : 'mini');
+  if (perfilAtual && perfilAtual.p.id === id && !perfilAtual.meu) {
+    perfilAtual.p.eu_sigo = r.eu_sigo; perfilAtual.p.seguidores = r.seguidores;
+    const n = document.querySelector('[data-rede="seguidores"] b'); if (n) n.textContent = r.seguidores;
+  } else if (perfilAtual?.meu) {
+    const n = document.querySelector('[data-rede="seguindo"] b'); if (n) n.textContent = eu.seguindo;
+  }
+}
+
+// Lista de seguidores ou seguindo, como no Instagram
+async function listaRede(tipo) {
+  const { p } = perfilAtual;
+  const f = folha(`<h2 style="text-align:center">${tipo === 'seguidores' ? 'Seguidores' : 'Seguindo'}</h2><div class="lista" id="rede"><div class="vazio">Carregando...</div></div>`);
+  const ps = await api(`/api/xp/perfil/${p.id}/${tipo}`);
+  f.querySelector('#rede').innerHTML = ps.length ? ps.map((x) => `<div class="item">${avatar(x.id, x.nome)}<button class="meio link-rede" data-perfil="${x.id}"><b>${esc(x.nome)}${papelSelo(x.papel, x.verificado)}</b>${x.usuario ? `<small>@${esc(x.usuario)}</small>` : ''}</button>${x.id === eu.id ? '' : botaoSeguir(x, 'mini')}</div>`).join('')
+    : `<div class="vazio">${tipo === 'seguidores' ? 'Ninguém segue ainda.' : 'Ainda não segue ninguém.'}</div>`;
+}
+
 async function abaPerfil(aba) {
   const { p, meu, posts } = perfilAtual;
   document.querySelectorAll('[data-aba-perfil]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.abaPerfil === aba));
@@ -502,6 +529,8 @@ document.addEventListener('click', async (e) => {
     if (d.fecharStory !== undefined) fecharStory();
     else if (d.story !== undefined) { const i = Number(d.story); if (stories[i]) abrirStory(i); else if (i >= stories.length) fecharStory(); }
     else if (d.abaPerfil) await abaPerfil(d.abaPerfil);
+    else if (d.seguir) await seguir(b);
+    else if (d.rede) await listaRede(d.rede);
     else if (d.escopo) { escopoFeed = d.escopo; await telaFeed(); }
     else if (d.acao === 'personal') await escolherPersonal();
     else if (d.serPersonal) await definirPersonal(Number(d.serPersonal));
@@ -539,7 +568,7 @@ document.addEventListener('click', async (e) => {
     else if (d.menu) menuPost(d.menu, d.meu === '1');
     else if (d.dm) { fecharStory(); await abrirDireta(d.dm); }
     else if (d.chat) location.hash = `#chat/${d.chat}`;
-    else if (d.perfil) { fecharStory(); location.hash = Number(d.perfil) === eu.id ? '#perfil' : `#perfil/${d.perfil}`; }
+    else if (d.perfil) { fecharStory(); document.querySelector('.fundo-folha')?.remove(); location.hash = Number(d.perfil) === eu.id ? '#perfil' : `#perfil/${d.perfil}`; }
     else if (d.ver) { const p = view._posts.find((x) => String(x.id) === d.ver); if (p) { const f = folha(postHtml(p)); f.querySelector('.folha').style.padding = '8px 0 20px'; } }
   } catch (err) { toast(err.message); b.disabled = false; }
 });

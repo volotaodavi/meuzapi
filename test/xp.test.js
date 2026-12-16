@@ -313,6 +313,23 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     assert.equal((await caio('GET', `/api/xp/perfil/${bId}`)).status, 404, 'quem não postou no geral fica fechado');
     assert.equal((await caio('GET', `/api/xp/musculos?aluno=${aId}`)).status, 403, 'evolução continua privada');
     assert.equal(ac2.id > 0, true);
+
+    // Seguidores e seguindo
+    assert.equal((await bruno('POST', `/api/xp/seguir/${aId}`)).j.seguidores, 1, 'Bruno segue Ana');
+    assert.equal((await bruno('POST', `/api/xp/seguir/${aId}`)).j.seguidores, 1, 'seguir de novo não duplica');
+    assert.equal((await caio('POST', `/api/xp/seguir/${aId}`)).j.eu_sigo, true, 'segue quem postou no geral');
+    assert.equal((await caio('POST', `/api/xp/seguir/${bId}`)).status, 404, 'não segue perfil fechado de outra academia');
+    assert.equal((await ana('POST', `/api/xp/seguir/${aId}`)).status, 400, 'não segue a si mesma');
+    const pAna = (await bruno('GET', `/api/xp/perfil/${aId}`)).j;
+    assert.deepEqual([pAna.seguidores, pAna.seguindo, pAna.eu_sigo], [2, 0, true]);
+    assert.equal((await bruno('GET', '/api/xp/eu')).j.seguindo, 1);
+    const segs = (await ana('GET', `/api/xp/perfil/${aId}/seguidores`)).j;
+    assert.equal(segs.length, 2);
+    assert.equal((await bruno('GET', `/api/xp/perfil/${bId}/seguindo`)).j[0].id, aId);
+    assert.equal((await db.q1("SELECT count(*)::int AS n FROM xp_notificacoes WHERE tipo = 'seguir' AND aluno_id = $1", [aId])).n, 2, 'Ana é avisada');
+    assert.equal((await bruno('POST', `/api/xp/seguir/${aId}`, { seguir: false })).j.seguidores, 1, 'deixa de seguir');
+    await bruno('POST', `/api/xp/seguir/${aId}`);
+    assert.equal((await db.q1("SELECT count(*)::int AS n FROM xp_notificacoes WHERE tipo = 'seguir' AND aluno_id = $1", [aId])).n, 2, 'seguir de novo no mesmo dia não repete o aviso');
     await dono('POST', `/api/academias/${ac.id}/xp/alunos/${bId}/pausar`);
     assert.equal((await bruno('GET', '/api/xp/eu')).status, 401, 'pausado sai do app');
     assert.equal((await cliente()('POST', '/api/xp/entrar', { email: 'bruno@teste.dev', senha: '12345678' })).status, 403);

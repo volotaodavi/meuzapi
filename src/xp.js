@@ -2,6 +2,7 @@
 // Conta própria do aluno (cookie "mzx"), separada do painel. O dono vê tudo pelo painel da MeuZapi.
 const db = require('./db');
 const A = require('./auth');
+const { rede, VISIVEL: PERFIL_VISIVEL } = require('./xp-perfil');
 
 const COOKIE = 'mzx';
 const HOJE = "(now() AT TIME ZONE 'America/Sao_Paulo')::date";
@@ -131,7 +132,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
       WHERE r.s > (SELECT coalesce(sum(xp), 0) FROM xp_treinos WHERE aluno_id = $2 AND dia >= date_trunc('week', ${HOJE}))`, [req.aluno.academia_id, req.aluno.id]);
     const personal = req.aluno.personal_id ? await db.q1("SELECT id, nome FROM xp_alunos WHERE id = $1 AND ativo AND papel = 'personal'", [req.aluno.personal_id]) : null;
     const meta = await db.q1('SELECT peso::float FROM xp_metas WHERE aluno_id = $1', [req.aluno.id]);
-    res.json({ ...req.aluno, ...r, posicao_semana: pos.pos, personal, peso: meta?.peso || null });
+    res.json({ ...req.aluno, ...r, ...(await rede(req.aluno.id, req.aluno.id)), posicao_semana: pos.pos, personal, peso: meta?.peso || null });
   }));
 
   app.post('/api/xp/treinei', aluno, rota(async (req, res) => {
@@ -329,14 +330,13 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   }));
 
   app.get('/api/xp/perfil/:id', aluno, rota(async (req, res) => {
-    // Da mesma academia, ou de outra academia mas com post na comunidade geral
+    // Da mesma academia, de outra com post na comunidade geral, ou quem me segue / eu sigo
     const p = await db.q1(`SELECT x.id, x.nome, x.usuario, x.papel, x.bio, x.link, x.verificado, x.foto_id IS NOT NULL AS tem_foto, x.criado_em, ac.nome AS academia, x.academia_id <> $2 AS de_fora,
         (SELECT json_build_object('id', pe.id, 'nome', pe.nome) FROM xp_alunos pe WHERE pe.id = x.personal_id AND pe.ativo AND x.academia_id = $2) AS personal
-      FROM xp_alunos x JOIN academias ac ON ac.id = x.academia_id WHERE x.id = $1 AND x.ativo
-        AND (x.academia_id = $2 OR (ac.xp_ativo AND EXISTS (SELECT 1 FROM xp_posts p WHERE p.aluno_id = x.id AND p.publico AND NOT p.oculto)))`,
-    [Number(req.params.id) || 0, req.aluno.academia_id]);
+      FROM xp_alunos x JOIN academias ac ON ac.id = x.academia_id WHERE x.id = $1
+        AND ${PERFIL_VISIVEL}`, [Number(req.params.id) || 0, req.aluno.academia_id, req.aluno.id]);
     if (!p) throw new Erro(404, 'Perfil não encontrado');
-    res.json({ ...p, ...(await resumo(p.id)) });
+    res.json({ ...p, ...(await resumo(p.id)), ...(await rede(p.id, req.aluno.id)) });
   }));
 
   app.put('/api/xp/eu', aluno, rota(async (req, res) => {

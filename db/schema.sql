@@ -529,3 +529,16 @@ ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS link TEXT;
 ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS verificado BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE xp_alunos DROP CONSTRAINT IF EXISTS xp_alunos_papel_check;
 ALTER TABLE xp_alunos ADD CONSTRAINT xp_alunos_papel_check CHECK (papel IN ('aluno','personal','academia'));
+
+-- Seguidores e seguindo (como no Instagram): quem segue é avisado nas notificações
+CREATE TABLE IF NOT EXISTS xp_seguir (
+  seguidor_id INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  seguido_id  INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (seguidor_id, seguido_id),
+  CHECK (seguidor_id <> seguido_id)
+);
+CREATE INDEX IF NOT EXISTS xp_seguir_seguido ON xp_seguir (seguido_id);
+ALTER TABLE xp_seguir ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir'));

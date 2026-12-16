@@ -2,6 +2,18 @@
 const db = require('./db');
 const A = require('./auth');
 
+// Quem eu posso ver (e seguir): da minha academia, de outra com post na comunidade geral, ou quem já me segue / eu sigo.
+// $1 = perfil, $2 = minha academia, $3 = eu
+const VISIVEL = `x.ativo AND (x.academia_id = $2 OR (ac.xp_ativo AND (EXISTS (SELECT 1 FROM xp_posts p WHERE p.aluno_id = x.id AND p.publico AND NOT p.oculto)
+  OR EXISTS (SELECT 1 FROM xp_seguir sg WHERE (sg.seguidor_id = x.id AND sg.seguido_id = $3) OR (sg.seguidor_id = $3 AND sg.seguido_id = x.id)))))`;
+
+// Contadores do perfil e se eu já sigo essa pessoa
+async function rede(id, euId) {
+  return db.q1(`SELECT (SELECT count(*)::int FROM xp_seguir s JOIN xp_alunos x ON x.id = s.seguidor_id WHERE s.seguido_id = $1 AND x.ativo) AS seguidores,
+      (SELECT count(*)::int FROM xp_seguir s JOIN xp_alunos x ON x.id = s.seguido_id WHERE s.seguidor_id = $1 AND x.ativo) AS seguindo,
+      EXISTS (SELECT 1 FROM xp_seguir WHERE seguidor_id = $2 AND seguido_id = $1) AS eu_sigo`, [id, euId]);
+}
+
 function montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia }) {
   // Foto de perfil: o aluno troca ou remove a própria (até 450 KB, já reduzida no celular)
   app.put('/api/xp/eu/foto', aluno, rota(async (req, res) => {
@@ -25,6 +37,39 @@ function montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia }) 
       WHERE x.id = $1 AND x.ativo AND ac.xp_ativo`, [Number(req.params.id) || 0]);
     if (!f) { res.set('Cache-Control', 'private, max-age=300'); throw new Erro(404, 'Sem foto'); }
     res.set({ 'Content-Type': f.mime, 'Cache-Control': 'private, max-age=300' }).send(f.dados);
+  }));
+
+  // Seguir / deixar de seguir (só perfis que a pessoa consegue ver)
+  app.post('/api/xp/seguir/:id', aluno, rota(async (req, res) => {
+    const id = Number(req.params.id) || 0;
+    if (id === req.aluno.id) throw new Erro(400, 'Você não pode seguir você mesmo');
+    if (!(await db.q1(`SELECT 1 FROM xp_alunos x JOIN academias ac ON ac.id = x.academia_id WHERE x.id = $1 AND ${VISIVEL}`, [id, req.aluno.academia_id, req.aluno.id]))) {
+      throw new Erro(404, 'Perfil não encontrado');
+    }
+    if (req.body.seguir === false) {
+      await db.q('DELETE FROM xp_seguir WHERE seguidor_id = $1 AND seguido_id = $2', [req.aluno.id, id]);
+    } else {
+      const novo = await db.q1('INSERT INTO xp_seguir (seguidor_id, seguido_id) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING 1', [req.aluno.id, id]);
+      // Avisa uma vez por dia no máximo (seguir e desseguir não vira spam)
+      if (novo) {
+        await db.q(`INSERT INTO xp_notificacoes (aluno_id, autor_id, tipo) SELECT $1, $2, 'seguir'
+          WHERE NOT EXISTS (SELECT 1 FROM xp_notificacoes WHERE aluno_id = $1 AND autor_id = $2 AND tipo = 'seguir' AND criado_em > now() - interval '1 day')`, [id, req.aluno.id]);
+      }
+    }
+    res.json(await rede(id, req.aluno.id));
+  }));
+
+  // Lista de seguidores ou seguindo de um perfil (mostra só quem eu consigo abrir)
+  app.get('/api/xp/perfil/:id/:lista(seguidores|seguindo)', aluno, rota(async (req, res) => {
+    const id = Number(req.params.id) || 0;
+    if (id !== req.aluno.id && !(await db.q1(`SELECT 1 FROM xp_alunos x JOIN academias ac ON ac.id = x.academia_id WHERE x.id = $1 AND ${VISIVEL}`, [id, req.aluno.academia_id, req.aluno.id]))) {
+      throw new Erro(404, 'Perfil não encontrado');
+    }
+    const [meu, outro] = req.params.lista === 'seguidores' ? ['seguido_id', 'seguidor_id'] : ['seguidor_id', 'seguido_id'];
+    res.json(await db.q(`SELECT x.id, x.nome, x.usuario, x.papel, x.verificado, x.foto_id IS NOT NULL AS tem_foto,
+        EXISTS (SELECT 1 FROM xp_seguir e WHERE e.seguidor_id = $2 AND e.seguido_id = x.id) AS eu_sigo
+      FROM xp_seguir s JOIN xp_alunos x ON x.id = s.${outro} JOIN academias ac ON ac.id = x.academia_id
+      WHERE s.${meu} = $1 AND x.ativo AND ac.xp_ativo ORDER BY s.criado_em DESC LIMIT 500`, [id, req.aluno.id]));
   }));
 
   // Selo de verificado: só o administrador da MeuZapi dá ou tira
@@ -53,4 +98,4 @@ function montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia }) 
   }));
 }
 
-module.exports = { montar };
+module.exports = { montar, rede, VISIVEL };
