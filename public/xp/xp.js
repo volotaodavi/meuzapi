@@ -487,8 +487,7 @@ document.addEventListener('click', async (e) => {
     else if (d.serPersonal) await definirPersonal(Number(d.serPersonal));
     else if (d.mdias) { musc.dias = Number(d.mdias); musc.grupo = null; await atualizarMusculos(); }
     else if (d.grupo !== undefined) { musc.grupo = musc.grupo === d.grupo ? null : d.grupo; await atualizarMusculos(); }
-    else if (d.acao === 'corpo-stories') await cardMusculos('stories');
-    else if (d.acao === 'corpo-post') await cardMusculos('post');
+    else if (d.acao === 'corpo-comp') await compartilharCorpo();
     else if (d.notifPost) await verPost(d.notifPost);
     else if (d.secao) { secaoRank = d.secao; await telaRanking(); }
     else if (d.ir) location.hash = `#${d.ir}`;

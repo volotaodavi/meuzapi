@@ -127,9 +127,12 @@ function montar(app, { rota, Erro, aluno, resumo, limpar, HOJE }) {
           coalesce(sum(se.kg * se.reps) FILTER (WHERE ${agora}), 0)::int AS volume, coalesce(sum(se.kg * se.reps) FILTER (WHERE NOT ${agora}), 0)::int AS volume_antes
         FROM xp_series se JOIN xp_sessoes s ON s.id = se.sessao_id JOIN xp_exercicios e ON e.id = se.exercicio_id
         WHERE s.aluno_id = $1 AND s.dia > ${HOJE} - 2 * $2::int GROUP BY e.grupo ORDER BY 2 DESC, 1`, [id, dias]),
-      db.q1(`SELECT count(*)::int AS sessoes FROM xp_sessoes s WHERE s.aluno_id = $1 AND ${agora}`, [id, dias]),
+      db.q1(`SELECT count(*)::int AS sessoes, coalesce(sum(s.duracao_min), 0)::int AS minutos,
+          (SELECT count(DISTINCT se.exercicio_id)::int FROM xp_series se JOIN xp_sessoes s ON s.id = se.sessao_id WHERE s.aluno_id = $1 AND ${agora}) AS exercicios,
+          (SELECT peso::float FROM xp_metas WHERE aluno_id = $1) AS peso
+        FROM xp_sessoes s WHERE s.aluno_id = $1 AND ${agora}`, [id, dias]),
     ]);
-    res.json({ dias, sessoes: t.sessoes, grupos });
+    res.json({ dias, sessoes: t.sessoes, minutos: t.minutos, exercicios: t.exercicios, peso: t.peso, grupos });
   }));
 
   // Calendário do mês: dias com treino e a foto do dia (se postou). Público dentro da academia, como o perfil.

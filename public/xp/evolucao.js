@@ -35,7 +35,7 @@ function htmlMusculos(m) {
       ${parados.length ? `<p class="aviso-corpo">Sem treino no período: ${parados.map(esc).join(', ')}.</p>` : ''}
       <p style="margin:0;color:var(--suave);font-size:13px">${temAntes ? `Porcentagem comparada com os ${m.dias} dias anteriores. ` : ''}Toque num músculo para ver os exercícios dele e o gráfico de cada um.</p>
       <div class="lista">${ativos.map(linha).join('')}</div>
-      ${musc.aluno ? '' : `<div style="display:flex;gap:8px"><button class="btn sec" style="flex:1" data-acao="corpo-stories">${ICO.cam} Card para Stories</button><button class="btn" style="flex:1" data-acao="corpo-post">${ICO.novo} Postar no feed</button></div>`}`
+      ${musc.aluno ? '' : `<button class="btn total" data-acao="corpo-comp">${ICO.cam} Compartilhar meu corpo</button>`}`
     : `<div class="vazio">Nenhum treino registrado nos ${NOME_PERIODO[m.dias]}.<br>Registre seus treinos no + (exercício, kg e repetições) e o corpo vai ganhando cor aqui.</div>`}`;
 }
 
@@ -51,44 +51,11 @@ async function atualizarMusculos() {
   if (musc.grupo) tit?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-// Card do corpo: 'stories' (1080x1920, salva ou compartilha) ou 'post' (1080x1350, abre o novo post com a imagem)
-async function cardMusculos(modo) {
+// Compartilhar o corpo do período (folha com fundos e modelos, em compartilhar.js)
+function compartilharCorpo() {
   const m = musc.dados;
   if (!m || !m.grupos.some((g) => g.series)) return toast('Registre treinos para gerar o card');
-  await document.fonts.ready;
-  const st = modo === 'stories', H = st ? 1920 : 1350, c = document.createElement('canvas');
-  c.width = 1080; c.height = H;
-  const g = c.getContext('2d'), M = 96;
-  const fundo = g.createRadialGradient(540, H / 2, 80, 540, H / 2, H * 0.6); fundo.addColorStop(0, '#173A26'); fundo.addColorStop(1, '#0E1512');
-  g.fillStyle = fundo; g.fillRect(0, 0, 1080, H);
-  const txt = (s, x, y, tam, cor = '#EAF2EC', peso = 700, alinhar = 'left') => { g.font = `${peso} ${tam}px Onest, sans-serif`; g.fillStyle = cor; g.textAlign = alinhar; g.fillText(s, x, y, 1080 - M * 2); };
-  txt(document.title, M, st ? 150 : 110, 40, '#F5B83D', 800);
-  txt(eu.academia, 1080 - M, st ? 150 : 110, 34, '#9DB0A4', 500, 'right');
-  txt(`Meus ${NOME_PERIODO[m.dias]}`, M, st ? 290 : 210, st ? 80 : 64, '#EAF2EC', 800);
-  const ativos = m.grupos.filter((x) => x.series);
-  const vol = ativos.reduce((s, x) => s + x.volume, 0), series = ativos.reduce((s, x) => s + x.series, 0);
-  txt(`${m.sessoes} ${m.sessoes === 1 ? 'treino' : 'treinos'} · ${fmt(series)} séries · ${fmt(vol)} kg`, M, st ? 350 : 262, 36, '#9DB0A4', 500);
-  const corpo = await imagemCorpo(cargaSemana(m), { corte: '#123020', legenda: true, niveis: NIVEIS_SEMANA, unidade: 'séries/sem' });
-  const [lw, lh, ly] = st ? [840, 952, 400] : [620, 703, 300];
-  if (corpo) g.drawImage(corpo, (1080 - lw) / 2, ly, lw, lh);
-  // Destaques: os 3 grupos mais treinados, com a variação contra o período anterior
-  const temAntes = m.grupos.some((x) => x.antes);
-  let y = ly + lh + (st ? 90 : 60);
-  g.fillStyle = '#22312A'; g.fillRect(M, y - 50, 1080 - M * 2, 2);
-  ativos.slice(0, 3).forEach((x, i) => {
-    const xx = M + i * 300, v = x.antes ? pct(x.antes, x.series) : null;
-    txt(x.grupo, xx, y, 40, '#EAF2EC', 800);
-    txt(`${fmt(porSemana(x.series, m.dias), 1)} séries/sem`, xx, y + 46, 30, '#9DB0A4', 500);
-    if (temAntes) txt(v === null ? 'novo' : `${v > 0 ? '+' : ''}${fmt(v, 0)}%`, xx, y + 96, 38, v === null || v >= 0 ? '#4ADE80' : '#FCA5A5', 800);
-  });
-  if (st) txt(eu.nome, M, H - 80, 34, '#9DB0A4', 600);
-  if (modo === 'post') return postar(null, null, c.toDataURL('image/jpeg', 0.86));
-  const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
-  const arq = new File([blob], 'meu-corpo-no-treino.png', { type: 'image/png' });
-  if (navigator.canShare?.({ files: [arq] })) { await navigator.share({ files: [arq] }).catch(() => {}); return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = arq.name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  toast('Card salvo. Agora é só postar no Stories.');
+  return abrirCompartilhar({ titulo: `Meus ${NOME_PERIODO[m.dias]}`, sub: eu.academia, carga: cargaSemana(m), niveis: NIVEIS_SEMANA, unidade: 'séries/sem', stats: statsPeriodo(m) });
 }
 
 // ---------- Meu personal ----------

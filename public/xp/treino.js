@@ -122,7 +122,6 @@ function escolherExercicio(aoEscolher) {
 }
 
 function resultado(res, rascunho) {
-  const grupos = [...new Set(rascunho.blocos.map((b) => b.grupo))];
   const carga = cargaDe(rascunho.blocos.map((b) => ({ grupo: b.grupo, n: b.series.filter((s) => String(s.reps).trim() !== '').length })));
   const duracao = Math.round((Date.now() - rascunho.inicio) / 60000);
   const f = folha(`<h2>Treino salvo! ${res.ganho ? `<span class="pontos">+${res.ganho} XP</span>` : ''}</h2>
@@ -131,46 +130,14 @@ function resultado(res, rascunho) {
     <div style="display:flex;justify-content:center">${corpoSVG(carga)}</div>
     ${res.recordes.length ? `<div class="lista" style="flex:none">${res.recordes.map((x) => `<div class="item"><span class="avatar" style="background:#3A2A0A;color:var(--ouro)">${ICO.trofeu}</span><span class="meio"><b>Recorde no ${esc(x.nome)}</b><small>${kgTxt(x.antes)} → ${kgTxt(x.kg)}</small></span></div>`).join('')}</div>` : ''}
     <button class="btn total" data-r="postar">Postar no feed</button>
-    <button class="btn sec total" data-r="card">Compartilhar card (Stories)</button>
+    <button class="btn sec total" data-r="card">${ICO.cam} Compartilhar card</button>
     <button class="btn sec total" data-r="fechar">Fechar</button>`);
   f.addEventListener('click', async (e) => {
     const r = e.target.closest('[data-r]')?.dataset.r;
     if (r === 'fechar') { f.remove(); if (!location.hash || location.hash === '#feed') telaFeed(); }
     if (r === 'postar') { f.remove(); postar(res.sessao_id); }
-    if (r === 'card') compartilharCard({ nome: rascunho.nome, grupos, carga, duracao, ...res }).catch((err) => toast(err.message));
+    if (r === 'card') abrirCompartilhar({ titulo: rascunho.nome || 'Treino do dia', sub: new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }), carga, stats: statsTreino({ ...res, duracao }) }).catch((err) => toast(err.message));
   });
-}
-
-// ---------- Card para Stories (1080x1920, feito no celular) ----------
-async function compartilharCard(t) {
-  await document.fonts.ready;
-  const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
-  const g = c.getContext('2d');
-  const fundo = g.createRadialGradient(540, 900, 80, 540, 900, 1100); fundo.addColorStop(0, '#173A26'); fundo.addColorStop(1, '#0E1512');
-  g.fillStyle = fundo; g.fillRect(0, 0, 1080, 1920);
-  const M = 96;
-  const txt = (s, x, y, tam, cor = '#EAF2EC', peso = 700, alinhar = 'left') => { g.font = `${peso} ${tam}px Onest, sans-serif`; g.fillStyle = cor; g.textAlign = alinhar; g.fillText(s, x, y, 1080 - M * 2); };
-  txt(document.title, M, 150, 40, '#F5B83D', 800);
-  txt(eu.academia, 1080 - M, 150, 34, '#9DB0A4', 500, 'right');
-  txt(t.nome || 'Treino do dia', M, 300, 84, '#EAF2EC', 800);
-  const dia = new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
-  txt(`${dia}${t.duracao ? `, ${t.duracao} min` : ''}`, M, 362, 36, '#9DB0A4', 500);
-  const corpo = await imagemCorpo(t.carga, { corte: '#123020', legenda: true });
-  if (corpo) g.drawImage(corpo, 120, 420, 840, 952);
-  [[`${fmt(t.volume)} kg`, 'de volume'], [fmt(t.series), 'séries'], [fmt(t.exercicios), 'exercícios']].forEach(([v, r], i) => {
-    const x = M + i * 320;
-    txt(v, x, 1500, 68, '#4ADE80', 800); txt(r, x, 1548, 32, '#9DB0A4', 500);
-  });
-  g.fillStyle = '#22312A'; g.fillRect(M, 1600, 1080 - M * 2, 2);
-  txt(`${t.sequencia} ${t.sequencia === 1 ? 'dia seguido' : 'dias seguidos'} treinando`, M, 1680, 42, '#EAF2EC', 700);
-  if (t.recordes.length) txt(t.recordes.length === 1 ? `Recorde no ${t.recordes[0].nome}: ${fmt(t.recordes[0].kg, 1)} kg` : `${t.recordes.length} recordes pessoais hoje`, M, 1745, 42, '#F5B83D', 700);
-  txt(eu.nome, M, 1840, 36, '#9DB0A4', 600);
-  const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
-  const arq = new File([blob], 'meu-treino.png', { type: 'image/png' });
-  if (navigator.canShare?.({ files: [arq] })) { await navigator.share({ files: [arq] }).catch(() => {}); return; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = arq.name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  toast('Card salvo. Agora é só postar no Stories.');
 }
 
 // ---------- Treino anexado ao post ----------
@@ -185,10 +152,17 @@ async function verTreino(id) {
   const s = await api(`/api/xp/sessoes/${id}`);
   const porEx = [];
   for (const x of s.series) { let b = porEx.find((y) => y.id === x.exercicio_id); if (!b) porEx.push(b = { id: x.exercicio_id, nome: x.nome, grupo: x.grupo, series: [] }); b.series.push(x); }
-  folha(`<h2>${esc(s.nome || 'Treino de musculação')}</h2><p style="margin:0;color:var(--suave)">${esc(s.aluno)} · ${new Date(`${s.dia}T12:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' })} · ${fmt(s.volume)} kg${s.duracao_min ? ` · ${s.duracao_min} min` : ''}</p>
+  const meu = s.aluno_id === eu.id;
+  const f = folha(`<h2>${esc(s.nome || 'Treino de musculação')}</h2><p style="margin:0;color:var(--suave)">${esc(s.aluno)} · ${new Date(`${s.dia}T12:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' })} · ${fmt(s.volume)} kg${s.duracao_min ? ` · ${s.duracao_min} min` : ''}</p>
     <div style="display:flex;justify-content:center">${corpoSVG(cargaDe(s.series))}</div>
     <div class="lista">${porEx.map((b) => `<div class="item" style="align-items:flex-start"><span class="meio"><b>${esc(b.nome)}</b><small>${esc(b.grupo)}</small>
-      <span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${b.series.map((x) => `<span class="xp-chip" style="background:var(--sup2);color:var(--texto)">${fmt(x.kg, 1)} kg × ${x.reps}</span>`).join('')}</span></span></div>`).join('')}</div>`);
+      <span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${b.series.map((x) => `<span class="xp-chip" style="background:var(--sup2);color:var(--texto)">${fmt(x.kg, 1)} kg × ${x.reps}</span>`).join('')}</span></span></div>`).join('')}</div>
+    ${meu ? `<button class="btn total" data-comp-treino>${ICO.cam} Compartilhar card</button>` : ''}`);
+  f.querySelector('[data-comp-treino]')?.addEventListener('click', () => {
+    f.remove();
+    abrirCompartilhar({ titulo: s.nome || 'Treino do dia', sub: new Date(`${s.dia}T12:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }), carga: cargaDe(s.series),
+      stats: statsTreino({ exercicios: porEx.length, volume: s.volume, series: s.series.length, duracao: s.duracao_min }) }).catch((err) => toast(err.message));
+  });
 }
 
 // ---------- Evolução e gráfico ----------

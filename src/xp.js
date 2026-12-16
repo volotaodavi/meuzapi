@@ -117,7 +117,8 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
       WHERE academia_id = $1 AND dia >= date_trunc('week', ${HOJE}) GROUP BY aluno_id) r
       WHERE r.s > (SELECT coalesce(sum(xp), 0) FROM xp_treinos WHERE aluno_id = $2 AND dia >= date_trunc('week', ${HOJE}))`, [req.aluno.academia_id, req.aluno.id]);
     const personal = req.aluno.personal_id ? await db.q1("SELECT id, nome FROM xp_alunos WHERE id = $1 AND ativo AND papel = 'personal'", [req.aluno.personal_id]) : null;
-    res.json({ ...req.aluno, ...r, posicao_semana: pos.pos, personal });
+    const meta = await db.q1('SELECT peso::float FROM xp_metas WHERE aluno_id = $1', [req.aluno.id]);
+    res.json({ ...req.aluno, ...r, posicao_semana: pos.pos, personal, peso: meta?.peso || null });
   }));
 
   app.post('/api/xp/treinei', aluno, rota(async (req, res) => {
