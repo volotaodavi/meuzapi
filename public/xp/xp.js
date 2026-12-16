@@ -309,7 +309,7 @@ async function checarNovas() {
 // ---------- Personal: meus alunos ----------
 async function telaAlunos() {
   const xs = await api('/api/xp/alunos');
-  const dias = (d) => (d ? Math.round((Date.parse(new Date().toLocaleDateString('sv-SE')) - Date.parse(d)) / 864e5) : null);
+  const dias = (d) => (d ? Math.round((Date.parse(new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })) - Date.parse(d)) / 864e5) : null);
   const status = (x) => {
     const d = dias(x.ultimo_treino);
     if (d === null) return '<span class="etiqueta meio-tom">Nunca treinou</span>';

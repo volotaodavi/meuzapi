@@ -17,6 +17,9 @@ const linkApp = (req) => (APP.host ? `https://${APP.host}`
   : `${(process.env.PUBLIC_URL || `${req.get('x-forwarded-proto') || req.protocol}://${req.get('host')}`).replace(/\/$/, '')}/xp`);
 // Link de cadastro sem requisição (usado pelo robô do WhatsApp)
 const linkCadastro = (handle) => `${APP.host ? `https://${APP.host}` : `${(process.env.PUBLIC_URL || 'https://meuzapi.vercel.app').replace(/\/$/, '')}/xp`}/criar-conta?a=${encodeURIComponent(handle || '')}`;
+// No app do aluno, muita gente entra pelo mesmo Wi-Fi da academia
+const FALHAS_POR_IP = 40;
+const porMinutoIp = () => Math.max(30, Number(process.env.LOGIN_POR_MINUTO) || 0);
 const SEM_APP = 'Essa academia ainda não colocou o app. Fale com a recepção.';
 
 // ---------- Regras de pontos (puras, testadas) ----------
@@ -64,7 +67,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   }));
 
   app.post('/api/xp/cadastro', rota(async (req, res) => {
-    if (!passaNaCatraca(req.ip)) throw new Erro(429, 'Muitas tentativas seguidas. Espere 1 minuto.');
+    if (!passaNaCatraca(`xp:${req.ip}`, porMinutoIp())) throw new Erro(429, 'Muitas tentativas seguidas. Espere 1 minuto.');
     const nome = limpar(req.body.nome, 60), email = limpar(req.body.email, 200).toLowerCase(), senha = String(req.body.senha || '');
     const handle = limpar(req.body.academia, 30).replace(/^@/, '').toLowerCase();
     let tel = String(req.body.telefone || '').replace(/\D/g, '').slice(0, 15);
@@ -85,10 +88,11 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   }));
 
   app.post('/api/xp/entrar', rota(async (req, res) => {
-    if (!passaNaCatraca(req.ip)) throw new Erro(429, 'Muitas tentativas seguidas. Espere 1 minuto.');
+    if (!passaNaCatraca(`xp:${req.ip}`, porMinutoIp())) throw new Erro(429, 'Muitas tentativas seguidas. Espere 1 minuto.');
     const email = limpar(req.body.email, 200).toLowerCase(), senha = String(req.body.senha || '').slice(0, 200);
-    const chaves = [`xp:${email}`, `ip:${req.ip}`];
-    if (await travado(chaves)) throw new Erro(429, 'Muitas tentativas. Espere 15 minutos e tente de novo.');
+    // Trava por e-mail (8 erros) e por IP com folga maior: o Wi-Fi da academia é o mesmo IP para todos os alunos
+    const chaves = [`xp:${email}`, `xpip:${req.ip}`];
+    if (await travado([chaves[0]]) || await travado([chaves[1]], FALHAS_POR_IP)) throw new Erro(429, 'Muitas tentativas. Espere 15 minutos e tente de novo.');
     const a = await db.q1('SELECT x.id, x.senha_hash, x.ativo, ac.xp_ativo FROM xp_alunos x JOIN academias ac ON ac.id = x.academia_id WHERE x.email = $1', [email]);
     const ok = await A.conferirSenha(senha, a?.senha_hash);
     if (!a || !ok) { await registrarFalha(a ? chaves : [chaves[1]]); throw new Erro(401, 'E-mail ou senha incorretos'); }

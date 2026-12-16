@@ -330,6 +330,11 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     assert.equal((await bruno('POST', `/api/xp/seguir/${aId}`, { seguir: false })).j.seguidores, 1, 'deixa de seguir');
     await bruno('POST', `/api/xp/seguir/${aId}`);
     assert.equal((await db.q1("SELECT count(*)::int AS n FROM xp_notificacoes WHERE tipo = 'seguir' AND aluno_id = $1", [aId])).n, 2, 'seguir de novo no mesmo dia não repete o aviso');
+    // Wi-Fi da academia: erros de senha de vários alunos no mesmo IP não travam os outros
+    for (let i = 0; i < 10; i++) await cliente()('POST', '/api/xp/entrar', { email: `errou${i}@teste.dev`, senha: 'errada123' });
+    assert.equal((await cliente()('POST', '/api/xp/entrar', { email: 'ana@teste.dev', senha: '12345678' })).status, 200, 'mesmo IP continua entrando');
+    for (let i = 0; i < 8; i++) await cliente()('POST', '/api/xp/entrar', { email: 'caio@teste.dev', senha: 'errada123' });
+    assert.equal((await cliente()('POST', '/api/xp/entrar', { email: 'caio@teste.dev', senha: '12345678' })).status, 429, 'conta com 8 erros trava');
     await dono('POST', `/api/academias/${ac.id}/xp/alunos/${bId}/pausar`);
     assert.equal((await bruno('GET', '/api/xp/eu')).status, 401, 'pausado sai do app');
     assert.equal((await cliente()('POST', '/api/xp/entrar', { email: 'bruno@teste.dev', senha: '12345678' })).status, 403);

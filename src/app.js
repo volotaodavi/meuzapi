@@ -69,9 +69,9 @@ app.get('/api/saude', rota(async (_req, res) => {
 // ---------- Login ----------
 // Freio contra chute de senha: 8 erros em 15 min (por e-mail ou por IP) travam por 15 min.
 const LIMITE_FALHAS = 8;
-async function travado(chaves) {
+async function travado(chaves, limite = LIMITE_FALHAS) {
   const r = await db.q1(`SELECT max(qtd) AS qtd FROM login_falhas WHERE chave = ANY($1) AND desde > now() - interval '15 minutes'`, [chaves]);
-  return (r?.qtd || 0) >= LIMITE_FALHAS;
+  return (r?.qtd || 0) >= limite;
 }
 async function registrarFalha(chaves) {
   for (const c of chaves) {
@@ -83,11 +83,11 @@ async function registrarFalha(chaves) {
 
 // Catraca: no máximo 10 tentativas de login por minuto por IP, barradas antes de tocar no banco.
 const catraca = new Map();
-function passaNaCatraca(ip) {
+function passaNaCatraca(ip, limite = Number(process.env.LOGIN_POR_MINUTO) || 10) {
   const agora = Date.now();
   const t = catraca.get(ip);
   if (!t || agora - t.inicio > 60000) catraca.set(ip, { inicio: agora, n: 1 });
-  else if (++t.n > (Number(process.env.LOGIN_POR_MINUTO) || 10)) return false;
+  else if (++t.n > limite) return false;
   if (catraca.size > 5000) for (const [k, v] of catraca) if (agora - v.inicio > 60000) catraca.delete(k); // memória sob controle
   return true;
 }

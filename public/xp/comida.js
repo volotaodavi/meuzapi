@@ -112,6 +112,7 @@ function registrarRefeicao() {
     try {
       const r = await api('/api/xp/refeicoes', { method: 'POST', body: { tipo, foto, descricao: $('#descr', f).value, itens } });
       f.remove();
+      if (location.hash.startsWith('#comida')) telaComida(comidaDia?.alunoId, comidaDia?.dia).catch(() => {}); // total do dia já atualizado atrás do aviso
       const g = folha(`<h2>Refeição salva · ${r.kcal} kcal</h2><p style="margin:0;color:var(--suave)">${macrosTxt(r)}</p>
         <button class="btn total" data-g="postar">Postar no feed</button><button class="btn sec total" data-g="diario">Ver meu dia</button>`);
       g.addEventListener('click', (ev) => {
