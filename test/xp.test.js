@@ -267,6 +267,31 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     assert.equal((await bruno('PUT', '/api/xp/eu', { nome: 'Bruno', usuario: 'a!' })).status, 400);
     assert.equal((await bruno('GET', `/api/xp/perfil/${aId}`)).j.usuario, 'ana.fit');
 
+    // Perfil estilo Instagram: foto, link, selo (só admin) e perfil comercial da academia
+    assert.equal((await bruno('GET', `/api/xp/avatar/${aId}`)).status, 404, 'sem foto: app mostra iniciais');
+    assert.equal((await ana('PUT', '/api/xp/eu/foto', { foto: 'data:text/plain;base64,AAAA' })).status, 400);
+    const fp = (await ana('PUT', '/api/xp/eu/foto', { foto: png })).j;
+    assert.ok(fp.foto_id);
+    assert.equal((await bruno('GET', `/api/xp/avatar/${aId}`)).status, 200, 'foto de perfil é pública no app');
+    assert.equal((await ana('PUT', '/api/xp/eu', { nome: 'Ana', link: 'instagram.com/ana' })).status, 200);
+    assert.equal((await bruno('GET', `/api/xp/perfil/${aId}`)).j.link, 'https://instagram.com/ana');
+    assert.equal((await ana('PUT', '/api/xp/eu', { nome: 'Ana', link: 'não é link' })).status, 400);
+    assert.equal((await dono('POST', `/api/academias/${ac.id}/xp/verificar/${aId}`, { verificado: true })).j.verificado, true, 'admin verifica');
+    assert.equal((await bruno('GET', `/api/xp/perfil/${aId}`)).j.verificado, true);
+    const parc = await db.q1(`INSERT INTO parceiros (nome, email, senha_hash, papel) VALUES ('Parceiro', 'parc@teste.dev', $1, 'parceiro') RETURNING id`, [await require('../src/auth').hashSenha('senha-parc-123')]);
+    await db.q('UPDATE academias SET parceiro_id = $1 WHERE id = $2', [parc.id, ac.id]);
+    const parceiro = cliente();
+    assert.equal((await parceiro('POST', '/api/login', { email: 'parc@teste.dev', senha: 'senha-parc-123' })).status, 200);
+    assert.equal((await parceiro('POST', `/api/academias/${ac.id}/xp/verificar/${bId}`, { verificado: true })).status, 403, 'dono da academia não verifica');
+    const pa = await dono('POST', `/api/academias/${ac.id}/xp/perfil-academia`, { email: 'contato@acteste.dev', senha: '12345678' });
+    assert.equal(pa.status, 200);
+    assert.equal((await dono('POST', `/api/academias/${ac.id}/xp/perfil-academia`, { email: 'outro@acteste.dev', senha: '12345678' })).status, 409, 'um perfil por academia');
+    const academia = cliente();
+    assert.equal((await academia('POST', '/api/xp/entrar', { email: 'contato@acteste.dev', senha: '12345678' })).status, 200);
+    const euAc = (await academia('GET', '/api/xp/eu')).j;
+    assert.deepEqual([euAc.papel, euAc.usuario], ['academia', 'acteste']);
+    assert.equal((await dono('POST', `/api/academias/${ac.id}/xp/alunos/${euAc.id}/personal`)).status, 404, 'perfil da academia não vira personal');
+
     // Comunidade geral: post público aparece para outra academia; post da academia não
     const ac2 = await db.q1(`INSERT INTO academias (parceiro_id, nome, instancia, webhook_token, handle, xp_ativo) VALUES ($1, 'Outra Academia', 'inst-xp2', 'tok-xp2', 'outra', true) RETURNING id`, [login.j.id]);
     const caio = cliente();

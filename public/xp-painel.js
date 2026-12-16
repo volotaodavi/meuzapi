@@ -15,11 +15,12 @@ async function telaXP(a, C) {
     const texto = d !== null && d >= 7 ? `Oi, ${primeiro}! Sentimos sua falta aqui na ${r.nome}. Bora voltar essa semana? Se precisar mudar o horário ou o treino, é só falar.` : `Oi, ${primeiro}! Tudo certo com os treinos?`;
     const wa = x.telefone ? `<a class="btn neutro peq" href="https://wa.me/${esc(x.telefone)}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Chamar no WhatsApp</a>` : '';
     return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;padding:.75rem 0;border-top:1px solid var(--linha)">
-      <div style="flex:1 1 220px;min-width:0"><b>${esc(x.nome)}</b>${x.papel === 'personal' ? ' <span class="pilula ativa">Personal</span>' : ''}${x.ativo ? '' : ' <span class="pilula suspensa">Pausado</span>'}
+      <div style="flex:1 1 220px;min-width:0"><b>${esc(x.nome)}</b>${x.verificado ? ' <span class="pilula ativa">✓ Verificado</span>' : ''}${x.papel === 'personal' ? ' <span class="pilula ativa">Personal</span>' : x.papel === 'academia' ? ' <span class="pilula ativa">Perfil da academia</span>' : ''}${x.ativo ? '' : ' <span class="pilula suspensa">Pausado</span>'}
         <div class="suave peq-txt">${esc(quando)} · nível ${x.nivel} · ${x.xp} XP · ${esc(x.email)}</div>
         ${x.papel === 'personal' ? `<div class="suave peq-txt">${x.meus_alunos ? `${x.meus_alunos} ${x.meus_alunos === 1 ? 'aluno escolheu' : 'alunos escolheram'} como personal` : 'Nenhum aluno escolheu ainda'}</div>` : x.personal ? `<div class="suave peq-txt">Personal: ${esc(x.personal)}</div>` : ''}</div>
       <span class="botoes">${wa}
-        <button class="btn neutro peq" data-xp-aluno="${x.id}" data-acao="${x.papel === 'personal' ? 'aluno' : 'personal'}">${x.papel === 'personal' ? 'Tirar personal' : 'Marcar como personal'}</button>
+        ${EU.papel === 'admin' ? `<button class="btn neutro peq" data-xp-verif="${x.id}" data-v="${x.verificado ? '0' : '1'}">${x.verificado ? 'Tirar selo' : 'Verificar'}</button>` : ''}
+        ${x.papel === 'academia' ? '' : `<button class="btn neutro peq" data-xp-aluno="${x.id}" data-acao="${x.papel === 'personal' ? 'aluno' : 'personal'}">${x.papel === 'personal' ? 'Tirar personal' : 'Marcar como personal'}</button>`}
         <button class="btn neutro peq" data-xp-aluno="${x.id}" data-acao="${x.ativo ? 'pausar' : 'ativar'}">${x.ativo ? 'Pausar' : 'Reativar'}</button></span></div>`;
   };
   C.innerHTML = `<div class="largo">
@@ -39,6 +40,9 @@ async function telaXP(a, C) {
         ${p.foto_id ? `<img src="/api/academias/${a.id}/xp/fotos/${p.foto_id}" alt="" width="72" height="72" style="object-fit:cover;border-radius:8px">` : ''}
         <div style="flex:1 1 220px;min-width:0"><b>${esc(p.autor)}</b> <span class="suave peq-txt">· ${p.denuncias} ${p.denuncias === 1 ? 'denúncia' : 'denúncias'}</span><div>${esc(p.texto || '(só foto)')}</div></div>
         <span class="botoes"><button class="btn peq" data-xp-post="${p.id}" data-acao="ocultar">Remover</button><button class="btn neutro peq" data-xp-post="${p.id}" data-acao="manter">Manter</button></span></div>`).join('')}</div>` : ''}
+    ${r.alunos_lista.some((x) => x.papel === 'academia') ? '' : `<div class="folha" style="max-width:none"><h3 style="margin-top:0">Perfil da academia no app</h3>
+      <p class="suave peq-txt" style="margin-top:0">Crie a conta da ${esc(r.nome)} para postar no feed como academia: avisos, aulas, fotos e resultados dos alunos. Entra no mesmo link do app com o e-mail e a senha abaixo.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem"><input id="xp-pa-email" type="email" placeholder="E-mail da academia" style="flex:1 1 220px"><input id="xp-pa-senha" type="password" placeholder="Senha (8 ou mais)" style="flex:1 1 160px"><button class="btn peq" id="xp-pa-criar">Criar perfil</button></div></div>`}
     <div class="folha" style="max-width:none"><h3 style="margin-top:0">Alunos (quem sumiu primeiro)</h3>
       ${r.alunos_lista.length ? r.alunos_lista.map(linhaAluno).join('') : '<p class="suave">Nenhum aluno no app ainda. Mande o link acima no grupo ou no WhatsApp da academia.</p>'}</div>
     <div class="folha" style="max-width:none;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem"><div style="flex:1 1 260px"><b>Pausar o app</b><div class="suave peq-txt">Os alunos não conseguem entrar enquanto estiver pausado. Nada é apagado.</div></div><button class="btn neutro peq" id="xp-pausar">Pausar o app</button></div>
@@ -48,7 +52,20 @@ async function telaXP(a, C) {
     try { await api('POST', `/api/academias/${a.id}/xp/ativo`, { ativo: false }); toast('App pausado'); await telaXP(a, C); } catch (err) { toast(err.message, true); }
   };
   $('#xp-copiar', C).onclick = () => copiar(link);
+  if ($('#xp-pa-criar', C)) $('#xp-pa-criar', C).onclick = async (e) => {
+    e.target.disabled = true;
+    try {
+      await api('POST', `/api/academias/${a.id}/xp/perfil-academia`, { email: $('#xp-pa-email', C).value, senha: $('#xp-pa-senha', C).value });
+      toast('Perfil da academia criado. Entre no app com esse e-mail e senha.'); await telaXP(a, C);
+    } catch (err) { toast(err.message, true); e.target.disabled = false; }
+  };
   C.onclick = async (e) => {
+    const v = e.target.closest('[data-xp-verif]');
+    if (v) {
+      v.disabled = true;
+      try { await api('POST', `/api/academias/${a.id}/xp/verificar/${v.dataset.xpVerif}`, { verificado: v.dataset.v === '1' }); toast(v.dataset.v === '1' ? 'Perfil verificado' : 'Selo removido'); await telaXP(a, C); } catch (err) { toast(err.message, true); v.disabled = false; }
+      return;
+    }
     const b = e.target.closest('[data-xp-aluno],[data-xp-post]');
     if (!b) return;
     const acao = b.dataset.acao;

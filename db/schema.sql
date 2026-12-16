@@ -522,3 +522,10 @@ ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tip
 -- @ do aluno no app (aparece no card de compartilhar e no perfil)
 ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS usuario TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS xp_alunos_usuario ON xp_alunos (usuario);
+
+-- Perfil estilo Instagram: foto, link na bio, selo de verificado (só o admin da MeuZapi dá) e perfil comercial da academia
+ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS foto_id INT REFERENCES xp_fotos(id) ON DELETE SET NULL;
+ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS link TEXT;
+ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS verificado BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE xp_alunos DROP CONSTRAINT IF EXISTS xp_alunos_papel_check;
+ALTER TABLE xp_alunos ADD CONSTRAINT xp_alunos_papel_check CHECK (papel IN ('aluno','personal','academia'));

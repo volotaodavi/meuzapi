@@ -363,3 +363,12 @@ svg.i { stroke-width: 1.9; }
 
 .comp-topo .arroba { width: 40px; height: 40px; border-radius: 50%; background: #262626; color: #fff; font: 600 16px/1 Onest, sans-serif; }
 .nota-comp { margin: -6px 0 0; text-align: center; color: var(--suave); font-size: 12px; }
+
+/* Foto de perfil, selo de verificado e link na bio */
+.avatar { position: relative; overflow: hidden; }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.verif { width: 17px; height: 17px; margin-left: 4px; vertical-align: -3px; flex: none; }
+h2 .verif { width: 20px; height: 20px; }
+.foto-perfil { display: flex; align-items: center; gap: 16px; }
+.link-bio { display: flex; width: fit-content; margin-top: 4px; align-items: center; gap: 6px; color: #93C5FD; font-weight: 600; font-size: 14px; text-decoration: none; word-break: break-all; }
+.link-bio .i { width: 16px; height: 16px; }

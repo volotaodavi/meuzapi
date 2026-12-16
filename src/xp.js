@@ -47,7 +47,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   // ---------- Sessão do aluno ----------
   const aluno = rota(async (req, _res, next) => {
     const s = A.lerSessao(req, COOKIE);
-    const a = s && await db.q1(`SELECT x.id, x.nome, x.email, x.papel, x.ativo, x.senha_hash, x.academia_id, x.bio, x.personal_id, x.usuario, ac.nome AS academia, ac.handle, ac.xp_ativo
+    const a = s && await db.q1(`SELECT x.id, x.nome, x.email, x.papel, x.ativo, x.senha_hash, x.academia_id, x.bio, x.personal_id, x.usuario, x.foto_id, x.link, x.verificado, ac.nome AS academia, ac.handle, ac.xp_ativo
       FROM xp_alunos x JOIN academias ac ON ac.id = x.academia_id WHERE x.id = $1`, [s.id]);
     if (a && !a.xp_ativo) throw new Erro(401, SEM_APP);
     if (!a || !a.ativo || !A.chaveIgual(s.v, A.versaoSenha(a.senha_hash))) throw new Erro(401, 'Entre de novo na sua conta');
@@ -158,7 +158,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
       (SELECT json_build_object('tipo', r.tipo, 'kcal', r.kcal, 'prot', r.prot, 'carb', r.carb, 'gord', r.gord, 'foto_id', r.foto_id, 'itens', jsonb_array_length(r.itens))
         FROM xp_refeicoes r WHERE r.id = p.refeicao_id) AS refeicao,
       (SELECT json_build_object('nome', ss.nome, 'duracao_min', ss.duracao_min, 'exercicios', count(DISTINCT se.exercicio_id), 'series', count(se.id), 'volume', coalesce(sum(se.kg * se.reps), 0)::int)
-        FROM xp_sessoes ss LEFT JOIN xp_series se ON se.sessao_id = ss.id WHERE ss.id = p.sessao_id GROUP BY ss.id) AS sessao, x.id AS autor_id, x.nome AS autor, x.papel,
+        FROM xp_sessoes ss LEFT JOIN xp_series se ON se.sessao_id = ss.id WHERE ss.id = p.sessao_id GROUP BY ss.id) AS sessao, x.id AS autor_id, x.nome AS autor, x.papel, x.verificado, x.foto_id IS NOT NULL AS tem_foto,
       EXISTS (SELECT 1 FROM xp_treinos tt WHERE tt.aluno_id = x.id AND tt.dia = ${HOJE}) AS ativo_hoje,
       (SELECT count(*)::int FROM xp_curtidas c WHERE c.post_id = p.id) AS curtidas,
       EXISTS (SELECT 1 FROM xp_curtidas c WHERE c.post_id = p.id AND c.aluno_id = $2) AS curti,
@@ -330,7 +330,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
 
   app.get('/api/xp/perfil/:id', aluno, rota(async (req, res) => {
     // Da mesma academia, ou de outra academia mas com post na comunidade geral
-    const p = await db.q1(`SELECT x.id, x.nome, x.usuario, x.papel, x.bio, x.criado_em, ac.nome AS academia, x.academia_id <> $2 AS de_fora,
+    const p = await db.q1(`SELECT x.id, x.nome, x.usuario, x.papel, x.bio, x.link, x.verificado, x.foto_id IS NOT NULL AS tem_foto, x.criado_em, ac.nome AS academia, x.academia_id <> $2 AS de_fora,
         (SELECT json_build_object('id', pe.id, 'nome', pe.nome) FROM xp_alunos pe WHERE pe.id = x.personal_id AND pe.ativo AND x.academia_id = $2) AS personal
       FROM xp_alunos x JOIN academias ac ON ac.id = x.academia_id WHERE x.id = $1 AND x.ativo
         AND (x.academia_id = $2 OR (ac.xp_ativo AND EXISTS (SELECT 1 FROM xp_posts p WHERE p.aluno_id = x.id AND p.publico AND NOT p.oculto)))`,
@@ -345,7 +345,10 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     const usuario = req.body.usuario === undefined ? req.aluno.usuario : String(req.body.usuario).trim().replace(/^@/, '').toLowerCase();
     if (usuario !== null && !/^[a-z0-9._]{3,20}$/.test(usuario || '')) throw new Erro(400, 'O @ precisa ter de 3 a 20 letras, números, ponto ou _');
     if (usuario && await db.q1('SELECT 1 FROM xp_alunos WHERE usuario = $1 AND id <> $2', [usuario, req.aluno.id])) throw new Erro(409, 'Esse @ já é de outra pessoa');
-    await db.q('UPDATE xp_alunos SET nome = $2, bio = $3, usuario = $4 WHERE id = $1', [req.aluno.id, nome, bio || null, usuario]);
+    let link = req.body.link === undefined ? req.aluno.link : String(req.body.link || '').trim().slice(0, 200);
+    if (link && !/^https?:\/\//i.test(link)) link = `https://${link}`;
+    if (link && !/^https?:\/\/[^\s/$.?#][^\s]*\.[^\s]{2,}$/i.test(link)) throw new Erro(400, 'Link inválido');
+    await db.q('UPDATE xp_alunos SET nome = $2, bio = $3, usuario = $4, link = $5 WHERE id = $1', [req.aluno.id, nome, bio || null, usuario, link || null]);
     res.json({ ok: true });
   }));
 
@@ -409,7 +412,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
           (SELECT count(*)::int FROM xp_treinos WHERE academia_id = $1 AND dia = ${HOJE}) AS treinos_hoje,
           (SELECT count(*)::int FROM xp_treinos WHERE academia_id = $1 AND dia >= ${HOJE} - 6) AS treinos_7d,
           (SELECT count(*)::int FROM xp_posts WHERE academia_id = $1 AND denuncias > 0 AND NOT oculto) AS denuncias`, [a.id]),
-      db.q(`SELECT x.id, x.nome, x.email, x.telefone, x.papel, x.ativo, x.criado_em, to_char(max(t.dia), 'YYYY-MM-DD') AS ultimo_treino,
+      db.q(`SELECT x.id, x.nome, x.email, x.telefone, x.papel, x.ativo, x.verificado, x.criado_em, to_char(max(t.dia), 'YYYY-MM-DD') AS ultimo_treino,
           (SELECT pe.nome FROM xp_alunos pe WHERE pe.id = x.personal_id) AS personal,
           (SELECT count(*)::int FROM xp_alunos al WHERE al.personal_id = x.id AND al.ativo) AS meus_alunos,
           coalesce(sum(t.xp), 0)::int AS xp, count(t.id)::int AS treinos
@@ -443,7 +446,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     const a = await minhaAcademia(req);
     const sql = { pausar: 'ativo = FALSE', ativar: 'ativo = TRUE', personal: "papel = 'personal'", aluno: "papel = 'aluno'" }[req.params.acao];
     if (!sql) throw new Erro(400, 'Ação inválida');
-    const r = await db.q1(`UPDATE xp_alunos SET ${sql} WHERE id = $1 AND academia_id = $2 RETURNING id`, [Number(req.params.aid) || 0, a.id]);
+    const r = await db.q1(`UPDATE xp_alunos SET ${sql} WHERE id = $1 AND academia_id = $2 AND (papel <> 'academia' OR ${['pausar', 'ativar'].includes(req.params.acao)}) RETURNING id`, [Number(req.params.aid) || 0, a.id]);
     if (!r) throw new Erro(404, 'Aluno não encontrado');
     res.json({ ok: true });
   }));
@@ -460,6 +463,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   const { alvo } = require('./xp-treino').montar(app, { rota, Erro, aluno, resumo, limpar, HOJE });
   require('./xp-comida').montar(app, { rota, Erro, aluno, limpar, HOJE, alvo });
   require('./xp-clubes').montar(app, { rota, Erro, aluno, limpar, HOJE });
+  require('./xp-perfil').montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia });
 }
 
 module.exports = { montar, nivel, sequencia, xpDoTreino, APP, linkCadastro };

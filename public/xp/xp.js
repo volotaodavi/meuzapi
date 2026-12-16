@@ -5,7 +5,7 @@ const view = $('#view');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ini = (n) => esc(String(n || '?').trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase());
 const CORES = ['#4ADE80', '#F5B83D', '#60A5FA', '#F472B6', '#A78BFA', '#2DD4BF', '#FB923C'];
-const avatar = (id, nome, cls = '') => `<span class="avatar ${cls}" style="background:${CORES[id % CORES.length]}">${ini(nome)}</span>`;
+const avatar = (id, nome, cls = '') => `<span class="avatar ${cls}" style="background:${CORES[id % CORES.length]}">${ini(nome)}<img src="/api/xp/avatar/${id}${typeof eu !== 'undefined' && eu && id === eu.id ? `?v=${eu.foto_id || 0}` : ''}" alt="" loading="lazy" onerror="this.remove()"></span>`;
 // Ícones de traço no estilo das redes sociais (desenho próprio, mesma linguagem visual)
 const ICO = {
   heart: '<svg class="i" viewBox="0 0 24 24"><path d="M12 20 4.8 12.9a4.4 4.4 0 0 1 0-6.2 4.4 4.4 0 0 1 6.2 0l1 1 1-1a4.4 4.4 0 0 1 6.2 0 4.4 4.4 0 0 1 0 6.2Z"/></svg>',
@@ -31,7 +31,8 @@ const ICO = {
 };
 // Avatar com anel de story (quem treinou hoje)
 const avatarAnel = (id, nome, anel, cls = '') => (anel ? `<span class="com-anel">${avatar(id, nome, cls)}</span>` : avatar(id, nome, cls));
-const papelSelo = (p) => (p === 'personal' ? '<span class="selo">Personal</span>' : '');
+const SELO_OK = '<svg class="verif" viewBox="0 0 24 24" role="img" aria-label="Perfil verificado"><path d="M12 2.5l2.3 1.7 2.9-.1.9 2.7 2.3 1.7-.9 2.7.9 2.7-2.3 1.7-.9 2.7-2.9-.1L12 21.5l-2.3-1.7-2.9.1-.9-2.7-2.3-1.7.9-2.7-.9-2.7 2.3-1.7.9-2.7 2.9.1Z" fill="#22C55E"/><path d="m8.2 12.2 2.6 2.6 5-5.2" fill="none" stroke="#03210F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const papelSelo = (p, verificado) => `${verificado ? SELO_OK : ''}${p === 'personal' ? '<span class="selo">Personal</span>' : p === 'academia' ? '<span class="selo">Academia</span>' : ''}`;
 
 function quando(iso) {
   const d = new Date(iso), s = (Date.now() - d) / 1000;
@@ -72,7 +73,8 @@ async function carregarEu() {
   const chip = $('#chip-xp');
   chip.innerHTML = `${eu.sequencia ? `${ICO.fogo}<span>${eu.sequencia}</span><span style="width:1px;height:14px;background:currentColor;opacity:.35"></span>` : ''}<span>${eu.xp} XP</span>`; chip.hidden = false;
   const n = $('#eu-nav');
-  n.style.background = CORES[eu.id % CORES.length]; n.textContent = ini(eu.nome).replace(/&[^;]+;/g, '');
+  n.style.background = CORES[eu.id % CORES.length]; n.innerHTML = `${ini(eu.nome)}${eu.foto_id ? `<img src="/api/xp/avatar/${eu.id}?v=${eu.foto_id}" alt="">` : ''}`;
+  chip.hidden = eu.papel === 'academia';
 }
 
 // ---------- Feed (Instagram) ----------
@@ -122,7 +124,7 @@ function postHtml(p) {
   const anexo = blocoSessao(p) + blocoRefeicao(p);
   return `<article class="post" data-post="${p.id}">
     <div class="cab"><button class="avatar-btn" data-perfil="${p.autor_id}" aria-label="Perfil de ${esc(p.autor)}">${avatarAnel(p.autor_id, p.autor, p.ativo_hoje)}</button>
-      <div class="meio"><button class="nome" data-perfil="${p.autor_id}">${esc(p.autor)}</button>${papelSelo(p.papel)}${p.de_fora ? `<small>${esc(p.academia)}</small>` : p.publico && escopoFeed === 'geral' ? `<small>${esc(p.academia)}</small>` : p.treino ? `<small>treinou hoje</small>` : ''}</div>
+      <div class="meio"><button class="nome" data-perfil="${p.autor_id}">${esc(p.autor)}</button>${papelSelo(p.papel, p.verificado)}${p.de_fora ? `<small>${esc(p.academia)}</small>` : p.publico && escopoFeed === 'geral' ? `<small>${esc(p.academia)}</small>` : p.treino ? `<small>treinou hoje</small>` : ''}</div>
       <button class="icone-btn" data-menu="${p.id}" data-meu="${p.autor_id === eu.id ? 1 : 0}" aria-label="Opções">${ICO.mais}</button></div>
     ${foto}${anexo ? `<div class="anexo-wrap" style="padding:${foto ? '10px' : '0'} 14px 0">${anexo}</div>` : ''}
     <div class="acoes"><button class="icone-btn ${p.curti ? 'curtido' : ''}" data-curtir="${p.id}" aria-label="Curtir">${ICO.heart}</button>
@@ -140,7 +142,7 @@ async function telaFeed() {
   view.className = 'view cheia';
   const geral = escopoFeed === 'geral';
   view.innerHTML = `<div class="pilulas escopo" role="group" aria-label="Comunidade"><button data-escopo="academia" aria-pressed="${!geral}">${ICO.clube} Minha academia</button><button data-escopo="geral" aria-pressed="${geral}">${ICO.globo} Geral</button></div>`
-    + (geral ? '<p class="dica-geral">Posts de alunos de todas as academias que usam o app. Só aparece aqui quem escolheu "Todos" ao postar.</p>' : '<div class="stories" id="stories"></div>' + faixaTreino() + atalhoEvolucao()) + '<div id="posts"></div>';
+    + (geral ? '<p class="dica-geral">Posts de alunos de todas as academias que usam o app. Só aparece aqui quem escolheu "Todos" ao postar.</p>' : '<div class="stories" id="stories"></div>' + (eu.papel === 'academia' ? '' : faixaTreino() + atalhoEvolucao())) + '<div id="posts"></div>';
   ultimoPost = null;
   const st = geral ? null : api('/api/xp/hoje').then((r) => { stories = r; const b = $('#stories'); if (b) b.innerHTML = storiesHtml(); }).catch(() => {});
   await Promise.all([st, maisPosts()]);
@@ -400,16 +402,17 @@ async function telaPerfil(id, aba = 'posts') {
   const p = meu ? eu : await api(`/api/xp/perfil/${id}`);
   const posts = await api(`/api/xp/feed?autor=${p.id}${p.de_fora ? '&escopo=geral' : ''}`);
   const pct = Math.round(((p.xp - p.inicio) / (p.proximo - p.inicio)) * 100);
-  const evolucao = meu || (eu.papel === 'personal' && !p.de_fora);
+  const academia = p.papel === 'academia';
+  const evolucao = !academia && (meu || (eu.papel === 'personal' && !p.de_fora));
   perfilAtual = { p, meu, posts };
   $('#titulo').innerHTML = esc(meu ? eu.nome : p.nome);
   view.innerHTML = `<section style="display:flex;flex-direction:column;gap:12px">
-      <div class="perfil-topo">${avatarAnel(p.id, p.nome, p.treinou_hoje, 'xg')}<div class="numeros"><div><b>${posts.length === 20 ? '20+' : posts.length}</b><small>posts</small></div><div><b>${p.treinos}</b><small>treinos</small></div><div><b>${p.xp}</b><small>XP</small></div></div></div>
-      <div class="perfil-info"><h2>${esc(p.nome)}${papelSelo(p.papel)}</h2>${p.usuario ? `<span class="usuario">@${esc(p.usuario)}</span>` : ''}<span class="nivel">${p.sequencia ? `${ICO.fogo} ${p.sequencia} ${p.sequencia === 1 ? 'dia' : 'dias'} · ` : ''}Nível ${p.nivel} · ${esc(p.faixa)}</span>${p.de_fora ? `<p style="color:var(--suave)">${ICO.globo} ${esc(p.academia)}</p>` : ''}${p.bio ? `<p>${esc(p.bio)}</p>` : ''}${p.personal ? `<p style="color:var(--suave);font-size:14px">Personal: <button class="link" data-perfil="${p.personal.id}">${esc(p.personal.nome)}</button></p>` : ''}
-        <div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div class="barra" style="flex:1"><i style="width:${pct}%"></i></div><small style="color:var(--suave);font-size:12px">${p.proximo - p.xp} XP p/ nível ${p.nivel + 1}</small></div></div>
-      <div class="perfil-botoes">${meu ? `<button class="btn sec peq" data-acao="editar">Editar perfil</button>${eu.papel === 'personal' ? '<button class="btn peq" data-ir="alunos">Meus alunos</button>' : `<button class="btn sec peq" data-ir="comida">Alimentação</button><button class="btn sec peq" data-acao="personal">Personal</button>`}`
+      <div class="perfil-topo">${avatarAnel(p.id, p.nome, p.treinou_hoje, 'xg')}<div class="numeros"><div><b>${posts.length === 20 ? '20+' : posts.length}</b><small>posts</small></div>${p.papel === 'academia' ? '' : `<div><b>${p.treinos}</b><small>treinos</small></div><div><b>${p.xp}</b><small>XP</small></div>`}</div></div>
+      <div class="perfil-info"><h2>${esc(p.nome)}${papelSelo(p.papel, p.verificado)}</h2>${p.usuario ? `<span class="usuario">@${esc(p.usuario)}</span>` : ''}${p.papel === 'academia' ? '' : `<span class="nivel">${p.sequencia ? `${ICO.fogo} ${p.sequencia} ${p.sequencia === 1 ? 'dia' : 'dias'} · ` : ''}Nível ${p.nivel} · ${esc(p.faixa)}</span>`}${p.de_fora ? `<p style="color:var(--suave)">${ICO.globo} ${esc(p.academia)}</p>` : ''}${p.bio ? `<p>${esc(p.bio)}</p>` : ''}${p.link ? `<a class="link-bio" href="${esc(p.link)}" target="_blank" rel="noopener nofollow ugc">${ICO.globo} ${esc(p.link.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''))}</a>` : ''}${p.personal ? `<p style="color:var(--suave);font-size:14px">Personal: <button class="link" data-perfil="${p.personal.id}">${esc(p.personal.nome)}</button></p>` : ''}
+        ${p.papel === 'academia' ? '' : `<div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div class="barra" style="flex:1"><i style="width:${pct}%"></i></div><small style="color:var(--suave);font-size:12px">${p.proximo - p.xp} XP p/ nível ${p.nivel + 1}</small></div>`}</div>
+      <div class="perfil-botoes">${meu ? `<button class="btn sec peq" data-acao="editar">Editar perfil</button>${eu.papel === 'academia' ? '' : eu.papel === 'personal' ? '<button class="btn peq" data-ir="alunos">Meus alunos</button>' : `<button class="btn sec peq" data-ir="comida">Alimentação</button><button class="btn sec peq" data-acao="personal">Personal</button>`}`
         : p.de_fora ? '' : `<button class="btn peq" data-dm="${p.id}">Mensagem</button>${p.personal?.id === eu.id ? `<button class="btn sec peq" data-ir="comida/${p.id}">Alimentação</button>` : ''}${p.papel === 'personal' && eu.papel !== 'personal' && eu.personal?.id !== p.id ? `<button class="btn sec peq" data-ser-personal="${p.id}">Escolher como meu personal</button>` : ''}`}</div></section>
-    <div><div class="abas-perfil" style="grid-template-columns:repeat(${(evolucao ? 2 : 1) + (p.de_fora ? 0 : 1)},1fr)"><button data-aba-perfil="posts" aria-pressed="${aba === 'posts'}" aria-label="Posts">${ICO.grade}</button>${evolucao ? `<button data-aba-perfil="evolucao" aria-pressed="${aba === 'evolucao'}" aria-label="Evolução">${ICO.halter}</button>` : ''}${p.de_fora ? '' : `<button data-aba-perfil="calendario" aria-pressed="${aba === 'calendario'}" aria-label="Calendário">${ICO.cal}</button>`}</div>
+    <div><div class="abas-perfil" style="grid-template-columns:repeat(${(evolucao ? 2 : 1) + (p.de_fora || academia ? 0 : 1)},1fr)"><button data-aba-perfil="posts" aria-pressed="${aba === 'posts'}" aria-label="Posts">${ICO.grade}</button>${evolucao ? `<button data-aba-perfil="evolucao" aria-pressed="${aba === 'evolucao'}" aria-label="Evolução">${ICO.halter}</button>` : ''}${p.de_fora || academia ? '' : `<button data-aba-perfil="calendario" aria-pressed="${aba === 'calendario'}" aria-label="Calendário">${ICO.cal}</button>`}</div>
       <div id="aba-perfil"></div></div>`;
   view._posts = posts;
   await abaPerfil(aba);
@@ -429,11 +432,27 @@ async function abaPerfil(aba) {
   }
 }
 function editarPerfil() {
-  const f = folha(`<h2>Editar perfil</h2><div class="campo"><label for="pn">Nome</label><input id="pn" maxlength="60" value="${esc(eu.nome)}"></div>
+  const f = folha(`<h2>Editar perfil</h2>
+    <div class="foto-perfil"><span id="pf-av">${avatar(eu.id, eu.nome, 'xg')}</span><input type="file" accept="image/*" id="pf-arq" hidden>
+      <div style="display:flex;flex-direction:column;gap:6px"><button class="btn sec peq" id="pf-trocar">${ICO.cam} Trocar foto</button>${eu.foto_id ? '<button class="btn sec peq" id="pf-tirar">Remover foto</button>' : ''}</div></div>
+    <div class="campo"><label for="pn">Nome</label><input id="pn" maxlength="60" value="${esc(eu.nome)}"></div>
     <div class="campo"><label for="pu">Seu @ no ${esc(document.title)}</label><input id="pu" maxlength="21" autocapitalize="none" autocomplete="off" spellcheck="false" value="@${esc(eu.usuario || '')}"></div>
-    <div class="campo"><label for="pb">Bio</label><textarea id="pb" rows="2" maxlength="160" placeholder="Ex.: foco em hipertrofia, treino de manhã">${esc(eu.bio || '')}</textarea></div><button class="btn total" id="salvar">Salvar</button><button class="btn sec total" data-acao="sair">Sair da conta</button>`);
+    <div class="campo"><label for="pb">Bio</label><textarea id="pb" rows="2" maxlength="160" placeholder="${eu.papel === 'academia' ? 'Ex.: horários, endereço, modalidades' : 'Ex.: foco em hipertrofia, treino de manhã'}">${esc(eu.bio || '')}</textarea></div>
+    <div class="campo"><label for="pl">Link</label><input id="pl" maxlength="200" inputmode="url" autocapitalize="none" placeholder="Ex.: seu Instagram ou site" value="${esc(eu.link || '')}"></div>
+    <button class="btn total" id="salvar">Salvar</button><button class="btn sec total" data-acao="sair">Sair da conta</button>`);
+  const foto = async (dados) => {
+    try {
+      await api('/api/xp/eu/foto', { method: 'PUT', body: { foto: dados } });
+      await carregarEu();
+      $('#pf-av', f).innerHTML = avatar(eu.id, eu.nome, 'xg');
+      toast(dados ? 'Foto de perfil trocada' : 'Foto removida');
+    } catch (err) { toast(err.message); }
+  };
+  $('#pf-trocar', f).onclick = () => $('#pf-arq', f).click();
+  $('#pf-arq', f).onchange = async (e) => { const a = e.target.files[0]; if (a) await foto(await reduzir(a)); };
+  if ($('#pf-tirar', f)) $('#pf-tirar', f).onclick = () => foto(null);
   $('#salvar', f).onclick = async () => {
-    try { await api('/api/xp/eu', { method: 'PUT', body: { nome: $('#pn', f).value, usuario: $('#pu', f).value, bio: $('#pb', f).value } }); f.remove(); await carregarEu(); telaPerfil(); toast('Perfil salvo'); } catch (err) { toast(err.message); }
+    try { await api('/api/xp/eu', { method: 'PUT', body: { nome: $('#pn', f).value, usuario: $('#pu', f).value, bio: $('#pb', f).value, link: $('#pl', f).value } }); f.remove(); await carregarEu(); telaPerfil(); toast('Perfil salvo'); } catch (err) { toast(err.message); }
   };
 }
 
