@@ -257,12 +257,12 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
 
   app.get('/api/xp/fotos/:id', aluno, rota(async (req, res) => {
     const f = await db.q1(`SELECT f.mime, f.dados FROM xp_fotos f JOIN xp_alunos x ON x.id = f.aluno_id
-      WHERE f.id = $1 AND ((x.academia_id = $2 AND (f.aluno_id = $3 OR $4 = 'personal'
+      WHERE f.id = $1 AND ((x.academia_id = $2 AND (f.aluno_id = $3 OR x.personal_id = $3
         OR NOT EXISTS (SELECT 1 FROM xp_refeicoes r WHERE r.foto_id = f.id)
         OR EXISTS (SELECT 1 FROM xp_refeicoes r JOIN xp_posts p ON p.refeicao_id = r.id WHERE r.foto_id = f.id AND NOT p.oculto)))
         OR EXISTS (SELECT 1 FROM xp_posts p JOIN academias ac ON ac.id = p.academia_id LEFT JOIN xp_refeicoes r ON r.id = p.refeicao_id
           WHERE (p.foto_id = f.id OR r.foto_id = f.id) AND p.publico AND NOT p.oculto AND ac.xp_ativo))`,
-    [Number(req.params.id) || 0, req.aluno.academia_id, req.aluno.id, req.aluno.papel]);
+    [Number(req.params.id) || 0, req.aluno.academia_id, req.aluno.id]);
     if (!f) throw new Erro(404, 'Foto não encontrada');
     res.set({ 'Content-Type': f.mime, 'Cache-Control': 'private, max-age=604800, immutable' }).send(f.dados);
   }));
