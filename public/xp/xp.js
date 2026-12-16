@@ -405,7 +405,7 @@ async function telaPerfil(id, aba = 'posts') {
   $('#titulo').innerHTML = esc(meu ? eu.nome : p.nome);
   view.innerHTML = `<section style="display:flex;flex-direction:column;gap:12px">
       <div class="perfil-topo">${avatarAnel(p.id, p.nome, p.treinou_hoje, 'xg')}<div class="numeros"><div><b>${posts.length === 20 ? '20+' : posts.length}</b><small>posts</small></div><div><b>${p.treinos}</b><small>treinos</small></div><div><b>${p.xp}</b><small>XP</small></div></div></div>
-      <div class="perfil-info"><h2>${esc(p.nome)}${papelSelo(p.papel)}</h2><span class="nivel">${p.sequencia ? `${ICO.fogo} ${p.sequencia} ${p.sequencia === 1 ? 'dia' : 'dias'} · ` : ''}Nível ${p.nivel} · ${esc(p.faixa)}</span>${p.de_fora ? `<p style="color:var(--suave)">${ICO.globo} ${esc(p.academia)}</p>` : ''}${p.bio ? `<p>${esc(p.bio)}</p>` : ''}${p.personal ? `<p style="color:var(--suave);font-size:14px">Personal: <button class="link" data-perfil="${p.personal.id}">${esc(p.personal.nome)}</button></p>` : ''}
+      <div class="perfil-info"><h2>${esc(p.nome)}${papelSelo(p.papel)}</h2>${p.usuario ? `<span class="usuario">@${esc(p.usuario)}</span>` : ''}<span class="nivel">${p.sequencia ? `${ICO.fogo} ${p.sequencia} ${p.sequencia === 1 ? 'dia' : 'dias'} · ` : ''}Nível ${p.nivel} · ${esc(p.faixa)}</span>${p.de_fora ? `<p style="color:var(--suave)">${ICO.globo} ${esc(p.academia)}</p>` : ''}${p.bio ? `<p>${esc(p.bio)}</p>` : ''}${p.personal ? `<p style="color:var(--suave);font-size:14px">Personal: <button class="link" data-perfil="${p.personal.id}">${esc(p.personal.nome)}</button></p>` : ''}
         <div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div class="barra" style="flex:1"><i style="width:${pct}%"></i></div><small style="color:var(--suave);font-size:12px">${p.proximo - p.xp} XP p/ nível ${p.nivel + 1}</small></div></div>
       <div class="perfil-botoes">${meu ? `<button class="btn sec peq" data-acao="editar">Editar perfil</button>${eu.papel === 'personal' ? '<button class="btn peq" data-ir="alunos">Meus alunos</button>' : `<button class="btn sec peq" data-ir="comida">Alimentação</button><button class="btn sec peq" data-acao="personal">Personal</button>`}`
         : p.de_fora ? '' : `<button class="btn peq" data-dm="${p.id}">Mensagem</button>${p.personal?.id === eu.id ? `<button class="btn sec peq" data-ir="comida/${p.id}">Alimentação</button>` : ''}${p.papel === 'personal' && eu.papel !== 'personal' && eu.personal?.id !== p.id ? `<button class="btn sec peq" data-ser-personal="${p.id}">Escolher como meu personal</button>` : ''}`}</div></section>
@@ -430,9 +430,10 @@ async function abaPerfil(aba) {
 }
 function editarPerfil() {
   const f = folha(`<h2>Editar perfil</h2><div class="campo"><label for="pn">Nome</label><input id="pn" maxlength="60" value="${esc(eu.nome)}"></div>
+    <div class="campo"><label for="pu">Seu @ no ${esc(document.title)}</label><input id="pu" maxlength="21" autocapitalize="none" autocomplete="off" spellcheck="false" value="@${esc(eu.usuario || '')}"></div>
     <div class="campo"><label for="pb">Bio</label><textarea id="pb" rows="2" maxlength="160" placeholder="Ex.: foco em hipertrofia, treino de manhã">${esc(eu.bio || '')}</textarea></div><button class="btn total" id="salvar">Salvar</button><button class="btn sec total" data-acao="sair">Sair da conta</button>`);
   $('#salvar', f).onclick = async () => {
-    try { await api('/api/xp/eu', { method: 'PUT', body: { nome: $('#pn', f).value, bio: $('#pb', f).value } }); f.remove(); await carregarEu(); telaPerfil(); toast('Perfil salvo'); } catch (err) { toast(err.message); }
+    try { await api('/api/xp/eu', { method: 'PUT', body: { nome: $('#pn', f).value, usuario: $('#pu', f).value, bio: $('#pb', f).value } }); f.remove(); await carregarEu(); telaPerfil(); toast('Perfil salvo'); } catch (err) { toast(err.message); }
   };
 }
 

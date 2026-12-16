@@ -47,7 +47,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   // ---------- Sessão do aluno ----------
   const aluno = rota(async (req, _res, next) => {
     const s = A.lerSessao(req, COOKIE);
-    const a = s && await db.q1(`SELECT x.id, x.nome, x.email, x.papel, x.ativo, x.senha_hash, x.academia_id, x.bio, x.personal_id, ac.nome AS academia, ac.handle, ac.xp_ativo
+    const a = s && await db.q1(`SELECT x.id, x.nome, x.email, x.papel, x.ativo, x.senha_hash, x.academia_id, x.bio, x.personal_id, x.usuario, ac.nome AS academia, ac.handle, ac.xp_ativo
       FROM xp_alunos x JOIN academias ac ON ac.id = x.academia_id WHERE x.id = $1`, [s.id]);
     if (a && !a.xp_ativo) throw new Erro(401, SEM_APP);
     if (!a || !a.ativo || !A.chaveIgual(s.v, A.versaoSenha(a.senha_hash))) throw new Erro(401, 'Entre de novo na sua conta');
@@ -111,7 +111,20 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     return { ...nivel(t.xp), treinos: t.treinos, sequencia: sequencia(lista, hoje.d), treinou_hoje: lista[0] === hoje.d };
   }
 
+  // @ padrão a partir do nome (sem acento, minúsculo); se já existir, acrescenta o id
+  const slugUsuario = (nome) => (String(nome).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 16) || 'aluno').padEnd(3, '0');
+  async function garantirUsuario(a) {
+    if (a.usuario) return a.usuario;
+    const base = slugUsuario(a.nome);
+    for (const u of [base, `${base}${a.id}`]) {
+      const r = await db.q1('UPDATE xp_alunos SET usuario = $2 WHERE id = $1 AND usuario IS NULL AND NOT EXISTS (SELECT 1 FROM xp_alunos WHERE usuario = $2) RETURNING usuario', [a.id, u]);
+      if (r) return r.usuario;
+    }
+    return (await db.q1('SELECT usuario FROM xp_alunos WHERE id = $1', [a.id])).usuario;
+  }
+
   app.get('/api/xp/eu', aluno, rota(async (req, res) => {
+    req.aluno.usuario = await garantirUsuario(req.aluno);
     const r = await resumo(req.aluno.id);
     const pos = await db.q1(`SELECT count(*)::int + 1 AS pos FROM (SELECT aluno_id, sum(xp) s FROM xp_treinos
       WHERE academia_id = $1 AND dia >= date_trunc('week', ${HOJE}) GROUP BY aluno_id) r
@@ -317,7 +330,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
 
   app.get('/api/xp/perfil/:id', aluno, rota(async (req, res) => {
     // Da mesma academia, ou de outra academia mas com post na comunidade geral
-    const p = await db.q1(`SELECT x.id, x.nome, x.papel, x.bio, x.criado_em, ac.nome AS academia, x.academia_id <> $2 AS de_fora,
+    const p = await db.q1(`SELECT x.id, x.nome, x.usuario, x.papel, x.bio, x.criado_em, ac.nome AS academia, x.academia_id <> $2 AS de_fora,
         (SELECT json_build_object('id', pe.id, 'nome', pe.nome) FROM xp_alunos pe WHERE pe.id = x.personal_id AND pe.ativo AND x.academia_id = $2) AS personal
       FROM xp_alunos x JOIN academias ac ON ac.id = x.academia_id WHERE x.id = $1 AND x.ativo
         AND (x.academia_id = $2 OR (ac.xp_ativo AND EXISTS (SELECT 1 FROM xp_posts p WHERE p.aluno_id = x.id AND p.publico AND NOT p.oculto)))`,
@@ -329,7 +342,10 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   app.put('/api/xp/eu', aluno, rota(async (req, res) => {
     const nome = limpar(req.body.nome, 60), bio = limpar(req.body.bio, 160);
     if (nome.length < 2) throw new Erro(400, 'Digite seu nome');
-    await db.q('UPDATE xp_alunos SET nome = $2, bio = $3 WHERE id = $1', [req.aluno.id, nome, bio || null]);
+    const usuario = req.body.usuario === undefined ? req.aluno.usuario : String(req.body.usuario).trim().replace(/^@/, '').toLowerCase();
+    if (usuario !== null && !/^[a-z0-9._]{3,20}$/.test(usuario || '')) throw new Erro(400, 'O @ precisa ter de 3 a 20 letras, números, ponto ou _');
+    if (usuario && await db.q1('SELECT 1 FROM xp_alunos WHERE usuario = $1 AND id <> $2', [usuario, req.aluno.id])) throw new Erro(409, 'Esse @ já é de outra pessoa');
+    await db.q('UPDATE xp_alunos SET nome = $2, bio = $3, usuario = $4 WHERE id = $1', [req.aluno.id, nome, bio || null, usuario]);
     res.json({ ok: true });
   }));
 

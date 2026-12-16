@@ -2,6 +2,8 @@
    verde MeuZapi só em ação principal e anel de story, dourado = XP. */
 @font-face { font-family: 'Onest'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('/fontes/onest-latin.woff2') format('woff2'); }
 @font-face { font-family: 'Onest'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('/fontes/onest-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+1E00-1EFF; }
+@font-face { font-family: 'Oxanium'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('/fontes/oxanium-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Oxanium'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('/fontes/oxanium-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+1E00-1EFF; }
 :root {
   --fundo: #000; --sup: #121212; --sup2: #1F1F1F; --sup3: #2A2A2A; --borda: #262626; --texto: #F5F5F5; --suave: #A8A8A8;
   --verde: #22C55E; --verde2: #4ADE80; --verde-escuro: #0B3D22; --ouro: #F5B83D; --ouro-fundo: #2A2310; --perigo: #FF3040; --coracao: #FF3040; --curtir: #4ADE80;
@@ -347,7 +349,7 @@ svg.i { stroke-width: 1.9; }
 .carrossel { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 22px; }
 .carrossel::-webkit-scrollbar { display: none; }
 .slide { flex: 0 0 100%; scroll-snap-align: center; padding: 0 2px; }
-.slide canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 22px; }
+.slide canvas { display: block; width: 100%; height: auto; aspect-ratio: 1080 / 1166; border-radius: 22px; }
 .carrossel.xadrez .slide canvas { background: repeating-conic-gradient(#2A2A2A 0 25%, #1E1E1E 0 50%) 0 0 / 20px 20px; }
 .pontos-carr { display: flex; justify-content: center; gap: 6px; }
 .pontos-carr i { width: 7px; height: 7px; border-radius: 999px; background: #4A4A4A; transition: width .2s, background .2s; }
@@ -357,3 +359,7 @@ svg.i { stroke-width: 1.9; }
 .acoes-comp span { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #262626; color: #fff; transition: transform .12s; }
 .acoes-comp button:active span { transform: scale(.92); }
 .acoes-comp button[data-c="stories"] span { color: var(--verde); }
+.perfil-info .usuario { display: block; margin-top: -2px; color: var(--suave); font-size: 14px; }
+
+.comp-topo .arroba { width: 40px; height: 40px; border-radius: 50%; background: #262626; color: #fff; font: 600 16px/1 Onest, sans-serif; }
+.nota-comp { margin: -6px 0 0; text-align: center; color: var(--suave); font-size: 12px; }

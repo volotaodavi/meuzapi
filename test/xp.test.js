@@ -255,6 +255,14 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     await ana('PUT', '/api/xp/meu-personal', { personal_id: bId });
     assert.equal((await db.q1("SELECT count(*)::int AS n FROM xp_notificacoes WHERE tipo = 'personal'")).n, 1, 'escolher de novo não repete o aviso');
 
+    // @ do aluno: gerado do nome, editável, único
+    assert.equal((await ana('GET', '/api/xp/eu')).j.usuario, 'ana');
+    assert.equal((await ana('PUT', '/api/xp/eu', { nome: 'Ana', usuario: '@Ana.Fit' })).status, 200);
+    assert.equal((await ana('GET', '/api/xp/eu')).j.usuario, 'ana.fit');
+    assert.equal((await bruno('PUT', '/api/xp/eu', { nome: 'Bruno', usuario: 'ana.fit' })).status, 409, '@ é único');
+    assert.equal((await bruno('PUT', '/api/xp/eu', { nome: 'Bruno', usuario: 'a!' })).status, 400);
+    assert.equal((await bruno('GET', `/api/xp/perfil/${aId}`)).j.usuario, 'ana.fit');
+
     // Comunidade geral: post público aparece para outra academia; post da academia não
     const ac2 = await db.q1(`INSERT INTO academias (parceiro_id, nome, instancia, webhook_token, handle, xp_ativo) VALUES ($1, 'Outra Academia', 'inst-xp2', 'tok-xp2', 'outra', true) RETURNING id`, [login.j.id]);
     const caio = cliente();

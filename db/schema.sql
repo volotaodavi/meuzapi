@@ -518,3 +518,7 @@ ALTER TABLE xp_posts ADD COLUMN IF NOT EXISTS publico BOOLEAN NOT NULL DEFAULT f
 CREATE INDEX IF NOT EXISTS xp_posts_geral ON xp_posts (id DESC) WHERE publico AND NOT oculto;
 ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
 ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal'));
+
+-- @ do aluno no app (aparece no card de compartilhar e no perfil)
+ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS usuario TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS xp_alunos_usuario ON xp_alunos (usuario);

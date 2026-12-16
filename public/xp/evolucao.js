@@ -55,7 +55,7 @@ async function atualizarMusculos() {
 function compartilharCorpo() {
   const m = musc.dados;
   if (!m || !m.grupos.some((g) => g.series)) return toast('Registre treinos para gerar o card');
-  return abrirCompartilhar({ titulo: `Meus ${NOME_PERIODO[m.dias]}`, sub: eu.academia, carga: cargaSemana(m), niveis: NIVEIS_SEMANA, unidade: 'séries/sem', stats: statsPeriodo(m) });
+  return abrirCompartilhar({ titulo: `Meus ${NOME_PERIODO[m.dias]}`, sub: eu.academia, carga: cargaSemana(m), niveis: NIVEIS_SEMANA, unidade: 'séries/sem', ...statsPeriodo(m) });
 }
 
 // ---------- Meu personal ----------

@@ -136,7 +136,7 @@ function resultado(res, rascunho) {
     const r = e.target.closest('[data-r]')?.dataset.r;
     if (r === 'fechar') { f.remove(); if (!location.hash || location.hash === '#feed') telaFeed(); }
     if (r === 'postar') { f.remove(); postar(res.sessao_id); }
-    if (r === 'card') abrirCompartilhar({ titulo: rascunho.nome || 'Treino do dia', sub: new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }), carga, stats: statsTreino({ ...res, duracao }) }).catch((err) => toast(err.message));
+    if (r === 'card') abrirCompartilhar({ titulo: rascunho.nome || 'Treino do dia', sub: new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }), carga, ...statsTreino({ ...res, duracao }) }).catch((err) => toast(err.message));
   });
 }
 
@@ -161,7 +161,7 @@ async function verTreino(id) {
   f.querySelector('[data-comp-treino]')?.addEventListener('click', () => {
     f.remove();
     abrirCompartilhar({ titulo: s.nome || 'Treino do dia', sub: new Date(`${s.dia}T12:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }), carga: cargaDe(s.series),
-      stats: statsTreino({ exercicios: porEx.length, volume: s.volume, series: s.series.length, duracao: s.duracao_min }) }).catch((err) => toast(err.message));
+      ...statsTreino({ exercicios: porEx.length, volume: s.volume, series: s.series.length, duracao: s.duracao_min }) }).catch((err) => toast(err.message));
   });
 }
 
