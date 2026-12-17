@@ -94,3 +94,7 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 - O Reels 23h47 (09/12) saiu da janela de 7 dias.
 - Nenhum post novo desde 11/12 (6 dias). O "3 erros" não foi publicado: segue sem o ok do Davi no áudio.
 - Decisão: publicar o "3 erros" hoje às 20h com o ok do Davi; se não houver ok até 18h, publicar no lugar um Reels curto (10 a 12s) no formato do SUMIU, que é o único que gerou alcance fora dos seguidores.
+
+## Publicado 17/12
+- 15:33 (Brasília) Carrossel Gymates, 8 slides: https://www.instagram.com/p/DhD1O8aAJ5h/ (id 18122701148014324). Palavra-chave GYMATES.
+- 20:00 Reels Gymates agendado (narração + legenda sincronizada).
