@@ -237,7 +237,8 @@ h3 { font-size: 16px; letter-spacing: -.01em; }
 .perfil-info h2 { margin: 0; font-size: 15px; }
 .perfil-info p { margin: 2px 0 0; font-size: 14px; white-space: pre-wrap; }
 .perfil-info .nivel { display: inline-flex; align-items: center; gap: 6px; color: var(--ouro); font-weight: 700; font-size: 13px; margin-top: 4px; }
-.perfil-botoes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.perfil-botoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.perfil-botoes > * { flex: 1 1 0; min-width: max-content; }
 .abas-perfil { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--borda); margin: 0 -16px; }
 .abas-perfil button { height: 46px; border: 0; background: none; color: var(--suave); display: flex; align-items: center; justify-content: center; border-top: 1px solid transparent; margin-top: -1px; }
 .abas-perfil button[aria-pressed="true"] { color: var(--texto); border-top-color: var(--texto); }

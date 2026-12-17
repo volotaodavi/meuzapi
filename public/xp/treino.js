@@ -31,8 +31,11 @@ function menuMais() {
 let catalogo = null;
 async function exercicios() { return catalogo || (catalogo = await api('/api/xp/exercicios')); }
 
-function abrirRegistro() {
-  const r = ler(RASCUNHO) || { nome: '', inicio: Date.now(), blocos: [] };
+// pre: treino montado a partir da ficha (Treino A, B...). Sem pre, continua o rascunho deste celular.
+function abrirRegistro(pre) {
+  const antes = ler(RASCUNHO);
+  const r = pre && (!antes?.blocos?.length || confirm('Trocar o treino em andamento por este?')) ? pre : antes || { nome: '', inicio: Date.now(), blocos: [] };
+  guardar(RASCUNHO, r);
   const el = document.createElement('div');
   el.className = 'chat';
   el.innerHTML = `<header class="topo"><button class="icone-btn" data-x="fechar" aria-label="Fechar">${ICO.voltar}</button><h1 style="font-size:17px;flex:1">Registrar treino</h1><span class="xp-chip" id="relogio">0:00</span></header>
@@ -46,14 +49,14 @@ function abrirRegistro() {
     $('#relogio', el).textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   }, 1000);
   const salvar = () => guardar(RASCUNHO, r);
-  const campo = (bi, si, k, v, rotulo, modo) => `<input class="entrada" style="border-radius:10px;min-height:42px;padding:8px;width:100%" inputmode="${modo}" aria-label="${rotulo} série ${si + 1}" data-b="${bi}" data-s="${si}" data-k="${k}" value="${esc(v)}">`;
+  const campo = (bi, si, k, v, rotulo, modo, dica = '') => `<input class="entrada" style="border-radius:10px;min-height:42px;padding:8px;width:100%" inputmode="${modo}" aria-label="${rotulo} série ${si + 1}" data-b="${bi}" data-s="${si}" data-k="${k}" value="${esc(v)}" placeholder="${esc(dica)}">`;
   const desenhar = () => {
     $('#blocos', el).innerHTML = r.blocos.map((b, bi) => `<section class="post" style="padding:14px;display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><b>${esc(b.nome)}</b><small style="display:block;color:var(--suave);font-size:12px">${esc(b.grupo)}${b.anterior ? ` · última vez: ${esc(b.anterior)}` : ''}</small></div>
+      <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><b>${esc(b.nome)}</b><small style="display:block;color:var(--suave);font-size:12px">${esc(b.grupo)}${b.anterior ? ` · última vez: ${esc(b.anterior)}` : ''}</small>${b.meta ? `<small style="display:block;color:var(--verde2);font-size:12px">${esc(b.meta)}</small>` : ''}</div>
         <button class="icone-btn" data-x="tira-ex" data-b="${bi}" aria-label="Remover exercício">✕</button></div>
       <div style="display:grid;grid-template-columns:24px 1fr 1fr 1fr 32px;gap:6px;font-size:12px;color:var(--suave)"><span>#</span><span>kg</span><span>reps</span><span>descanso (s)</span><span></span></div>
       ${b.series.map((s, si) => `<div style="display:grid;grid-template-columns:24px 1fr 1fr 1fr 32px;gap:6px;align-items:center"><span class="pontos">${si + 1}</span>
-        ${campo(bi, si, 'kg', s.kg, 'Peso', 'decimal')}${campo(bi, si, 'reps', s.reps, 'Repetições', 'numeric')}${campo(bi, si, 'descanso_seg', s.descanso_seg, 'Descanso', 'numeric')}
+        ${campo(bi, si, 'kg', s.kg, 'Peso', 'decimal')}${campo(bi, si, 'reps', s.reps, 'Repetições', 'numeric', b.alvo || '')}${campo(bi, si, 'descanso_seg', s.descanso_seg, 'Descanso', 'numeric')}
         <button class="icone-btn" style="width:32px" data-x="tira-serie" data-b="${bi}" data-s="${si}" aria-label="Remover série">−</button></div>`).join('')}
       <button class="btn sec peq" data-x="add-serie" data-b="${bi}">+ Série</button></section>`).join('') || '<div class="vazio">Adicione o primeiro exercício do treino.</div>';
   };
@@ -86,7 +89,7 @@ function abrirRegistro() {
       if (!series.length) { toast('Preencha pelo menos uma série com repetições'); return; }
       b.disabled = true;
       try {
-        const res = await api('/api/xp/sessoes', { method: 'POST', body: { nome: r.nome, duracao_min: Math.round((Date.now() - r.inicio) / 60000), series } });
+        const res = await api('/api/xp/sessoes', { method: 'POST', body: { nome: r.nome, ficha_id: r.ficha_id, duracao_min: Math.round((Date.now() - r.inicio) / 60000), series } });
         guardar(RASCUNHO, null);
         fechar();
         catalogo = null;

@@ -469,6 +469,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   // Musculação: treino registrado, progresso por exercício, recordes e calendário
   const { alvo } = require('./xp-treino').montar(app, { rota, Erro, aluno, resumo, limpar, HOJE });
   require('./xp-comida').montar(app, { rota, Erro, aluno, limpar, HOJE, alvo });
+  require('./xp-ficha').montar(app, { rota, Erro, aluno, limpar });
   require('./xp-clubes').montar(app, { rota, Erro, aluno, limpar, HOJE });
   require('./xp-perfil').montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, passaNaCatraca, porMinutoIp, COOKIE });
 }

@@ -57,12 +57,15 @@ function montar(app, { rota, Erro, aluno, resumo, limpar, HOJE }) {
     const nomes = Object.fromEntries(ok.map((e) => [e.id, e.nome]));
     const duracao = Math.min(Math.max(Math.round(Number(req.body.duracao_min) || 0), 0), 600) || null;
     const antesResumo = await resumo(req.aluno.id);
+    // Treino que veio da ficha: só aceita ficha do próprio aluno.
+    const fichaId = Number(req.body.ficha_id) || null;
+    if (fichaId && !(await db.q1('SELECT 1 FROM xp_fichas WHERE id = $1 AND aluno_id = $2', [fichaId, req.aluno.id]))) throw new Erro(400, 'Ficha inválida');
 
     const r = await db.transacao(async (c) => {
       const antes = Object.fromEntries((await c.query(`SELECT se.exercicio_id, max(se.kg) AS kg FROM xp_series se JOIN xp_sessoes s ON s.id = se.sessao_id
         WHERE s.aluno_id = $1 AND se.exercicio_id = ANY($2) GROUP BY se.exercicio_id`, [req.aluno.id, ids])).rows.map((x) => [x.exercicio_id, x.kg]));
-      const s = (await c.query(`INSERT INTO xp_sessoes (aluno_id, academia_id, dia, nome, duracao_min) VALUES ($1, $2, ${HOJE}, $3, $4) RETURNING id`,
-        [req.aluno.id, req.aluno.academia_id, limpar(req.body.nome, 60) || null, duracao])).rows[0];
+      const s = (await c.query(`INSERT INTO xp_sessoes (aluno_id, academia_id, dia, nome, duracao_min, ficha_id) VALUES ($1, $2, ${HOJE}, $3, $4, $5) RETURNING id`,
+        [req.aluno.id, req.aluno.academia_id, limpar(req.body.nome, 60) || null, duracao, fichaId])).rows[0];
       for (const [i, x] of series.entries()) {
         await c.query('INSERT INTO xp_series (sessao_id, exercicio_id, ordem, kg, reps, descanso_seg) VALUES ($1, $2, $3, $4, $5, $6)', [s.id, x.exercicio_id, i, x.kg, x.reps, x.descanso_seg]);
       }

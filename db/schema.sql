@@ -553,3 +553,19 @@ CREATE TABLE IF NOT EXISTS xp_pedidos_senha (
 );
 CREATE INDEX IF NOT EXISTS xp_pedidos_senha_aluno ON xp_pedidos_senha (aluno_id);
 ALTER TABLE xp_pedidos_senha ENABLE ROW LEVEL SECURITY;
+
+-- Gymates: ficha de treino (Treino A, B, C) montada pelo personal escolhido ou pelo próprio aluno.
+-- itens: [{exercicio_id, series, reps:"8-12", kg, descanso_seg, obs}]
+CREATE TABLE IF NOT EXISTS xp_fichas (
+  id            SERIAL PRIMARY KEY,
+  aluno_id      INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  academia_id   INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  autor_id      INT REFERENCES xp_alunos(id) ON DELETE SET NULL,
+  nome          TEXT NOT NULL,
+  ordem         INT NOT NULL DEFAULT 0,
+  itens         JSONB NOT NULL DEFAULT '[]',
+  atualizado_em TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS xp_fichas_aluno ON xp_fichas (aluno_id, ordem);
+ALTER TABLE xp_fichas ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_sessoes ADD COLUMN IF NOT EXISTS ficha_id INT REFERENCES xp_fichas(id) ON DELETE SET NULL;

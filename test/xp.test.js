@@ -394,3 +394,21 @@ test('robô do WhatsApp só cita o app quando a academia colocou o app', () => {
   assert.ok(L.montarPrompt({ dados: { nome: 'X' } }, { app: { nome: 'Gymates', link } }).includes(link));
   assert.ok(!L.montarPrompt({ dados: { nome: 'X' } }).includes('criar-conta'));
 });
+
+test('ficha: faixa de reps, sugestão de carga (progressão dupla) e rotação', () => {
+  const { faixa, sugestao, proxima } = require('../src/xp-ficha');
+  assert.deepEqual(faixa('8-12'), { min: 8, max: 12 });
+  assert.deepEqual(faixa('10'), { min: 10, max: 10 });
+  assert.equal(faixa('12-8'), null);
+  assert.equal(faixa('abc'), null);
+  const item = { series: 3, reps: '8-12', kg: 40 };
+  assert.deepEqual(sugestao(item, []), { kg: 40, subiu: false });
+  assert.deepEqual(sugestao(item, [{ kg: 40, reps: 12 }, { kg: 40, reps: 12 }, { kg: 40, reps: 12 }]), { kg: 42.5, subiu: true });
+  assert.deepEqual(sugestao(item, [{ kg: 40, reps: 12 }, { kg: 40, reps: 10 }, { kg: 40, reps: 9 }]), { kg: 40, subiu: false });
+  assert.deepEqual(sugestao({ series: 2, reps: '15', kg: 8 }, [{ kg: 8, reps: 15 }, { kg: 8, reps: 15 }]), { kg: 9, subiu: true });
+  const fs = [{ id: 5 }, { id: 9 }, { id: 2 }];
+  assert.equal(proxima(fs, null), 5);
+  assert.equal(proxima(fs, 5), 9);
+  assert.equal(proxima(fs, 2), 5);
+  assert.equal(proxima([], 1), null);
+});
