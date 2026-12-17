@@ -44,13 +44,26 @@ function quando(iso) {
 }
 const hora = (iso) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
+// Leituras ficam 15 s na memória: trocar de aba é instantâneo. Qualquer escrita limpa tudo.
+// Conversas, mensagens e notificações nunca vêm da memória.
+const CACHE = new Map(), FRESCO = 15000, AO_VIVO = /msgs|notificacoes|novas|conversas/;
 async function api(url, opt = {}) {
-  const r = await fetch(url, { ...opt, headers: opt.body ? { 'Content-Type': 'application/json' } : undefined, body: opt.body ? JSON.stringify(opt.body) : undefined });
-  if (r.status === 401) { location.replace('/xp/inicio'); throw new Error('Entre de novo'); }
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.erro || 'Algo deu errado. Tente de novo.');
-  return j;
+  const leitura = !opt.method || opt.method === 'GET', guarda = leitura && !opt.aoVivo && !AO_VIVO.test(url);
+  if (!leitura) CACHE.clear();
+  const c = guarda && CACHE.get(url);
+  if (c && Date.now() - c.t < FRESCO) return c.p;
+  const p = (async () => {
+    const r = await fetch(url, { method: opt.method, headers: opt.body ? { 'Content-Type': 'application/json' } : undefined, body: opt.body ? JSON.stringify(opt.body) : undefined });
+    if (r.status === 401) { location.replace('/xp/inicio'); throw new Error('Entre de novo'); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erro || 'Algo deu errado. Tente de novo.');
+    return j;
+  })();
+  if (guarda) { CACHE.set(url, { t: Date.now(), p }); p.catch(() => CACHE.delete(url)); }
+  return p;
 }
+// Depois da primeira tela, busca as abas principais em segundo plano
+const preaquecer = () => (window.requestIdleCallback || setTimeout)(() => ['/api/xp/ranking?periodo=semana', `/api/xp/feed?autor=${eu.id}`].forEach((u) => api(u).catch(() => {})));
 let tToast;
 function toast(msg) {
   let t = $('.toast');
@@ -120,7 +133,7 @@ function abrirStory(i) {
 function fecharStory() { clearTimeout(tStory); document.querySelector('.visor')?.remove(); }
 
 function postHtml(p) {
-  const foto = p.foto_id ? `<div class="midia"><img class="foto" src="/api/xp/fotos/${p.foto_id}" alt="Foto de ${esc(p.autor)}" loading="lazy" data-duplo="${p.id}"><div class="coracao">${ICO.heart}</div></div>` : '';
+  const foto = p.foto_id ? `<div class="midia"><img class="foto" src="/api/xp/fotos/${p.foto_id}" alt="Foto de ${esc(p.autor)}" loading="lazy" decoding="async" data-duplo="${p.id}"><div class="coracao">${ICO.heart}</div></div>` : '';
   const anexo = blocoSessao(p) + blocoRefeicao(p);
   return `<article class="post" data-post="${p.id}">
     <div class="cab"><button class="avatar-btn" data-perfil="${p.autor_id}" aria-label="Perfil de ${esc(p.autor)}">${avatarAnel(p.autor_id, p.autor, p.ativo_hoje)}</button>
@@ -166,7 +179,9 @@ async function treinei() {
 }
 
 async function curtir(id, btn) {
-  const r = await api(`/api/xp/posts/${id}/curtir`, { method: 'POST' });
+  const bs = document.querySelectorAll(`[data-curtir="${id}"]`), antes = bs[0]?.classList.contains('curtido');
+  bs.forEach((b) => b.classList.toggle('curtido', !antes)); // otimista: o coração enche no toque
+  const r = await api(`/api/xp/posts/${id}/curtir`, { method: 'POST' }).catch((e) => { bs.forEach((b) => b.classList.toggle('curtido', !!antes)); throw e; });
   document.querySelectorAll(`[data-curtir="${id}"]`).forEach((b) => b.classList.toggle('curtido', r.curti));
   document.querySelectorAll(`[data-n="${id}"]`).forEach((m) => { m.textContent = `${r.curtidas} ${r.curtidas === 1 ? 'curtida' : 'curtidas'}`; });
   return r;
@@ -595,6 +610,6 @@ document.addEventListener('dblclick', async (e) => {
 
 window.addEventListener('hashchange', rotear);
 // Bolinha de não lidas atualiza sozinha
-setInterval(() => { if (!document.hidden && eu) { api('/api/xp/conversas').then(atualizarBolinha).catch(() => {}); checarNovas().catch(() => {}); } }, 20000);
+setInterval(() => { if (!document.hidden && eu) { api('/api/xp/conversas', { aoVivo: true }).then(atualizarBolinha).catch(() => {}); checarNovas().catch(() => {}); } }, 20000);
 
-carregarEu().then(() => { rotear(); api('/api/xp/conversas').then(atualizarBolinha).catch(() => {}); checarNovas().catch(() => {}); }).catch(() => {});
+carregarEu().then(() => { rotear().then(preaquecer); api('/api/xp/conversas').then(atualizarBolinha).catch(() => {}); checarNovas().catch(() => {}); }).catch(() => {});

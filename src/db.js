@@ -32,7 +32,11 @@ function garantirSchema() {
 async function aplicarSchema() {
   const sql = fs.readFileSync(path.join(__dirname, '..', 'db', 'schema.sql'), 'utf8');
   const marca = crypto.createHash('sha256').update(sql).digest('hex').slice(0, 16);
-  const atual = async (c) => (await c.query("SELECT valor FROM ajustes WHERE chave = 'schema_marca'").catch(() => ({ rows: [] }))).rows[0]?.valor;
+  // Banco novo: a tabela ajustes ainda não existe. Checar antes, porque um erro aqui abortaria a transação.
+  const atual = async (c) => {
+    if (!(await c.query("SELECT to_regclass('ajustes') AS t")).rows[0].t) return undefined;
+    return (await c.query("SELECT valor FROM ajustes WHERE chave = 'schema_marca'")).rows[0]?.valor;
+  };
   if (await atual(pool) === marca) return;
   const c = await pool.connect();
   try {
