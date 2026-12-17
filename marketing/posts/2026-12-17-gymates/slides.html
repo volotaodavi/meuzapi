@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Carrossel Gymates</title>
+<style>
+@font-face { font-family: 'Onest'; font-weight: 400 800; src: url('onest-latin.woff2') format('woff2'); }
+:root { --escuro: #0B2E2A; --limao: #C6F36B; --ouro: #F5B83D; --papel: #F4F6F2; --tinta: #13201C; }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: 'Onest', sans-serif; background: #222; -webkit-font-smoothing: antialiased; }
+.s { width: 540px; height: 675px; position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 46px 40px 40px; margin-bottom: 20px; color: #fff;
+  background: radial-gradient(80% 60% at 70% 30%, #17463F 0%, var(--escuro) 60%, #071F1C 100%); }
+.s.claro { background: var(--papel); color: var(--tinta); }
+.rodape { position: absolute; left: 40px; right: 40px; bottom: 24px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; opacity: .75; z-index: 3; }
+.rodape span { display: flex; align-items: center; gap: 7px; }
+.rodape img { height: 20px; border-radius: 5px; }
+.etq { display: inline-flex; align-self: flex-start; gap: 6px; align-items: center; font-size: 14px; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: var(--limao); color: var(--escuro); }
+.claro .etq { background: var(--escuro); color: var(--limao); }
+h1 { font-weight: 800; font-size: 52px; line-height: 1; letter-spacing: -.04em; margin-top: 18px; }
+h2 { font-weight: 800; font-size: 36px; line-height: 1.04; letter-spacing: -.03em; margin-top: 14px; }
+p.t { font-size: 19px; line-height: 1.38; font-weight: 500; margin-top: 12px; opacity: .9; }
+.lm { color: var(--limao); }
+.claro .lm { color: #2F7A3A; }
+/* Celular saindo de baixo do slide, com a tela real */
+.cel { position: absolute; left: 50%; bottom: -150px; width: 300px; margin-left: -150px; border-radius: 36px; border: 7px solid #0A0A0A; background: #000; overflow: hidden;
+  box-shadow: 0 0 0 2px #2C4C45, 0 30px 60px rgba(0,0,0,.5); }
+.cel img { display: block; width: 100%; }
+.card { position: absolute; left: 40px; right: 40px; bottom: 64px; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 50px rgba(0,0,0,.45); background: #fff; }
+.card img { display: block; width: 100%; }
+.lista { list-style: none; padding: 0; margin-top: 22px; display: flex; flex-direction: column; gap: 14px; }
+.lista li { display: flex; gap: 14px; align-items: flex-start; font-size: 21px; line-height: 1.3; font-weight: 600; }
+.lista b { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--escuro); color: var(--limao); font-size: 16px; }
+.xp { position: absolute; z-index: 2; right: 70px; bottom: 300px; background: var(--ouro); color: var(--escuro); font-weight: 800; font-size: 24px; padding: 9px 16px; border-radius: 999px; transform: rotate(-4deg); box-shadow: 0 10px 24px rgba(0,0,0,.35); }
+.cta { margin-top: auto; margin-bottom: 70px; align-self: center; background: var(--limao); color: var(--escuro); font-weight: 800; font-size: 30px; padding: 18px 30px; border-radius: 999px; }
+</style></head><body>
+
+<section class="s" id="s1">
+  <span class="etq">Novo na MeuZapi</span>
+  <h1>Criamos um app pros <span class="lm">seus alunos</span></h1>
+  <p class="t">Gymates. Dentro da MeuZapi.</p>
+  <div class="cel" style="bottom:-260px"><img src="telas/s6-abertura.png" alt=""></div>
+  <div class="rodape"><span><img src="simbolo.svg" alt="">@meuzapi</span><span>1/8 · arrasta</span></div>
+</section>
+
+<section class="s claro" id="s2">
+  <span class="etq">O problema</span>
+  <h1 style="font-size:46px">Aluno que some <span class="lm">não avisa.</span></h1>
+  <p class="t">Ele só para de vir. E você só percebe quando chega o pedido de cancelamento.</p>
+  <p class="t" style="margin-top:18px;font-weight:700">A Gymates dá um motivo pra ele voltar todo dia. E te mostra quem sumiu.</p>
+  <div class="card" style="bottom:70px"><img src="telas/painel-kpis.png" alt=""></div>
+  <div class="rodape"><span><img src="simbolo.svg" alt="">@meuzapi</span><span>2/8</span></div>
+</section>
+
+<section class="s" id="s3">
+  <span class="etq">Pro aluno</span>
+  <h2>Ele marca o treino e <span class="lm">ganha XP</span></h2>
+  <p class="t">Um toque em "Treinei". Treinou dias seguidos, ganha mais.</p>
+  <div class="xp">+45 XP</div>
+  <div class="cel" style="bottom:-300px"><img src="telas/s2-depois.png" alt=""></div>
+  <div class="rodape"><span><img src="simbolo.svg" alt="">@meuzapi</span><span>3/8</span></div>
+</section>
+
+<section class="s" id="s4">
+  <span class="etq">Pro aluno</span>
+  <h2>Sobe no <span class="lm">ranking</span> da academia</h2>
+  <p class="t">Ranking da semana e do mês. Quem treina mais aparece no topo.</p>
+  <div class="cel" style="bottom:-300px"><img src="telas/s3-ranking.png" alt=""></div>
+  <div class="rodape"><span><img src="simbolo.svg" alt="">@meuzapi</span><span>4/8</span></div>
+</section>
+
+<section class="s" id="s5">
+  <span class="etq">Pro aluno</span>
+  <h2>Combina o treino <span class="lm">com a galera</span></h2>
+  <p class="t">Feed com fotos do treino e conversa da academia, tipo grupo de WhatsApp.</p>
+  <div class="cel" style="bottom:-300px"><img src="telas/s4-chat.png" alt=""></div>
+  <div class="rodape"><span><img src="simbolo.svg" alt="">@meuzapi</span><span>5/8</span></div>
+</section>
+
+<section class="s claro" id="s6">
+  <span class="etq">Pra você</span>
+  <h2>Você vê quem sumiu e <span class="lm">chama no WhatsApp</span></h2>
+  <p class="t">No painel da MeuZapi, os alunos aparecem do mais sumido pro mais ativo. A mensagem já vem pronta.</p>
+  <div class="card" style="top:262px;bottom:64px"><img src="telas/painel-sumidos.png" alt="" style="height:100%;object-fit:cover;object-position:top"></div>
+  <div class="rodape"><span><img src="simbolo.svg" alt="">@meuzapi</span><span>6/8</span></div>
+</section>
+
+<section class="s claro" id="s7">
+  <span class="etq">Resumo</span>
+  <h2>Gymates em 5 pontos</h2>
+  <ul class="lista">
+    <li><b>1</b>Aluno marca o treino e ganha XP</li>
+    <li><b>2</b>Ranking da academia na semana e no mês</li>
+    <li><b>3</b>Feed e conversa só da sua academia</li>
+    <li><b>4</b>Personal acompanha a evolução do aluno</li>
+    <li><b>5</b>Você vê quem sumiu e chama no WhatsApp</li>
+  </ul>
+  <div class="rodape"><span><img src="simbolo.svg" alt="">@meuzapi</span><span>7/8</span></div>
+</section>
+
+<section class="s" id="s8">
+  <span class="etq">Quer ver funcionando?</span>
+  <h1 style="font-size:46px">Comenta <span class="lm">GYMATES</span></h1>
+  <p class="t">Te mando o link e te mostro o app rodando na sua academia.</p>
+  <div class="cta">Comenta GYMATES</div>
+  <div class="rodape"><span><img src="simbolo.svg" alt="">@meuzapi</span><span>8/8</span></div>
+</section>
+</body></html>

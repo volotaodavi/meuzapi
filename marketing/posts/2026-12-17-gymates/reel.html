@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Reels Gymates</title>
+<style>
+@font-face { font-family: 'Onest'; font-weight: 400 800; src: url('onest-latin.woff2') format('woff2'); }
+:root { --escuro: #0B2E2A; --limao: #C6F36B; --ouro: #F5B83D; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 540px; height: 960px; overflow: hidden; }
+body { font-family: 'Onest', sans-serif; color: #fff; -webkit-font-smoothing: antialiased;
+  background: radial-gradient(90% 55% at 70% 25%, #17463F 0%, var(--escuro) 55%, #061A17 100%); }
+/* Linha do tempo: tudo é animação CSS com atraso absoluto. --a = entra, --b = sai */
+.cena { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 70px 36px 0; opacity: 0;
+  animation: cenaEntra .4s var(--a) both, cenaSai .3s var(--b) forwards; }
+.e { animation: sobe .5s cubic-bezier(.2,.8,.2,1) var(--a) both; }
+.pop { animation: pop .45s cubic-bezier(.3,1.5,.5,1) var(--a) both; }
+@keyframes cenaEntra { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: none; } }
+@keyframes cenaSai { from { opacity: 1; } to { opacity: 0; } }
+@keyframes sobe { from { opacity: 0; transform: translateY(22px); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes troca { from { opacity: 0; } to { opacity: 1; } }
+@keyframes anel { 0% { box-shadow: 0 0 0 0 rgba(198, 243, 107, .9); } 100% { box-shadow: 0 0 0 18px rgba(198, 243, 107, 0); } }
+.titulo { font-weight: 800; font-size: 40px; line-height: 1.04; letter-spacing: -.035em; text-align: center; text-wrap: balance; }
+.titulo b { color: var(--limao); font-weight: 800; }
+.sub { margin-top: 10px; font-size: 20px; font-weight: 600; color: #CFE3DC; text-align: center; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: var(--limao); color: var(--escuro); font-weight: 800; font-size: 15px; margin-bottom: 16px; }
+/* Celular com a tela real do app */
+.cel { position: absolute; left: 50%; top: 240px; width: 360px; height: 715px; margin-left: -180px; border-radius: 38px; background: #000;
+  border: 7px solid #0A0A0A; box-shadow: 0 0 0 2px #2C4C45, 0 30px 70px rgba(0,0,0,.6); overflow: hidden; }
+.cel img { position: absolute; left: 0; top: 0; width: 100%; display: block; }
+.card { position: absolute; left: 50%; top: 290px; width: 420px; margin-left: -210px; border-radius: 22px; overflow: hidden; background: #fff;
+  box-shadow: 0 30px 70px rgba(0,0,0,.55); }
+.card img { width: 100%; display: block; }
+.mao { position: absolute; width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--limao); background: rgba(198, 243, 107, .25);
+  animation: pop .3s var(--a) both, anel .8s calc(var(--a) + .2s) 2; }
+</style></head><body>
+
+<!-- 1. Gancho (0 a 2,9s): a lista de quem sumiu -->
+<section class="cena" style="--a:0s;--b:2.9s">
+  <div class="titulo e" style="--a:.05s">Aluno sumido<br>há <b>7 dias?</b></div>
+  <div class="sub e" style="--a:.7s">Agora você vê antes de ele cancelar.</div>
+  <div class="card e" style="--a:.25s;top:300px"><img src="telas/painel-sumidos.png" alt=""></div>
+</section>
+
+<!-- 2. O que é (2,9 a 6,2s): aluno toca em Treinei -->
+<section class="cena" style="--a:2.9s;--b:6.2s">
+  <div class="chip pop" style="--a:3.0s"><img src="simbolo.svg" alt="" width="18" style="border-radius:5px">Novo na MeuZapi</div>
+  <div class="titulo e" style="--a:3.1s">Criamos a <b>Gymates</b>:<br>o app dos seus alunos</div>
+  <div class="cel e" style="--a:3.2s">
+    <img src="telas/s1-antes.png" alt="">
+    <img src="telas/s2-depois.png" alt="" style="animation: troca .15s 4.75s both">
+  </div>
+  <div class="mao" style="--a:4.35s;left:363px;top:456px"></div>
+  <div class="chip pop" style="--a:4.8s;position:absolute;left:300px;top:385px;background:var(--ouro);font-size:22px;padding:9px 16px">+45 XP</div>
+</section>
+
+<!-- 3. Ranking (6,2 a 9,3s) -->
+<section class="cena" style="--a:6.2s;--b:9.3s">
+  <div class="titulo e" style="--a:6.3s">Cada treino vale <b>XP</b><br>no ranking da academia</div>
+  <div class="cel e" style="--a:6.4s"><img src="telas/s3-ranking.png" alt=""></div>
+</section>
+
+<!-- 4. Conversa (9,3 a 12,4s) -->
+<section class="cena" style="--a:9.3s;--b:12.4s">
+  <div class="titulo e" style="--a:9.4s">A galera combina<br>o treino e <b>se cobra</b></div>
+  <div class="cel e" style="--a:9.5s"><img src="telas/s4-chat.png" alt=""></div>
+</section>
+
+<!-- 5. Painel (12,4 a 15,5s): chamar no WhatsApp -->
+<section class="cena" style="--a:12.4s;--b:15.5s">
+  <div class="titulo e" style="--a:12.5s">Sumiu? Você chama<br>no <b>WhatsApp</b> com um toque</div>
+  <div class="card e" style="--a:12.6s"><img src="telas/painel-sumidos.png" alt=""></div>
+  <div class="mao" style="--a:13.5s;left:187px;top:496px"></div>
+</section>
+
+<!-- 6. Fecho (15,5 a 18s) -->
+<section class="cena" style="--a:15.5s;--b:18.5s">
+  <div class="titulo e" style="--a:15.6s">Gymates.<br><b>Dentro da MeuZapi.</b></div>
+  <div class="sub e" style="--a:16.0s">Ninguém some sem você ver.</div>
+  <div class="cel e" style="--a:15.7s"><img src="telas/s6-abertura.png" alt=""></div>
+  <div class="chip pop" style="--a:16.6s;position:absolute;bottom:150px;font-size:18px;padding:10px 18px">Comenta GYMATES</div>
+</section>
+</body></html>
