@@ -16,3 +16,4 @@ outputs/
 .claude-flow/mods/session.json
 .claude-flow/protector-mod/
 .claude-flow/cost/
+marketing/posts/*/trilha.wav
