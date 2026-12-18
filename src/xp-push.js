@@ -22,8 +22,8 @@ function chaves() {
 
 // Texto da notificação (puro, testado)
 function mensagem(n) {
-  const corpo = n.tipo === 'comentario' && n.texto ? `${n.autor} comentou: ${n.texto}` : n.tipo === 'clube' && n.clube ? `${n.autor} entrou no seu clube ${n.clube}` : `${n.autor} ${FRASE[n.tipo] || 'mexeu no seu perfil'}`;
-  const url = n.tipo === 'clube' ? `/xp#clube/${n.clube_id}` : n.tipo === 'personal' || n.tipo === 'seguir' ? `/xp#perfil/${n.autor_id}` : '/xp#notificacoes';
+  const corpo = n.tipo === 'duelo' ? `${n.autor} ${n.texto}` : n.tipo === 'comentario' && n.texto ? `${n.autor} comentou: ${n.texto}` : n.tipo === 'clube' && n.clube ? `${n.autor} entrou no seu clube ${n.clube}` : `${n.autor} ${FRASE[n.tipo] || 'mexeu no seu perfil'}`;
+  const url = n.tipo === 'duelo' ? '/xp#feed' : n.tipo === 'clube' ? `/xp#clube/${n.clube_id}` : n.tipo === 'personal' || n.tipo === 'seguir' ? `/xp#perfil/${n.autor_id}` : '/xp#notificacoes';
   return { titulo: 'Gymates', corpo: corpo.slice(0, 180), url, tag: `${n.tipo}-${n.post_id || n.clube_id || n.autor_id}` };
 }
 

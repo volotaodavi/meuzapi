@@ -420,3 +420,15 @@ test('push: texto e destino de cada notificação', () => {
   assert.equal(mensagem({ tipo: 'seguir', autor: 'Caio', autor_id: 9 }).url, '/xp#perfil/9');
   assert.equal(mensagem({ tipo: 'clube', autor: 'Caio', clube: 'Supino 100', clube_id: 3 }).url, '/xp#clube/3');
 });
+
+test('jogo: baú de 10 a 50, bônus de volta e vencedor do duelo', () => {
+  const { sortearBau, voltou, vencedor } = require('../src/xp-jogo');
+  assert.equal(sortearBau(() => 0), 10);
+  assert.equal(sortearBau(() => 0.999999), 50);
+  assert.equal(voltou(['2026-12-18', '2026-12-16'], '2026-12-18'), true);
+  assert.equal(voltou(['2026-12-18', '2026-12-17'], '2026-12-18'), false);
+  assert.equal(voltou(['2026-12-18'], '2026-12-18'), false); // primeiro treino não é "volta"
+  assert.equal(voltou(['2026-12-16', '2026-12-10'], '2026-12-18'), false); // ainda não voltou hoje
+  assert.equal(vencedor({ id: 1, placar: 3 }, { id: 2, placar: 2 }), 1);
+  assert.equal(vencedor({ id: 1, placar: 2 }, { id: 2, placar: 2 }), null);
+});

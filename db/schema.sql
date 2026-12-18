@@ -584,3 +584,33 @@ ALTER TABLE xp_push ENABLE ROW LEVEL SECURITY;
 -- push_em: quando virou push. As antigas nascem marcadas (não dispara aviso velho ao publicar).
 ALTER TABLE xp_notificacoes ADD COLUMN IF NOT EXISTS push_em TIMESTAMPTZ DEFAULT now();
 ALTER TABLE xp_notificacoes ALTER COLUMN push_em DROP DEFAULT;
+
+-- Gymates: jogo. Duelos 1x1 e bônus (baú do dia, volta, prêmio de duelo). chave evita crédito em dobro.
+CREATE TABLE IF NOT EXISTS xp_duelos (
+  id            SERIAL PRIMARY KEY,
+  academia_id   INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  desafiante_id INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  desafiado_id  INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  tipo          TEXT NOT NULL CHECK (tipo IN ('treinos','xp','volume')),
+  dias          INT NOT NULL CHECK (dias BETWEEN 1 AND 30),
+  status        TEXT NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente','ativo','recusado','fim')),
+  inicio        DATE,
+  fim           DATE,
+  vencedor_id   INT REFERENCES xp_alunos(id) ON DELETE SET NULL,
+  criado_em     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS xp_duelos_a ON xp_duelos (desafiante_id, status);
+CREATE INDEX IF NOT EXISTS xp_duelos_b ON xp_duelos (desafiado_id, status);
+ALTER TABLE xp_duelos ENABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS xp_bonus (
+  id        SERIAL PRIMARY KEY,
+  aluno_id  INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  chave     TEXT NOT NULL UNIQUE,
+  tipo      TEXT NOT NULL,
+  xp        INT NOT NULL,
+  criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS xp_bonus_aluno ON xp_bonus (aluno_id);
+ALTER TABLE xp_bonus ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo'));

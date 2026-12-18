@@ -477,6 +477,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   require('./xp-comida').montar(app, { rota, Erro, aluno, limpar, HOJE, alvo });
   require('./xp-ficha').montar(app, { rota, Erro, aluno, limpar });
   push.montar(app, { rota, Erro, aluno });
+  require('./xp-jogo').montar(app, { rota, Erro, aluno, HOJE });
   require('./xp-clubes').montar(app, { rota, Erro, aluno, limpar, HOJE });
   require('./xp-perfil').montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, passaNaCatraca, porMinutoIp, COOKIE });
 }
