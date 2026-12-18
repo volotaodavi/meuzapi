@@ -569,3 +569,18 @@ CREATE TABLE IF NOT EXISTS xp_fichas (
 CREATE INDEX IF NOT EXISTS xp_fichas_aluno ON xp_fichas (aluno_id, ordem);
 ALTER TABLE xp_fichas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_sessoes ADD COLUMN IF NOT EXISTS ficha_id INT REFERENCES xp_fichas(id) ON DELETE SET NULL;
+
+-- Gymates: notificação no celular (Web Push). Uma linha por aparelho inscrito.
+CREATE TABLE IF NOT EXISTS xp_push (
+  id         SERIAL PRIMARY KEY,
+  aluno_id   INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  endpoint   TEXT NOT NULL UNIQUE,
+  p256dh     TEXT NOT NULL,
+  auth       TEXT NOT NULL,
+  criado_em  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS xp_push_aluno ON xp_push (aluno_id);
+ALTER TABLE xp_push ENABLE ROW LEVEL SECURITY;
+-- push_em: quando virou push. As antigas nascem marcadas (não dispara aviso velho ao publicar).
+ALTER TABLE xp_notificacoes ADD COLUMN IF NOT EXISTS push_em TIMESTAMPTZ DEFAULT now();
+ALTER TABLE xp_notificacoes ALTER COLUMN push_em DROP DEFAULT;

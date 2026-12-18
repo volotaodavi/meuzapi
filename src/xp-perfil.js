@@ -112,6 +112,7 @@ function montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, pa
       if (novo) {
         await db.q(`INSERT INTO xp_notificacoes (aluno_id, autor_id, tipo) SELECT $1, $2, 'seguir'
           WHERE NOT EXISTS (SELECT 1 FROM xp_notificacoes WHERE aluno_id = $1 AND autor_id = $2 AND tipo = 'seguir' AND criado_em > now() - interval '1 day')`, [id, req.aluno.id]);
+        await require('./xp-push').pendentes();
       }
     }
     res.json(await rede(id, req.aluno.id));

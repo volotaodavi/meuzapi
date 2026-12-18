@@ -31,7 +31,7 @@ const ICO = {
 };
 // Avatar com anel de story (quem treinou hoje)
 const avatarAnel = (id, nome, anel, cls = '') => (anel ? `<span class="com-anel">${avatar(id, nome, cls)}</span>` : avatar(id, nome, cls));
-const SELO_OK = '<svg class="verif" viewBox="0 0 24 24" role="img" aria-label="Perfil verificado"><path d="M12 2.5l2.3 1.7 2.9-.1.9 2.7 2.3 1.7-.9 2.7.9 2.7-2.3 1.7-.9 2.7-2.9-.1L12 21.5l-2.3-1.7-2.9.1-.9-2.7-2.3-1.7.9-2.7-.9-2.7 2.3-1.7.9-2.7 2.9.1Z" fill="#22C55E"/><path d="m8.2 12.2 2.6 2.6 5-5.2" fill="none" stroke="#03210F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SELO_OK = '<svg class="verif" viewBox="0 0 24 24" role="img" aria-label="Perfil verificado"><path d="M12 2.5l2.3 1.7 2.9-.1.9 2.7 2.3 1.7-.9 2.7.9 2.7-2.3 1.7-.9 2.7-2.9-.1L12 21.5l-2.3-1.7-2.9.1-.9-2.7-2.3-1.7.9-2.7-.9-2.7 2.3-1.7.9-2.7 2.9.1Z" fill="#1D9BF0"/><path d="m8.2 12.2 2.6 2.6 5-5.2" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const papelSelo = (p, verificado) => `${verificado ? SELO_OK : ''}${p === 'personal' ? '<span class="selo">Personal</span>' : p === 'academia' ? '<span class="selo">Academia</span>' : ''}`;
 
 function quando(iso) {
@@ -155,7 +155,7 @@ async function telaFeed() {
   view.className = 'view cheia';
   const geral = escopoFeed === 'geral';
   view.innerHTML = `<div class="pilulas escopo" role="group" aria-label="Comunidade"><button data-escopo="academia" aria-pressed="${!geral}">${ICO.clube} Minha academia</button><button data-escopo="geral" aria-pressed="${geral}">${ICO.globo} Geral</button></div>`
-    + (geral ? '<p class="dica-geral">Posts de alunos de todas as academias que usam o app. Só aparece aqui quem escolheu "Todos" ao postar.</p>' : '<div class="stories" id="stories"></div>' + (eu.papel === 'academia' ? '' : faixaTreino() + (eu.papel === 'aluno' ? '<div id="ficha-hoje"></div>' : '') + atalhoEvolucao())) + '<div id="posts"></div>';
+    + (geral ? '<p class="dica-geral">Posts de alunos de todas as academias que usam o app. Só aparece aqui quem escolheu "Todos" ao postar.</p>' : '<div class="stories" id="stories"></div>' + (eu.papel === 'academia' ? '' : faixaTreino() + (estadoPush() === 'bloqueado' ? '' : cartaoPush()) + (eu.papel === 'aluno' ? '<div id="ficha-hoje"></div>' : '') + atalhoEvolucao())) + '<div id="posts"></div>';
   ultimoPost = null;
   const st = geral ? null : api('/api/xp/hoje').then((r) => { stories = r; const b = $('#stories'); if (b) b.innerHTML = storiesHtml(); }).catch(() => {});
   if (!geral && eu.papel === 'aluno') pintarFichaHoje();
@@ -303,10 +303,11 @@ const FRASE_NOTIF = { curtida: 'curtiu seu post.', comentario: 'comentou:', club
 async function telaNotificacoes() {
   const ns = await api('/api/xp/notificacoes');
   $('#novas').hidden = true;
-  if (!ns.length) { view.innerHTML = '<div class="vazio"><b>Nenhuma notificação ainda</b>Quando curtirem, comentarem, seguirem você ou entrarem no seu clube, aparece aqui.</div>'; return; }
+  const push = cartaoPush();
+  if (!ns.length) { view.innerHTML = push + '<div class="vazio"><b>Nenhuma notificação ainda</b>Quando curtirem, comentarem, seguirem você ou entrarem no seu clube, aparece aqui.</div>'; return; }
   const hoje = new Date().toDateString();
   const grupos = [['Hoje', ns.filter((n) => new Date(n.criado_em).toDateString() === hoje)], ['Antes', ns.filter((n) => new Date(n.criado_em).toDateString() !== hoje)]];
-  view.innerHTML = grupos.filter(([, l]) => l.length).map(([t, l]) => `<section><h3 class="grupo-notif">${t}</h3><div class="lista">${l.map((n) => {
+  view.innerHTML = push + grupos.filter(([, l]) => l.length).map(([t, l]) => `<section><h3 class="grupo-notif">${t}</h3><div class="lista">${l.map((n) => {
     const alvo = n.tipo === 'clube' ? `data-clube="${n.clube_id}"` : n.tipo === 'personal' || n.tipo === 'seguir' ? `data-perfil="${n.autor_id}"` : `data-notif-post="${n.post_id}"`;
     const extra = n.tipo === 'comentario' ? ` ${esc(n.texto)}` : n.tipo === 'clube' ? ` ${esc(n.clube)}.` : '';
     return `<button class="notif ${n.lida ? '' : 'nova'}" ${alvo}>${avatar(n.autor_id, n.autor, '')}<span class="meio"><b>${esc(n.autor)}</b> ${FRASE_NOTIF[n.tipo]}${extra}<small>${quando(n.criado_em)}</small></span>${n.foto_id ? `<img class="miniatura" src="/api/xp/fotos/${n.foto_id}" alt="">` : ''}</button>`;

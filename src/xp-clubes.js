@@ -43,6 +43,7 @@ function montar(app, { rota, Erro, aluno, limpar, HOJE }) {
     const novo = await db.q1('INSERT INTO xp_clube_membros (clube_id, aluno_id) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING 1', [c.id, req.aluno.id]);
     if (novo) await db.q(`INSERT INTO xp_notificacoes (aluno_id, autor_id, tipo, clube_id) SELECT criador_id, $2, 'clube', id FROM xp_clubes
       WHERE id = $1 AND criador_id IS NOT NULL AND criador_id <> $2`, [c.id, req.aluno.id]);
+    if (novo) await require('./xp-push').pendentes();
     if (c.conversa_id) await db.q('INSERT INTO xp_membros (conversa_id, aluno_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [c.conversa_id, req.aluno.id]);
     res.json({ ok: true });
   }));

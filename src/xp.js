@@ -1,6 +1,7 @@
 // MeuZapi XP: app web do aluno (feed estilo Instagram, conversas estilo WhatsApp, treino vale XP).
 // Conta própria do aluno (cookie "mzx"), separada do painel. O dono vê tudo pelo painel da MeuZapi.
 const db = require('./db');
+const push = require('./xp-push');
 const A = require('./auth');
 const { rede, VISIVEL: PERFIL_VISIVEL } = require('./xp-perfil');
 
@@ -233,6 +234,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
       await db.q(`INSERT INTO xp_notificacoes (aluno_id, autor_id, tipo, post_id)
         SELECT p.aluno_id, $2, 'curtida', p.id FROM xp_posts p WHERE p.id = $1 AND p.aluno_id <> $2
           AND NOT EXISTS (SELECT 1 FROM xp_notificacoes n WHERE n.post_id = p.id AND n.autor_id = $2 AND n.tipo = 'curtida')`, [id, req.aluno.id]);
+      await push.pendentes();
     }
     const n = await db.q1('SELECT count(*)::int AS n FROM xp_curtidas WHERE post_id = $1', [id]);
     res.json({ curti: !tirou, curtidas: n.n });
@@ -253,6 +255,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     await db.q(`INSERT INTO xp_notificacoes (aluno_id, autor_id, tipo, post_id, texto)
       SELECT d.aluno_id, $2, 'comentario', $1, $3 FROM (SELECT aluno_id FROM xp_posts WHERE id = $1 UNION SELECT aluno_id FROM xp_comentarios WHERE post_id = $1) d
       WHERE d.aluno_id <> $2`, [id, req.aluno.id, texto.slice(0, 120)]);
+    await push.pendentes();
     res.json(c);
   }));
 
@@ -326,6 +329,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     await db.q('UPDATE xp_alunos SET personal_id = $2 WHERE id = $1', [req.aluno.id, id]);
     if (id && id !== req.aluno.personal_id) {
       await db.q("INSERT INTO xp_notificacoes (aluno_id, autor_id, tipo) VALUES ($1, $2, 'personal')", [id, req.aluno.id]);
+      await push.pendentes();
     }
     res.json({ ok: true });
   }));
@@ -408,7 +412,9 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   app.post('/api/xp/conversas/:id/msgs', aluno, rota(async (req, res) => {
     const id = await membro(req), texto = limpar(req.body.texto, 2000);
     if (!texto) throw new Erro(400, 'Mensagem vazia');
-    res.json(await db.q1('INSERT INTO xp_msgs (conversa_id, aluno_id, texto) VALUES ($1, $2, $3) RETURNING id, criado_em', [id, req.aluno.id, texto]));
+    const m = await db.q1('INSERT INTO xp_msgs (conversa_id, aluno_id, texto) VALUES ($1, $2, $3) RETURNING id, criado_em', [id, req.aluno.id, texto]);
+    await push.mensagemDireta(id, req.aluno, texto);
+    res.json(m);
   }));
 
   // ---------- Administração no painel da MeuZapi (equipe da academia e admin) ----------
@@ -470,6 +476,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   const { alvo } = require('./xp-treino').montar(app, { rota, Erro, aluno, resumo, limpar, HOJE });
   require('./xp-comida').montar(app, { rota, Erro, aluno, limpar, HOJE, alvo });
   require('./xp-ficha').montar(app, { rota, Erro, aluno, limpar });
+  push.montar(app, { rota, Erro, aluno });
   require('./xp-clubes').montar(app, { rota, Erro, aluno, limpar, HOJE });
   require('./xp-perfil').montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, passaNaCatraca, porMinutoIp, COOKIE });
 }

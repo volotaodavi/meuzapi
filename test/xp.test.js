@@ -412,3 +412,11 @@ test('ficha: faixa de reps, sugestão de carga (progressão dupla) e rotação',
   assert.equal(proxima(fs, 2), 5);
   assert.equal(proxima([], 1), null);
 });
+
+test('push: texto e destino de cada notificação', () => {
+  const { mensagem } = require('../src/xp-push');
+  assert.equal(mensagem({ tipo: 'curtida', autor: 'Ana', post_id: 4 }).corpo, 'Ana curtiu seu post');
+  assert.equal(mensagem({ tipo: 'comentario', autor: 'Ana', texto: 'Monstro!', post_id: 4 }).corpo, 'Ana comentou: Monstro!');
+  assert.equal(mensagem({ tipo: 'seguir', autor: 'Caio', autor_id: 9 }).url, '/xp#perfil/9');
+  assert.equal(mensagem({ tipo: 'clube', autor: 'Caio', clube: 'Supino 100', clube_id: 3 }).url, '/xp#clube/3');
+});
