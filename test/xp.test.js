@@ -432,3 +432,18 @@ test('jogo: baú de 10 a 50, bônus de volta e vencedor do duelo', () => {
   assert.equal(vencedor({ id: 1, placar: 3 }, { id: 2, placar: 2 }), 1);
   assert.equal(vencedor({ id: 1, placar: 2 }, { id: 2, placar: 2 }), null);
 });
+
+test('push: curtidas reais em rajada e lembrete de sequência', () => {
+  const { rajadas, mensagem } = require('../src/xp-push');
+  const { lembrete } = require('../src/xp-jogo');
+  const r = rajadas([
+    { aluno_id: 1, post_id: 7, autor: 'Ana', autor_id: 2, tipo: 'curtida', criado_em: '2026-12-18T10:00:00Z' },
+    { aluno_id: 1, post_id: 7, autor: 'Caio', autor_id: 3, tipo: 'curtida', criado_em: '2026-12-18T10:05:00Z' },
+    { aluno_id: 1, post_id: 7, autor: 'Bia', autor_id: 4, tipo: 'curtida', criado_em: '2026-12-18T10:01:00Z' },
+    { aluno_id: 1, post_id: 8, autor: 'Ana', autor_id: 2, tipo: 'curtida', criado_em: '2026-12-18T10:00:00Z' },
+  ]);
+  assert.equal(r.length, 2);
+  assert.equal(mensagem(r[0]).corpo, 'Caio e mais 2 pessoas curtiram seu post 🔥');
+  assert.equal(mensagem(r[1]).corpo, 'Ana curtiu seu post');
+  assert.match(lembrete('Davi Volotão', 12).corpo, /^Davi, sua sequência acaba à meia-noite/);
+});

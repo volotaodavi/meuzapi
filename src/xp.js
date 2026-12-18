@@ -301,6 +301,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     res.json(ns);
   }));
   app.get('/api/xp/notificacoes/novas', aluno, rota(async (req, res) => {
+    push.pendentes(); // quem está com o app aberto solta as rajadas de curtidas que já venceram (não segura a resposta)
     res.json(await db.q1('SELECT count(*)::int AS n FROM xp_notificacoes WHERE aluno_id = $1 AND NOT lida', [req.aluno.id]));
   }));
 

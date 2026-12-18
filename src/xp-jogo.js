@@ -18,6 +18,8 @@ function voltou(dias, hoje) {
   if (dias[0] !== hoje || !dias[1]) return false;
   return (Date.parse(hoje) - Date.parse(dias[1])) / 864e5 >= 2;
 }
+// Lembrete de sequência em risco (puro, testado). Medo real de perder o que construiu: a sequência existe e acaba à meia-noite.
+const lembrete = (nome, seq) => ({ titulo: `🔥 ${seq} dias seguidos`, corpo: `${String(nome).split(' ')[0]}, sua sequência acaba à meia-noite. Marca o treino de hoje pra não perder.`, url: '/xp#feed', tag: 'sequencia' });
 // Vencedor do duelo: maior placar; empate não dá prêmio.
 const vencedor = (a, b) => (a.placar === b.placar ? null : a.placar > b.placar ? a.id : b.id);
 
@@ -78,7 +80,29 @@ function montar(app, { rota, Erro, aluno, HOJE }) {
     return ds.map((d) => ({ ...d, titulo: TIPOS[d.tipo], eu_desafiante: d.desafiante_id === id }));
   }
 
+  // Lembrete diário (cron da Vercel, 19h): sequência real em risco. Uma vez por dia, só para quem treinou ontem e não hoje.
+  app.get('/api/xp/cron/lembretes', rota(async (req, res) => {
+    const seg = process.env.CRON_SECRET;
+    if (seg ? req.get('authorization') !== `Bearer ${seg}` : !/vercel-cron/i.test(req.get('user-agent') || '')) throw new Erro(403, 'Só o agendador');
+    const hoje = (await db.q1(`SELECT to_char(${HOJE}, 'YYYY-MM-DD') AS d`)).d;
+    const vez = await db.q1("INSERT INTO ajustes (chave, valor) VALUES ($1, 'ok') ON CONFLICT (chave) DO NOTHING RETURNING chave", [`xp_lembrete:${hoje}`]);
+    if (!vez) return res.json({ ja: true });
+    const xs = await db.q(`SELECT a.id, a.nome FROM xp_alunos a WHERE a.ativo AND EXISTS (SELECT 1 FROM xp_push p WHERE p.aluno_id = a.id)
+      AND EXISTS (SELECT 1 FROM xp_treinos t WHERE t.aluno_id = a.id AND t.dia = ${HOJE} - 1)
+      AND NOT EXISTS (SELECT 1 FROM xp_treinos t WHERE t.aluno_id = a.id AND t.dia = ${HOJE})`);
+    let n = 0;
+    for (const x of xs) {
+      const dias = (await db.q("SELECT to_char(dia, 'YYYY-MM-DD') AS d FROM xp_treinos WHERE aluno_id = $1 ORDER BY dia DESC LIMIT 400", [x.id])).map((r) => r.d);
+      const seq = require('./xp').sequencia(dias, hoje);
+      if (seq < 2) continue;
+      await push.enviar([x.id], lembrete(x.nome, seq));
+      n++;
+    }
+    res.json({ enviados: n });
+  }));
+
   app.get('/api/xp/jogo', aluno, rota(async (req, res) => {
+    push.pendentes();
     const id = req.aluno.id;
     const m = await missoes(id);
     // Bônus de volta: credita na primeira abertura depois de treinar
@@ -126,4 +150,4 @@ function montar(app, { rota, Erro, aluno, HOJE }) {
   }));
 }
 
-module.exports = { montar, sortearBau, voltou, vencedor };
+module.exports = { montar, sortearBau, voltou, vencedor, lembrete };

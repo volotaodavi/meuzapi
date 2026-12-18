@@ -22,7 +22,7 @@ function chaves() {
 
 // Texto da notificação (puro, testado)
 function mensagem(n) {
-  const corpo = n.tipo === 'duelo' ? `${n.autor} ${n.texto}` : n.tipo === 'comentario' && n.texto ? `${n.autor} comentou: ${n.texto}` : n.tipo === 'clube' && n.clube ? `${n.autor} entrou no seu clube ${n.clube}` : `${n.autor} ${FRASE[n.tipo] || 'mexeu no seu perfil'}`;
+  const corpo = n.tipo === 'duelo' ? `${n.autor} ${n.texto}` : n.tipo === 'comentario' && n.texto ? `${n.autor} comentou: ${n.texto}` : n.tipo === 'clube' && n.clube ? `${n.autor} entrou no seu clube ${n.clube}` : n.tipo === 'curtida' && n.outros ? `${n.autor} e mais ${n.outros} ${n.outros === 1 ? 'pessoa curtiram' : 'pessoas curtiram'} seu post 🔥` : `${n.autor} ${FRASE[n.tipo] || 'mexeu no seu perfil'}`;
   const url = n.tipo === 'duelo' ? '/xp#feed' : n.tipo === 'clube' ? `/xp#clube/${n.clube_id}` : n.tipo === 'personal' || n.tipo === 'seguir' ? `/xp#perfil/${n.autor_id}` : '/xp#notificacoes';
   return { titulo: 'Gymates', corpo: corpo.slice(0, 180), url, tag: `${n.tipo}-${n.post_id || n.clube_id || n.autor_id}` };
 }
@@ -40,14 +40,31 @@ async function enviar(alunoIds, msg) {
 const comLimite = (p) => Promise.race([p.catch((e) => console.error('push', e.message)), new Promise((r) => setTimeout(r, ESPERA_MAX))]);
 
 // Pega as notificações ainda não empurradas (UPDATE ... RETURNING: duas chamadas juntas nunca mandam a mesma).
+// Curtidas reais chegam em rajada (Harvard SITN 2018): juntam até 3 no mesmo post ou 20 min, e vão num push só.
+// Nada é inventado nem escondido: a tela de notificações mostra cada curtida na hora.
+const RAJADA = 3, ESPERA_RAJADA = "interval '20 minutes'";
 function pendentes() {
   return comLimite((async () => {
+    const campos = `n.aluno_id, n.autor_id, n.tipo, n.post_id, n.clube_id, n.texto, n.criado_em, a.nome AS autor, (SELECT nome FROM xp_clubes WHERE id = n.clube_id) AS clube`;
     const ns = await db.q(`UPDATE xp_notificacoes n SET push_em = now() FROM xp_alunos a
-      WHERE n.push_em IS NULL AND n.criado_em > now() - interval '10 minutes' AND a.id = n.autor_id
-      RETURNING n.aluno_id, n.autor_id, n.tipo, n.post_id, n.clube_id, n.texto, a.nome AS autor,
-        (SELECT nome FROM xp_clubes WHERE id = n.clube_id) AS clube`);
-    await Promise.all(ns.map((n) => enviar([n.aluno_id], mensagem(n))));
+      WHERE n.push_em IS NULL AND n.tipo <> 'curtida' AND n.criado_em > now() - interval '10 minutes' AND a.id = n.autor_id RETURNING ${campos}`);
+    const cs = await db.q(`UPDATE xp_notificacoes n SET push_em = now() FROM xp_alunos a
+      WHERE a.id = n.autor_id AND n.id IN (SELECT id FROM xp_notificacoes x WHERE x.tipo = 'curtida' AND x.push_em IS NULL AND x.criado_em > now() - interval '6 hours'
+        AND (x.aluno_id, x.post_id) IN (SELECT aluno_id, post_id FROM xp_notificacoes WHERE tipo = 'curtida' AND push_em IS NULL AND criado_em > now() - interval '6 hours'
+          GROUP BY 1, 2 HAVING count(*) >= ${RAJADA} OR min(criado_em) < now() - ${ESPERA_RAJADA}))
+      RETURNING ${campos}`);
+    await Promise.all([...ns, ...rajadas(cs)].map((n) => enviar([n.aluno_id], mensagem(n))));
   })());
+}
+// Agrupa curtidas por pessoa+post: a mais recente dá o nome, o resto vira "e mais N" (puro, testado)
+function rajadas(cs) {
+  const g = new Map();
+  for (const c of cs) {
+    const k = `${c.aluno_id}-${c.post_id}`, x = g.get(k);
+    if (!x) g.set(k, { ...c, outros: 0 });
+    else { x.outros++; if (new Date(c.criado_em) > new Date(x.criado_em)) Object.assign(x, { autor: c.autor, autor_id: c.autor_id, criado_em: c.criado_em }); }
+  }
+  return [...g.values()];
 }
 
 // Mensagem direta: avisa o outro membro.
@@ -80,4 +97,4 @@ function montar(app, { rota, Erro, aluno }) {
   }));
 }
 
-module.exports = { montar, pendentes, mensagemDireta, mensagem };
+module.exports = { montar, pendentes, mensagemDireta, mensagem, rajadas, enviar };

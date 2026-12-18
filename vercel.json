@@ -1,6 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["gru1"],
+  "regions": [
+    "gru1"
+  ],
   "fluid": true,
   "functions": {
     "api/index.js": {
@@ -95,5 +97,11 @@
       ]
     }
   ],
-  "cleanUrls": true
+  "cleanUrls": true,
+  "crons": [
+    {
+      "path": "/api/xp/cron/lembretes",
+      "schedule": "0 22 * * *"
+    }
+  ]
 }
