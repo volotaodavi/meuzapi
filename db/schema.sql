@@ -614,3 +614,6 @@ CREATE INDEX IF NOT EXISTS xp_bonus_aluno ON xp_bonus (aluno_id);
 ALTER TABLE xp_bonus ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
 ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo'));
+-- Missão "galera" conta curtidas do dia. As antigas ficam sem data (não contam como hoje).
+ALTER TABLE xp_curtidas ADD COLUMN IF NOT EXISTS criado_em TIMESTAMPTZ;
+ALTER TABLE xp_curtidas ALTER COLUMN criado_em SET DEFAULT now();
