@@ -18,3 +18,4 @@ outputs/
 .claude-flow/cost/
 marketing/posts/*/trilha.wav
 marketing/posts/*/quadros/
+.claude/worktrees/
