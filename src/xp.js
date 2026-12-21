@@ -47,6 +47,23 @@ function sequencia(dias, hoje) {
   return n;
 }
 
+// Escudo de sequência (puro, testado): usa quando o último dia é anteontem (faltou só ontem).
+const usaEscudo = (dias, hoje) => !!dias[0] && Date.parse(`${hoje}T00:00:00Z`) - Date.parse(`${dias[0]}T00:00:00Z`) === 2 * 864e5;
+// Ganha 1 escudo a cada 7 dias seguidos, guardando no máximo 2.
+const ganhaEscudo = (seq, guardados) => seq > 0 && seq % 7 === 0 && guardados < MAX_ESCUDOS;
+const MAX_ESCUDOS = 2;
+// Dias que contam na sequência: treinos + dias protegidos por escudo (decrescente). soTreino: só treinos.
+async function diasSeq(id, soTreino = false) {
+  const r = await db.q(`SELECT to_char(dia, 'YYYY-MM-DD') AS d FROM (SELECT dia FROM xp_treinos WHERE aluno_id = $1
+    ${soTreino ? '' : 'UNION SELECT dia FROM xp_escudos WHERE aluno_id = $1'}) z ORDER BY dia DESC LIMIT 400`, [id]);
+  return r.map((x) => x.d);
+}
+async function ganharEscudo(id, r) {
+  if (!r.treinou_hoje || !ganhaEscudo(r.sequencia, r.escudos)) return false;
+  return !!(await db.q1(`INSERT INTO xp_bonus (aluno_id, chave, tipo, xp) VALUES ($1, $2, 'escudo', 0) ON CONFLICT (chave) DO NOTHING RETURNING id`,
+    [id, `escudo:${id}:${r.sequencia}:${Date.now() - (Date.now() % 864e5)}`]));
+}
+
 const limpar = (s, max) => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
 const emailOk = (e) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(e);
 
@@ -80,6 +97,8 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     if (nome.length < 2) throw new Erro(400, 'Digite seu nome');
     if (!emailOk(email)) throw new Erro(400, 'E-mail inválido');
     if (senha.length < 8 || senha.length > 200) throw new Erro(400, 'A senha precisa ter pelo menos 8 caracteres');
+    const peso = Number(String(req.body.peso ?? '').replace(',', '.'));
+    if (!(peso >= 30 && peso <= 250)) throw new Erro(400, 'Informe seu peso em kg (entre 30 e 250)');
     if (req.body.aceite !== true) throw new Erro(400, 'Aceite os Termos e a Política de Privacidade para continuar');
     const ac = await db.q1("SELECT id, xp_ativo FROM academias WHERE handle = $1 AND status <> 'suspensa'", [handle]);
     if (!ac) throw new Erro(404, 'Academia não encontrada. Confira o código com a recepção.');
@@ -87,6 +106,9 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     const novo = await db.q1(`INSERT INTO xp_alunos (academia_id, nome, email, senha_hash, telefone) VALUES ($1, $2, $3, $4, $5)
       ON CONFLICT (email) DO NOTHING RETURNING id, senha_hash`, [ac.id, nome, email, await A.hashSenha(senha), tel || null]);
     if (!novo) throw new Erro(409, 'Esse e-mail já tem conta. Entre com sua senha.');
+    const m = require('./xp-comida').metasPadrao(peso, 'manter');
+    await db.q('INSERT INTO xp_metas (aluno_id, peso, objetivo, kcal, prot, carb, gord) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (aluno_id) DO NOTHING',
+      [novo.id, Math.round(peso * 10) / 10, 'manter', m.kcal, m.prot, m.carb, m.gord]);
     A.criarSessao(res, novo, req, true, COOKIE);
     res.json({ ok: true });
   }));
@@ -111,14 +133,20 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
 
   // ---------- Pontos ----------
   async function resumo(id) {
-    const [t, dias, hoje] = await Promise.all([
+    const [t, hoje] = await Promise.all([
       db.q1('SELECT coalesce(sum(xp), 0)::int AS xp, count(*)::int AS treinos FROM xp_treinos WHERE aluno_id = $1', [id]),
-      db.q("SELECT to_char(dia, 'YYYY-MM-DD') AS d FROM xp_treinos WHERE aluno_id = $1 ORDER BY dia DESC LIMIT 400", [id]),
       db.q1(`SELECT to_char(${HOJE}, 'YYYY-MM-DD') AS d`),
     ]);
-    const lista = dias.map((r) => r.d);
-    return { ...nivel(t.xp), treinos: t.treinos, sequencia: sequencia(lista, hoje.d), treinou_hoje: lista[0] === hoje.d };
+    let lista = await diasSeq(id);
+    // Escudo: faltou só ontem e tem escudo guardado -> ontem fica protegido e a sequência continua
+    let esc = await escudos(id);
+    if (esc > 0 && lista[0] && usaEscudo(lista, hoje.d)) {
+      await db.q(`INSERT INTO xp_escudos (aluno_id, dia) VALUES ($1, ${HOJE} - 1) ON CONFLICT DO NOTHING`, [id]);
+      lista = await diasSeq(id); esc = await escudos(id);
+    }
+    return { ...nivel(t.xp), treinos: t.treinos, sequencia: sequencia(lista, hoje.d), treinou_hoje: (await diasSeq(id, true))[0] === hoje.d, escudos: esc };
   }
+  const escudos = async (id) => (await db.q1(`SELECT greatest(0, (SELECT count(*) FROM xp_bonus WHERE aluno_id = $1 AND tipo = 'escudo') - (SELECT count(*) FROM xp_escudos WHERE aluno_id = $1))::int AS n`, [id])).n;
 
   // @ padrão a partir do nome (sem acento, minúsculo); se já existir, acrescenta o id
   const slugUsuario = (nome) => (String(nome).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 16) || 'aluno').padEnd(3, '0');
@@ -150,7 +178,9 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     const t = await db.q1(`INSERT INTO xp_treinos (aluno_id, academia_id, dia, xp) VALUES ($1, $2, ${HOJE}, $3)
       ON CONFLICT (aluno_id, dia) DO NOTHING RETURNING id`, [req.aluno.id, req.aluno.academia_id, ganho]);
     if (!t) throw new Erro(409, 'Treino de hoje já está marcado. Volta amanhã!');
-    res.json({ ganho, treino_id: t.id, ...(await resumo(req.aluno.id)) });
+    const depois = await resumo(req.aluno.id);
+    const escudo = await ganharEscudo(req.aluno.id, depois);
+    res.json({ ganho, treino_id: t.id, ...depois, escudo_novo: escudo, escudos: depois.escudos + (escudo ? 1 : 0) });
   }));
 
   app.get('/api/xp/ranking', aluno, rota(async (req, res) => {
@@ -280,15 +310,34 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
 
   // ---------- Stories: quem treinou hoje (com a foto e o treino do dia, se houver) ----------
   app.get('/api/xp/hoje', aluno, rota(async (req, res) => {
-    res.json(await db.q(`SELECT x.id, x.nome, x.papel, t.xp, t.criado_em,
+    const r = await db.q(`SELECT x.id, x.nome, x.papel, t.xp, t.criado_em,
         (SELECT p.foto_id FROM xp_posts p WHERE p.aluno_id = x.id AND p.foto_id IS NOT NULL AND NOT p.oculto
           AND (p.criado_em AT TIME ZONE 'America/Sao_Paulo')::date = t.dia ORDER BY p.id DESC LIMIT 1) AS foto_id,
         (SELECT json_build_object('id', s.id, 'nome', s.nome, 'volume', coalesce((SELECT sum(se.kg * se.reps) FROM xp_series se WHERE se.sessao_id = s.id), 0)::int,
             'series', (SELECT count(*) FROM xp_series se WHERE se.sessao_id = s.id))
-          FROM xp_sessoes s WHERE s.aluno_id = x.id AND s.dia = t.dia ORDER BY s.id DESC LIMIT 1) AS sessao
+          FROM xp_sessoes s WHERE s.aluno_id = x.id AND s.dia = t.dia ORDER BY s.id DESC LIMIT 1) AS sessao,
+        to_char(t.dia, 'YYYY-MM-DD') AS dia
       FROM xp_treinos t JOIN xp_alunos x ON x.id = t.aluno_id
       WHERE t.academia_id = $1 AND t.dia = ${HOJE} AND x.ativo
-      ORDER BY (x.id = $2) DESC, t.criado_em DESC LIMIT 60`, [req.aluno.academia_id, req.aluno.id]));
+      ORDER BY (x.id = $2) DESC, t.criado_em DESC LIMIT 60`, [req.aluno.academia_id, req.aluno.id]);
+    // Chave do story: dia + foto. Foto nova acende o anel de novo.
+    const chave = (x) => `${x.dia}:${x.foto_id || 0}`;
+    const vistos = new Set((await db.q('SELECT autor_id, chave FROM xp_story_vistos WHERE aluno_id = $1 AND criado_em > now() - interval \'2 days\'', [req.aluno.id])).map((v) => `${v.autor_id}|${v.chave}`));
+    const meu = r.find((x) => x.id === req.aluno.id);
+    const views = meu ? (await db.q1('SELECT count(*)::int AS n FROM xp_story_vistos WHERE autor_id = $1 AND chave = $2', [meu.id, chave(meu)])).n : 0;
+    // Não vistos primeiro (como no Instagram); o seu fica sempre na frente
+    const lista = r.map((x) => ({ ...x, chave: chave(x), visto: x.id !== req.aluno.id && vistos.has(`${x.id}|${chave(x)}`), views: x.id === req.aluno.id ? views : undefined }));
+    lista.sort((a, b) => (b.id === req.aluno.id) - (a.id === req.aluno.id) || a.visto - b.visto);
+    res.json(lista);
+  }));
+
+  app.post('/api/xp/hoje/:autor/visto', aluno, rota(async (req, res) => {
+    const autor = Number(req.params.autor) || 0, chave = limpar(req.body.chave, 40);
+    if (autor && autor !== req.aluno.id && /^\d{4}-\d{2}-\d{2}:\d+$/.test(chave)) {
+      await db.q(`INSERT INTO xp_story_vistos (aluno_id, autor_id, chave) SELECT $1, id, $3 FROM xp_alunos WHERE id = $2 AND academia_id = $4 ON CONFLICT DO NOTHING`,
+        [req.aluno.id, autor, chave, req.aluno.academia_id]);
+    }
+    res.json({ ok: true });
   }));
 
   // ---------- Notificações ----------
@@ -479,8 +528,9 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   require('./xp-ficha').montar(app, { rota, Erro, aluno, limpar });
   push.montar(app, { rota, Erro, aluno });
   require('./xp-jogo').montar(app, { rota, Erro, aluno, HOJE });
+  require('./xp-aulas').montar(app, { rota, Erro, aluno, HOJE, limpar });
   require('./xp-clubes').montar(app, { rota, Erro, aluno, limpar, HOJE });
   require('./xp-perfil').montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, passaNaCatraca, porMinutoIp, COOKIE });
 }
 
-module.exports = { montar, nivel, sequencia, xpDoTreino, APP, linkCadastro };
+module.exports = { montar, nivel, sequencia, xpDoTreino, APP, linkCadastro, usaEscudo, ganhaEscudo, ganharEscudo, diasSeq, MAX_ESCUDOS };

@@ -81,7 +81,9 @@ function montar(app, { rota, Erro, aluno, resumo, limpar, HOJE }) {
       if (!t.bonus_registro) { await c.query('UPDATE xp_treinos SET xp = xp + $2, bonus_registro = TRUE WHERE id = $1', [t.id, XP_REGISTRO]); ganho += XP_REGISTRO; }
       return { sessao_id: s.id, ganho, recordes: recordes(series, antes).map((x) => ({ ...x, nome: nomes[x.exercicio_id] })) };
     });
-    res.json({ ...r, volume: volume(series), series: series.length, exercicios: ids.length, ...(await resumo(req.aluno.id)) });
+    const depois = await resumo(req.aluno.id);
+    const escudo = await require('./xp').ganharEscudo(req.aluno.id, depois);
+    res.json({ ...r, volume: volume(series), series: series.length, exercicios: ids.length, ...depois, escudo_novo: escudo, escudos: depois.escudos + (escudo ? 1 : 0) });
   }));
 
   app.get('/api/xp/sessoes/:id', aluno, rota(async (req, res) => {

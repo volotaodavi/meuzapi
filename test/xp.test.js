@@ -56,17 +56,17 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     const ac = await db.q1(`INSERT INTO academias (parceiro_id, nome, instancia, webhook_token, handle) VALUES ($1, 'Academia Teste', 'inst-xp', 'tok-xp', 'acteste') RETURNING id`, [login.j.id]);
     // Sem colocar o app no painel, ninguém se cadastra
     assert.equal((await ana('GET', '/api/xp/academia/acteste')).status, 404, 'academia sem app não aparece');
-    assert.equal((await ana('POST', '/api/xp/cadastro', { academia: 'acteste', nome: 'Ana', email: 'ana@teste.dev', senha: '12345678', aceite: true })).status, 403, 'sem app não cria conta');
+    assert.equal((await ana('POST', '/api/xp/cadastro', { academia: 'acteste', nome: 'Ana', email: 'ana@teste.dev', senha: '12345678', peso: 70, aceite: true })).status, 403, 'sem app não cria conta');
     const colocar = await dono('POST', `/api/academias/${ac.id}/xp/ativo`, { ativo: true });
     assert.equal(colocar.j.ativo, true);
 
     const bruno = cliente();
     assert.equal((await ana('GET', '/api/xp/academia/acteste')).j.nome, 'Academia Teste');
-    assert.equal((await ana('POST', '/api/xp/cadastro', { academia: 'acteste', nome: 'Ana', email: 'ana@teste.dev', senha: '12345678', aceite: false })).status, 400, 'sem aceite não cria');
-    assert.equal((await ana('POST', '/api/xp/cadastro', { academia: 'nao-existe', nome: 'Ana', email: 'ana@teste.dev', senha: '12345678', aceite: true })).status, 404);
-    assert.equal((await ana('POST', '/api/xp/cadastro', { academia: 'acteste', nome: 'Ana', email: 'ana@teste.dev', telefone: '(11) 90000-0000', senha: '12345678', aceite: true })).status, 200);
-    assert.equal((await bruno('POST', '/api/xp/cadastro', { academia: '@acteste', nome: 'Bruno', email: 'ANA@teste.dev', senha: '12345678', aceite: true })).status, 409, 'e-mail repetido');
-    assert.equal((await bruno('POST', '/api/xp/cadastro', { academia: '@acteste', nome: 'Bruno', email: 'bruno@teste.dev', senha: '12345678', aceite: true })).status, 200);
+    assert.equal((await ana('POST', '/api/xp/cadastro', { academia: 'acteste', nome: 'Ana', email: 'ana@teste.dev', senha: '12345678', peso: 70, aceite: false })).status, 400, 'sem aceite não cria');
+    assert.equal((await ana('POST', '/api/xp/cadastro', { academia: 'nao-existe', nome: 'Ana', email: 'ana@teste.dev', senha: '12345678', peso: 70, aceite: true })).status, 404);
+    assert.equal((await ana('POST', '/api/xp/cadastro', { academia: 'acteste', nome: 'Ana', email: 'ana@teste.dev', telefone: '(11) 90000-0000', senha: '12345678', peso: 70, aceite: true })).status, 200);
+    assert.equal((await bruno('POST', '/api/xp/cadastro', { academia: '@acteste', nome: 'Bruno', email: 'ANA@teste.dev', senha: '12345678', peso: 70, aceite: true })).status, 409, 'e-mail repetido');
+    assert.equal((await bruno('POST', '/api/xp/cadastro', { academia: '@acteste', nome: 'Bruno', email: 'bruno@teste.dev', senha: '12345678', peso: 70, aceite: true })).status, 200);
     assert.equal((await cliente()('GET', '/api/xp/eu')).status, 401, 'sem sessão');
     assert.equal((await cliente()('POST', '/api/xp/entrar', { email: 'ana@teste.dev', senha: 'errada00' })).status, 401);
 
@@ -128,7 +128,7 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     assert.equal((await ana('POST', '/api/xp/conversas/direta', { aluno_id: bId })).j.id, d.id, 'mesma conversa dos dois lados');
     await bruno('POST', `/api/xp/conversas/${d.id}/msgs`, { texto: 'Oi Ana' });
     const intruso = cliente();
-    await intruso('POST', '/api/xp/cadastro', { academia: 'acteste', nome: 'Caio', email: 'caio@teste.dev', senha: '12345678', aceite: true });
+    await intruso('POST', '/api/xp/cadastro', { academia: 'acteste', nome: 'Caio', email: 'caio@teste.dev', senha: '12345678', peso: 70, aceite: true });
     assert.equal((await intruso('GET', `/api/xp/conversas/${d.id}/msgs`)).status, 404, 'quem não está na conversa não lê');
 
     // Musculação: catálogo, treino registrado, recorde, progresso, calendário, post com treino
@@ -186,7 +186,7 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     await ana('POST', '/api/xp/refeicoes', { tipo: 'cafe', itens: [{ nome: 'Ovos', porcao_g: 100, kcal: 155, prot: 13, carb: 1, gord: 11 }] });
     let diario = (await ana('GET', '/api/xp/refeicoes')).j;
     assert.equal(diario.totais.kcal, 626);
-    assert.ok(diario.metas.padrao && diario.semana.length === 7);
+    assert.ok(!diario.metas.padrao && diario.metas.peso === 70 && diario.semana.length === 7, 'meta já nasce do peso do cadastro');
     const meta = (await ana('PUT', '/api/xp/metas', { peso: 80, objetivo: 'ganhar' })).j;
     assert.deepEqual([meta.kcal, meta.prot, meta.gord, meta.carb], [2800, 160, 72, 378]);
     assert.equal((await ana('PUT', '/api/xp/metas', { peso: 80, objetivo: 'ganhar', prot: 180 })).j.prot, 180, 'ajuste à mão');
@@ -295,7 +295,7 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     // Comunidade geral: post público aparece para outra academia; post da academia não
     const ac2 = await db.q1(`INSERT INTO academias (parceiro_id, nome, instancia, webhook_token, handle, xp_ativo) VALUES ($1, 'Outra Academia', 'inst-xp2', 'tok-xp2', 'outra', true) RETURNING id`, [login.j.id]);
     const caio = cliente();
-    assert.equal((await caio('POST', '/api/xp/cadastro', { academia: 'outra', nome: 'Duda', email: 'duda@outra.dev', senha: '12345678', aceite: true })).status, 200);
+    assert.equal((await caio('POST', '/api/xp/cadastro', { academia: 'outra', nome: 'Duda', email: 'duda@outra.dev', senha: '12345678', peso: 70, aceite: true })).status, 200);
     const pub = (await ana('POST', '/api/xp/posts', { texto: 'Para todo mundo', foto: png, publico: true })).j;
     const geral = (await caio('GET', '/api/xp/feed?escopo=geral')).j;
     assert.ok(geral.some((x) => x.id === pub.id && x.de_fora && x.academia === 'Academia Teste'), 'público aparece no geral');
@@ -317,7 +317,7 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     // Cadastro aberto: sem código de academia, entra na comunidade Gymates
     const aberta = await db.q1(`INSERT INTO academias (parceiro_id, nome, instancia, webhook_token, handle, xp_ativo) VALUES ($1, 'Gymates', 'inst-gm', 'tok-gm', 'gymates', true) RETURNING id`, [login.j.id]);
     const livre = cliente();
-    assert.equal((await livre('POST', '/api/xp/cadastro', { nome: 'Livre', email: 'livre@teste.dev', senha: '12345678', aceite: true })).status, 200);
+    assert.equal((await livre('POST', '/api/xp/cadastro', { nome: 'Livre', email: 'livre@teste.dev', senha: '12345678', peso: 70, aceite: true })).status, 200);
     assert.equal((await db.q1("SELECT academia_id FROM xp_alunos WHERE email = 'livre@teste.dev'")).academia_id, aberta.id);
     assert.equal((await livre('GET', '/api/xp/academia/gymates')).j.aberta, true, 'tela de cadastro não mostra "sua academia"');
 
@@ -446,4 +446,31 @@ test('push: curtidas reais em rajada e lembrete de sequência', () => {
   assert.equal(mensagem(r[0]).corpo, 'Caio e mais 2 pessoas curtiram seu post 🔥');
   assert.equal(mensagem(r[1]).corpo, 'Ana curtiu seu post');
   assert.match(lembrete('Davi Volotão', 12).corpo, /^Davi, sua sequência acaba à meia-noite/);
+});
+
+test('escudo, aposta, liga e aulas: regras puras', () => {
+  const { usaEscudo, ganhaEscudo, sequencia } = require('../src/xp');
+  const { apostaOk, moverLiga } = require('../src/xp-jogo');
+  const { proximas } = require('../src/xp-aulas');
+  // Escudo: só quando faltou exatamente ontem
+  assert.equal(usaEscudo(['2026-12-19'], '2026-12-21'), true);
+  assert.equal(usaEscudo(['2026-12-20'], '2026-12-21'), false);
+  assert.equal(usaEscudo(['2026-12-18'], '2026-12-21'), false);
+  assert.equal(sequencia(['2026-12-21', '2026-12-20', '2026-12-19'], '2026-12-21'), 3); // dia 20 protegido conta
+  assert.equal(ganhaEscudo(7, 0), true);
+  assert.equal(ganhaEscudo(14, 2), false);
+  assert.equal(ganhaEscudo(6, 0), false);
+  // Aposta: valor da lista e dentro do saldo
+  assert.equal(apostaOk(25, 30), true);
+  assert.equal(apostaOk(25, 20), false);
+  assert.equal(apostaOk(30, 500), false);
+  assert.equal(apostaOk(0, 0), true);
+  // Liga: terço de cima sobe, quem fez 0 desce (menos na primeira divisão)
+  const m = moverLiga([{ id: 1, xp: 300 }, { id: 2, xp: 100 }, { id: 3, xp: 0 }], 2);
+  assert.deepEqual(m.map((x) => x.para), [3, 2, 1]);
+  assert.equal(moverLiga([{ id: 1, xp: 0 }], 0)[0].para, 0);
+  assert.equal(moverLiga([{ id: 1, xp: 999 }], 4)[0].para, 4);
+  // Aulas: segunda 19h e quarta 7h a partir de uma segunda (2026-12-21)
+  const p = proximas([{ id: 1, dia_semana: 1, hora: '19:00' }, { id: 2, dia_semana: 3, hora: '07:00' }], '2026-12-21', 1);
+  assert.deepEqual(p.map((x) => [x.id, x.data, x.hoje]), [[1, '2026-12-21', true], [2, '2026-12-23', false]]);
 });

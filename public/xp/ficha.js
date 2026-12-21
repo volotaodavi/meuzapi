@@ -23,7 +23,7 @@ async function pintarFichaHoje() {
   const f = r.fichas.find((x) => x.id === r.proxima);
   box.innerHTML = f
     ? `<div class="faixa"><span class="avatar" style="background:var(--verde-escuro);color:var(--verde2)">${ICO.halter}</span><div class="meio"><b>Hoje: ${esc(f.nome)}</b><small>${f.itens.length} ${f.itens.length === 1 ? 'exercício' : 'exercícios'}${f.itens.some((x) => x.sugestao.subiu) ? ' · hora de subir carga ↑' : ''}</small></div><button class="btn sec peq" data-fichas="${eu.id}">Ficha</button><button class="btn peq" data-comecar="${f.id}">Começar</button></div>`
-    : `<div class="faixa"><span class="avatar" style="background:var(--ouro-fundo)">${ICO.halter}</span><div class="meio"><b>Sem ficha de treino</b><small>${eu.personal ? `Peça pro ${esc(eu.personal.nome.split(' ')[0])} montar, ou monte a sua` : 'Monte seu Treino A, B, C em 1 minuto'}</small></div><button class="btn peq" data-nova-ficha="${eu.id}">Montar</button></div>`;
+    : ''; // sem ficha: nada no início (a ficha fica no Perfil)
 }
 
 // Lista de fichas de um aluno (o próprio ou o aluno do personal).

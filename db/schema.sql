@@ -617,3 +617,47 @@ ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tip
 -- Missão "galera" conta curtidas do dia. As antigas ficam sem data (não contam como hoje).
 ALTER TABLE xp_curtidas ADD COLUMN IF NOT EXISTS criado_em TIMESTAMPTZ;
 ALTER TABLE xp_curtidas ALTER COLUMN criado_em SET DEFAULT now();
+-- Rodada 3 do jogo: aposta de XP no duelo, escudo de sequência, liga semanal, story visto, aulas coletivas
+ALTER TABLE xp_duelos ADD COLUMN IF NOT EXISTS aposta INT NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS xp_escudos (
+  aluno_id INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  dia      DATE NOT NULL,
+  PRIMARY KEY (aluno_id, dia)
+);
+ALTER TABLE xp_escudos ENABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS xp_liga (
+  aluno_id INT PRIMARY KEY REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  divisao  INT NOT NULL DEFAULT 0 CHECK (divisao BETWEEN 0 AND 4)
+);
+ALTER TABLE xp_liga ENABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS xp_story_vistos (
+  aluno_id INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  autor_id INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  chave    TEXT NOT NULL,
+  criado_em TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (aluno_id, autor_id, chave)
+);
+CREATE INDEX IF NOT EXISTS xp_story_vistos_autor ON xp_story_vistos (autor_id, chave);
+ALTER TABLE xp_story_vistos ENABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS xp_aulas (
+  id          SERIAL PRIMARY KEY,
+  academia_id INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  criador_id  INT REFERENCES xp_alunos(id) ON DELETE SET NULL,
+  titulo      TEXT NOT NULL,
+  dia_semana  INT NOT NULL CHECK (dia_semana BETWEEN 0 AND 6),
+  hora        TEXT NOT NULL CHECK (hora ~ '^[0-2][0-9]:[0-5][0-9]$'),
+  ativa       BOOLEAN NOT NULL DEFAULT TRUE,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS xp_aulas_academia ON xp_aulas (academia_id, dia_semana);
+ALTER TABLE xp_aulas ENABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS xp_aula_vou (
+  aula_id  INT NOT NULL REFERENCES xp_aulas(id) ON DELETE CASCADE,
+  aluno_id INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  dia      DATE NOT NULL,
+  fui      BOOLEAN NOT NULL DEFAULT FALSE,
+  PRIMARY KEY (aula_id, aluno_id, dia)
+);
+ALTER TABLE xp_aula_vou ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga'));

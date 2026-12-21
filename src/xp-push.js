@@ -22,8 +22,8 @@ function chaves() {
 
 // Texto da notificação (puro, testado)
 function mensagem(n) {
-  const corpo = n.tipo === 'duelo' ? `${n.autor} ${n.texto}` : n.tipo === 'comentario' && n.texto ? `${n.autor} comentou: ${n.texto}` : n.tipo === 'clube' && n.clube ? `${n.autor} entrou no seu clube ${n.clube}` : n.tipo === 'curtida' && n.outros ? `${n.autor} e mais ${n.outros} ${n.outros === 1 ? 'pessoa curtiram' : 'pessoas curtiram'} seu post 🔥` : `${n.autor} ${FRASE[n.tipo] || 'mexeu no seu perfil'}`;
-  const url = n.tipo === 'duelo' ? '/xp#feed' : n.tipo === 'clube' ? `/xp#clube/${n.clube_id}` : n.tipo === 'personal' || n.tipo === 'seguir' ? `/xp#perfil/${n.autor_id}` : '/xp#notificacoes';
+  const corpo = n.tipo === 'liga' ? n.texto : n.tipo === 'duelo' ? `${n.autor} ${n.texto}` : n.tipo === 'comentario' && n.texto ? `${n.autor} comentou: ${n.texto}` : n.tipo === 'clube' && n.clube ? `${n.autor} entrou no seu clube ${n.clube}` : n.tipo === 'curtida' && n.outros ? `${n.autor} e mais ${n.outros} ${n.outros === 1 ? 'pessoa curtiram' : 'pessoas curtiram'} seu post 🔥` : `${n.autor} ${FRASE[n.tipo] || 'mexeu no seu perfil'}`;
+  const url = n.tipo === 'liga' ? '/xp#ranking' : n.tipo === 'duelo' ? '/xp#feed' : n.tipo === 'clube' ? `/xp#clube/${n.clube_id}` : n.tipo === 'personal' || n.tipo === 'seguir' ? `/xp#perfil/${n.autor_id}` : '/xp#notificacoes';
   return { titulo: 'Gymates', corpo: corpo.slice(0, 180), url, tag: `${n.tipo}-${n.post_id || n.clube_id || n.autor_id}` };
 }
 

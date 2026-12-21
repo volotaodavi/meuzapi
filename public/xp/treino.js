@@ -32,6 +32,12 @@ let catalogo = null;
 async function exercicios() { return catalogo || (catalogo = await api('/api/xp/exercicios')); }
 
 // pre: treino montado a partir da ficha (Treino A, B...). Sem pre, continua o rascunho deste celular.
+// Bip curto no fim do descanso (Web Audio; sem arquivo)
+function bip() {
+  try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = 880; g.gain.setValueAtTime(0.25, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.5);
+    o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + 0.5); } catch {}
+}
 function abrirRegistro(pre) {
   const antes = ler(RASCUNHO);
   const r = pre && (!antes?.blocos?.length || confirm('Trocar o treino em andamento por este?')) ? pre : antes || { nome: '', inicio: Date.now(), blocos: [] };
@@ -42,6 +48,7 @@ function abrirRegistro(pre) {
     <div class="msgs" style="gap:14px;padding:16px"><div class="campo"><label for="tnome">Nome do treino</label><input id="tnome" maxlength="60" placeholder="Ex.: Treino A · Peito e tríceps" value="${esc(r.nome)}"></div>
       <div id="blocos" style="display:flex;flex-direction:column;gap:14px"></div>
       <button class="btn sec" data-x="add-ex">${ICO.novo} Adicionar exercício</button></div>
+    <div class="descanso" id="descanso" hidden><span class="meio"><small>Descanso</small><b id="desc-t">1:30</b></span><button class="btn sec peq" data-x="desc-menos">−15</button><button class="btn sec peq" data-x="desc-mais">+15</button><button class="btn peq" data-x="desc-pular">Pular</button><i id="desc-barra"></i></div>
     <div class="compor"><button class="btn total" data-x="finalizar">Finalizar treino</button></div>`;
   document.body.append(el);
   const relogio = setInterval(() => {
@@ -54,9 +61,10 @@ function abrirRegistro(pre) {
     $('#blocos', el).innerHTML = r.blocos.map((b, bi) => `<section class="post" style="padding:14px;display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><b>${esc(b.nome)}</b><small style="display:block;color:var(--suave);font-size:12px">${esc(b.grupo)}${b.anterior ? ` · última vez: ${esc(b.anterior)}` : ''}</small>${b.meta ? `<small style="display:block;color:var(--verde2);font-size:12px">${esc(b.meta)}</small>` : ''}</div>
         <button class="icone-btn" data-x="tira-ex" data-b="${bi}" aria-label="Remover exercício">✕</button></div>
-      <div style="display:grid;grid-template-columns:24px 1fr 1fr 1fr 32px;gap:6px;font-size:12px;color:var(--suave)"><span>#</span><span>kg</span><span>reps</span><span>descanso (s)</span><span></span></div>
-      ${b.series.map((s, si) => `<div style="display:grid;grid-template-columns:24px 1fr 1fr 1fr 32px;gap:6px;align-items:center"><span class="pontos">${si + 1}</span>
-        ${campo(bi, si, 'kg', s.kg, 'Peso', 'decimal')}${campo(bi, si, 'reps', s.reps, 'Repetições', 'numeric', b.alvo || '')}${campo(bi, si, 'descanso_seg', s.descanso_seg, 'Descanso', 'numeric')}
+      <div style="display:grid;grid-template-columns:24px 1fr 1fr 44px 32px;gap:6px;font-size:12px;color:var(--suave)"><span>#</span><span>kg</span><span>reps</span><span>feita</span><span></span></div>
+      ${b.series.map((s, si) => `<div class="serie ${s.ok ? 'ok' : ''}" style="display:grid;grid-template-columns:24px 1fr 1fr 44px 32px;gap:6px;align-items:center"><span class="pontos">${si + 1}</span>
+        ${campo(bi, si, 'kg', s.kg, 'Peso', 'decimal')}${campo(bi, si, 'reps', s.reps, 'Repetições', 'numeric', b.alvo || '')}
+        <button class="feita" data-x="ok" data-b="${bi}" data-s="${si}" aria-pressed="${!!s.ok}" aria-label="Série ${si + 1} feita, começar descanso">${ICO.check}</button>
         <button class="icone-btn" style="width:32px" data-x="tira-serie" data-b="${bi}" data-s="${si}" aria-label="Remover série">−</button></div>`).join('')}
       <button class="btn sec peq" data-x="add-serie" data-b="${bi}">+ Série</button></section>`).join('') || '<div class="vazio">Adicione o primeiro exercício do treino.</div>';
   };
@@ -67,13 +75,39 @@ function abrirRegistro(pre) {
     else if (i.dataset.k) r.blocos[i.dataset.b].series[i.dataset.s][i.dataset.k] = i.value.replace(',', '.');
     salvar();
   });
-  const fechar = () => { clearInterval(relogio); el.remove(); };
+  // Cronômetro de descanso: começa ao marcar a série como feita. Duração = descanso da ficha/última vez, ou 90s.
+  const desc = { t: null, fim: 0, total: 0, ini: 0, serie: null };
+  const pararDescanso = (acabou) => {
+    clearInterval(desc.t); desc.t = null; $('#descanso', el).hidden = true;
+    if (desc.serie && !desc.serie.descanso_seg) { desc.serie.descanso_seg = String(Math.round((Date.now() - desc.ini) / 1000)); salvar(); }
+    if (acabou) { try { navigator.vibrate?.([200, 80, 200]); } catch {} bip(); toast('Bora, próxima série! 💪'); }
+  };
+  const tick = () => {
+    const falta = Math.max(0, Math.ceil((desc.fim - Date.now()) / 1000));
+    $('#desc-t', el).textContent = `${Math.floor(falta / 60)}:${String(falta % 60).padStart(2, '0')}`;
+    $('#desc-barra', el).style.width = `${100 - (falta / desc.total) * 100}%`;
+    if (!falta) pararDescanso(true);
+  };
+  const comecarDescanso = (serie, seg) => {
+    clearInterval(desc.t);
+    Object.assign(desc, { serie, ini: Date.now(), total: seg, fim: Date.now() + seg * 1000 });
+    $('#descanso', el).hidden = false; tick(); desc.t = setInterval(tick, 250);
+  };
+  const fechar = () => { clearInterval(relogio); clearInterval(desc.t); el.remove(); };
   el.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     const x = b.dataset.x, bi = Number(b.dataset.b), si = Number(b.dataset.s);
+    if (x === 'ok') {
+      const se = r.blocos[bi].series[si];
+      se.ok = !se.ok; salvar(); desenhar();
+      if (se.ok) comecarDescanso(se, Number(se.descanso_seg) || Number(r.blocos[bi].series.find((y) => Number(y.descanso_seg))?.descanso_seg) || 90);
+      return;
+    }
+    if (x === 'desc-mais' || x === 'desc-menos') { desc.fim += (x === 'desc-mais' ? 15 : -15) * 1000; desc.total = Math.max(15, desc.total + (x === 'desc-mais' ? 15 : -15)); tick(); return; }
+    if (x === 'desc-pular') { pararDescanso(false); return; }
     if (x === 'fechar') { if (!r.blocos.length || confirm('Sair? O treino fica salvo como rascunho neste celular.')) fechar(); }
-    else if (x === 'add-serie') { const s = r.blocos[bi].series; s.push({ ...(s[s.length - 1] || { kg: '', reps: '', descanso_seg: '' }) }); salvar(); desenhar(); }
+    else if (x === 'add-serie') { const s = r.blocos[bi].series; s.push({ ...(s[s.length - 1] || { kg: '', reps: '' }), ok: false, descanso_seg: '' }); salvar(); desenhar(); }
     else if (x === 'tira-serie') { r.blocos[bi].series.splice(si, 1); if (!r.blocos[bi].series.length) r.blocos.splice(bi, 1); salvar(); desenhar(); }
     else if (x === 'tira-ex') { r.blocos.splice(bi, 1); salvar(); desenhar(); }
     else if (x === 'add-ex') escolherExercicio(async (ex) => {

@@ -28,39 +28,65 @@ function festa(xp, titulo) {
 let jogo = null;
 const nomeCurto = (n) => esc(String(n || '').split(' ')[0]);
 
-function linhaDuelo(d) {
+function linhaDuelo(d, curto) {
   const outro = d.eu_desafiante ? d.desafiado : d.desafiante;
+  const vale = d.aposta ? `${d.aposta} XP apostados · leva ${d.premio}` : `vale +${d.premio} XP`;
   if (d.status === 'pendente') {
     return d.eu_desafiante
-      ? `<div class="duelo"><span class="meio"><b>Esperando ${nomeCurto(outro)} aceitar</b><small>${esc(d.titulo)} · ${d.dias} dias</small></span></div>`
-      : `<div class="duelo novo"><span class="meio"><b>${nomeCurto(outro)} te desafiou ⚔️</b><small>${esc(d.titulo)} · ${d.dias} dias · vale +50 XP</small></span><button class="btn sec peq" data-duelo="${d.id}" data-acao-duelo="recusar">Agora não</button><button class="btn peq" data-duelo="${d.id}" data-acao-duelo="aceitar">Aceitar</button></div>`;
+      ? (curto ? '' : `<div class="duelo"><span class="meio"><b>Esperando ${nomeCurto(outro)} aceitar</b><small>${esc(d.titulo)} · ${d.dias} dias · ${vale}</small></span></div>`)
+      : `<div class="duelo novo"><span class="meio"><b>${nomeCurto(outro)} te desafiou ⚔️</b><small>${esc(d.titulo)} · ${d.dias} dias · ${vale}</small></span><button class="btn sec peq" data-duelo="${d.id}" data-acao-duelo="recusar">Agora não</button><button class="btn peq" data-duelo="${d.id}" data-acao-duelo="aceitar">${d.aposta ? `Apostar ${d.aposta}` : 'Aceitar'}</button></div>`;
   }
   if (d.status === 'recusado') return '';
   const [meu, dele] = d.eu_desafiante ? d.placar : [d.placar[1], d.placar[0]];
   const und = d.tipo === 'volume' ? ' kg' : '';
   if (d.status === 'fim') {
-    const r = !d.vencedor_id ? 'Empate' : d.vencedor_id === eu.id ? 'Você venceu! +50 XP' : `${nomeCurto(outro)} venceu`;
+    if (curto) return '';
+    const r = !d.vencedor_id ? 'Empate' : d.vencedor_id === eu.id ? `Você venceu! +${d.premio} XP` : `${nomeCurto(outro)} venceu`;
     return `<div class="duelo"><span class="meio"><b>${r}</b><small>${meu}${und} x ${dele}${und} · ${esc(d.titulo)}</small></span>${d.vencedor_id === eu.id ? '' : `<button class="btn sec peq" data-desafiar="${d.eu_desafiante ? d.desafiado_id : d.desafiante_id}">Revanche</button>`}</div>`;
   }
   const na = meu > dele ? 'frente' : meu < dele ? 'atras' : '';
-  return `<div class="duelo ${na}"><span class="meio"><b>Você ${meu}${und} x ${dele}${und} ${nomeCurto(outro)}</b><small>${esc(d.titulo)} · ${d.faltam === 0 ? 'acaba hoje' : `faltam ${d.faltam + 1} dias`}${na === 'atras' ? ' · dá pra virar!' : na === 'frente' ? ' · você está na frente' : ''}</small></span></div>`;
+  return `<div class="duelo ${na}"><span class="meio"><b>⚔️ Você ${meu}${und} x ${dele}${und} ${nomeCurto(outro)}</b><small>${d.faltam === 0 ? 'acaba hoje' : `faltam ${d.faltam + 1} dias`}${d.aposta ? ` · ${d.premio} XP em jogo` : ''}${na === 'atras' ? ' · dá pra virar!' : na === 'frente' ? ' · na frente' : ''}</small></span></div>`;
+}
+
+// Próxima coisa a fazer hoje: um botão só (o resto fica na folha de missões)
+function proximaAcao(j) {
+  const falta = j.missoes.find((m) => !m.feita);
+  const ganho = 20 + Math.min(eu.sequencia, 6) * 5;
+  if (falta?.id === 'treino') return `<button class="btn total grande" data-acao="treinei">🔥 Treinei hoje <small>+${ganho} XP</small></button>`;
+  if (falta?.id === 'post') return `<button class="btn total grande" data-acao="postar">${ICO.cam} Postar foto do treino <small>+10 XP</small></button>`;
+  if (falta?.id === 'galera') return `<button class="btn total grande sec" data-jogo="galera">❤️ Curtir a galera <small>${falta.progresso}/${falta.meta}</small></button>`;
+  if (j.bau.pronto && !j.bau.aberto) return '<button class="btn total grande ouro bau-pronto" data-jogo="bau">🎁 Abrir baú surpresa <small>10 a 50 XP</small></button>';
+  return `<div class="feito-hoje">✅ Dia completo${j.bau.xp ? ` · baú deu +${j.bau.xp} XP` : ''}. Volta amanhã!</div>`;
 }
 
 function painelHtml(j) {
   const feitas = j.missoes.filter((m) => m.feita).length;
+  const pct = Math.round(((eu.xp - eu.inicio) / (eu.proximo - eu.inicio)) * 100);
+  const vivos = j.duelos.map((d) => linhaDuelo(d, true)).filter(Boolean).slice(0, 2).join('');
+  return `<section class="dia">
+    <div class="dia-topo">
+      <button class="fogo ${eu.treinou_hoje ? 'aceso' : ''}" data-jogo="sequencia" aria-label="Sequência">${ICO.fogo}<b>${eu.sequencia}</b></button>
+      <button class="meio" data-ir="evolucao"><b>Nível ${eu.nivel}${j.liga ? ` · Liga ${esc(j.liga)}` : ''}</b><span class="barra"><i style="width:${pct}%"></i></span><small>faltam ${eu.proximo - eu.xp} XP pro nível ${eu.nivel + 1}</small></button>
+      <button class="missoes-btn ${j.bau.pronto && !j.bau.aberto ? 'pulsa' : ''}" data-jogo="missoes" aria-label="Missões do dia"><span>${j.bau.aberto ? '🎁' : j.bau.pronto ? '🎁' : '🔒'}</span><small>${feitas}/3</small></button>
+    </div>
+    ${proximaAcao(j)}
+    ${vivos ? `<div class="duelos">${vivos}</div>` : ''}
+    <div id="ficha-hoje"></div>
+  </section>`;
+}
+
+function folhaMissoes() {
+  const j = jogo;
   const acao = { treino: '<button class="btn peq" data-acao="treinei">Treinei</button>', post: '<button class="btn sec peq" data-acao="postar">Postar</button>', galera: '<button class="btn sec peq" data-jogo="galera">Ver posts</button>' };
+  const feitas = j.missoes.filter((m) => m.feita).length;
   const bau = j.bau.aberto ? `<div class="bau aberto">🎁 <span class="meio"><b>Baú de hoje: +${j.bau.xp} XP</b><small>Amanhã tem outro. Quanto vem é surpresa.</small></span></div>`
     : j.bau.pronto ? '<button class="bau pronto" data-jogo="bau">🎁 <span class="meio"><b>Abrir o baú surpresa!</b><small>De 10 a 50 XP</small></span></button>'
     : `<div class="bau">🔒 <span class="meio"><b>Baú surpresa</b><small>Complete as 3 missões (${feitas}/3) para abrir</small></span></div>`;
-  return `<section class="dia">
-    <header><b>Seu dia</b><span>${eu.sequencia ? `${ICO.fogo} ${eu.sequencia} · ` : ''}Nível ${eu.nivel}</span></header>
-    <div class="barra"><i style="width:${Math.round(((eu.xp - eu.inicio) / (eu.proximo - eu.inicio)) * 100)}%"></i></div>
+  folha(`<h2>Missões de hoje</h2>
     <ol class="missoes">${j.missoes.map((m) => `<li class="${m.feita ? 'feita' : ''}"><span class="marca">${m.feita ? ICO.check : ''}</span><span class="meio">${esc(m.nome)}${m.meta && !m.feita ? ` <small>${m.progresso}/${m.meta}</small>` : ''}</span>${m.feita ? '' : acao[m.id]}</li>`).join('')}</ol>
     ${bau}
-    <div id="ficha-hoje"></div>
-    ${j.duelos.length ? `<div class="duelos">${j.duelos.map(linhaDuelo).join('')}</div>` : '<button class="duelo convite" data-ir="ranking"><span class="meio"><b>⚔️ Desafie alguém da academia</b><small>Abra o perfil de quem você quer desafiar e toque em Desafiar</small></span></button>'}
-    <button class="link-evo" data-ir="evolucao">${ICO.halter} Minha evolução</button>
-  </section>`;
+    <h3 style="margin:6px 0 0;font-size:15px">Duelos</h3>
+    ${j.duelos.map((d) => linhaDuelo(d, false)).filter(Boolean).join('') || '<p style="margin:0;color:var(--suave)">Abra o perfil de alguém da academia e toque em ⚔️ Desafiar. Dá pra apostar XP.</p>'}`);
 }
 
 async function pintarDia() {
@@ -76,19 +102,22 @@ async function pintarDia() {
 
 // ---------- Desafiar (do perfil) ----------
 async function desafiar(alvoId) {
-  const j = jogo || (await api('/api/xp/jogo', { aoVivo: true }));
+  const j = await api('/api/xp/jogo', { aoVivo: true }); // saldo de XP sempre atual
   const p = await api(`/api/xp/perfil/${alvoId}`);
-  const escolha = { tipo: 'treinos', dias: 7 };
+  const escolha = { tipo: 'treinos', dias: 7, aposta: 0 };
   const f = folha(`<h2>Desafiar ${nomeCurto(p.nome)} ⚔️</h2>
-    <p style="margin:0;color:var(--suave)">Quem ganhar leva +50 XP. ${nomeCurto(p.nome)} recebe o convite na hora.</p>
+    <p style="margin:0;color:var(--suave)">Quem ganhar leva +50 XP e o XP apostado do outro. Empate devolve a aposta.</p>
     <div class="lista" style="flex:none">${Object.entries(j.tipos).map(([k, t]) => `<button class="item" data-tipo-duelo="${k}" aria-pressed="${k === escolha.tipo}"><span class="meio"><b>${esc(t)}</b></span></button>`).join('')}</div>
     <div class="pilulas" role="group" aria-label="Duração">${j.dias.map((d) => `<button data-dias-duelo="${d}" aria-pressed="${d === escolha.dias}">${d} dias</button>`).join('')}</div>
+    <b style="font-size:14px">Apostar XP <small style="color:var(--suave);font-weight:400">(você tem ${j.saldo})</small></b>
+    <div class="pilulas" role="group" aria-label="Aposta">${j.apostas.map((v) => `<button data-aposta="${v}" aria-pressed="${v === 0}" ${v > j.saldo ? 'disabled' : ''}>${v ? `${v} XP` : 'Sem aposta'}</button>`).join('')}</div>
     <button class="btn total" data-enviar-duelo>Mandar desafio</button>`);
   f.addEventListener('click', async (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.tipoDuelo) { escolha.tipo = b.dataset.tipoDuelo; f.querySelectorAll('[data-tipo-duelo]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }
     if (b.dataset.diasDuelo) { escolha.dias = Number(b.dataset.diasDuelo); f.querySelectorAll('[data-dias-duelo]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }
+    if (b.dataset.aposta) { escolha.aposta = Number(b.dataset.aposta); f.querySelectorAll('[data-aposta]').forEach((x) => x.setAttribute('aria-pressed', x === b)); f.querySelector('[data-enviar-duelo]').textContent = escolha.aposta ? `Desafiar valendo ${escolha.aposta} XP` : 'Mandar desafio'; }
     if (b.dataset.enviarDuelo !== undefined) {
       b.disabled = true;
       try { await api('/api/xp/duelos', { method: 'POST', body: { alvo_id: alvoId, ...escolha } }); f.remove(); toast(`Desafio enviado para ${p.nome.split(' ')[0]} ⚔️`); }
@@ -102,10 +131,13 @@ document.addEventListener('click', async (e) => {
   if (!b) return;
   const d = b.dataset;
   try {
-    if (d.jogo === 'galera') document.querySelector('#posts .post')?.scrollIntoView({ behavior: 'smooth' });
+    if (d.jogo === 'galera') { document.querySelector('.fundo-folha')?.remove(); document.querySelector('#posts .post')?.scrollIntoView({ behavior: 'smooth' }); }
+    else if (d.jogo === 'missoes') folhaMissoes();
+    else if (d.jogo === 'sequencia') toast(eu.sequencia ? `🔥 ${eu.sequencia} ${eu.sequencia === 1 ? 'dia seguido' : 'dias seguidos'}${eu.escudos ? ` · 🛡️ ${eu.escudos} ${eu.escudos === 1 ? 'escudo guardado' : 'escudos guardados'}` : ' · a cada 7 dias você ganha um escudo'}` : 'Treine hoje pra acender o fogo 🔥');
     else if (d.jogo === 'bau') {
       b.disabled = true;
       b.classList.add('abrindo');
+      document.querySelector('.fundo-folha')?.remove();
       const r = await api('/api/xp/jogo/bau', { method: 'POST' });
       await carregarEu();
       festa(r.xp, 'Baú aberto!');
@@ -113,7 +145,8 @@ document.addEventListener('click', async (e) => {
     } else if (d.acaoDuelo) {
       b.disabled = true;
       await api(`/api/xp/duelos/${d.duelo}/${d.acaoDuelo}`, { method: 'POST' });
-      if (d.acaoDuelo === 'aceitar') festa(0, 'Duelo valendo! Começou hoje');
+      document.querySelector('.fundo-folha')?.remove();
+      if (d.acaoDuelo === 'aceitar') { await carregarEu(); festa(0, 'Duelo valendo! Começou hoje'); }
       await pintarDia();
     } else if (d.desafiar) { document.querySelector('.fundo-folha')?.remove(); await desafiar(Number(d.desafiar)); }
   } catch (err) { toast(err.message); b.disabled = false; }
