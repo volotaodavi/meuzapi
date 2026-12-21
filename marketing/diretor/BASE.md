@@ -104,3 +104,9 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 - Carrossel Gymates (17/12): alcance 5, views 23, envios 0, salvos 0. Não bateu envios.
 - Nenhum post novo de 18 a 20/12 (3 dias). Nenhum comentário GYMATES nos dois.
 - Decisão: próximo post é um Reels de 10 a 12s no formato do SUMIU (o único que alcançou fora dos seguidores), mostrando uma tela real da Gymates (duelo com aposta de XP) com gancho em close no 1º segundo e pedido de envio no fim.
+
+## Métricas 21/12 (leitura diária 9h43)
+- Reels Gymates (17/12): alcance 7, views 2, retenção 11,9s de 23,5s (51%), skip 100% (2 views), envios 0, salvos 0. Sem mudança desde 20/12. Bateu % assistido; não bateu skip nem envios.
+- Carrossel Gymates (17/12): alcance 5, views 23, envios 0, salvos 0. Não bateu envios.
+- Nenhum post novo desde 17/12 (4 dias). Os dois posts pararam de distribuir.
+- Decisão: publicar hoje o Reels de 10 a 12s no formato SUMIU com a tela nova do personal ("Bruno viu!", toque que vale +5 XP), gancho em close no 1º segundo e pedido de envio para o personal da academia no fim.
