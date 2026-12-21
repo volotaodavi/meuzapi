@@ -11,9 +11,8 @@ const TIPOS = { treinos: 'Quem treina mais dias', xp: 'Quem faz mais XP', volume
 const DIAS = [3, 7];
 const MAX_DUELOS = 5;
 const APOSTAS = [0, 25, 50, 100, 250];
-// Liga semanal: 5 divisões. Sobe quem fica no terço de cima da divisão (com XP); desce quem fez 0 XP na semana.
+// Liga oficial: 5 divisões. No fechamento da temporada (admin), sobe o terço de cima (com XP); desce quem fez 0 XP.
 const LIGAS = ['Ferro', 'Bronze', 'Prata', 'Ouro', 'Diamante'];
-const XP_SUBIU = 50;
 
 // ---------- Regras puras (testadas) ----------
 const sortearBau = (rnd = Math.random) => BAU[0] + Math.floor(rnd() * (BAU[1] - BAU[0] + 1));
@@ -101,7 +100,6 @@ function montar(app, { rota, Erro, aluno, HOJE }) {
     const seg = process.env.CRON_SECRET;
     if (seg ? req.get('authorization') !== `Bearer ${seg}` : !/vercel-cron/i.test(req.get('user-agent') || '')) throw new Erro(403, 'Só o agendador');
     const hoje = (await db.q1(`SELECT to_char(${HOJE}, 'YYYY-MM-DD') AS d`)).d;
-    await fecharLiga();
     const vez = await db.q1("INSERT INTO ajustes (chave, valor) VALUES ($1, 'ok') ON CONFLICT (chave) DO NOTHING RETURNING chave", [`xp_lembrete:${hoje}`]);
     if (!vez) return res.json({ ja: true });
     const xs = await db.q(`SELECT a.id, a.nome FROM xp_alunos a WHERE a.ativo AND EXISTS (SELECT 1 FROM xp_push p WHERE p.aluno_id = a.id)
@@ -116,45 +114,6 @@ function montar(app, { rota, Erro, aluno, HOJE }) {
       n++;
     }
     res.json({ enviados: n });
-  }));
-
-  // Fecha a semana anterior uma vez (no cron ou no primeiro acesso da semana). Trava pela chave em ajustes.
-  async function fecharLiga() {
-    const sem = (await db.q1(`SELECT to_char(date_trunc('week', ${HOJE}) - interval '7 days', 'YYYY-MM-DD') AS s`)).s;
-    const movidos = await db.transacao(async (c) => {
-      if (!(await c.query("INSERT INTO ajustes (chave, valor) VALUES ($1, 'ok') ON CONFLICT (chave) DO NOTHING RETURNING chave", [`xp_liga:${sem}`])).rowCount) return [];
-      // Só entra quem treinou alguma vez até o fim da semana fechada
-      const xs = (await c.query(`SELECT a.id, a.academia_id, coalesce(l.divisao, 0) AS divisao,
-          coalesce((SELECT sum(t.xp) FROM xp_treinos t WHERE t.aluno_id = a.id AND t.dia >= $1::date AND t.dia < $1::date + 7), 0)::int AS xp
-        FROM xp_alunos a LEFT JOIN xp_liga l ON l.aluno_id = a.id
-        WHERE a.ativo AND a.papel <> 'academia' AND EXISTS (SELECT 1 FROM xp_treinos t WHERE t.aluno_id = a.id AND t.dia < $1::date + 7)`, [sem])).rows;
-      const grupos = {};
-      for (const x of xs) (grupos[`${x.academia_id}:${x.divisao}`] ||= []).push(x);
-      const mov = Object.values(grupos).flatMap((g) => moverLiga(g, g[0].divisao)).filter((m) => m.de !== m.para);
-      for (const m of mov) {
-        await c.query('INSERT INTO xp_liga (aluno_id, divisao) VALUES ($1, $2) ON CONFLICT (aluno_id) DO UPDATE SET divisao = $2', [m.id, m.para]);
-        const subiu = m.para > m.de;
-        if (subiu) await creditar(c, m.id, `liga:${sem}:${m.id}`, XP_SUBIU, 'liga');
-        await c.query("INSERT INTO xp_notificacoes (aluno_id, autor_id, tipo, texto) VALUES ($1, $1, 'liga', $2)",
-          [m.id, subiu ? `Você subiu pra Liga ${LIGAS[m.para]}! +${XP_SUBIU} XP` : `Semana sem treino: você voltou pra Liga ${LIGAS[m.para]}. Treina essa semana pra subir de novo.`]);
-      }
-      return mov;
-    });
-    if (movidos.length) await push.pendentes();
-  }
-
-  // Liga da semana: minha divisão, quem está nela e o XP da semana. Faixa de subida no topo.
-  app.get('/api/xp/liga', aluno, rota(async (req, res) => {
-    await fecharLiga();
-    const minha = (await db.q1('SELECT divisao FROM xp_liga WHERE aluno_id = $1', [req.aluno.id]))?.divisao || 0;
-    const xs = await db.q(`SELECT a.id, a.nome, a.foto_id IS NOT NULL AS tem_foto, a.verificado,
-        coalesce((SELECT sum(t.xp) FROM xp_treinos t WHERE t.aluno_id = a.id AND t.dia >= date_trunc('week', ${HOJE})), 0)::int AS xp
-      FROM xp_alunos a LEFT JOIN xp_liga l ON l.aluno_id = a.id
-      WHERE a.academia_id = $1 AND a.ativo AND a.papel <> 'academia' AND coalesce(l.divisao, 0) = $2
-        AND (a.id = $3 OR EXISTS (SELECT 1 FROM xp_treinos t WHERE t.aluno_id = a.id))
-      ORDER BY xp DESC, a.id LIMIT 60`, [req.aluno.academia_id, minha, req.aluno.id]);
-    const fim = await db.q1(`SELECT extract(epoch FROM (date_trunc('week', now() AT TIME ZONE 'America/Sao_Paulo') + interval '7 days') - (now() AT TIME ZONE 'America/Sao_Paulo'))::int AS s`);
-    res.json({ divisao: minha, nome: LIGAS[minha], ligas: LIGAS, sobe: minha < LIGAS.length - 1 ? Math.max(1, Math.floor(xs.length / 3)) : 0, premio: XP_SUBIU, fim_seg: fim.s, lista: xs });
   }));
 
   app.get('/api/xp/jogo', aluno, rota(async (req, res) => {
@@ -175,7 +134,9 @@ function montar(app, { rota, Erro, aluno, HOJE }) {
     if (!m.lista.every((x) => x.feita)) throw new Erro(400, 'Complete as 3 missões para abrir o baú');
     const xp = await db.transacao((c) => creditar(c, req.aluno.id, `bau:${req.aluno.id}:${m.hoje}`, sortearBau(() => crypto.randomInt(1e6) / 1e6), 'bau'));
     if (!xp) throw new Erro(400, 'O baú de hoje já foi aberto');
-    res.json({ xp });
+    // XP em dobro por 15 minutos (uma vez por dia, porque o baú é um por dia). Sem push: só vale quem está no app.
+    const d = await db.q1("UPDATE xp_alunos SET dobro_ate = now() + interval '15 minutes' WHERE id = $1 RETURNING dobro_ate", [req.aluno.id]);
+    res.json({ xp, dobro_ate: d.dobro_ate });
   }));
 
   app.post('/api/xp/duelos', aluno, rota(async (req, res) => {

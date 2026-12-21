@@ -95,8 +95,8 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     const post = feed.find((p) => p.id === p1.j.id);
     assert.equal(post.texto, 'Treino de perna <b>pago</b>', 'texto guardado como texto; o app escapa ao mostrar');
     assert.equal(post.treino, true);
-    assert.deepEqual((await bruno('POST', `/api/xp/posts/${post.id}/curtir`)).j, { curti: true, curtidas: 1 });
-    assert.deepEqual((await bruno('POST', `/api/xp/posts/${post.id}/curtir`)).j, { curti: false, curtidas: 0 });
+    assert.deepEqual((await bruno('POST', `/api/xp/posts/${post.id}/curtir`)).j, { curti: true, curtidas: 1, minha_reacao: 'coracao' });
+    assert.deepEqual((await bruno('POST', `/api/xp/posts/${post.id}/curtir`)).j, { curti: false, curtidas: 0, minha_reacao: null });
     await bruno('POST', `/api/xp/posts/${post.id}/comentarios`, { texto: 'Boa!' });
     assert.equal((await ana('GET', `/api/xp/posts/${post.id}/comentarios`)).j[0].texto, 'Boa!');
     // Notificações: curtir, descurtir e curtir de novo avisa uma vez só; comentário avisa o dono

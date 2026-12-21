@@ -83,7 +83,9 @@ function montar(app, { rota, Erro, aluno, resumo, limpar, HOJE }) {
     });
     const depois = await resumo(req.aluno.id);
     const escudo = await require('./xp').ganharEscudo(req.aluno.id, depois);
-    res.json({ ...r, volume: volume(series), series: series.length, exercicios: ids.length, ...depois, escudo_novo: escudo, escudos: depois.escudos + (escudo ? 1 : 0) });
+    const dobro = await require('./xp-dopamina').dobrar(req.aluno.id, 'treino', r.ganho);
+    r.ganho += dobro;
+    res.json({ ...r, dobro, volume: volume(series), series: series.length, exercicios: ids.length, ...depois, escudo_novo: escudo, escudos: depois.escudos + (escudo ? 1 : 0) });
   }));
 
   app.get('/api/xp/sessoes/:id', aluno, rota(async (req, res) => {

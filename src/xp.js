@@ -67,7 +67,7 @@ async function ganharEscudo(id, r) {
 const limpar = (s, max) => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
 const emailOk = (e) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(e);
 
-function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, logado, soConversas, minhaAcademia }) {
+function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, logado, soConversas, soAdmin, minhaAcademia }) {
   // ---------- Sessão do aluno ----------
   const aluno = rota(async (req, _res, next) => {
     const s = A.lerSessao(req, COOKIE);
@@ -180,7 +180,8 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     if (!t) throw new Erro(409, 'Treino de hoje já está marcado. Volta amanhã!');
     const depois = await resumo(req.aluno.id);
     const escudo = await ganharEscudo(req.aluno.id, depois);
-    res.json({ ganho, treino_id: t.id, ...depois, escudo_novo: escudo, escudos: depois.escudos + (escudo ? 1 : 0) });
+    const dobro = await require('./xp-dopamina').dobrar(req.aluno.id, 'treino', ganho);
+    res.json({ ganho: ganho + dobro, dobro, treino_id: t.id, ...depois, escudo_novo: escudo, escudos: depois.escudos + (escudo ? 1 : 0) });
   }));
 
   app.get('/api/xp/ranking', aluno, rota(async (req, res) => {
@@ -201,6 +202,8 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
       EXISTS (SELECT 1 FROM xp_treinos tt WHERE tt.aluno_id = x.id AND tt.dia = ${HOJE}) AS ativo_hoje,
       (SELECT count(*)::int FROM xp_curtidas c WHERE c.post_id = p.id) AS curtidas,
       EXISTS (SELECT 1 FROM xp_curtidas c WHERE c.post_id = p.id AND c.aluno_id = $2) AS curti,
+      (SELECT c.reacao FROM xp_curtidas c WHERE c.post_id = p.id AND c.aluno_id = $2) AS minha_reacao,
+      (SELECT array_agg(r ORDER BY n DESC) FROM (SELECT reacao AS r, count(*) AS n FROM xp_curtidas c WHERE c.post_id = p.id GROUP BY reacao) z) AS reacoes,
       (SELECT count(*)::int FROM xp_comentarios c WHERE c.post_id = p.id) AS comentarios
     FROM xp_posts p JOIN xp_alunos x ON x.id = p.aluno_id JOIN academias ac ON ac.id = p.academia_id
     WHERE NOT p.oculto AND x.ativo AND ${onde}`;
@@ -229,7 +232,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     if (!texto && !m && !sessao && !refeicao) throw new Erro(400, 'Escreva algo ou escolha uma foto');
     const buf = m ? Buffer.from(m[2], 'base64') : null;
     if (buf && buf.length > 450 * 1024) throw new Erro(413, 'Foto grande demais. Tente outra.');
-    res.json(await db.transacao(async (c) => {
+    const r = await db.transacao(async (c) => {
       const foto = buf ? (await c.query('INSERT INTO xp_fotos (aluno_id, mime, dados) VALUES ($1, $2, $3) RETURNING id', [req.aluno.id, m[1], buf])).rows[0].id : null;
       const tr = (await c.query(`SELECT id, bonus_foto FROM xp_treinos WHERE aluno_id = $1 AND dia = ${HOJE} FOR UPDATE`, [req.aluno.id])).rows[0];
       let bonus = 0;
@@ -237,7 +240,9 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
       const p = (await c.query('INSERT INTO xp_posts (academia_id, aluno_id, texto, foto_id, treino_id, sessao_id, refeicao_id, publico) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id',
         [req.aluno.academia_id, req.aluno.id, texto || null, foto, tr ? tr.id : null, sessao, refeicao, req.body.publico === true])).rows[0];
       return { id: p.id, bonus };
-    }));
+    });
+    const dobro = await require('./xp-dopamina').dobrar(req.aluno.id, 'post', r.bonus);
+    res.json({ ...r, bonus: r.bonus + dobro, dobro });
   }));
 
   app.delete('/api/xp/posts/:id', aluno, rota(async (req, res) => {
@@ -257,9 +262,11 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
 
   app.post('/api/xp/posts/:id/curtir', aluno, rota(async (req, res) => {
     const id = await postDaAcademia(req);
-    const tirou = await db.q1('DELETE FROM xp_curtidas WHERE post_id = $1 AND aluno_id = $2 RETURNING 1', [id, req.aluno.id]);
+    // Toque rápido: curte/descurte (coração). Segurar: escolhe a reação 💪🔥👏❤️ (troca sem descurtir).
+    const reacao = ['coracao', 'forte', 'fogo', 'palmas'].includes(req.body?.reacao) ? req.body.reacao : null;
+    const tirou = reacao ? null : await db.q1('DELETE FROM xp_curtidas WHERE post_id = $1 AND aluno_id = $2 RETURNING 1', [id, req.aluno.id]);
     if (!tirou) {
-      await db.q('INSERT INTO xp_curtidas (post_id, aluno_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [id, req.aluno.id]);
+      await db.q('INSERT INTO xp_curtidas (post_id, aluno_id, reacao) VALUES ($1, $2, $3) ON CONFLICT (post_id, aluno_id) DO UPDATE SET reacao = EXCLUDED.reacao', [id, req.aluno.id, reacao || 'coracao']);
       // Um aviso por pessoa e post: curtir, descurtir e curtir de novo não repete
       await db.q(`INSERT INTO xp_notificacoes (aluno_id, autor_id, tipo, post_id)
         SELECT p.aluno_id, $2, 'curtida', p.id FROM xp_posts p WHERE p.id = $1 AND p.aluno_id <> $2
@@ -267,7 +274,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
       await push.pendentes();
     }
     const n = await db.q1('SELECT count(*)::int AS n FROM xp_curtidas WHERE post_id = $1', [id]);
-    res.json({ curti: !tirou, curtidas: n.n });
+    res.json({ curti: !tirou, curtidas: n.n, minha_reacao: tirou ? null : reacao || 'coracao' });
   }));
 
   app.get('/api/xp/posts/:id/comentarios', aluno, rota(async (req, res) => {
@@ -531,6 +538,8 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   require('./xp-aulas').montar(app, { rota, Erro, aluno, HOJE, limpar });
   require('./xp-clubes').montar(app, { rota, Erro, aluno, limpar, HOJE });
   require('./xp-perfil').montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, passaNaCatraca, porMinutoIp, COOKIE });
+  require('./xp-dopamina').montar(app, { rota, Erro, aluno });
+  require('./xp-ligas').montar(app, { rota, Erro, aluno, logado, soConversas, soAdmin, minhaAcademia, limpar });
 }
 
 module.exports = { montar, nivel, sequencia, xpDoTreino, APP, linkCadastro, usaEscudo, ganhaEscudo, ganharEscudo, diasSeq, MAX_ESCUDOS };

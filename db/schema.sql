@@ -517,7 +517,7 @@ ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS personal_id INT REFERENCES xp_alu
 ALTER TABLE xp_posts ADD COLUMN IF NOT EXISTS publico BOOLEAN NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS xp_posts_geral ON xp_posts (id DESC) WHERE publico AND NOT oculto;
 ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
-ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga'));
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla'));
 
 -- @ do aluno no app (aparece no card de compartilhar e no perfil)
 ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS usuario TEXT;
@@ -541,7 +541,7 @@ CREATE TABLE IF NOT EXISTS xp_seguir (
 CREATE INDEX IF NOT EXISTS xp_seguir_seguido ON xp_seguir (seguido_id);
 ALTER TABLE xp_seguir ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
-ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga'));
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla'));
 
 -- Esqueci minha senha (sem e-mail por enquanto): o pedido aparece no painel e a equipe manda uma senha provisória no WhatsApp
 CREATE TABLE IF NOT EXISTS xp_pedidos_senha (
@@ -613,7 +613,7 @@ CREATE TABLE IF NOT EXISTS xp_bonus (
 CREATE INDEX IF NOT EXISTS xp_bonus_aluno ON xp_bonus (aluno_id);
 ALTER TABLE xp_bonus ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
-ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga'));
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla'));
 -- Missão "galera" conta curtidas do dia. As antigas ficam sem data (não contam como hoje).
 ALTER TABLE xp_curtidas ADD COLUMN IF NOT EXISTS criado_em TIMESTAMPTZ;
 ALTER TABLE xp_curtidas ALTER COLUMN criado_em SET DEFAULT now();
@@ -660,4 +660,76 @@ CREATE TABLE IF NOT EXISTS xp_aula_vou (
 );
 ALTER TABLE xp_aula_vou ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
-ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga'));
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla'));
+
+-- Rodada 4: dopamina boa. Plano com hora, meta da semana, XP em dobro, reações, duplas, ligas com prêmio.
+ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS plano_hora TEXT;
+ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS plano_dia DATE;
+ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS plano_avisado DATE;
+ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS meta_semana INT;
+ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS dobro_ate TIMESTAMPTZ;
+ALTER TABLE xp_alunos DROP CONSTRAINT IF EXISTS xp_alunos_plano_hora_check;
+ALTER TABLE xp_alunos ADD CONSTRAINT xp_alunos_plano_hora_check CHECK (plano_hora IS NULL OR plano_hora ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$');
+ALTER TABLE xp_alunos DROP CONSTRAINT IF EXISTS xp_alunos_meta_semana_check;
+ALTER TABLE xp_alunos ADD CONSTRAINT xp_alunos_meta_semana_check CHECK (meta_semana IS NULL OR meta_semana BETWEEN 1 AND 7);
+ALTER TABLE xp_curtidas ADD COLUMN IF NOT EXISTS reacao TEXT NOT NULL DEFAULT 'coracao';
+ALTER TABLE xp_curtidas DROP CONSTRAINT IF EXISTS xp_curtidas_reacao_check;
+ALTER TABLE xp_curtidas ADD CONSTRAINT xp_curtidas_reacao_check CHECK (reacao IN ('coracao','forte','fogo','palmas'));
+CREATE TABLE IF NOT EXISTS xp_duplas (
+  id        SERIAL PRIMARY KEY,
+  a_id      INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE, -- quem convidou
+  b_id      INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  status    TEXT NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente','ativa')),
+  desde     DATE,
+  criado_em TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK (a_id <> b_id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS xp_duplas_par ON xp_duplas (least(a_id, b_id), greatest(a_id, b_id));
+ALTER TABLE xp_duplas ENABLE ROW LEVEL SECURITY;
+-- Liga oficial Gymates: temporadas abertas e fechadas só pelo admin geral da MeuZapi
+CREATE TABLE IF NOT EXISTS xp_temporadas (
+  id           SERIAL PRIMARY KEY,
+  numero       INT NOT NULL UNIQUE,
+  inicio       DATE NOT NULL,
+  fim          DATE,            -- data prevista (só aviso); quem fecha é o admin
+  encerrada_em TIMESTAMPTZ
+);
+ALTER TABLE xp_temporadas ENABLE ROW LEVEL SECURITY;
+-- Ligas da academia (prêmio escolhido no painel) e ligas de amigos (combinado escrito, sem dinheiro)
+CREATE TABLE IF NOT EXISTS xp_ligas (
+  id           SERIAL PRIMARY KEY,
+  tipo         TEXT NOT NULL CHECK (tipo IN ('academia','amigos')),
+  academia_id  INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  criador_id   INT REFERENCES xp_alunos(id) ON DELETE SET NULL,
+  nome         TEXT NOT NULL,
+  codigo       TEXT UNIQUE,
+  inicio       DATE NOT NULL,
+  fim          DATE,
+  combinado    TEXT,
+  tem_premio   BOOLEAN,
+  premios      JSONB NOT NULL DEFAULT '[]',
+  encerrada_em TIMESTAMPTZ,
+  criado_em    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS xp_ligas_uma_ativa ON xp_ligas (academia_id) WHERE tipo = 'academia' AND encerrada_em IS NULL;
+ALTER TABLE xp_ligas ENABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS xp_liga_membros (
+  liga_id   INT NOT NULL REFERENCES xp_ligas(id) ON DELETE CASCADE,
+  aluno_id  INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  entrou_em TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (liga_id, aluno_id)
+);
+CREATE INDEX IF NOT EXISTS xp_liga_membros_aluno ON xp_liga_membros (aluno_id);
+ALTER TABLE xp_liga_membros ENABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS xp_liga_vencedores (
+  liga_id     INT NOT NULL REFERENCES xp_ligas(id) ON DELETE CASCADE,
+  posicao     INT NOT NULL CHECK (posicao BETWEEN 1 AND 3),
+  aluno_id    INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  xp          INT NOT NULL,
+  premio      TEXT,
+  visto       BOOLEAN NOT NULL DEFAULT FALSE,
+  entregue_em TIMESTAMPTZ,
+  PRIMARY KEY (liga_id, posicao)
+);
+CREATE INDEX IF NOT EXISTS xp_liga_vencedores_aluno ON xp_liga_vencedores (aluno_id);
+ALTER TABLE xp_liga_vencedores ENABLE ROW LEVEL SECURITY;

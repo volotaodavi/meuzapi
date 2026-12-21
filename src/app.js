@@ -1036,7 +1036,7 @@ app.post('/api/infra/lembretes', rota(async (req, res) => {
 // ---------- Painel (arquivos estáticos) ----------
 // ---------- MeuZapi XP (app web do aluno) ----------
 const xp = require('./xp');
-xp.montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, logado, soConversas, minhaAcademia });
+xp.montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, logado, soConversas, soAdmin, minhaAcademia });
 // Páginas do app do aluno com o nome do app (XP_NOME) já aplicado
 const paginasXP = {};
 const nomeHtml = xp.APP.nome.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
