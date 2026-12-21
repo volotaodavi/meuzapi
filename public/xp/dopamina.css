@@ -344,7 +344,7 @@
 .so-nota .avatar{width:58px;height:58px}
 .so-nota small{font-size:12px;color:var(--suave);max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .so-nota.vou .avatar{box-shadow:0 0 0 3px var(--verde,#1DB954)}
-.so-bolha{position:absolute;top:-28px;left:50%;transform:translateX(-50%);max-width:110px;padding:5px 9px;border-radius:14px;background:var(--cartao,#fff);color:var(--texto,#111);font-size:12px;line-height:1.2;box-shadow:0 2px 8px rgba(0,0,0,.18);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:1}
+.so-bolha{position:absolute;top:-28px;left:50%;transform:translateX(-50%);max-width:78px;padding:5px 9px;border-radius:14px;background:#2A2A2A;color:var(--texto,#F5F5F5);border:1px solid rgba(255,255,255,.1);font-size:12px;line-height:1.2;box-shadow:0 2px 8px rgba(0,0,0,.18);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:1}
 .so-bolha.vazia{color:var(--suave)}
 .so-notas-vazio{align-self:center;font-size:13px;color:var(--suave);max-width:200px}
 .so-nota-grande{display:grid;justify-items:center;gap:10px;padding-top:8px}
