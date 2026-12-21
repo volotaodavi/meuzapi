@@ -98,3 +98,9 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 ## Publicado 17/12
 - 15:33 (Brasília) Carrossel Gymates, 8 slides: https://www.instagram.com/p/DhD1O8aAJ5h/ (id 18122701148014324). Palavra-chave GYMATES.
 - 21:19 (Brasília) Reels Gymates publicado (agendado 20:00, saiu 1h19 depois por atraso da tarefa): https://www.instagram.com/reel/DhEcuachXUx/ (id 18150440695583204). Palavra-chave GYMATES. Fixar no perfil.
+
+## Métricas 18 a 20/12 (leitura feita em 21/12; as 3 leituras diárias ficaram na fila e foram juntadas)
+- Reels Gymates (17/12 21:19): alcance 7, views 2, retenção 11,9s de 23,5s (51%), skip 100% (amostra de 2 views), envios 0, salvos 0. Bateu % assistido; não bateu skip nem envios. Amostra pequena demais para concluir sobre o formato.
+- Carrossel Gymates (17/12): alcance 5, views 23, envios 0, salvos 0. Não bateu envios.
+- Nenhum post novo de 18 a 20/12 (3 dias). Nenhum comentário GYMATES nos dois.
+- Decisão: próximo post é um Reels de 10 a 12s no formato do SUMIU (o único que alcançou fora dos seguidores), mostrando uma tela real da Gymates (duelo com aposta de XP) com gancho em close no 1º segundo e pedido de envio no fim.
