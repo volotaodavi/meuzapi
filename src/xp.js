@@ -181,12 +181,14 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     const antes = await resumo(req.aluno.id);
     if (antes.treinou_hoje) throw new Erro(409, 'Treino de hoje já está marcado. Volta amanhã!');
     const ganho = xpDoTreino(antes.sequencia);
+    const semAntes = await require('./xp-social').semanaXP(req.aluno.id);
     const t = await db.q1(`INSERT INTO xp_treinos (aluno_id, academia_id, dia, xp) VALUES ($1, $2, ${HOJE}, $3)
       ON CONFLICT (aluno_id, dia) DO NOTHING RETURNING id`, [req.aluno.id, req.aluno.academia_id, ganho]);
     if (!t) throw new Erro(409, 'Treino de hoje já está marcado. Volta amanhã!');
     const depois = await resumo(req.aluno.id);
     const escudo = await ganharEscudo(req.aluno.id, depois);
     const dobro = await require('./xp-dopamina').dobrar(req.aluno.id, 'treino', ganho);
+    await require('./xp-social').avisarUltrapassados(req.aluno.id, req.aluno.academia_id, semAntes).catch(() => 0);
     res.json({ ganho: ganho + dobro, dobro, treino_id: t.id, ...depois, escudo_novo: escudo, escudos: depois.escudos + (escudo ? 1 : 0) });
   }));
 

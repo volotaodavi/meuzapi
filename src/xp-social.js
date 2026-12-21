@@ -38,7 +38,86 @@ async function retro(alunoId, ano) {
   };
 }
 
-function montar(app, { rota, Erro, aluno }) {
+// XP da semana (mesma conta do ranking semanal)
+const semanaXP = async (id) => (await db.q1(`SELECT coalesce(sum(xp), 0)::int AS xp FROM xp_treinos WHERE aluno_id = $1 AND dia >= date_trunc('week', ${HOJE})`, [id])).xp;
+
+// "Fulano te passou no ranking": só quem estava à frente antes e ficou atrás agora. Uma vez por semana por par.
+async function avisarUltrapassados(id, academiaId, antes) {
+  const depois = await semanaXP(id);
+  if (depois <= antes) return 0;
+  const xs = await db.q(`SELECT x.id, coalesce(sum(t.xp), 0)::int AS xp FROM xp_alunos x
+      JOIN xp_treinos t ON t.aluno_id = x.id AND t.dia >= date_trunc('week', ${HOJE})
+    WHERE x.academia_id = $1 AND x.ativo AND x.id <> $2 GROUP BY x.id HAVING sum(t.xp) > $3 AND sum(t.xp) < $4`, [academiaId, id, antes, depois]);
+  let n = 0;
+  for (const x of xs.slice(0, 5)) {
+    const novo = await db.q1(`INSERT INTO xp_passou (aluno_id, por_id, semana) VALUES ($1, $2, date_trunc('week', ${HOJE})::date)
+      ON CONFLICT DO NOTHING RETURNING aluno_id`, [x.id, id]);
+    if (!novo) continue;
+    const falta = depois - x.xp + 1;
+    await db.q("INSERT INTO xp_notificacoes (aluno_id, autor_id, tipo, texto) VALUES ($1, $2, 'passou', $3)",
+      [x.id, id, `te passou no ranking da semana. Faltam ${falta} XP pra você retomar.`]);
+    n++;
+  }
+  if (n) await require('./xp-push').pendentes();
+  return n;
+}
+
+function montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, limpar }) {
+  // ---------- Notas acima da foto (24h) ----------
+  app.put('/api/xp/nota', aluno, rota(async (req, res) => {
+    const texto = limpar(req.body.texto, 60);
+    await db.q('DELETE FROM xp_nota_vou WHERE autor_id = $1', [req.aluno.id]);
+    await db.q('UPDATE xp_alunos SET nota = $2, nota_em = CASE WHEN $2::text IS NULL THEN NULL ELSE now() END WHERE id = $1', [req.aluno.id, texto || null]);
+    res.json({ ok: true, nota: texto || null });
+  }));
+
+  app.get('/api/xp/notas', aluno, rota(async (req, res) => {
+    res.json(await db.q(`SELECT x.id, x.nome, x.foto_id IS NOT NULL AS tem_foto, x.foto_id, x.nota AS texto, x.nota_em,
+        (SELECT count(*)::int FROM xp_nota_vou v WHERE v.autor_id = x.id) AS vao,
+        EXISTS (SELECT 1 FROM xp_nota_vou v WHERE v.autor_id = x.id AND v.aluno_id = $2) AS eu_vou
+      FROM xp_alunos x WHERE x.academia_id = $1 AND x.ativo AND x.nota IS NOT NULL AND x.nota_em > now() - interval '24 hours'
+      ORDER BY (x.id = $2) DESC, x.nota_em DESC LIMIT 30`, [req.aluno.academia_id, req.aluno.id]));
+  }));
+
+  app.post('/api/xp/notas/:id/vou', aluno, rota(async (req, res) => {
+    const autor = await db.q1(`SELECT id, nota FROM xp_alunos WHERE id = $1 AND academia_id = $2 AND ativo AND nota IS NOT NULL
+      AND nota_em > now() - interval '24 hours'`, [Number(req.params.id) || 0, req.aluno.academia_id]);
+    if (!autor) throw new Erro(404, 'Essa nota já saiu do ar');
+    if (autor.id === req.aluno.id) throw new Erro(400, 'Essa nota é sua');
+    if (req.body.sair === true) {
+      await db.q('DELETE FROM xp_nota_vou WHERE autor_id = $1 AND aluno_id = $2', [autor.id, req.aluno.id]);
+      return res.json({ ok: true, eu_vou: false });
+    }
+    const novo = await db.q1('INSERT INTO xp_nota_vou (autor_id, aluno_id) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING autor_id', [autor.id, req.aluno.id]);
+    if (novo) {
+      await db.q("INSERT INTO xp_notificacoes (aluno_id, autor_id, tipo, texto) VALUES ($1, $2, 'nota', $3)", [autor.id, req.aluno.id, `vai com você: ${autor.nota}`]);
+      await require('./xp-push').pendentes();
+    }
+    res.json({ ok: true, eu_vou: true });
+  }));
+
+  // ---------- Destaque do mês (a academia escolhe) ----------
+  const MES = `to_char(${HOJE}, 'YYYY-MM')`;
+  app.get('/api/xp/destaque', aluno, rota(async (req, res) => {
+    res.json(await db.q1(`SELECT d.mes, d.motivo, x.id, x.nome, x.foto_id FROM xp_destaques d JOIN xp_alunos x ON x.id = d.aluno_id
+      WHERE d.academia_id = $1 AND d.mes = ${MES} AND x.ativo`, [req.aluno.academia_id]) || null);
+  }));
+  if (logado) {
+    app.post('/api/academias/:id/xp/destaque', logado, soConversas, rota(async (req, res) => {
+      const a = await minhaAcademia(req);
+      const al = await db.q1("SELECT id, nome FROM xp_alunos WHERE id = $1 AND academia_id = $2 AND ativo AND papel <> 'academia'", [Number(req.body.aluno_id) || 0, a.id]);
+      if (!al) throw new Erro(404, 'Aluno não encontrado');
+      const motivo = limpar(req.body.motivo, 120) || null;
+      const r = await db.q1(`INSERT INTO xp_destaques (academia_id, mes, aluno_id, motivo) VALUES ($1, ${MES}, $2, $3)
+        ON CONFLICT (academia_id, mes) DO UPDATE SET aluno_id = EXCLUDED.aluno_id, motivo = EXCLUDED.motivo, criado_em = now() RETURNING mes`, [a.id, al.id, motivo]);
+      const perfilAc = await db.q1("SELECT id FROM xp_alunos WHERE academia_id = $1 AND papel = 'academia' AND ativo LIMIT 1", [a.id]);
+      await db.q("INSERT INTO xp_notificacoes (aluno_id, autor_id, tipo, texto) VALUES ($1, $2, 'destaque', $3)",
+        [al.id, perfilAc?.id || al.id, `Você é o destaque do mês na ${a.nome}!${motivo ? ` ${motivo}` : ''}`]);
+      await require('./xp-push').pendentes();
+      res.json({ ok: true, mes: r.mes, nome: al.nome });
+    }));
+  }
+
   // Retrospectiva aparece de 1/dez a 31/jan (em janeiro, mostra o ano que passou)
   app.get('/api/xp/retro', aluno, rota(async (req, res) => {
     const h = await db.q1(`SELECT extract(year FROM ${HOJE})::int AS ano, extract(month FROM ${HOJE})::int AS mes`);
@@ -48,4 +127,4 @@ function montar(app, { rota, Erro, aluno }) {
   }));
 }
 
-module.exports = { montar, retro };
+module.exports = { montar, retro, semanaXP, avisarUltrapassados };

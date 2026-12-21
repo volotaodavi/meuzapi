@@ -39,6 +39,7 @@ async function telaXP(a, C) {
       <span class="botoes"><button class="btn neutro peq" id="xp-copiar">Copiar link</button></span>
     </div>
     <div class="folha" style="max-width:none" id="xp-pt"><h3 style="margin-top:0">Personais da academia</h3><p class="suave">Carregando...</p></div>
+    <div class="folha" style="max-width:none" id="xp-dest"></div>
     ${pedidos.length ? `<div class="folha" style="max-width:none"><h3 style="margin-top:0">Pedidos de senha nova</h3>
       <p class="suave peq-txt" style="margin-top:0">Confira se o WhatsApp é mesmo do aluno antes de mandar a senha.</p>${pedidos.map((p) => `
       <div id="xp-ped-${p.id}" style="display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;padding:.75rem 0;border-top:1px solid var(--linha)">
@@ -61,6 +62,7 @@ async function telaXP(a, C) {
     try { await api('POST', `/api/academias/${a.id}/xp/ativo`, { ativo: false }); toast('App pausado'); await telaXP(a, C); } catch (err) { toast(err.message, true); }
   };
   $('#xp-copiar', C).onclick = () => copiar(link);
+  xpDestaque(a, $('#xp-dest', C), r);
   xpPersonais(a, $('#xp-pt', C), r, () => telaXP(a, C)).catch((err) => { $('#xp-pt', C).innerHTML = `<p class="suave">${esc(err.message)}</p>`; });
   xpCompeticao(a, $('#xp-comp', C), r).catch((err) => { $('#xp-comp', C).innerHTML = `<p class="suave">${esc(err.message)}</p>`; });
   if ($('#xp-oficial', C)) xpOficial($('#xp-oficial', C)).catch((err) => { $('#xp-oficial', C).innerHTML = `<p class="suave">${esc(err.message)}</p>`; });
@@ -109,6 +111,21 @@ async function telaXP(a, C) {
 
 // Competição da academia: datas e prêmio escolhidos aqui. A academia avisa se tem prêmio e entra em contato com quem ganhou.
 // Personais: a academia cadastra pelo e-mail; o personal cria a senha com o código que vai no WhatsApp.
+// Destaque do mês: a academia escolhe um aluno; ele recebe aviso e aparece no topo do app de todos.
+function xpDestaque(a, el, r) {
+  const alunos = r.alunos_lista.filter((x) => x.papel !== 'academia');
+  el.innerHTML = `<h3 style="margin-top:0">⭐ Destaque do mês</h3>
+    <p class="suave peq-txt" style="margin-top:0">Escolha quem mais se dedicou. Ele recebe um aviso e aparece em destaque no app de todos os alunos até o fim do mês.</p>
+    ${alunos.length ? `<div style="display:flex;flex-wrap:wrap;gap:.5rem"><select id="xp-dest-al" style="flex:1 1 200px">${alunos.map((x) => `<option value="${x.id}">${esc(x.nome)}</option>`).join('')}</select>
+    <input id="xp-dest-mot" maxlength="120" placeholder="Motivo (ex.: 22 treinos no mês)" style="flex:2 1 240px"><button class="btn" id="xp-dest-ok">Escolher destaque</button></div>` : '<p class="suave">Quando os alunos entrarem no app, você escolhe o destaque aqui.</p>'}`;
+  const ok = $('#xp-dest-ok', el);
+  if (ok) ok.onclick = async () => {
+    ok.disabled = true;
+    try { const x = await api('POST', `/api/academias/${a.id}/xp/destaque`, { aluno_id: Number($('#xp-dest-al', el).value), motivo: $('#xp-dest-mot', el).value }); toast(`${x.nome} é o destaque do mês`); } catch (err) { toast(err.message, true); }
+    ok.disabled = false;
+  };
+}
+
 async function xpPersonais(a, el, r, recarregar) {
   const convites = await api('GET', `/api/academias/${a.id}/xp/personais`);
   const ativos = r.alunos_lista.filter((x) => x.papel === 'personal');

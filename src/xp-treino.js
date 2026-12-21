@@ -61,6 +61,7 @@ function montar(app, { rota, Erro, aluno, resumo, limpar, HOJE }) {
     const fichaId = Number(req.body.ficha_id) || null;
     if (fichaId && !(await db.q1('SELECT 1 FROM xp_fichas WHERE id = $1 AND aluno_id = $2', [fichaId, req.aluno.id]))) throw new Erro(400, 'Ficha inválida');
 
+    const semAntes = await require('./xp-social').semanaXP(req.aluno.id);
     const r = await db.transacao(async (c) => {
       const antes = Object.fromEntries((await c.query(`SELECT se.exercicio_id, max(se.kg) AS kg FROM xp_series se JOIN xp_sessoes s ON s.id = se.sessao_id
         WHERE s.aluno_id = $1 AND se.exercicio_id = ANY($2) GROUP BY se.exercicio_id`, [req.aluno.id, ids])).rows.map((x) => [x.exercicio_id, x.kg]));
@@ -87,6 +88,7 @@ function montar(app, { rota, Erro, aluno, resumo, limpar, HOJE }) {
     const depois = await resumo(req.aluno.id);
     const escudo = await require('./xp').ganharEscudo(req.aluno.id, depois);
     const dobro = await require('./xp-dopamina').dobrar(req.aluno.id, 'treino', r.ganho);
+    await require('./xp-social').avisarUltrapassados(req.aluno.id, req.aluno.academia_id, semAntes).catch(() => 0);
     r.ganho += dobro;
     res.json({ ...r, dobro, volume: volume(series), series: series.length, exercicios: ids.length, ...depois, escudo_novo: escudo, escudos: depois.escudos + (escudo ? 1 : 0) });
   }));

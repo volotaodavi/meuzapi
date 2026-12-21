@@ -517,7 +517,7 @@ ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS personal_id INT REFERENCES xp_alu
 ALTER TABLE xp_posts ADD COLUMN IF NOT EXISTS publico BOOLEAN NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS xp_posts_geral ON xp_posts (id DESC) WHERE publico AND NOT oculto;
 ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
-ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla'));
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla','passou','nota','destaque'));
 
 -- @ do aluno no app (aparece no card de compartilhar e no perfil)
 ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS usuario TEXT;
@@ -541,7 +541,7 @@ CREATE TABLE IF NOT EXISTS xp_seguir (
 CREATE INDEX IF NOT EXISTS xp_seguir_seguido ON xp_seguir (seguido_id);
 ALTER TABLE xp_seguir ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
-ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla'));
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla','passou','nota','destaque'));
 
 -- Esqueci minha senha (sem e-mail por enquanto): o pedido aparece no painel e a equipe manda uma senha provisória no WhatsApp
 CREATE TABLE IF NOT EXISTS xp_pedidos_senha (
@@ -613,7 +613,7 @@ CREATE TABLE IF NOT EXISTS xp_bonus (
 CREATE INDEX IF NOT EXISTS xp_bonus_aluno ON xp_bonus (aluno_id);
 ALTER TABLE xp_bonus ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
-ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla'));
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla','passou','nota','destaque'));
 -- Missão "galera" conta curtidas do dia. As antigas ficam sem data (não contam como hoje).
 ALTER TABLE xp_curtidas ADD COLUMN IF NOT EXISTS criado_em TIMESTAMPTZ;
 ALTER TABLE xp_curtidas ALTER COLUMN criado_em SET DEFAULT now();
@@ -660,7 +660,7 @@ CREATE TABLE IF NOT EXISTS xp_aula_vou (
 );
 ALTER TABLE xp_aula_vou ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
-ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla'));
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla','passou','nota','destaque'));
 
 -- Rodada 4: dopamina boa. Plano com hora, meta da semana, XP em dobro, reações, duplas, ligas com prêmio.
 ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS plano_hora TEXT;
@@ -765,3 +765,31 @@ CREATE TABLE IF NOT EXISTS xp_convites_personal (
   expira_em    TIMESTAMPTZ NOT NULL DEFAULT now() + interval '7 days'
 );
 ALTER TABLE xp_convites_personal ENABLE ROW LEVEL SECURITY;
+
+-- Rodada 7: social que leva pro treino. Nota acima da foto ("Treino 19h, quem vai?") vale 24h;
+-- "eu vou" avisa o autor. Ultrapassagem no ranking avisa uma vez por semana por par. Destaque do mês escolhido pela academia.
+ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS nota TEXT;
+ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS nota_em TIMESTAMPTZ;
+CREATE TABLE IF NOT EXISTS xp_nota_vou (
+  autor_id  INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  aluno_id  INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  criado_em TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (autor_id, aluno_id)
+);
+CREATE TABLE IF NOT EXISTS xp_passou (
+  aluno_id INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  por_id   INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  semana   DATE NOT NULL,
+  PRIMARY KEY (aluno_id, por_id, semana)
+);
+CREATE TABLE IF NOT EXISTS xp_destaques (
+  academia_id INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  mes         TEXT NOT NULL CHECK (mes ~ '^\d{4}-\d{2}$'),
+  aluno_id    INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  motivo      TEXT,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (academia_id, mes)
+);
+ALTER TABLE xp_nota_vou ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_passou ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_destaques ENABLE ROW LEVEL SECURITY;

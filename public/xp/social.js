@@ -106,6 +106,113 @@ async function abrirRetro() {
   ir(0);
 }
 
+// ---------- Notas acima da foto (somem em 24h) ----------
+let SO_NOTAS = [];
+async function cardNotas() {
+  if (eu.papel === 'academia') return '';
+  SO_NOTAS = await api('/api/xp/notas', { aoVivo: true }).catch(() => []);
+  const minha = SO_NOTAS.find((n) => n.id === eu.id);
+  const outras = SO_NOTAS.filter((n) => n.id !== eu.id);
+  const bolha = (t, cls = '') => `<span class="so-bolha ${cls}">${esc(t)}</span>`;
+  return `<div class="dz-card so-notas"><b class="so-notas-t">Notas da academia <small>somem em 24h</small></b><div class="so-notas-fila">
+    <button class="so-nota" data-so-nota-minha>${minha ? bolha(minha.texto) : bolha('+ Sua nota', 'vazia')}${avatar(eu.id, eu.nome)}<small>${minha ? (minha.vao ? `${minha.vao} ${minha.vao === 1 ? 'vai' : 'vão'}` : 'Você') : 'Você'}</small></button>
+    ${outras.map((n) => `<button class="so-nota ${n.eu_vou ? 'vou' : ''}" data-so-nota="${n.id}">${bolha(n.texto)}${avatar(n.id, n.nome)}<small>${primeiro(n.nome)}</small></button>`).join('')}
+    ${outras.length ? '' : '<span class="so-notas-vazio">Escreva o que vai treinar hoje. Quem quiser ir junto toca em Eu vou.</span>'}
+  </div></div>`;
+}
+
+function soFolhaMinhaNota() {
+  const minha = SO_NOTAS.find((n) => n.id === eu.id);
+  const f = folha(`<h2>Sua nota</h2><p style="margin:0;color:var(--suave)">Fica acima da sua foto por 24h. Quem vai junto toca em Eu vou e você recebe aviso.</p>
+    <div class="dz-chips" style="grid-template-columns:1fr 1fr">${['Perna hoje 19h, quem vem?', 'Cardio cedinho amanhã', 'Treino de costas 18h', 'Bora bater a meta da semana'].map((t) => `<button class="dz-chip" data-so-sug="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <div class="campo"><label for="so-nota-t">Nota (até 60 letras)</label><input id="so-nota-t" maxlength="60" value="${esc(minha?.texto || '')}" placeholder="Ex.: Perna hoje 19h, quem vem?"></div>
+    <button class="btn total" data-so-nota-salvar>Publicar nota</button>${minha ? '<button class="btn sec total" data-so-nota-apagar>Apagar nota</button>' : ''}`);
+  const inp = $('#so-nota-t', f);
+  f.addEventListener('click', async (e) => {
+    const s = e.target.closest('[data-so-sug]');
+    if (s) { inp.value = s.dataset.soSug; inp.focus(); return; }
+    const salvar = e.target.closest('[data-so-nota-salvar]'), apagar = e.target.closest('[data-so-nota-apagar]');
+    if (!salvar && !apagar) return;
+    const texto = apagar ? '' : inp.value.trim();
+    if (salvar && !texto) { inp.focus(); return; }
+    (salvar || apagar).disabled = true;
+    await api('/api/xp/nota', { method: 'PUT', body: { texto } });
+    f.remove(); toast(texto ? 'Nota publicada por 24h' : 'Nota apagada'); pintarExtra();
+  });
+}
+
+function soFolhaNota(id) {
+  const n = SO_NOTAS.find((k) => String(k.id) === String(id));
+  if (!n) return;
+  const f = folha(`<div class="so-nota-grande">${avatar(n.id, n.nome)}<span class="so-bolha">${esc(n.texto)}</span></div>
+    <p style="margin:0;text-align:center;color:var(--suave)">${esc(n.nome)}${n.vao ? ` · ${n.vao} ${n.vao === 1 ? 'pessoa vai' : 'pessoas vão'}` : ''}</p>
+    <button class="btn total" data-so-vou>${n.eu_vou ? 'Não vou mais' : 'Eu vou 🔥'}</button><button class="btn sec total" data-perfil="${n.id}">Ver perfil</button>`);
+  f.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-perfil]')) { f.remove(); return; }
+    const b = e.target.closest('[data-so-vou]');
+    if (!b) return;
+    b.disabled = true;
+    const r = await api(`/api/xp/notas/${n.id}/vou`, { method: 'POST', body: { sair: !!n.eu_vou } }).catch((x) => { toast(x.message, true); return null; });
+    f.remove();
+    if (r) { toast(r.eu_vou ? `${primeiro(n.nome)} vai saber que você vai junto` : 'Pronto, tirei você'); pintarExtra(); }
+  });
+}
+
+// ---------- Destaque do mês (escolhido pela academia) ----------
+async function cardDestaque() {
+  const d = await api('/api/xp/destaque', { aoVivo: true }).catch(() => null);
+  if (!d) return '';
+  const souEu = d.id === eu.id;
+  return `<button class="dz-card so-destaque" data-perfil="${d.id}"><span class="so-dest-coroa">⭐</span>${avatar(d.id, d.nome)}<span class="meio"><b>${souEu ? 'Você é o destaque do mês!' : `Destaque do mês: ${esc(d.nome)}`}</b><small>${d.motivo ? esc(d.motivo) : 'Escolhido pela academia.'}</small></span></button>`;
+}
+
+// ---------- Figurinhas na foto do post ----------
+// Desenha chips por cima da foto (sequência, nível, treinei hoje, marca + @usuario). Devolve dataURL JPEG.
+const SO_FIGS = [
+  { id: 'fogo', txt: () => `🔥 ${soPl(eu.sequencia || 0, 'dia', 'dias')} seguidos` },
+  { id: 'nivel', txt: () => `⚡ Nível ${eu.nivel || 1}` },
+  { id: 'hoje', txt: () => '✅ Treinei hoje' },
+  { id: 'marca', txt: () => `gymates${eu.usuario ? ` · @${eu.usuario}` : ''}` },
+];
+async function soAplicarFigs(base, escolhidas) {
+  if (!escolhidas.length) return base;
+  const img = await new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = base; });
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0);
+  const u = Math.max(c.width, c.height) / 1080;
+  g.font = `700 ${Math.round(34 * u)}px Onest, system-ui, sans-serif`;
+  g.textBaseline = 'middle';
+  let y = c.height - 40 * u;
+  [...escolhidas].reverse().forEach((id) => {
+    const t = SO_FIGS.find((k) => k.id === id).txt();
+    const w = g.measureText(t).width + 44 * u, h = 64 * u, x = 36 * u;
+    y -= h;
+    g.fillStyle = id === 'marca' ? 'rgba(255,255,255,.92)' : 'rgba(10,20,14,.78)';
+    g.beginPath(); g.roundRect(x, y, w, h, h / 2); g.fill();
+    g.fillStyle = id === 'marca' ? '#0E3B24' : '#FFFFFF';
+    g.fillText(t, x + 22 * u, y + h / 2 + 2 * u);
+    y -= 14 * u;
+  });
+  return c.toDataURL('image/jpeg', 0.9);
+}
+// Chips de figurinha abaixo da prévia; chama aplicar(dataURL) quando muda.
+function soFigurinhas(box, base, aplicar) {
+  let sel = [];
+  box.innerHTML = `<div class="so-figs" role="group" aria-label="Figurinhas">${SO_FIGS.map((k) => `<button type="button" class="dz-chip" data-so-fig="${k.id}" aria-pressed="false">${esc(k.txt())}</button>`).join('')}</div>`;
+  box.onclick = async (e) => {
+    const b = e.target.closest('[data-so-fig]');
+    if (!b) return;
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    sel = SO_FIGS.map((k) => k.id).filter((id) => box.querySelector(`[data-so-fig="${id}"]`).getAttribute('aria-pressed') === 'true');
+    aplicar(await soAplicarFigs(base, sel).catch(() => base));
+  };
+}
+
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-so-retro]')) abrirRetro();
+  else if (e.target.closest('[data-so-nota-minha]')) soFolhaMinhaNota();
+  else { const n = e.target.closest('[data-so-nota]'); if (n) soFolhaNota(n.dataset.soNota); }
 });

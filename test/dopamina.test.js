@@ -236,6 +236,34 @@ test('fluxo: plano, meta, dupla, reações, dobro, ligas de academia/amigos e te
     assert.ok(rt.j.treinos >= 1 && rt.j.maior_sequencia >= 1, 'ana treinou no ano');
     assert.equal(typeof rt.j.kg, 'number');
     assert.equal((await ana('GET', '/api/xp/retro?ano=1999')).status, 400);
+
+    // Notas acima da foto + Eu vou
+    assert.equal((await ana('PUT', '/api/xp/nota', { texto: 'Perna hoje 19h, quem vem?' })).status, 200);
+    const nts = (await caio('GET', '/api/xp/notas')).j;
+    const nAna = nts.find((n) => n.texto === 'Perna hoje 19h, quem vem?');
+    assert.ok(nAna, 'caio vê a nota da ana');
+    assert.equal((await caio('POST', `/api/xp/notas/${nAna.id}/vou`, {})).j.eu_vou, true);
+    assert.equal((await caio('POST', `/api/xp/notas/${nAna.id}/vou`, {})).status, 200, 'repetir não duplica');
+    assert.equal((await ana('GET', '/api/xp/notas')).j[0].vao, 1, 'a dona vê 1 indo e a nota dela vem primeiro');
+    assert.equal((await ana('POST', `/api/xp/notas/${nAna.id}/vou`, {})).status, 400, 'não dá Eu vou na própria');
+    const nf = await db.q("SELECT count(*)::int AS n FROM xp_notificacoes WHERE tipo = 'nota' AND aluno_id = $1", [nAna.id]);
+    assert.equal(nf[0].n, 1, 'um aviso só');
+    await ana('PUT', '/api/xp/nota', { texto: '' });
+    assert.ok(!(await caio('GET', '/api/xp/notas')).j.some((n) => n.id === nAna.id), 'nota apagada some');
+
+    // Destaque do mês (escolhido no painel)
+    assert.equal((await ana('GET', '/api/xp/destaque')).j, null);
+    const dz = await dono('POST', `/api/academias/${ac.id}/xp/destaque`, { aluno_id: nAna.id, motivo: '22 treinos no mês' });
+    assert.equal(dz.status, 200);
+    const dst = (await caio('GET', '/api/xp/destaque')).j;
+    assert.equal(dst.id, nAna.id);
+    assert.equal(dst.motivo, '22 treinos no mês');
+    assert.equal((await ana('POST', `/api/academias/${ac.id}/xp/destaque`, { aluno_id: nAna.id })).status === 200, false, 'aluno não escolhe destaque');
+
+    // Ultrapassagem no ranking: roda sem quebrar
+    const soc = require('../src/xp-social');
+    assert.equal(typeof await soc.semanaXP(nAna.id), 'number');
+    assert.equal(typeof await soc.avisarUltrapassados(nAna.id, ac.id, 0), 'number');
   } finally {
     srv.close();
   }

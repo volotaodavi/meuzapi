@@ -240,18 +240,19 @@ function postar(sessaoId, refeicaoId, fotoPronta) {
   const f = folha(`<h2>Novo post</h2>${sessaoId ? `<p style="margin:0;color:var(--suave);display:flex;gap:8px;align-items:center">${ICO.halter} Seu treino vai junto no post.</p>` : ''}${refeicaoId ? `<p style="margin:0;color:var(--suave);display:flex;gap:8px;align-items:center">${ICO.prato} Sua refeição vai junto no post.</p>` : ''}
     <input type="file" accept="image/*" id="arq" hidden>
     <button class="escolher-foto" id="escolher">${ICO.cam}<span>Escolher foto do treino</span></button>
-    <img class="previa" id="previa" alt="Prévia da foto" hidden>
+    <img class="previa" id="previa" alt="Prévia da foto" hidden><div id="figs"></div>
     <div class="campo"><label for="legenda">Legenda</label><textarea id="legenda" rows="3" maxlength="1000" placeholder="Como foi o treino?"></textarea></div>
     <b>Quem pode ver</b><div class="abas" id="quem"><button data-v="0" aria-pressed="${!publico}">${ICO.clube} Minha academia</button><button data-v="1" aria-pressed="${publico}">${ICO.globo} Todos</button></div>
     ${eu.treinou_hoje ? '' : '<p style="margin:0;color:var(--suave);font-size:14px">Dica: marque "Treinei hoje" antes de postar para ganhar o bônus da foto.</p>'}
     <button class="btn total" id="publicar">Publicar</button>`);
-  if (foto) { $('#previa', f).src = foto; $('#previa', f).hidden = false; $('#escolher', f).hidden = true; }
+  const comFigs = (base) => { if (typeof soFigurinhas === 'function') soFigurinhas($('#figs', f), base, (u) => { foto = u; $('#previa', f).src = u; }); };
+  if (foto) { $('#previa', f).src = foto; $('#previa', f).hidden = false; $('#escolher', f).hidden = true; comFigs(foto); }
   $('#quem', f).onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; publico = b.dataset.v === '1'; $('#quem', f).querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); };
   $('#escolher', f).onclick = () => $('#arq', f).click();
   $('#arq', f).onchange = async (e) => {
     const a = e.target.files[0];
     if (!a) return;
-    try { foto = await reduzir(a); $('#previa', f).src = foto; $('#previa', f).hidden = false; $('#escolher', f).hidden = true; } catch (err) { toast(err.message); }
+    try { foto = await reduzir(a); $('#previa', f).src = foto; $('#previa', f).hidden = false; $('#escolher', f).hidden = true; comFigs(foto); } catch (err) { toast(err.message); }
   };
   $('#publicar', f).onclick = async (e) => {
     e.target.disabled = true;
@@ -292,8 +293,9 @@ async function telaNotificacoes() {
   const grupos = [['Hoje', ns.filter((n) => new Date(n.criado_em).toDateString() === hoje)], ['Antes', ns.filter((n) => new Date(n.criado_em).toDateString() !== hoje)]];
   view.innerHTML = push + grupos.filter(([, l]) => l.length).map(([t, l]) => `<section><h3 class="grupo-notif">${t}</h3><div class="lista">${l.map((n) => {
     if (n.tipo === 'liga') return `<button class="notif ${n.lida ? '' : 'nova'}" data-ir="ranking"><span class="avatar" style="background:var(--ouro-fundo)">🏆</span><span class="meio">${esc(n.texto)}<small>${quando(n.criado_em)}</small></span></button>`;
-    const alvo = n.tipo === 'duelo' || n.tipo === 'dupla' ? 'data-ir="feed"' : n.tipo === 'clube' ? `data-clube="${n.clube_id}"` : n.tipo === 'personal' || n.tipo === 'seguir' ? `data-perfil="${n.autor_id}"` : `data-notif-post="${n.post_id}"`;
-    const extra = n.tipo === 'comentario' || n.tipo === 'duelo' || n.tipo === 'dupla' ? ` ${esc(n.texto)}` : n.tipo === 'clube' ? ` ${esc(n.clube)}.` : '';
+    if (n.tipo === 'destaque') return `<button class="notif ${n.lida ? '' : 'nova'}" data-ir="feed"><span class="avatar" style="background:var(--ouro-fundo)">⭐</span><span class="meio">${esc(n.texto)}<small>${quando(n.criado_em)}</small></span></button>`;
+    const alvo = n.tipo === 'passou' ? 'data-ir="ranking"' : n.tipo === 'nota' ? 'data-ir="feed"' : n.tipo === 'duelo' || n.tipo === 'dupla' ? 'data-ir="feed"' : n.tipo === 'clube' ? `data-clube="${n.clube_id}"` : n.tipo === 'personal' || n.tipo === 'seguir' ? `data-perfil="${n.autor_id}"` : `data-notif-post="${n.post_id}"`;
+    const extra = n.tipo === 'comentario' || n.tipo === 'duelo' || n.tipo === 'dupla' || n.tipo === 'passou' || n.tipo === 'nota' ? ` ${esc(n.texto)}` : n.tipo === 'clube' ? ` ${esc(n.clube)}.` : '';
     return `<button class="notif ${n.lida ? '' : 'nova'}" ${alvo}>${avatar(n.autor_id, n.autor, '')}<span class="meio"><b>${esc(n.autor)}</b> ${n.tipo === 'personal' && n.texto ? esc(n.texto) : FRASE_NOTIF[n.tipo] || ''}${extra}<small>${quando(n.criado_em)}</small></span>${n.foto_id ? `<img class="miniatura" src="/api/xp/fotos/${n.foto_id}" alt="">` : ''}</button>`;
   }).join('')}</div></section>`).join('');
 }

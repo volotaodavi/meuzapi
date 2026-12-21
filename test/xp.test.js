@@ -80,6 +80,8 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     const bId = (await db.q1("SELECT id FROM xp_alunos WHERE email = 'bruno@teste.dev'")).id;
     await db.q(`INSERT INTO xp_treinos (aluno_id, academia_id, dia, xp) VALUES ($1, $2, (now() AT TIME ZONE 'America/Sao_Paulo')::date - 1, 20), ($1, $2, (now() AT TIME ZONE 'America/Sao_Paulo')::date - 2, 20)`, [bId, ac.id]);
     assert.equal((await bruno('POST', '/api/xp/treinei')).j.ganho, 30);
+    // "Te passou no ranking" depende do dia da semana (ontem pode ser semana passada); fica testado em dopamina.test
+    await db.q("DELETE FROM xp_notificacoes WHERE tipo = 'passou'");
 
     // Post com foto dá +10 uma vez no dia
     const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';

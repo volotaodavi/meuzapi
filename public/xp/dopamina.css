@@ -334,3 +334,26 @@
 @media (prefers-reduced-motion:reduce){.so-slide{animation:none}}
 .so-slide .btn{pointer-events:auto}
 .so-sub{margin-top:-6px!important;font:600 20px Oxanium,sans-serif!important;color:#fff!important}
+
+/* Notas acima da foto */
+.so-notas{display:grid;gap:10px}
+.so-notas-t{font-size:15px}.so-notas-t small{color:var(--suave);font-weight:500;margin-left:6px}
+.so-notas-fila{display:flex;gap:14px;overflow-x:auto;padding:30px 2px 2px;scrollbar-width:none;align-items:flex-start}
+.so-notas-fila::-webkit-scrollbar{display:none}
+.so-nota{position:relative;display:grid;justify-items:center;gap:4px;background:none;border:0;padding:0;color:inherit;font:inherit;min-width:66px;cursor:pointer}
+.so-nota .avatar{width:58px;height:58px}
+.so-nota small{font-size:12px;color:var(--suave);max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.so-nota.vou .avatar{box-shadow:0 0 0 3px var(--verde,#1DB954)}
+.so-bolha{position:absolute;top:-28px;left:50%;transform:translateX(-50%);max-width:110px;padding:5px 9px;border-radius:14px;background:var(--cartao,#fff);color:var(--texto,#111);font-size:12px;line-height:1.2;box-shadow:0 2px 8px rgba(0,0,0,.18);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:1}
+.so-bolha.vazia{color:var(--suave)}
+.so-notas-vazio{align-self:center;font-size:13px;color:var(--suave);max-width:200px}
+.so-nota-grande{display:grid;justify-items:center;gap:10px;padding-top:8px}
+.so-nota-grande .avatar{width:84px;height:84px}
+.so-nota-grande .so-bolha{position:static;transform:none;max-width:100%;white-space:normal;font-size:16px;padding:10px 14px}
+/* Destaque do mês */
+.so-destaque{display:flex;align-items:center;gap:12px;text-align:left;width:100%;border:1px solid var(--ouro,#D4A72C);background:var(--ouro-fundo,#FFF6DA);color:inherit;font:inherit;cursor:pointer}
+.so-dest-coroa{font-size:22px}
+.so-destaque .meio{display:grid;gap:2px}.so-destaque small{color:var(--suave)}
+/* Figurinhas */
+.so-figs{display:flex;flex-wrap:wrap;gap:8px}
+.so-figs .dz-chip{font-size:13px;padding:6px 10px}
