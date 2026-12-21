@@ -216,7 +216,9 @@ async function pintarExtra() {
   if (!x || !box) return;
   DZ.extra = x;
   const kRec = `gm_recomeco_${x.hoje}`;
+  const cardPt = eu.papel === 'personal' ? await cardPersonalDia() : '';
   box.innerHTML = [
+    cardPt,
     (x.segunda || x.dia1) && !lembra(kRec) ? cardRecomeco(x) : '',
     x.onboarding.feitos < x.onboarding.total ? cardOnboarding(x.onboarding) : '',
     x.dobro.ate ? cardDobro(x.dobro.ate) : '',
@@ -238,6 +240,7 @@ async function pintarExtra() {
   for (const c of x.clubes.filter((k) => k.bau_novo)) { xpNovo = true; mostrar(() => { festa(c.bau_novo, `Missão do clube ${c.nome} completa!`); setTimeout(proximaCena, 1800); DZ.aberta = true; }); }
   const d = x.duplas.find((k) => k.status === 'ativa' && k.eu_hoje && k.outro_hoje && k.sequencia > 0);
   if (d && !lembra(`gm_dupla_${d.id}_${x.hoje}`)) { guarda(`gm_dupla_${d.id}_${x.hoje}`); mostrar(() => cenaDupla(d)); }
+  for (const t of x.toques || []) { xpNovo = true; mostrar(() => cenaToque(t)); }
   for (const v of lg?.vitorias || []) mostrar(() => cenaVitoria(v));
   if (xpNovo) carregarEu().catch(() => {});
 }

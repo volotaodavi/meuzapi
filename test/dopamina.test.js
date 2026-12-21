@@ -169,6 +169,43 @@ test('fluxo: plano, meta, dupla, reações, dobro, ligas de academia/amigos e te
     const li = await ana('GET', '/api/xp/liga');
     assert.equal(li.j.temporada.numero, 2);
     assert.equal(li.j.divisao, 1, 'ana subiu pro Bronze');
+
+    // Personal no centro: momentos do aluno, toque do personal (+5 XP, uma vez), painel e liga dos alunos
+    const P = require('../src/xp-personal');
+    assert.deepEqual(P.emRisco([{ id: 1, sequencia: 5, treinou_hoje: false }, { id: 2, sequencia: 9, treinou_hoje: true }, { id: 3, sequencia: 1, treinou_hoje: false }]).map((x) => x.id), [1]);
+    const cId = await id('caio');
+    await dono('POST', `/api/academias/${ac.id}/xp/alunos/${cId}/personal`);
+    assert.equal((await ana('PUT', '/api/xp/meu-personal', { personal_id: cId })).status, 200);
+    assert.equal((await bia('PUT', '/api/xp/meu-personal', { personal_id: cId })).status, 200);
+    assert.equal((await ana('GET', '/api/xp/personal/painel')).status, 403, 'só personal');
+    await P.momento(null, aId, 'recorde', 'rec:teste:1', 'recorde no Supino: 60 kg');
+    await P.momento(null, aId, 'recorde', 'rec:teste:1', 'duplicado não entra');
+    const ptp = await caio('GET', '/api/xp/personal/painel');
+    assert.equal(ptp.status, 200);
+    assert.equal(ptp.j.carteira.total, 2);
+    const mom = ptp.j.momentos.find((m) => m.texto === 'recorde no Supino: 60 kg');
+    assert.ok(mom && !mom.reconhecido_em);
+    assert.equal(ptp.j.momentos.filter((m) => m.aluno_id === aId && m.tipo === 'recorde').length, 1);
+    assert.equal((await caio('POST', `/api/xp/personal/momentos/${mom.id}/reagir`, { reacao: 'banana' })).status, 400);
+    const xpAntes = (await ana('GET', '/api/xp/eu')).j.xp;
+    const rg = await caio('POST', `/api/xp/personal/momentos/${mom.id}/reagir`, { reacao: 'forte' });
+    assert.equal(rg.status, 200);
+    assert.equal(rg.j.xp, P.XP_TOQUE);
+    assert.equal((await caio('POST', `/api/xp/personal/momentos/${mom.id}/reagir`, { reacao: 'fogo' })).status, 409, 'uma vez por momento');
+    assert.equal((await ana('GET', '/api/xp/eu')).j.xp, xpAntes + P.XP_TOQUE);
+    const nt = await db.q1("SELECT texto FROM xp_notificacoes WHERE aluno_id = $1 AND tipo = 'personal' AND texto IS NOT NULL ORDER BY id DESC LIMIT 1", [aId]);
+    assert.match(nt.texto, /💪.*Supino/);
+    ex = await ana('GET', '/api/xp/extra');
+    assert.equal(ex.j.toques.length, 1);
+    assert.equal(ex.j.toques[0].reacao, 'forte');
+    await ana('POST', '/api/xp/personal/toques/visto', { id: ex.j.toques[0].id });
+    assert.equal((await ana('GET', '/api/xp/extra')).j.toques.length, 0);
+    assert.equal((await caio('GET', '/api/xp/personal/painel')).j.carteira.toques, 1);
+    assert.equal((await caio('POST', '/api/xp/personal/liga', { nome: 'Grana', duracao: 'semana', combinado: '20 reais' })).status, 400);
+    const lp = await caio('POST', '/api/xp/personal/liga', { nome: 'Time do Caio', duracao: 'semana' });
+    assert.equal(lp.status, 200);
+    assert.equal(lp.j.membros, 2);
+    assert.ok((await ana('GET', '/api/xp/ligas')).j.amigos.some((l) => l.nome === 'Time do Caio'));
   } finally {
     srv.close();
   }

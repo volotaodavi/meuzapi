@@ -118,13 +118,14 @@ function montar(app, { rota, Erro, aluno }) {
     // Semana perfeita: bateu a meta que a própria pessoa escolheu
     let perfeita_nova = 0;
     if (b.meta_semana && b.semana >= b.meta_semana) perfeita_nova = await db.transacao((c) => creditar(c, id, `semana:${id}:${b.seg}`, XP_SEMANA, 'semana'));
+    if (perfeita_nova) await require('./xp-personal').momento(null, id, 'semana', `semana:${id}:${b.seg}`, `semana perfeita: ${b.meta_semana} de ${b.meta_semana} treinos`);
     const segundas = (await db.q("SELECT split_part(chave, ':', 3) AS s FROM xp_bonus WHERE aluno_id = $1 AND tipo = 'semana'", [id])).map((x) => x.s);
 
     // Marcos de sequência: credita todos os alcançados, mostra o maior novo
     let marco_novo = null;
     for (const [n, xp] of marcosDe(seq)) {
       const g = await db.transacao((c) => creditar(c, id, `marco:${id}:${n}`, xp, 'marco'));
-      if (g) marco_novo = { dias: n, xp };
+      if (g) { marco_novo = { dias: n, xp }; await require('./xp-personal').momento(null, id, 'marco', `marco:${id}:${n}`, `${n} dias seguidos de treino`); }
     }
     const selos = (await db.q("SELECT split_part(chave, ':', 3)::int AS dias FROM xp_bonus WHERE aluno_id = $1 AND tipo = 'marco' ORDER BY 1", [id])).map((x) => x.dias);
 
@@ -153,6 +154,8 @@ function montar(app, { rota, Erro, aluno }) {
       semana_passada: b.semana_passada,
       marcos: MARCOS.map(([dias, xp]) => ({ dias, xp, tem: selos.includes(dias) })), marco_novo, proximo_marco: pm,
       falta_pouco: falta,
+      toques: await db.q(`SELECT m.id, m.texto, m.reacao, m.personal_id, p.nome AS personal FROM xp_momentos m JOIN xp_alunos p ON p.id = m.personal_id
+        WHERE m.aluno_id = $1 AND m.reconhecido_em IS NOT NULL AND NOT m.visto ORDER BY m.reconhecido_em LIMIT 3`, [id]),
       duplas: await duplas(id, b.hoje),
       clubes: await missoesClube(id, b.seg),
       dobro: { ate: b.dobro_aberto ? b.dobro_ate : null, usado_hoje: b.bau_hoje },

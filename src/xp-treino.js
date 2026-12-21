@@ -81,6 +81,9 @@ function montar(app, { rota, Erro, aluno, resumo, limpar, HOJE }) {
       if (!t.bonus_registro) { await c.query('UPDATE xp_treinos SET xp = xp + $2, bonus_registro = TRUE WHERE id = $1', [t.id, XP_REGISTRO]); ganho += XP_REGISTRO; }
       return { sessao_id: s.id, ganho, recordes: recordes(series, antes).map((x) => ({ ...x, nome: nomes[x.exercicio_id] })) };
     });
+    for (const x of r.recordes.filter((y) => Number(y.antes) > 0)) {
+      await require('./xp-personal').momento(null, req.aluno.id, 'recorde', `rec:${r.sessao_id}:${x.exercicio_id}`, `recorde no ${x.nome}: ${String(Number(x.kg)).replace('.', ',')} kg`);
+    }
     const depois = await resumo(req.aluno.id);
     const escudo = await require('./xp').ganharEscudo(req.aluno.id, depois);
     const dobro = await require('./xp-dopamina').dobrar(req.aluno.id, 'treino', r.ganho);

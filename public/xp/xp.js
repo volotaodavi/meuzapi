@@ -292,9 +292,9 @@ async function telaNotificacoes() {
   const grupos = [['Hoje', ns.filter((n) => new Date(n.criado_em).toDateString() === hoje)], ['Antes', ns.filter((n) => new Date(n.criado_em).toDateString() !== hoje)]];
   view.innerHTML = push + grupos.filter(([, l]) => l.length).map(([t, l]) => `<section><h3 class="grupo-notif">${t}</h3><div class="lista">${l.map((n) => {
     if (n.tipo === 'liga') return `<button class="notif ${n.lida ? '' : 'nova'}" data-ir="ranking"><span class="avatar" style="background:var(--ouro-fundo)">🏆</span><span class="meio">${esc(n.texto)}<small>${quando(n.criado_em)}</small></span></button>`;
-    const alvo = n.tipo === 'duelo' ? 'data-ir="feed"' : n.tipo === 'clube' ? `data-clube="${n.clube_id}"` : n.tipo === 'personal' || n.tipo === 'seguir' ? `data-perfil="${n.autor_id}"` : `data-notif-post="${n.post_id}"`;
-    const extra = n.tipo === 'comentario' || n.tipo === 'duelo' ? ` ${esc(n.texto)}` : n.tipo === 'clube' ? ` ${esc(n.clube)}.` : '';
-    return `<button class="notif ${n.lida ? '' : 'nova'}" ${alvo}>${avatar(n.autor_id, n.autor, '')}<span class="meio"><b>${esc(n.autor)}</b> ${FRASE_NOTIF[n.tipo]}${extra}<small>${quando(n.criado_em)}</small></span>${n.foto_id ? `<img class="miniatura" src="/api/xp/fotos/${n.foto_id}" alt="">` : ''}</button>`;
+    const alvo = n.tipo === 'duelo' || n.tipo === 'dupla' ? 'data-ir="feed"' : n.tipo === 'clube' ? `data-clube="${n.clube_id}"` : n.tipo === 'personal' || n.tipo === 'seguir' ? `data-perfil="${n.autor_id}"` : `data-notif-post="${n.post_id}"`;
+    const extra = n.tipo === 'comentario' || n.tipo === 'duelo' || n.tipo === 'dupla' ? ` ${esc(n.texto)}` : n.tipo === 'clube' ? ` ${esc(n.clube)}.` : '';
+    return `<button class="notif ${n.lida ? '' : 'nova'}" ${alvo}>${avatar(n.autor_id, n.autor, '')}<span class="meio"><b>${esc(n.autor)}</b> ${n.tipo === 'personal' && n.texto ? esc(n.texto) : FRASE_NOTIF[n.tipo] || ''}${extra}<small>${quando(n.criado_em)}</small></span>${n.foto_id ? `<img class="miniatura" src="/api/xp/fotos/${n.foto_id}" alt="">` : ''}</button>`;
   }).join('')}</div></section>`).join('');
 }
 async function verPost(id) {
@@ -320,9 +320,10 @@ async function telaAlunos() {
   };
   const linha = (x) => `<button class="item" data-perfil="${x.id}">${avatar(x.id, x.nome)}<span class="meio"><b>${esc(x.nome)}</b><small>${x.treinos_7d} ${x.treinos_7d === 1 ? 'treino' : 'treinos'} na semana${x.ultima_sessao ? ` · ${esc(x.ultima_sessao)}` : ''}${x.kcal_hoje ? ` · ${x.kcal_hoje} kcal hoje` : ''}</small></span><span class="dir">${status(x)}</span></button>`;
   const meus = xs.filter((x) => x.meu), outros = xs.filter((x) => !x.meu);
-  view.innerHTML = !xs.length ? '<div class="vazio"><b>Nenhum aluno no app ainda</b>Peça para a recepção mandar o link do app no grupo da academia.</div>'
+  view.innerHTML = '<div id="pt" style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px"><div class="dia esqueleto"></div></div>' + (!xs.length ? '<div class="vazio"><b>Nenhum aluno no app ainda</b>Peça para a recepção mandar o link do app no grupo da academia.</div>'
     : `<section><h3 class="grupo-notif">Seus alunos (${meus.length})</h3>${meus.length ? `<div class="lista">${meus.map(linha).join('')}</div>` : '<p style="margin:0;color:var(--suave);font-size:14px">Ninguém te escolheu ainda. O aluno escolhe em Perfil, no botão "Meu personal".</p>'}</section>
-      <section><h3 class="grupo-notif">Outros alunos da academia (${outros.length})</h3>${outros.length ? `<div class="lista">${outros.map(linha).join('')}</div>` : ''}<p style="margin:8px 0 0;color:var(--suave);font-size:13px">Quem sumiu aparece primeiro.</p></section>`;
+      <section><h3 class="grupo-notif">Outros alunos da academia (${outros.length})</h3>${outros.length ? `<div class="lista">${outros.map(linha).join('')}</div>` : ''}<p style="margin:8px 0 0;color:var(--suave);font-size:13px">Quem sumiu aparece primeiro.</p></section>`);
+  pintarPersonal($('#pt'));
 }
 
 // ---------- Conversas (WhatsApp) ----------

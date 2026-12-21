@@ -733,3 +733,20 @@ CREATE TABLE IF NOT EXISTS xp_liga_vencedores (
 );
 CREATE INDEX IF NOT EXISTS xp_liga_vencedores_aluno ON xp_liga_vencedores (aluno_id);
 ALTER TABLE xp_liga_vencedores ENABLE ROW LEVEL SECURITY;
+
+-- Rodada 5: o personal no centro da dopamina. Momentos do aluno (recorde, marco, semana perfeita)
+-- que o personal comemora com um toque; o aluno vê "seu personal viu".
+CREATE TABLE IF NOT EXISTS xp_momentos (
+  id             SERIAL PRIMARY KEY,
+  aluno_id       INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  tipo           TEXT NOT NULL CHECK (tipo IN ('recorde','marco','semana')),
+  texto          TEXT NOT NULL,
+  chave          TEXT NOT NULL UNIQUE,
+  criado_em      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  personal_id    INT REFERENCES xp_alunos(id) ON DELETE SET NULL,
+  reacao         TEXT CHECK (reacao IN ('coracao','forte','fogo','palmas')),
+  reconhecido_em TIMESTAMPTZ,
+  visto          BOOLEAN NOT NULL DEFAULT FALSE
+);
+CREATE INDEX IF NOT EXISTS xp_momentos_aluno ON xp_momentos (aluno_id, criado_em DESC);
+ALTER TABLE xp_momentos ENABLE ROW LEVEL SECURITY;
