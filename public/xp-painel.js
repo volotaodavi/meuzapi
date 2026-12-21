@@ -32,6 +32,8 @@ async function telaXP(a, C) {
       <div class="numero ${sumidos.length ? 'alerta' : ''}"><b>${sumidos.length}</b><span>sumidos há 7 dias ou mais</span></div>
       <div class="numero ${r.denuncias ? 'alerta' : ''}"><b>${r.denuncias}</b><span>posts denunciados</span></div>
     </div>
+    <div class="folha" style="max-width:none" id="xp-comp"><h3 style="margin-top:0">Competição da academia</h3><p class="suave">Carregando...</p></div>
+    ${EU.papel === 'admin' ? '<div class="folha" style="max-width:none" id="xp-oficial"><h3 style="margin-top:0">Liga oficial Gymates (admin)</h3><p class="suave">Carregando...</p></div>' : ''}
     <div class="folha cartao-link" style="max-width:none">
       <div><span class="suave peq-txt">Link para os alunos criarem a conta no app ${esc(r.app)}</span><div class="link-grande" style="word-break:break-all">${esc(link)}</div></div>
       <span class="botoes"><button class="btn neutro peq" id="xp-copiar">Copiar link</button></span>
@@ -58,6 +60,8 @@ async function telaXP(a, C) {
     try { await api('POST', `/api/academias/${a.id}/xp/ativo`, { ativo: false }); toast('App pausado'); await telaXP(a, C); } catch (err) { toast(err.message, true); }
   };
   $('#xp-copiar', C).onclick = () => copiar(link);
+  xpCompeticao(a, $('#xp-comp', C), r).catch((err) => { $('#xp-comp', C).innerHTML = `<p class="suave">${esc(err.message)}</p>`; });
+  if ($('#xp-oficial', C)) xpOficial($('#xp-oficial', C)).catch((err) => { $('#xp-oficial', C).innerHTML = `<p class="suave">${esc(err.message)}</p>`; });
   if ($('#xp-pa-criar', C)) $('#xp-pa-criar', C).onclick = async (e) => {
     e.target.disabled = true;
     try {
@@ -98,6 +102,77 @@ async function telaXP(a, C) {
       toast('Feito');
       await telaXP(a, C);
     } catch (err) { toast(err.message, true); b.disabled = false; }
+  };
+}
+
+// Competição da academia: datas e prêmio escolhidos aqui. A academia avisa se tem prêmio e entra em contato com quem ganhou.
+async function xpCompeticao(a, el, r) {
+  const d = await api('GET', `/api/academias/${a.id}/xp/ligas`);
+  const l = d.ativa, hoje = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
+  const pos = ['1º', '2º', '3º'];
+  const form = (x) => `<div style="display:grid;gap:.6rem;max-width:560px">
+      <label>Nome da competição<input id="cp-nome" maxlength="60" value="${esc(x?.nome || '')}" placeholder="Ex.: Desafio de Janeiro"></label>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap"><label style="flex:1 1 140px">Começa<input id="cp-ini" type="date" value="${esc(x?.inicio || hoje)}" ${x ? 'disabled' : ''}></label><label style="flex:1 1 140px">Termina<input id="cp-fim" type="date" value="${esc(x?.fim || '')}" min="${hoje}"></label></div>
+      <fieldset style="border:1px solid var(--linha);border-radius:10px;padding:.6rem .8rem"><legend>Vai ter prêmio da academia?</legend>
+        <label style="margin-right:1rem"><input type="radio" name="cp-tem" value="1" ${x?.tem_premio === true ? 'checked' : ''}> Sim</label><label><input type="radio" name="cp-tem" value="0" ${x && x.tem_premio === false ? 'checked' : ''}> Não, vale só o pódio</label></fieldset>
+      <div id="cp-premios" style="display:${x?.tem_premio ? 'grid' : 'none'};gap:.5rem">${pos.map((p, i) => `<label>Prêmio do ${p} lugar${i ? ' (opcional)' : ''}<input class="cp-premio" maxlength="120" value="${esc(x?.premios?.[i] || '')}" placeholder="${['Ex.: 1 mês grátis', 'Ex.: camiseta da academia', 'Ex.: garrafa'][i]}"></label>`).join('')}</div>
+      <p class="suave peq-txt" style="margin:0">Todos os alunos ativos participam. Vale o XP de treino do período. No fim, o pódio recebe o aviso e quem tem prêmio vê: "em breve a academia entrará em contato".</p>
+      <span class="botoes"><button class="btn peq" id="cp-salvar">${x ? 'Salvar mudanças' : 'Abrir competição'}</button>${x ? '<button class="btn neutro peq" id="cp-encerrar">Encerrar agora</button>' : ''}</span></div>`;
+  const zap = (v, nome) => {
+    const t = `Oi, ${String(v.nome || '').split(' ')[0]}! Parabéns, você ficou em ${v.posicao}º na competição ${nome} da ${r.nome}.${v.premio ? ` Seu prêmio: ${v.premio}. Quando você consegue passar pra retirar?` : ''}`;
+    return v.telefone ? `<a class="btn neutro peq" href="https://wa.me/${esc(v.telefone)}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Chamar no WhatsApp</a>` : '';
+  };
+  const encerrada = (x) => `<div style="padding:.75rem 0;border-top:1px solid var(--linha)"><b>${esc(x.nome)}</b> <span class="suave peq-txt">${esc(x.inicio)} a ${esc(x.fim)}${x.tem_premio ? '' : ' · sem prêmio'}</span>
+      ${x.vencedores.map((v) => `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-top:.5rem"><div style="flex:1 1 220px">${['🥇', '🥈', '🥉'][v.posicao - 1]} <b>${esc(v.nome)}</b> · ${v.xp} XP${v.premio ? `<div class="suave peq-txt">Prêmio: ${esc(v.premio)}${v.entregue_em ? ' · ✅ entregue' : ''}</div>` : ''}<div class="suave peq-txt">${esc(v.email || '')}${v.telefone ? ` · ${esc(v.telefone)}` : ''}</div></div>
+        <span class="botoes">${zap(v, x.nome)}${v.premio ? `<button class="btn neutro peq" data-cp-entregue="${x.id}" data-pos="${v.posicao}">${v.entregue_em ? 'Desmarcar entregue' : 'Marcar entregue'}</button>` : ''}</span></div>`).join('') || '<p class="suave peq-txt">Ninguém pontuou.</p>'}</div>`;
+  el.innerHTML = `<h3 style="margin-top:0">Competição da academia</h3>
+    ${l ? `<p><span class="pilula ativa">Valendo</span> <b>${esc(l.nome)}</b> · termina ${esc(l.fim)} (${l.faltam} ${l.faltam === 1 ? 'dia' : 'dias'})</p>
+      ${l.top.length ? `<ol style="margin:.25rem 0 1rem;padding-left:1.4rem">${l.top.map((x) => `<li>${esc(x.nome)} · ${x.xp} XP</li>`).join('')}</ol>` : '<p class="suave peq-txt">Ninguém pontuou ainda.</p>'}${form(l)}`
+      : `<p class="suave" style="margin-top:0">Abra uma competição com data de início e fim. Os alunos veem o placar ao vivo no app.</p>${form(null)}`}
+    ${d.encerradas.length ? `<h4 style="margin:1.2rem 0 0">Campeões (contate quem ganhou)</h4>${d.encerradas.map(encerrada).join('')}` : ''}`;
+  el.querySelectorAll('[name="cp-tem"]').forEach((x) => { x.onchange = () => { $('#cp-premios', el).style.display = x.value === '1' && x.checked ? 'grid' : 'none'; }; });
+  $('#cp-salvar', el).onclick = async (e) => {
+    const tem = el.querySelector('[name="cp-tem"]:checked');
+    if (!tem) { toast('Diga se vai ter prêmio ou não', true); return; }
+    const body = { nome: $('#cp-nome', el).value, inicio: $('#cp-ini', el).value, fim: $('#cp-fim', el).value, tem_premio: tem.value === '1', premios: [...el.querySelectorAll('.cp-premio')].map((x) => x.value) };
+    e.target.disabled = true;
+    try {
+      await api(l ? 'PUT' : 'POST', `/api/academias/${a.id}/xp/ligas${l ? `/${l.id}` : ''}`, body);
+      toast(l ? 'Competição salva' : 'Competição aberta! Os alunos foram avisados.');
+      await xpCompeticao(a, el, r);
+    } catch (err) { toast(err.message, true); e.target.disabled = false; }
+  };
+  if ($('#cp-encerrar', el)) $('#cp-encerrar', el).onclick = async (e) => {
+    if (!confirm('Encerrar a competição agora? O pódio de hoje fica valendo e os vencedores são avisados.')) return;
+    e.target.disabled = true;
+    try { await api('POST', `/api/academias/${a.id}/xp/ligas/${l.id}/encerrar`); toast('Competição encerrada'); await xpCompeticao(a, el, r); } catch (err) { toast(err.message, true); e.target.disabled = false; }
+  };
+  el.querySelectorAll('[data-cp-entregue]').forEach((b) => { b.onclick = async () => {
+    b.disabled = true;
+    try { await api('POST', `/api/academias/${a.id}/xp/ligas/${b.dataset.cpEntregue}/vencedores/${b.dataset.pos}/entregue`); await xpCompeticao(a, el, r); } catch (err) { toast(err.message, true); b.disabled = false; }
+  }; });
+}
+
+// Liga oficial Gymates: só o admin geral da MeuZapi encerra e zera, com confirmação digitada.
+async function xpOficial(el) {
+  const d = await api('GET', '/api/admin/gymates/temporada');
+  const t = d.temporada;
+  el.innerHTML = `<h3 style="margin-top:0">Liga oficial Gymates (admin)</h3>
+    <div class="numeros"><div class="numero"><b>${t.numero}</b><span>temporada</span></div><div class="numero"><b>${t.dias}</b><span>dias rodando</span></div><div class="numero"><b>${d.participantes}</b><span>treinaram na temporada</span></div></div>
+    <p class="suave peq-txt">Divisões: ${d.divisoes.map((x) => `${esc(x.nome)} ${x.n}`).join(' · ')}</p>
+    ${d.top.length ? `<ol style="margin:.25rem 0 1rem;padding-left:1.4rem">${d.top.map((x) => `<li>${esc(x.nome)} <span class="suave peq-txt">(${esc(x.academia)})</span> · ${x.xp} XP</li>`).join('')}</ol>` : ''}
+    <div style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end;max-width:560px"><label style="flex:1 1 180px">Fim previsto (só aviso no app)<input id="of-fim" type="date" value="${esc(t.fim ? String(t.fim).slice(0, 10) : '')}"></label><button class="btn neutro peq" id="of-salvar">Salvar data</button></div>
+    <div style="margin-top:1rem;padding:.8rem 1rem;border:1px solid var(--alerta);border-radius:10px;max-width:560px">
+      <b>Encerrar e zerar a temporada ${t.numero}</b><div class="suave peq-txt">Quem ficou no topo sobe de divisão (+XP), quem não treinou desce. O placar zera e a temporada ${t.numero + 1} começa amanhã. Não dá para desfazer.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem"><input id="of-conf" placeholder="Digite ENCERRAR" autocomplete="off" style="flex:1 1 160px"><button class="btn peq" id="of-encerrar" disabled style="background:var(--alerta)">Encerrar e zerar</button></div></div>
+    ${d.passadas.length ? `<p class="suave peq-txt">Anteriores: ${d.passadas.map((x) => `T${x.numero} (${esc(x.inicio)} a ${esc(x.fim)})`).join(' · ')}</p>` : ''}`;
+  $('#of-conf', el).oninput = (e) => { $('#of-encerrar', el).disabled = e.target.value.trim() !== 'ENCERRAR'; };
+  $('#of-salvar', el).onclick = async () => { try { await api('PUT', '/api/admin/gymates/temporada', { fim: $('#of-fim', el).value || null }); toast('Data salva'); } catch (err) { toast(err.message, true); } };
+  $('#of-encerrar', el).onclick = async (e) => {
+    if (!confirm(`Última confirmação: encerrar a temporada ${t.numero} para TODAS as academias?`)) return;
+    e.target.disabled = true;
+    try { const r = await api('POST', '/api/admin/gymates/temporada/encerrar', { confirmar: 'ENCERRAR' }); toast(`Temporada encerrada: ${r.subiram} subiram, ${r.desceram} desceram. Temporada ${r.nova} começa amanhã.`); await xpOficial(el); }
+    catch (err) { toast(err.message, true); e.target.disabled = false; }
   };
 }
 

@@ -72,7 +72,7 @@ function painelHtml(j) {
     ${proximaAcao(j)}
     ${vivos ? `<div class="duelos">${vivos}</div>` : ''}
     <div id="ficha-hoje"></div>
-  </section>`;
+  </section><div id="dz-extra"></div>`;
 }
 
 function folhaMissoes() {
@@ -97,6 +97,7 @@ async function pintarDia() {
   jogo = j;
   box.innerHTML = painelHtml(j);
   if (eu.papel === 'aluno') pintarFichaHoje();
+  pintarExtra().catch(() => {});
   if (j.volta) { await carregarEu(); festa(j.volta, 'Bônus de volta! Bom te ver de novo'); }
 }
 
@@ -140,7 +141,7 @@ document.addEventListener('click', async (e) => {
       document.querySelector('.fundo-folha')?.remove();
       const r = await api('/api/xp/jogo/bau', { method: 'POST' });
       await carregarEu();
-      festa(r.xp, 'Baú aberto!');
+      festa(r.xp, r.dobro_ate ? 'Baú aberto! XP em dobro por 15 min ⚡' : 'Baú aberto!');
       await pintarDia();
     } else if (d.acaoDuelo) {
       b.disabled = true;

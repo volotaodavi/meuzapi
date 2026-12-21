@@ -101,6 +101,7 @@ function abrirRegistro(pre) {
     if (x === 'ok') {
       const se = r.blocos[bi].series[si];
       se.ok = !se.ok; salvar(); desenhar();
+      if (se.ok) checarRecorde(r.blocos[bi], se.kg).catch(() => {});
       if (se.ok) comecarDescanso(se, Number(se.descanso_seg) || Number(r.blocos[bi].series.find((y) => Number(y.descanso_seg))?.descanso_seg) || 90);
       return;
     }
@@ -113,7 +114,8 @@ function abrirRegistro(pre) {
     else if (x === 'add-ex') escolherExercicio(async (ex) => {
       const p = await api(`/api/xp/progresso/${ex.id}`).catch(() => ({ ultima: [] }));
       const u = p.ultima || [];
-      r.blocos.push({ id: ex.id, nome: ex.nome, grupo: ex.grupo,
+      const pts = (p.pontos || []).map((x) => Number(x.kg) || 0);
+      r.blocos.push({ id: ex.id, nome: ex.nome, grupo: ex.grupo, melhor: pts.length ? Math.max(...pts) : 0, hist: pts.slice(-7),
         anterior: u.map((s) => `${fmt(s.kg, 1)}×${s.reps}`).join(', '),
         series: u.length ? u.map((s) => ({ kg: s.kg, reps: s.reps, descanso_seg: s.descanso_seg ?? '' })) : [{ kg: '', reps: '', descanso_seg: '' }] });
       salvar(); desenhar();
@@ -161,17 +163,15 @@ function escolherExercicio(aoEscolher) {
 function resultado(res, rascunho) {
   const carga = cargaDe(rascunho.blocos.map((b) => ({ grupo: b.grupo, n: b.series.filter((s) => String(s.reps).trim() !== '').length })));
   const duracao = Math.round((Date.now() - rascunho.inicio) / 60000);
-  const f = folha(`<h2>Treino salvo! ${res.ganho ? `<span class="pontos">+${res.ganho} XP</span>` : ''}</h2>
-    <div class="treino"><div class="linha"><div class="stat"><b>${res.exercicios}</b><small>exercícios</small></div><div class="stat"><b>${res.series}</b><small>séries</small></div><div class="stat"><b>${fmt(res.volume)}</b><small>kg de volume</small></div></div>
-    <p style="display:flex;align-items:center;gap:6px">${ICO.fogo} Sequência de ${res.sequencia} ${res.sequencia === 1 ? 'dia' : 'dias'}, nível ${res.nivel}</p></div>
+  const f = folha(`<h2>Treino salvo! ${res.ganho ? `<span class="pontos">+${res.ganho} XP${res.dobro ? ' ⚡' : ''}</span>` : ''}</h2>
+    ${cardPosTreino(res, rascunho, duracao)}
     <div style="display:flex;justify-content:center">${corpoSVG(carga)}</div>
-    ${res.recordes.length ? `<div class="lista" style="flex:none">${res.recordes.map((x) => `<div class="item"><span class="avatar" style="background:#3A2A0A;color:var(--ouro)">${ICO.trofeu}</span><span class="meio"><b>Recorde no ${esc(x.nome)}</b><small>${kgTxt(x.antes)} → ${kgTxt(x.kg)}</small></span></div>`).join('')}</div>` : ''}
-    <button class="btn total" data-r="postar">Postar no feed</button>
-    <button class="btn sec total" data-r="card">${ICO.cam} Compartilhar card</button>
+    <div class="dz-dois"><button class="btn" data-r="postar">Postar no feed</button><button class="btn sec" data-r="card">${ICO.cam} Story</button></div>
     <button class="btn sec total" data-r="fechar">Fechar</button>`);
+  animar(f);
   f.addEventListener('click', async (e) => {
     const r = e.target.closest('[data-r]')?.dataset.r;
-    if (r === 'fechar') { f.remove(); if (!location.hash || location.hash === '#feed') telaFeed(); }
+    if (r === 'fechar') { f.remove(); if (!location.hash || location.hash === '#feed') telaFeed(); depoisDoTreino(400); }
     if (r === 'postar') { f.remove(); postar(res.sessao_id); }
     if (r === 'card') abrirCompartilhar({ titulo: rascunho.nome || 'Treino do dia', sub: new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }), carga, ...statsTreino({ ...res, duracao }) }).catch((err) => toast(err.message));
   });

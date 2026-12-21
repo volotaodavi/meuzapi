@@ -108,6 +108,7 @@ function montar(app, { rota, Erro, aluno }) {
         (SELECT count(*)::int FROM xp_seguir WHERE seguidor_id = a.id) AS seguindo,
         EXISTS (SELECT 1 FROM xp_posts WHERE aluno_id = a.id) AS post,
         (SELECT count(*)::int FROM xp_treinos WHERE aluno_id = a.id AND dia >= date_trunc('week', ${HOJE})) AS semana,
+        (SELECT coalesce(array_agg(extract(isodow FROM dia)::int ORDER BY dia), '{}') FROM xp_treinos WHERE aluno_id = a.id AND dia >= date_trunc('week', ${HOJE})) AS dias_semana,
         (SELECT count(*)::int FROM xp_treinos WHERE aluno_id = a.id AND dia >= date_trunc('week', ${HOJE}) - interval '7 days' AND dia < date_trunc('week', ${HOJE})) AS semana_passada,
         (SELECT coalesce(sum(xp), 0)::int FROM xp_treinos WHERE aluno_id = a.id) AS xp,
         EXISTS (SELECT 1 FROM xp_bonus WHERE chave = 'bau:' || a.id || ':' || to_char(${HOJE}, 'YYYY-MM-DD')) AS bau_hoje
@@ -148,7 +149,7 @@ function montar(app, { rota, Erro, aluno }) {
       hoje: b.hoje, segunda: b.dow === 1, dia1: b.dia_mes === 1, sequencia: seq,
       onboarding: { passos, feitos: passos.filter((p) => p.feito).length, total: passos.length },
       plano: b.plano_hora ? { hora: b.plano_hora, dia: b.plano_dia, eh_hoje: b.plano_dia === b.hoje } : null,
-      semana: { meta: b.meta_semana, feitos: b.semana, perfeita: !!b.meta_semana && b.semana >= b.meta_semana, perfeita_nova, xp: XP_SEMANA, seguidas: semanasSeguidas(segundas, b.seg) },
+      semana: { meta: b.meta_semana, feitos: b.semana, dias: b.dias_semana, dow: b.dow, perfeita: !!b.meta_semana && b.semana >= b.meta_semana, perfeita_nova, xp: XP_SEMANA, seguidas: semanasSeguidas(segundas, b.seg) },
       semana_passada: b.semana_passada,
       marcos: MARCOS.map(([dias, xp]) => ({ dias, xp, tem: selos.includes(dias) })), marco_novo, proximo_marco: pm,
       falta_pouco: falta,

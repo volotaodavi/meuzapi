@@ -135,10 +135,10 @@ function postHtml(p) {
       <div class="meio"><button class="nome" data-perfil="${p.autor_id}">${esc(p.autor)}</button>${papelSelo(p.papel, p.verificado)}${p.de_fora ? `<small>${esc(p.academia)}</small>` : p.publico && escopoFeed === 'geral' ? `<small>${esc(p.academia)}</small>` : p.treino ? `<small>treinou hoje</small>` : ''}</div>
       <button class="icone-btn" data-menu="${p.id}" data-meu="${p.autor_id === eu.id ? 1 : 0}" aria-label="Opções">${ICO.mais}</button></div>
     ${foto}${anexo ? `<div class="anexo-wrap" style="padding:${foto ? '10px' : '0'} 14px 0">${anexo}</div>` : ''}
-    <div class="acoes"><button class="icone-btn ${p.curti ? 'curtido' : ''}" data-curtir="${p.id}" aria-label="Curtir">${ICO.heart}</button>
+    <div class="acoes"><button class="icone-btn ${p.curti ? 'curtido' : ''}" data-curtir="${p.id}" aria-label="Curtir (segure pra reagir)">${p.curti && p.minha_reacao && p.minha_reacao !== 'coracao' ? `<span class="dz-emo">${EMO[p.minha_reacao]}</span>` : ICO.heart}</button>
       <button class="icone-btn" data-comentar="${p.id}" aria-label="Comentar">${ICO.com}</button>
       ${p.autor_id !== eu.id && !p.de_fora ? `<button class="icone-btn" data-dm="${p.autor_id}" aria-label="Mandar mensagem">${ICO.dm}</button>` : ''}</div>
-    <div class="meta" data-n="${p.id}">${p.curtidas} ${p.curtidas === 1 ? 'curtida' : 'curtidas'}</div>
+    <div class="meta" data-n="${p.id}">${p.reacoes?.length && p.curtidas ? `<span class="dz-emos">${p.reacoes.slice(0, 3).map((k) => EMO[k]).join('')}</span> ` : ''}${p.curtidas} ${p.curtidas === 1 ? 'curtida' : 'curtidas'}</div>
     ${p.texto ? `<div class="txt"><b>${esc(p.autor)}</b>${esc(p.texto)}</div>` : ''}
     ${p.comentarios ? `<button class="vercom" data-comentar="${p.id}">Ver ${p.comentarios === 1 ? 'o comentário' : `os ${p.comentarios} comentários`}</button>` : ''}
     <time class="quando-post">${quando(p.criado_em)}${p.publico ? ` · ${ICO.globo} comunidade geral` : ''}</time>
@@ -165,21 +165,23 @@ async function maisPosts() {
   box.insertAdjacentHTML('beforeend', posts.map(postHtml).join(''));
   if (posts.length) ultimoPost = posts[posts.length - 1].id;
   if (posts.length === 20) box.insertAdjacentHTML('afterend', '<button class="btn sec mais-feed" data-acao="mais-posts">Ver mais</button>');
+  else if (escopoFeed === 'academia' && ultimoPost && !$('#dz-fim')) fimDoFeed(box);
 }
 
 async function treinei() {
   const antes = eu.nivel;
   const r = await api('/api/xp/treinei', { method: 'POST' });
   await carregarEu();
-  festa(r.ganho, eu.nivel > antes ? `Subiu para o nível ${eu.nivel}!` : r.escudo_novo ? `${r.sequencia} dias seguidos! Ganhou um 🛡️ escudo` : `${r.sequencia} ${r.sequencia === 1 ? 'dia' : 'dias'} seguidos 🔥`);
+  festa(r.ganho, r.dobro ? `XP em dobro! +${r.dobro} extra ⚡` : eu.nivel > antes ? `Subiu para o nível ${eu.nivel}!` : r.escudo_novo ? `${r.sequencia} dias seguidos! Ganhou um 🛡️ escudo` : `${r.sequencia} ${r.sequencia === 1 ? 'dia' : 'dias'} seguidos 🔥`);
   if (location.hash === '' || location.hash === '#feed') telaFeed();
+  depoisDoTreino();
 }
 
 async function curtir(id, btn) {
   const bs = document.querySelectorAll(`[data-curtir="${id}"]`), antes = bs[0]?.classList.contains('curtido');
   bs.forEach((b) => b.classList.toggle('curtido', !antes)); // otimista: o coração enche no toque
   const r = await api(`/api/xp/posts/${id}/curtir`, { method: 'POST' }).catch((e) => { bs.forEach((b) => b.classList.toggle('curtido', !!antes)); throw e; });
-  document.querySelectorAll(`[data-curtir="${id}"]`).forEach((b) => b.classList.toggle('curtido', r.curti));
+  pintarReacao(id, r);
   document.querySelectorAll(`[data-n="${id}"]`).forEach((m) => { m.textContent = m.dataset.curto !== undefined ? r.curtidas : `${r.curtidas} ${r.curtidas === 1 ? 'curtida' : 'curtidas'}`; });
   if (r.curti && jogo && !jogo.bau.aberto) pintarDia();
   return r;
@@ -409,11 +411,12 @@ async function telaPerfil(id, aba = 'posts') {
       <div class="perfil-topo">${avatarAnel(p.id, p.nome, p.treinou_hoje, 'xg')}<div class="numeros"><div><b>${posts.length === 20 ? '20+' : posts.length}</b><small>posts</small></div><button data-rede="seguidores"><b>${p.seguidores || 0}</b><small>seguidores</small></button><button data-rede="seguindo"><b>${p.seguindo || 0}</b><small>seguindo</small></button></div></div>
       <div class="perfil-info"><h2>${esc(p.nome)}${papelSelo(p.papel, p.verificado)}</h2>${p.usuario ? `<span class="usuario">@${esc(p.usuario)}</span>` : ''}${p.papel === 'academia' ? '' : `<span class="nivel">${p.sequencia ? `${ICO.fogo} ${p.sequencia} ${p.sequencia === 1 ? 'dia' : 'dias'} · ` : ''}Nível ${p.nivel} · ${p.treinos} ${p.treinos === 1 ? 'treino' : 'treinos'}</span>`}${p.de_fora ? `<p style="color:var(--suave)">${ICO.globo} ${esc(p.academia)}</p>` : ''}${p.bio ? `<p>${esc(p.bio)}</p>` : ''}${p.link ? `<a class="link-bio" href="${esc(p.link)}" target="_blank" rel="noopener nofollow ugc">${ICO.globo} ${esc(p.link.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''))}</a>` : ''}${p.personal ? `<p style="color:var(--suave);font-size:14px">Personal: <button class="link" data-perfil="${p.personal.id}">${esc(p.personal.nome)}</button>${meu ? ' · <button class="link" data-acao="personal">trocar</button>' : ''}</p>` : meu && eu.papel === 'aluno' ? '<p style="font-size:14px"><button class="link" data-acao="personal">+ Escolher meu personal</button></p>' : ''}
         ${p.papel === 'academia' ? '' : `<div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div class="barra" style="flex:1"><i style="width:${pct}%"></i></div><small style="color:var(--suave);font-size:12px">${p.xp} XP · faltam ${p.proximo - p.xp} p/ nível ${p.nivel + 1}</small></div>`}</div>
-      <div class="perfil-botoes">${meu ? `<button class="btn sec peq" data-acao="editar">Editar perfil</button>${eu.papel === 'academia' ? '' : eu.papel === 'personal' ? '<button class="btn peq" data-ir="alunos">Meus alunos</button>' : `<button class="btn peq" data-fichas="${eu.id}">${ICO.halter} Ficha</button>`}`
-        : p.de_fora ? botaoSeguir(p) : `${botaoSeguir(p)}<button class="btn sec peq" data-dm="${p.id}">Mensagem</button>${!academia && eu.papel !== 'academia' ? `<button class="btn sec peq" data-desafiar="${p.id}">⚔️ Desafiar</button>` : ''}${p.personal?.id === eu.id ? `<button class="btn peq" data-fichas="${p.id}">Ficha</button><button class="btn sec peq" data-ir="comida/${p.id}">Alimentação</button>` : ''}${p.papel === 'personal' && eu.papel !== 'personal' && eu.personal?.id !== p.id ? `<button class="btn sec peq" data-ser-personal="${p.id}">Escolher como meu personal</button>` : ''}`}</div></section>
+      ${academia ? '' : '<div class="dz-selos" id="dz-selos"></div>'}<div class="perfil-botoes">${meu ? `<button class="btn sec peq" data-acao="editar">Editar perfil</button>${eu.papel === 'academia' ? '' : eu.papel === 'personal' ? '<button class="btn peq" data-ir="alunos">Meus alunos</button>' : `<button class="btn peq" data-fichas="${eu.id}">${ICO.halter} Ficha</button>`}`
+        : p.de_fora ? botaoSeguir(p) : `${botaoSeguir(p)}<button class="btn sec peq" data-dm="${p.id}">Mensagem</button>${!academia && eu.papel !== 'academia' ? `<button class="btn sec peq" data-desafiar="${p.id}">⚔️ Desafiar</button><button class="btn sec peq" data-dz-dupla="${p.id}">🔥 Dupla</button>` : ''}${p.personal?.id === eu.id ? `<button class="btn peq" data-fichas="${p.id}">Ficha</button><button class="btn sec peq" data-ir="comida/${p.id}">Alimentação</button>` : ''}${p.papel === 'personal' && eu.papel !== 'personal' && eu.personal?.id !== p.id ? `<button class="btn sec peq" data-ser-personal="${p.id}">Escolher como meu personal</button>` : ''}`}</div></section>
     <div><div class="abas-perfil" style="grid-template-columns:repeat(${(evolucao ? 2 : 1) + (p.de_fora || academia ? 0 : 1)},1fr)"><button data-aba-perfil="posts" aria-pressed="${aba === 'posts'}" aria-label="Posts">${ICO.grade}</button>${evolucao ? `<button data-aba-perfil="evolucao" aria-pressed="${aba === 'evolucao'}" aria-label="Evolução">${ICO.halter}</button>` : ''}${p.de_fora || academia ? '' : `<button data-aba-perfil="calendario" aria-pressed="${aba === 'calendario'}" aria-label="Calendário">${ICO.cal}</button>`}</div>
       <div id="aba-perfil"></div></div>`;
   view._posts = posts;
+  if (!academia) pintarSelos(p.id);
   await abaPerfil(aba);
 }
 const botaoSeguir = (p, peq = 'peq') => `<button class="btn ${p.eu_sigo ? 'sec' : ''} ${peq}" data-seguir="${p.id}" data-sigo="${p.eu_sigo ? 1 : 0}">${p.eu_sigo ? 'Seguindo' : 'Seguir'}</button>`;
