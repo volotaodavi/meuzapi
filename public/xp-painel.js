@@ -32,7 +32,9 @@ async function telaXP(a, C) {
       <div class="numero ${sumidos.length ? 'alerta' : ''}"><b>${sumidos.length}</b><span>sumidos há 7 dias ou mais</span></div>
       <div class="numero ${r.denuncias ? 'alerta' : ''}"><b>${r.denuncias}</b><span>posts denunciados</span></div>
     </div>
+    <div class="folha" style="max-width:none" id="xp-uso"><h3 style="margin-top:0">Uso do app</h3><p class="suave">Carregando...</p></div>
     <div class="folha" style="max-width:none" id="xp-comp"><h3 style="margin-top:0">Competição da academia</h3><p class="suave">Carregando...</p></div>
+    <div class="folha" style="max-width:none" id="xp-dsf"><h3 style="margin-top:0">Desafios com hashtag</h3><p class="suave">Carregando...</p></div>
     ${EU.papel === 'admin' ? '<div class="folha" style="max-width:none" id="xp-oficial"><h3 style="margin-top:0">Liga oficial Gymates (admin)</h3><p class="suave">Carregando...</p></div>' : ''}
     <div class="folha cartao-link" style="max-width:none">
       <div><span class="suave peq-txt">Link para os alunos criarem a conta no app ${esc(r.app)}</span><div class="link-grande" style="word-break:break-all">${esc(link)}</div></div>
@@ -65,6 +67,8 @@ async function telaXP(a, C) {
   xpDestaque(a, $('#xp-dest', C), r);
   xpPersonais(a, $('#xp-pt', C), r, () => telaXP(a, C)).catch((err) => { $('#xp-pt', C).innerHTML = `<p class="suave">${esc(err.message)}</p>`; });
   xpCompeticao(a, $('#xp-comp', C), r).catch((err) => { $('#xp-comp', C).innerHTML = `<p class="suave">${esc(err.message)}</p>`; });
+  xpUso(a, $('#xp-uso', C)).catch((err) => { $('#xp-uso', C).innerHTML = `<p class="suave">${esc(err.message)}</p>`; });
+  xpDesafios(a, $('#xp-dsf', C)).catch((err) => { $('#xp-dsf', C).innerHTML = `<p class="suave">${esc(err.message)}</p>`; });
   if ($('#xp-oficial', C)) xpOficial($('#xp-oficial', C)).catch((err) => { $('#xp-oficial', C).innerHTML = `<p class="suave">${esc(err.message)}</p>`; });
   if ($('#xp-pa-criar', C)) $('#xp-pa-criar', C).onclick = async (e) => {
     e.target.disabled = true;
@@ -249,5 +253,57 @@ function telaXPColocar(a, C, r) {
   $('#xp-colocar', C).onclick = async (e) => {
     e.target.disabled = true;
     try { await api('POST', `/api/academias/${a.id}/xp/ativo`, { ativo: true }); toast('App colocado! Agora mande o link para os alunos.'); await telaXP(a, C); } catch (err) { toast(err.message, true); e.target.disabled = false; }
+  };
+}
+
+// Uso do app: aberturas por aluno por dia (quem abriu ao menos uma vez), últimos 28 dias e por semana, para medir se o uso cresce.
+const xpNum = (n) => Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+async function xpUso(a, el) {
+  const u = await api('GET', `/api/academias/${a.id}/xp/uso`);
+  const s = u.semanas, ult = s[3], ant = s[2];
+  const pct = ant.media ? Math.round(((ult.media - ant.media) / ant.media) * 100) : null;
+  const tend = pct === null ? '' : pct > 0 ? `<span style="color:var(--verde)">▲ ${pct}% na última semana</span>` : pct < 0 ? `<span style="color:var(--alerta)">▼ ${-pct}% na última semana</span>` : '<span class="suave">igual à semana anterior</span>';
+  const max = Math.max(...s.map((x) => x.media), 0.01);
+  el.innerHTML = `<h3 style="margin-top:0">Uso do app</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:flex-end">
+      <div><div class="suave peq-txt">Aberturas por aluno/dia (28 dias)</div><div style="font-size:2.2rem;font-weight:800;line-height:1.1">${xpNum(u.media)}</div><div class="peq-txt">${tend}</div></div>
+      <div style="display:flex;gap:.6rem;align-items:flex-end;height:90px">${s.map((x, i) => `<div style="display:flex;flex-direction:column;align-items:center;gap:.25rem;font-size:.75rem">
+        <b>${xpNum(x.media)}</b><div style="width:34px;height:${Math.max(4, Math.round((x.media / max) * 50))}px;border-radius:6px;background:${i === 3 ? 'var(--verde)' : 'var(--linha)'}"></div>
+        <span class="suave">${i === 3 ? 'últimos 7d' : new Date(`${x.inicio}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span></div>`).join('')}</div></div>
+    <p class="suave peq-txt" style="margin-bottom:0">${u.alunos_ativos} ${u.alunos_ativos === 1 ? 'aluno abriu' : 'alunos abriram'} o app nos últimos 28 dias (${u.aberturas} aberturas). A média conta só quem abriu ao menos uma vez em cada período.</p>`;
+}
+
+// Desafios com hashtag: a academia cria; os alunos marcam o desafio ao postar e entram no ranking (1 ponto por dia com post).
+async function xpDesafios(a, el) {
+  const ds = await api('GET', `/api/academias/${a.id}/xp/desafios`);
+  const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+  const daqui = (n) => new Date(Date.parse(`${hoje}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  const dt = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+  el.innerHTML = `<h3 style="margin-top:0">Desafios com hashtag</h3>
+    <p class="suave peq-txt" style="margin-top:0">Crie um desafio (ex.: #30DiasDePerna). Ele aparece no app dos alunos; quem posta marcando o desafio entra no ranking, com 1 ponto por dia com post.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:.5rem">
+      <input id="dsf-nome" maxlength="60" placeholder="Nome (ex.: 30 dias de perna)" style="flex:2 1 220px">
+      <input id="dsf-tag" maxlength="31" placeholder="#30DiasDePerna" style="flex:1 1 160px">
+      <input id="dsf-desc" maxlength="300" placeholder="Descrição (opcional): como participar" style="flex:3 1 280px">
+      <label class="suave peq-txt" style="display:flex;flex-direction:column">Início<input id="dsf-ini" type="date" value="${hoje}"></label>
+      <label class="suave peq-txt" style="display:flex;flex-direction:column">Fim<input id="dsf-fim" type="date" value="${daqui(29)}"></label>
+      <button class="btn" id="dsf-criar" style="align-self:flex-end">Criar desafio</button></div>
+    ${ds.length ? ds.map((d) => `<div style="display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;padding:.75rem 0;border-top:1px solid var(--linha)">
+      <div style="flex:1 1 260px;min-width:0"><b>#${esc(d.hashtag)}</b> ${esc(d.nome)} ${d.ativo ? '<span class="pilula ativa">Valendo</span>' : d.em_breve ? '<span class="pilula">Em breve</span>' : '<span class="pilula suspensa">Encerrado</span>'}
+        <div class="suave peq-txt">${dt(d.inicio)} a ${dt(d.fim)} · ${d.posts} ${d.posts === 1 ? 'post' : 'posts'} · ${d.participantes} ${d.participantes === 1 ? 'participante' : 'participantes'}</div>
+        ${d.top.length ? `<div class="peq-txt">${d.top.map((x, i) => `${i + 1}º ${esc(x.nome)} (${x.dias} ${x.dias === 1 ? 'dia' : 'dias'})`).join(' · ')}</div>` : ''}</div>
+      <span class="botoes"><button class="btn neutro peq" data-dsf-apagar="${d.id}">Apagar</button></span></div>`).join('') : ''}`;
+  $('#dsf-criar', el).onclick = async (e) => {
+    e.target.disabled = true;
+    try {
+      const d = await api('POST', `/api/academias/${a.id}/xp/desafios`, { nome: $('#dsf-nome', el).value, hashtag: $('#dsf-tag', el).value, descricao: $('#dsf-desc', el).value, inicio: $('#dsf-ini', el).value, fim: $('#dsf-fim', el).value });
+      toast(`Desafio #${d.hashtag} criado. Já aparece no app dos alunos.`); await xpDesafios(a, el);
+    } catch (err) { toast(err.message, true); e.target.disabled = false; }
+  };
+  el.onclick = async (e) => {
+    const b = e.target.closest('[data-dsf-apagar]');
+    if (!b || !confirm('Apagar este desafio? Os posts continuam no app, só perdem a hashtag.')) return;
+    b.disabled = true;
+    try { await api('DELETE', `/api/academias/${a.id}/xp/desafios/${b.dataset.dsfApagar}`); toast('Desafio apagado'); await xpDesafios(a, el); } catch (err) { toast(err.message, true); b.disabled = false; }
   };
 }
