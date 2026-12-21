@@ -517,7 +517,7 @@ ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS personal_id INT REFERENCES xp_alu
 ALTER TABLE xp_posts ADD COLUMN IF NOT EXISTS publico BOOLEAN NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS xp_posts_geral ON xp_posts (id DESC) WHERE publico AND NOT oculto;
 ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
-ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla','passou','nota','destaque'));
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla','passou','nota','destaque','desafio'));
 
 -- @ do aluno no app (aparece no card de compartilhar e no perfil)
 ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS usuario TEXT;
@@ -541,7 +541,7 @@ CREATE TABLE IF NOT EXISTS xp_seguir (
 CREATE INDEX IF NOT EXISTS xp_seguir_seguido ON xp_seguir (seguido_id);
 ALTER TABLE xp_seguir ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
-ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla','passou','nota','destaque'));
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla','passou','nota','destaque','desafio'));
 
 -- Esqueci minha senha (sem e-mail por enquanto): o pedido aparece no painel e a equipe manda uma senha provisória no WhatsApp
 CREATE TABLE IF NOT EXISTS xp_pedidos_senha (
@@ -613,7 +613,7 @@ CREATE TABLE IF NOT EXISTS xp_bonus (
 CREATE INDEX IF NOT EXISTS xp_bonus_aluno ON xp_bonus (aluno_id);
 ALTER TABLE xp_bonus ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
-ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla','passou','nota','destaque'));
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla','passou','nota','destaque','desafio'));
 -- Missão "galera" conta curtidas do dia. As antigas ficam sem data (não contam como hoje).
 ALTER TABLE xp_curtidas ADD COLUMN IF NOT EXISTS criado_em TIMESTAMPTZ;
 ALTER TABLE xp_curtidas ALTER COLUMN criado_em SET DEFAULT now();
@@ -660,7 +660,7 @@ CREATE TABLE IF NOT EXISTS xp_aula_vou (
 );
 ALTER TABLE xp_aula_vou ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
-ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla','passou','nota','destaque'));
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga','dupla','passou','nota','destaque','desafio'));
 
 -- Rodada 4: dopamina boa. Plano com hora, meta da semana, XP em dobro, reações, duplas, ligas com prêmio.
 ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS plano_hora TEXT;
@@ -793,3 +793,40 @@ CREATE TABLE IF NOT EXISTS xp_destaques (
 ALTER TABLE xp_nota_vou ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_passou ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_destaques ENABLE ROW LEVEL SECURITY;
+
+-- Rodada 8: desafios com hashtag criados pela academia (posts marcados formam o feed e o ranking do desafio),
+-- "Aceito o desafio" (post-resposta ligado ao original; o autor recebe aviso 'desafio'), parceiros de treino
+-- (até 10, ninguém é avisado se entrou ou não) com post só para parceiros, e aberturas do app por dia (métrica de uso).
+CREATE TABLE IF NOT EXISTS xp_desafios (
+  id          SERIAL PRIMARY KEY,
+  academia_id INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  nome        TEXT NOT NULL,
+  hashtag     TEXT NOT NULL CHECK (hashtag ~ '^[A-Za-z0-9]{2,30}$'),
+  descricao   TEXT,
+  inicio      DATE NOT NULL,
+  fim         DATE NOT NULL CHECK (fim >= inicio),
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS xp_desafios_academia ON xp_desafios (academia_id, fim DESC);
+ALTER TABLE xp_desafios ENABLE ROW LEVEL SECURITY;
+ALTER TABLE xp_posts ADD COLUMN IF NOT EXISTS desafio_id INT REFERENCES xp_desafios(id) ON DELETE SET NULL;
+ALTER TABLE xp_posts ADD COLUMN IF NOT EXISTS resposta_de INT REFERENCES xp_posts(id) ON DELETE SET NULL;
+ALTER TABLE xp_posts ADD COLUMN IF NOT EXISTS so_parceiros BOOLEAN NOT NULL DEFAULT false;
+CREATE INDEX IF NOT EXISTS xp_posts_desafio ON xp_posts (desafio_id, id DESC) WHERE desafio_id IS NOT NULL;
+CREATE TABLE IF NOT EXISTS xp_parceiros (
+  aluno_id    INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,  -- quem montou a lista
+  parceiro_id INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (aluno_id, parceiro_id),
+  CHECK (aluno_id <> parceiro_id)
+);
+CREATE INDEX IF NOT EXISTS xp_parceiros_parceiro ON xp_parceiros (parceiro_id);
+ALTER TABLE xp_parceiros ENABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS xp_aberturas (
+  aluno_id INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  dia      DATE NOT NULL,
+  n        INT NOT NULL DEFAULT 1,
+  PRIMARY KEY (aluno_id, dia)
+);
+CREATE INDEX IF NOT EXISTS xp_aberturas_dia ON xp_aberturas (dia);
+ALTER TABLE xp_aberturas ENABLE ROW LEVEL SECURITY;

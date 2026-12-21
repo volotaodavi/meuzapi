@@ -357,3 +357,29 @@
 /* Figurinhas */
 .so-figs{display:flex;flex-wrap:wrap;gap:8px}
 .so-figs .dz-chip{font-size:13px;padding:6px 10px}
+/* Rodada 8: desafios com hashtag, Aceito o desafio, parceiros */
+.dsf-card{flex-direction:row;align-items:center;gap:12px;text-align:left;border:1px solid rgba(74,222,128,.35);background:linear-gradient(120deg,rgba(34,197,94,.18),rgba(18,18,18,.9) 70%)}
+.dsf-card .meio{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.dsf-tag{font:800 15px Oxanium,sans-serif;color:var(--verde2);padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.4);max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsf-tag.grande{display:inline-block;font-size:22px;max-width:100%;padding:8px 14px}
+.dsf-ir{font-weight:700;font-size:13px;color:#03210F;background:var(--verde);border-radius:999px;padding:6px 12px}
+.dsf-topo{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.dsf-topo h2{margin:4px 0 0}.dsf-topo p{margin:0}.dsf-topo small{color:var(--suave)}
+.dsf-folha{display:flex;flex-direction:column;gap:14px}.dsf-folha .post{margin:0 -20px}
+.dsf-regra{margin:0 0 4px;color:var(--suave);font-size:13px}
+.dsf-pos{font:800 16px Oxanium,sans-serif;width:30px;text-align:center;color:var(--ouro)}
+.dsf-no-post{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:10px 14px 0}
+.dsf-aceitou{font-size:13px;color:var(--suave)}.dsf-aceitou .link{font-weight:700;color:var(--texto)}
+.dsf-tag-link{border:0;background:rgba(74,222,128,.12);color:var(--verde2);font-weight:700;font-size:13px;border-radius:999px;padding:4px 10px}
+.dsf-mini{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--borda);background:var(--sup);border-radius:12px;padding:8px;color:var(--texto)}
+.dsf-mini img,.dsf-mini-ico{width:52px;height:52px;border-radius:8px;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--sup2)}
+.dsf-mini .meio{display:flex;flex-direction:column;min-width:0}.dsf-mini small{color:var(--suave);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsf-lado{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.dsf-lado-orig,.dsf-lado-resp{position:relative;border:0;padding:0;background:#0A0A0A;aspect-ratio:3/4;overflow:hidden}
+.dsf-lado img{width:100%;height:100%;object-fit:cover;display:block}
+.dsf-lado span{position:absolute;left:8px;bottom:8px;font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.6);border-radius:999px;padding:3px 9px}
+.dsf-aceito{margin-left:auto;margin-right:8px;border:1px solid rgba(74,222,128,.5);background:none;color:var(--verde2);font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px;min-height:32px}
+.dsf-respondendo{display:flex;flex-direction:column;gap:6px}.dsf-respondendo small{color:var(--suave)}
+.dsf-chips{display:flex;flex-wrap:wrap;gap:8px}.dsf-chips .dz-chip{font-size:14px;padding:6px 12px;min-height:38px;border:0;color:var(--texto)}
+#quem{grid-template-columns:repeat(3,1fr)}
+#dsf-campo{display:flex;flex-direction:column;gap:8px}#dsf-campo:empty{display:none}
+.dsf-chips .dz-chip[aria-pressed="true"]{color:#03210F}

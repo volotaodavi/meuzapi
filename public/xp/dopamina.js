@@ -218,8 +218,10 @@ async function pintarExtra() {
   const kRec = `gm_recomeco_${x.hoje}`;
   const cardPt = eu.papel === 'personal' ? await cardPersonalDia() : '';
   const [cardRt, cardNt, cardDs] = typeof cardRetro === 'function' ? await Promise.all([cardRetro(), cardNotas(), cardDestaque()]) : ['', '', ''];
+  const cardDsf = typeof dsfCard === 'function' ? await dsfCard() : '';
   box.innerHTML = [
     cardNt,
+    cardDsf,
     cardDs,
     cardRt,
     cardPt,

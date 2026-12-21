@@ -1,6 +1,7 @@
 // MeuZapi XP: musculação. Treino registrado (exercício, kg, repetições, descanso), progresso por exercício,
 // recordes pessoais e calendário de treinos. A evolução é do aluno; o personal da academia também vê.
 const db = require('./db');
+const { PODE_VER } = require('./xp-desafios');
 
 const XP_REGISTRO = 10; // registrar o treino completo, uma vez por dia
 
@@ -96,7 +97,7 @@ function montar(app, { rota, Erro, aluno, resumo, limpar, HOJE }) {
   app.get('/api/xp/sessoes/:id', aluno, rota(async (req, res) => {
     const s = await db.q1(`SELECT s.id, s.nome, s.duracao_min, to_char(s.dia, 'YYYY-MM-DD') AS dia, s.aluno_id, x.nome AS aluno FROM xp_sessoes s JOIN xp_alunos x ON x.id = s.aluno_id
       WHERE s.id = $1 AND ((s.academia_id = $2 AND (s.aluno_id = $3 OR $4 = 'personal'
-        OR EXISTS (SELECT 1 FROM xp_posts p WHERE p.sessao_id = s.id AND NOT p.oculto)))
+        OR EXISTS (SELECT 1 FROM xp_posts p WHERE p.sessao_id = s.id AND NOT p.oculto AND ${PODE_VER('p', '$3')})))
         OR EXISTS (SELECT 1 FROM xp_posts p JOIN academias ac ON ac.id = p.academia_id WHERE p.sessao_id = s.id AND p.publico AND NOT p.oculto AND ac.xp_ativo))`, [Number(req.params.id) || 0, req.aluno.academia_id, req.aluno.id, req.aluno.papel]);
     if (!s) throw new Erro(404, 'Treino não encontrado');
     const series = await db.q(`SELECT se.exercicio_id, e.nome, e.grupo, se.kg::float AS kg, se.reps, se.descanso_seg FROM xp_series se
@@ -154,13 +155,13 @@ function montar(app, { rota, Erro, aluno, resumo, limpar, HOJE }) {
     if (!x) throw new Erro(404, 'Aluno não encontrado');
     const mes = /^\d{4}-(0[1-9]|1[0-2])$/.test(req.query.mes || '') ? req.query.mes : null;
     res.json(await db.q(`SELECT to_char(t.dia, 'YYYY-MM-DD') AS dia, t.xp,
-        (SELECT p.foto_id FROM xp_posts p WHERE p.aluno_id = t.aluno_id AND NOT p.oculto AND p.foto_id IS NOT NULL
+        (SELECT p.foto_id FROM xp_posts p WHERE p.aluno_id = t.aluno_id AND NOT p.oculto AND p.foto_id IS NOT NULL AND ${PODE_VER('p', '$3')}
           AND (p.criado_em AT TIME ZONE 'America/Sao_Paulo')::date = t.dia ORDER BY p.id LIMIT 1) AS foto_id,
         EXISTS (SELECT 1 FROM xp_sessoes s WHERE s.aluno_id = t.aluno_id AND s.dia = t.dia) AS registrado
       FROM xp_treinos t WHERE t.aluno_id = $1
         AND t.dia >= coalesce(to_date($2, 'YYYY-MM'), date_trunc('month', ${HOJE})::date)
         AND t.dia < coalesce(to_date($2, 'YYYY-MM'), date_trunc('month', ${HOJE})::date) + interval '1 month'
-      ORDER BY t.dia`, [id, mes]));
+      ORDER BY t.dia`, [id, mes, req.aluno.id]));
   }));
   return { alvo };
 }

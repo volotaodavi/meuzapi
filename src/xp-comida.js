@@ -120,7 +120,7 @@ function montar(app, { rota, Erro, aluno, limpar, HOJE, alvo }) {
     const r = await db.q1(`SELECT r.id, r.tipo, r.descricao, r.foto_id, r.itens, r.kcal, r.prot::float, r.carb::float, r.gord::float, to_char(r.dia, 'YYYY-MM-DD') AS dia, x.nome AS aluno, r.aluno_id
       FROM xp_refeicoes r JOIN xp_alunos x ON x.id = r.aluno_id
       WHERE r.id = $1 AND ((r.academia_id = $2 AND (r.aluno_id = $3 OR x.personal_id = $3
-        OR EXISTS (SELECT 1 FROM xp_posts p WHERE p.refeicao_id = r.id AND NOT p.oculto)))
+        OR EXISTS (SELECT 1 FROM xp_posts p WHERE p.refeicao_id = r.id AND NOT p.oculto AND ${require('./xp-desafios').PODE_VER('p', '$3')})))
         OR EXISTS (SELECT 1 FROM xp_posts p JOIN academias ac ON ac.id = p.academia_id WHERE p.refeicao_id = r.id AND p.publico AND NOT p.oculto AND ac.xp_ativo))`, [Number(req.params.id) || 0, req.aluno.academia_id, req.aluno.id]);
     if (!r) throw new Erro(404, 'Refeição não encontrada');
     res.json(r);

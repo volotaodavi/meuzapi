@@ -3,7 +3,7 @@
 const webpush = require('web-push');
 const db = require('./db');
 
-const FRASE = { curtida: 'curtiu seu post', comentario: 'comentou', clube: 'entrou no seu clube', personal: 'escolheu você como personal', seguir: 'começou a seguir você' };
+const FRASE = { curtida: 'curtiu seu post', comentario: 'comentou', clube: 'entrou no seu clube', personal: 'escolheu você como personal', seguir: 'começou a seguir você', desafio: 'aceitou seu desafio' };
 const ESPERA_MAX = 3000; // o envio nunca segura a resposta mais que isso
 
 let chavesP = null;
