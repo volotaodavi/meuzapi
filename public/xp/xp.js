@@ -18,7 +18,7 @@ const ICO = {
   novo: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>',
   halter: '<svg class="i" viewBox="0 0 24 24"><rect x="5" y="7" width="3.5" height="10" rx="1.2"/><rect x="15.5" y="7" width="3.5" height="10" rx="1.2"/><path d="M8.5 12h7M2.5 10v4M21.5 10v4"/></svg>',
   prato: '<svg class="i" viewBox="0 0 24 24"><path class="enche" d="M3.5 11h17a8.5 8.5 0 0 1-17 0Z"/><path d="M9 3.5c-.9 1 .9 2.2 0 3.5M13.5 3.5c-.9 1 .9 2.2 0 3.5M9 19.5h6"/></svg>',
-  fogo: '<svg class="i" viewBox="0 0 24 24"><path d="M12 21a6 6 0 0 0 6-6c0-3.6-2.6-5.6-3.6-8.6-.5 2-1.4 3.1-2.4 3.6C12 7 11 4.6 9 3c.3 3-3 5.6-3 10a6 6 0 0 0 6 8Z" fill="currentColor" fill-opacity=".25"/></svg>',
+  fogo: '<svg class="i fogo-i" viewBox="0 0 24 24" aria-hidden="true"><path class="ch" d="M12 2.5c.8 3.2 3.4 4.9 4.9 7.3A7 7 0 0 1 12 21.5a7 7 0 0 1-6.6-9.3c.6-1.7 1.8-2.9 2.6-3.6.1 1.8.8 3 1.9 3.5-.5-3.6.6-7 2.1-9.6Z" fill="currentColor"/><path class="nu" d="M12 10.4c1 2.3 3.6 3.5 3.6 6.6a3.6 3.6 0 0 1-7.2 0c0-1.7.8-2.8 1.7-3.4.2 1.1.8 1.8 1.5 2.1-.3-1.9-.1-3.7.4-5.3Z"/></svg>',
   trofeu: '<svg class="i" viewBox="0 0 24 24"><path class="enche" d="M9 20V9h6v11Z"/><path d="M3 20v-6h6M15 12h6v8M2.5 20h19"/></svg>',
   cal: '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 3v3M16 3v3"/><path d="M8 14h.01M12 14h.01M16 14h.01" stroke-width="2.6"/></svg>',
   grade: '<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/></svg>',

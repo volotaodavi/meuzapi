@@ -66,7 +66,7 @@ function painelHtml(j) {
   return `<section class="dia">
     <div class="dia-topo">
       <button class="fogo ${eu.treinou_hoje ? 'aceso' : ''}" data-jogo="sequencia" aria-label="Sequência">${ICO.fogo}<b>${eu.sequencia}</b></button>
-      <button class="meio" data-ir="evolucao"><b>Nível ${eu.nivel}${j.liga ? ` · Liga ${esc(j.liga)}` : ''}</b><span class="barra"><i style="width:${pct}%"></i></span><small>faltam ${eu.proximo - eu.xp} XP pro nível ${eu.nivel + 1}</small></button>
+      <button class="meio" data-ir="evolucao"><b>Nível ${eu.nivel}${j.liga ? ` · Liga ${esc(j.liga)}` : ''}</b><span class="barra nivel"><i style="--p:${Math.max(3, pct)}%"></i></span><small><span>${eu.xp - eu.inicio}/${eu.proximo - eu.inicio} XP</span><span>faltam ${eu.proximo - eu.xp} pro nível ${eu.nivel + 1}</span></small></button>
       <button class="missoes-btn ${j.bau.pronto && !j.bau.aberto ? 'pulsa' : ''}" data-jogo="missoes" aria-label="Missões do dia"><span>${j.bau.aberto ? '🎁' : j.bau.pronto ? '🎁' : '🔒'}</span><small>${feitas}/3</small></button>
     </div>
     ${proximaAcao(j)}
