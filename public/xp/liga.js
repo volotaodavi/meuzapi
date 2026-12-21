@@ -49,7 +49,7 @@ async function ligaOficial() {
   const linha = (x, i) => `${i === r.sobe && r.sobe ? `<div class="zona-sobe">▲ zona de subida pra Liga ${esc(prox)}</div>` : ''}<button class="item ${x.id === eu.id ? 'eu' : ''} ${i < r.sobe && x.xp > 0 ? 'sobe' : ''}" data-perfil="${x.id}"><span class="pos">${i + 1}</span>${avatar(x.id, x.nome)}<span class="meio"><b>${x.id === eu.id ? 'Você' : esc(x.nome)}${papelSelo('aluno', x.verificado)}</b>${!x.xp && r.divisao ? '<small>sem treino na temporada · desce se continuar</small>' : ''}</span><span class="dir pontos">${x.xp} XP</span></button>`;
   box.innerHTML = `<div class="liga-topo" style="--cor:${cor}">
       <div class="escudo-liga">${ICO.trofeu}</div>
-      <div class="meio"><b>Liga ${esc(r.nome)}</b><small>Temporada ${r.temporada}${r.fim_seg ? ` · acaba em ${tempoFalta(r.fim_seg)}` : ''}</small></div>
+      <div class="meio"><b>Liga ${esc(r.nome)}</b><small>Temporada ${r.temporada?.numero ?? r.temporada ?? ''}${r.fim_seg ? ` · acaba em ${tempoFalta(r.fim_seg)}` : ''}</small></div>
     </div>
     <div class="degraus">${r.ligas.map((l, i) => `<span style="--cor:${COR_LIGA[i]}" class="${i === r.divisao ? 'atual' : i < r.divisao ? 'passou' : ''}">${esc(l)}</span>`).join('')}</div>
     <p class="dica-liga">${prox ? `No fim da temporada, o top ${r.sobe} sobe pra <b>Liga ${esc(prox)}</b> e ganha +${r.premio} XP.` : 'Você está na liga mais alta. Segure o lugar!'} Temporada sem treino desce uma liga.</p>
