@@ -12,9 +12,9 @@ const PALAVRA = /\bgymates\b/i;
 const JANELA_MS = 7 * 24 * 3600 * 1000; // a Meta só aceita private reply até 7 dias depois do comentário
 const SECO = process.argv.includes('--seco');
 
-const DM = 'Oi! Aqui está a Gymates, o app dos alunos da sua academia: https://meuzapi.vercel.app/xp\n\n'
-  + 'Seu aluno marca o treino, ganha XP, sobe no ranking e vê a retrospectiva do ano. '
-  + 'Você acompanha tudo pelo painel. Quer que eu ative pra sua academia? Me responde aqui.';
+// Mesmo texto da ROTINA.md (seção C, GYMATES): é para o aluno usar o app agora.
+const DM = 'Aqui está a Gymates 💪 Cria sua conta em 1 minuto: https://meuzapi.vercel.app/xp/criar-conta\n'
+  + 'Se sua academia tiver código, coloca no cadastro e você já cai no ranking da galera.';
 const PUBLICA = 'Te mandei no direct! 📩';
 
 async function graph(caminho, corpo) {
