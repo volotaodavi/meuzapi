@@ -517,7 +517,7 @@ ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS personal_id INT REFERENCES xp_alu
 ALTER TABLE xp_posts ADD COLUMN IF NOT EXISTS publico BOOLEAN NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS xp_posts_geral ON xp_posts (id DESC) WHERE publico AND NOT oculto;
 ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
-ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir'));
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga'));
 
 -- @ do aluno no app (aparece no card de compartilhar e no perfil)
 ALTER TABLE xp_alunos ADD COLUMN IF NOT EXISTS usuario TEXT;
@@ -541,7 +541,7 @@ CREATE TABLE IF NOT EXISTS xp_seguir (
 CREATE INDEX IF NOT EXISTS xp_seguir_seguido ON xp_seguir (seguido_id);
 ALTER TABLE xp_seguir ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
-ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir'));
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga'));
 
 -- Esqueci minha senha (sem e-mail por enquanto): o pedido aparece no painel e a equipe manda uma senha provisória no WhatsApp
 CREATE TABLE IF NOT EXISTS xp_pedidos_senha (
@@ -613,7 +613,7 @@ CREATE TABLE IF NOT EXISTS xp_bonus (
 CREATE INDEX IF NOT EXISTS xp_bonus_aluno ON xp_bonus (aluno_id);
 ALTER TABLE xp_bonus ENABLE ROW LEVEL SECURITY;
 ALTER TABLE xp_notificacoes DROP CONSTRAINT IF EXISTS xp_notificacoes_tipo_check;
-ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo'));
+ALTER TABLE xp_notificacoes ADD CONSTRAINT xp_notificacoes_tipo_check CHECK (tipo IN ('curtida','comentario','clube','personal','seguir','duelo','liga'));
 -- Missão "galera" conta curtidas do dia. As antigas ficam sem data (não contam como hoje).
 ALTER TABLE xp_curtidas ADD COLUMN IF NOT EXISTS criado_em TIMESTAMPTZ;
 ALTER TABLE xp_curtidas ALTER COLUMN criado_em SET DEFAULT now();
