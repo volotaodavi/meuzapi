@@ -206,6 +206,29 @@ test('fluxo: plano, meta, dupla, reações, dobro, ligas de academia/amigos e te
     assert.equal(lp.status, 200);
     assert.equal(lp.j.membros, 2);
     assert.ok((await ana('GET', '/api/xp/ligas')).j.amigos.some((l) => l.nome === 'Time do Caio'));
+
+    // Convite de personal: a academia cadastra pelo e-mail; ele cria a senha com o código
+    const cv = await dono('POST', `/api/academias/${ac.id}/xp/personais`, { nome: 'Rita Personal', email: 'Rita@D.dev', telefone: '11999990000' });
+    assert.equal(cv.status, 201);
+    assert.match(cv.j.codigo, /^\d{6}$/);
+    assert.ok(cv.j.link.includes('convite=1') && cv.j.link.includes(cv.j.codigo));
+    assert.equal((await dono('GET', `/api/academias/${ac.id}/xp/personais`)).j.length, 1);
+    const rita = cliente();
+    const e1 = await rita('POST', '/api/xp/entrar', { email: 'rita@d.dev', senha: '' });
+    assert.equal(e1.j.criar_senha, true, 'senha em branco abre "criar senha"');
+    assert.equal(e1.j.academia, 'Academia D');
+    assert.equal((await rita('POST', '/api/xp/entrar', { email: 'ninguem@d.dev', senha: '' })).status, 400);
+    const errado = cv.j.codigo === '000000' ? '111111' : '000000';
+    assert.equal((await rita('POST', '/api/xp/convite/aceitar', { email: 'rita@d.dev', codigo: errado, senha: '12345678', aceite: true })).status, 400, 'sem o código certo não cria');
+    assert.equal((await rita('POST', '/api/xp/convite/aceitar', { email: 'rita@d.dev', codigo: cv.j.codigo, senha: '12345678', aceite: true })).status, 200);
+    const eu = await rita('GET', '/api/xp/eu');
+    assert.equal(eu.j.papel, 'personal');
+    assert.equal(eu.j.academia_id, ac.id);
+    assert.equal((await dono('GET', `/api/academias/${ac.id}/xp/personais`)).j.length, 0, 'convite some depois de aceito');
+    assert.equal((await rita('POST', '/api/xp/convite/aceitar', { email: 'rita@d.dev', codigo: cv.j.codigo, senha: '12345678', aceite: true })).status, 404, 'código não serve duas vezes');
+    assert.equal((await cliente()('POST', '/api/xp/entrar', { email: 'rita@d.dev', senha: '12345678' })).status, 200, 'entra normal depois');
+    // E-mail que já é aluno daqui: vira personal na hora
+    assert.equal((await dono('POST', `/api/academias/${ac.id}/xp/personais`, { email: 'bia@d.dev' })).j.promovido, true);
   } finally {
     srv.close();
   }

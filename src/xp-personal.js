@@ -22,7 +22,8 @@ function emRisco(alunos) {
   return alunos.filter((a) => a.sequencia >= 2 && !a.treinou_hoje).sort((x, y) => y.sequencia - x.sequencia);
 }
 
-function montar(app, { rota, Erro, aluno }) {
+function montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, travado, registrarFalha, passaNaCatraca, porMinutoIp, COOKIE, linkApp, limpar, emailOk }) {
+  const A = require('./auth');
   const X = () => require('./xp');
   const soPersonal = (req) => { if (req.aluno.papel !== 'personal') throw new Erro(403, 'Só o personal vê isso'); };
 
@@ -115,6 +116,89 @@ function montar(app, { rota, Erro, aluno }) {
     await push.pendentes();
     res.json(l);
   }));
+
+  // ---------- Convite de personal: a academia cadastra pelo e-mail ----------
+  if (!logado) return; // testes de unidade montam só a parte do aluno
+  const crypto = require('crypto');
+  const MAX_TENTATIVAS = 10; // 10 códigos errados: o convite cai e a academia gera outro
+  const hash = (c) => crypto.createHash('sha256').update(String(c)).digest('hex');
+  const mesmo = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+  // Convite válido para o e-mail (sem conta criada ainda).
+  convitePara = (email) => db.q1(`SELECT c.*, ac.nome AS academia FROM xp_convites_personal c JOIN academias ac ON ac.id = c.academia_id
+    WHERE c.email = $1 AND c.expira_em > now() AND ac.xp_ativo AND ac.status <> 'suspensa'
+      AND NOT EXISTS (SELECT 1 FROM xp_alunos x WHERE x.email = c.email)`, [email]);
+
+  app.get('/api/academias/:id/xp/personais', logado, soConversas, rota(async (req, res) => {
+    const a = await minhaAcademia(req);
+    res.json(await db.q(`SELECT id, nome, email, telefone, criado_em, expira_em, expira_em < now() AS vencido FROM xp_convites_personal
+      WHERE academia_id = $1 AND NOT EXISTS (SELECT 1 FROM xp_alunos x WHERE x.email = xp_convites_personal.email) ORDER BY id DESC`, [a.id]));
+  }));
+
+  // Cadastra (ou gera código novo). Se o e-mail já é aluno desta academia, vira personal na hora.
+  app.post('/api/academias/:id/xp/personais', logado, soConversas, rota(async (req, res) => {
+    const a = await minhaAcademia(req);
+    const nome = limpar(req.body.nome, 60), email = limpar(req.body.email, 200).toLowerCase();
+    let tel = String(req.body.telefone || '').replace(/\D/g, '').slice(0, 15);
+    if (tel && tel.length <= 11) tel = `55${tel}`;
+    if (tel && tel.length < 12) throw new Erro(400, 'WhatsApp inválido. Use DDD + número.');
+    if (!emailOk(email)) throw new Erro(400, 'E-mail inválido');
+    const ja = await db.q1('SELECT id, academia_id, papel, nome FROM xp_alunos WHERE email = $1', [email]);
+    if (ja) {
+      if (ja.academia_id !== a.id) throw new Erro(409, 'Esse e-mail já tem conta em outra academia no app');
+      if (ja.papel === 'academia') throw new Erro(409, 'Esse e-mail é o perfil da academia');
+      await db.q("UPDATE xp_alunos SET papel = 'personal' WHERE id = $1", [ja.id]);
+      return res.json({ promovido: true, nome: ja.nome });
+    }
+    if (nome.length < 2) throw new Erro(400, 'Digite o nome do personal');
+    const codigo = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
+    const r = await db.q1(`INSERT INTO xp_convites_personal (academia_id, email, nome, telefone, codigo_hash) VALUES ($1, $2, $3, $4, $5)
+      ON CONFLICT (email) DO UPDATE SET nome = EXCLUDED.nome, telefone = EXCLUDED.telefone, codigo_hash = EXCLUDED.codigo_hash,
+        tentativas = 0, criado_em = now(), expira_em = now() + interval '7 days'
+      WHERE xp_convites_personal.academia_id = EXCLUDED.academia_id RETURNING id`, [a.id, email, nome, tel || null, hash(codigo)]);
+    if (!r) throw new Erro(409, 'Outra academia já convidou esse e-mail');
+    const link = `${linkApp(req)}/entrar?convite=1&email=${encodeURIComponent(email)}&c=${codigo}`;
+    res.status(201).json({ id: r.id, nome, email, telefone: tel || null, codigo, link, academia: a.nome });
+  }));
+
+  app.delete('/api/academias/:id/xp/personais/:cid', logado, soConversas, rota(async (req, res) => {
+    const a = await minhaAcademia(req);
+    await db.q('DELETE FROM xp_convites_personal WHERE id = $1 AND academia_id = $2', [Number(req.params.cid) || 0, a.id]);
+    res.json({ ok: true });
+  }));
+
+  // O personal cria a senha com o código. Conta nasce como personal da academia que convidou.
+  app.post('/api/xp/convite/aceitar', rota(async (req, res) => {
+    if (!passaNaCatraca(`xp:${req.ip}`, porMinutoIp())) throw new Erro(429, 'Muitas tentativas seguidas. Espere 1 minuto.');
+    const email = limpar(req.body.email, 200).toLowerCase(), codigo = String(req.body.codigo || '').replace(/\D/g, '').slice(0, 6);
+    const senha = String(req.body.senha || '');
+    if (await travado([`xpconv:${email}`])) throw new Erro(429, 'Muitas tentativas. Espere 15 minutos e tente de novo.');
+    if (senha.length < 8 || senha.length > 200) throw new Erro(400, 'A senha precisa ter pelo menos 8 caracteres');
+    if (req.body.aceite !== true) throw new Erro(400, 'Aceite os Termos e a Política de Privacidade para continuar');
+    const c = await convitePara(email);
+    if (!c) throw new Erro(404, 'Convite não encontrado ou vencido. Peça um novo para a academia.');
+    if (!mesmo(hash(codigo), c.codigo_hash)) {
+      await registrarFalha([`xpconv:${email}`]);
+      const t = await db.q1('UPDATE xp_convites_personal SET tentativas = tentativas + 1 WHERE id = $1 RETURNING tentativas', [c.id]);
+      if (t.tentativas >= MAX_TENTATIVAS) {
+        await db.q('DELETE FROM xp_convites_personal WHERE id = $1', [c.id]);
+        throw new Erro(400, 'Código errado muitas vezes. Peça um código novo para a academia.');
+      }
+      throw new Erro(400, 'Código incorreto. Confira a mensagem da academia.');
+    }
+    const novo = await db.transacao(async (t) => {
+      const x = (await t.query(`INSERT INTO xp_alunos (academia_id, nome, email, senha_hash, telefone, papel) VALUES ($1, $2, $3, $4, $5, 'personal')
+        ON CONFLICT (email) DO NOTHING RETURNING id, senha_hash`, [c.academia_id, c.nome, email, await A.hashSenha(senha), c.telefone])).rows[0];
+      await t.query('DELETE FROM xp_convites_personal WHERE id = $1', [c.id]);
+      return x;
+    });
+    if (!novo) throw new Erro(409, 'Esse e-mail já tem conta. Entre com sua senha.');
+    A.criarSessao(res, novo, req, true, COOKIE);
+    res.json({ ok: true, academia: c.academia });
+  }));
 }
 
-module.exports = { montar, momento, emRisco, XP_TOQUE, EMO };
+// Preenchido no montar; usado pelo /entrar para mostrar a aba "Criar senha".
+let convitePara = async () => null;
+
+module.exports = { montar, momento, emRisco, XP_TOQUE, EMO, convite: (email) => convitePara(email) };

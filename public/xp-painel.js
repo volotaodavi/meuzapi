@@ -38,6 +38,7 @@ async function telaXP(a, C) {
       <div><span class="suave peq-txt">Link para os alunos criarem a conta no app ${esc(r.app)}</span><div class="link-grande" style="word-break:break-all">${esc(link)}</div></div>
       <span class="botoes"><button class="btn neutro peq" id="xp-copiar">Copiar link</button></span>
     </div>
+    <div class="folha" style="max-width:none" id="xp-pt"><h3 style="margin-top:0">Personais da academia</h3><p class="suave">Carregando...</p></div>
     ${pedidos.length ? `<div class="folha" style="max-width:none"><h3 style="margin-top:0">Pedidos de senha nova</h3>
       <p class="suave peq-txt" style="margin-top:0">Confira se o WhatsApp é mesmo do aluno antes de mandar a senha.</p>${pedidos.map((p) => `
       <div id="xp-ped-${p.id}" style="display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;padding:.75rem 0;border-top:1px solid var(--linha)">
@@ -60,6 +61,7 @@ async function telaXP(a, C) {
     try { await api('POST', `/api/academias/${a.id}/xp/ativo`, { ativo: false }); toast('App pausado'); await telaXP(a, C); } catch (err) { toast(err.message, true); }
   };
   $('#xp-copiar', C).onclick = () => copiar(link);
+  xpPersonais(a, $('#xp-pt', C), r, () => telaXP(a, C)).catch((err) => { $('#xp-pt', C).innerHTML = `<p class="suave">${esc(err.message)}</p>`; });
   xpCompeticao(a, $('#xp-comp', C), r).catch((err) => { $('#xp-comp', C).innerHTML = `<p class="suave">${esc(err.message)}</p>`; });
   if ($('#xp-oficial', C)) xpOficial($('#xp-oficial', C)).catch((err) => { $('#xp-oficial', C).innerHTML = `<p class="suave">${esc(err.message)}</p>`; });
   if ($('#xp-pa-criar', C)) $('#xp-pa-criar', C).onclick = async (e) => {
@@ -106,6 +108,43 @@ async function telaXP(a, C) {
 }
 
 // Competição da academia: datas e prêmio escolhidos aqui. A academia avisa se tem prêmio e entra em contato com quem ganhou.
+// Personais: a academia cadastra pelo e-mail; o personal cria a senha com o código que vai no WhatsApp.
+async function xpPersonais(a, el, r, recarregar) {
+  const convites = await api('GET', `/api/academias/${a.id}/xp/personais`);
+  const ativos = r.alunos_lista.filter((x) => x.papel === 'personal');
+  const msg = (c) => `Oi, ${String(c.nome).split(' ')[0]}! A ${c.academia || r.nome} te cadastrou como personal no app ${r.app}. Entre por este link, toque em Entrar com a senha em branco e crie sua senha:\n${c.link}\nSeu código: ${c.codigo}`;
+  const pronto = (c) => `<div class="folha" style="max-width:none;margin:.75rem 0 0;border:1px solid var(--verde,#25D366)">
+      <b>Convite de ${esc(c.nome)} pronto</b>
+      <div class="suave peq-txt">Código: <b style="font-size:1.2em;letter-spacing:.15em">${esc(c.codigo)}</b> · vale 7 dias. Ele só aparece agora: mande já.</div>
+      <span class="botoes" style="margin-top:.5rem">${c.telefone ? `<a class="btn peq" href="https://wa.me/${esc(c.telefone)}?text=${encodeURIComponent(msg(c))}" target="_blank" rel="noopener">Mandar no WhatsApp</a>` : ''}<button class="btn neutro peq" id="xp-pt-copiar">Copiar mensagem</button></span></div>`;
+  el.innerHTML = `<h3 style="margin-top:0">Personais da academia</h3>
+    <p class="suave peq-txt" style="margin-top:0">Cadastre o personal pelo e-mail. Ele recebe um código no WhatsApp, entra com o e-mail, cria a senha e já aparece como personal da ${esc(r.nome)}. Se o e-mail já for de um aluno daqui, ele vira personal na hora.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:.5rem"><input id="xp-pt-nome" placeholder="Nome do personal" style="flex:1 1 180px"><input id="xp-pt-email" type="email" placeholder="E-mail" style="flex:1 1 200px"><input id="xp-pt-tel" type="tel" placeholder="WhatsApp com DDD" style="flex:1 1 150px"><button class="btn" id="xp-pt-add">Cadastrar personal</button></div>
+    <div id="xp-pt-pronto"></div>
+    ${ativos.length ? `<div class="suave peq-txt" style="margin-top:1rem">Ativos: ${ativos.map((x) => esc(x.nome)).join(', ')}</div>` : ''}
+    ${convites.map((c) => `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;padding:.75rem 0;border-top:1px solid var(--linha);margin-top:.5rem">
+      <div style="flex:1 1 220px;min-width:0"><b>${esc(c.nome)}</b> <span class="pilula ${c.vencido ? 'suspensa' : ''}">${c.vencido ? 'Convite vencido' : 'Esperando criar a senha'}</span><div class="suave peq-txt">${esc(c.email)}</div></div>
+      <span class="botoes"><button class="btn neutro peq" data-pt-novo="${c.id}">Gerar código novo</button><button class="btn neutro peq" data-pt-del="${c.id}">Cancelar</button></span></div>`).join('')}`;
+  const cadastrar = async (corpo) => {
+    const c = await api('POST', `/api/academias/${a.id}/xp/personais`, corpo);
+    if (c.promovido) { toast(`${c.nome} agora é personal`); return recarregar(); }
+    await xpPersonais(a, el, r, recarregar);
+    $('#xp-pt-pronto', el).innerHTML = pronto(c);
+    $('#xp-pt-copiar', el).onclick = () => copiar(msg(c));
+  };
+  $('#xp-pt-add', el).onclick = async (e) => {
+    e.target.disabled = true;
+    try { await cadastrar({ nome: $('#xp-pt-nome', el).value, email: $('#xp-pt-email', el).value, telefone: $('#xp-pt-tel', el).value }); } catch (err) { toast(err.message, true); e.target.disabled = false; }
+  };
+  el.onclick = async (e) => {
+    const n = e.target.closest('[data-pt-novo]'), d = e.target.closest('[data-pt-del]');
+    try {
+      if (n) { const c = convites.find((x) => String(x.id) === n.dataset.ptNovo); await cadastrar({ nome: c.nome, email: c.email, telefone: c.telefone || '' }); }
+      if (d && confirm('Cancelar esse convite?')) { await api('DELETE', `/api/academias/${a.id}/xp/personais/${d.dataset.ptDel}`); await xpPersonais(a, el, r, recarregar); }
+    } catch (err) { toast(err.message, true); }
+  };
+}
+
 async function xpCompeticao(a, el, r) {
   const d = await api('GET', `/api/academias/${a.id}/xp/ligas`);
   const l = d.ativa, hoje = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);

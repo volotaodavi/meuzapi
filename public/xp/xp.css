@@ -505,3 +505,8 @@ h2 .verif { width: 20px; height: 20px; }
 .reel-acoes small { font-size: 13px; font-weight: 700; }
 .reel-acoes .curtido { color: var(--curtir); } .reel-acoes .curtido svg { fill: currentColor; }
 .fechar-reels { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 10px; z-index: 46; background: rgba(0,0,0,.4); border-radius: 50%; }
+/* Entrar: personal convidado pela academia */
+.dica-conta{display:block;margin-top:6px;color:var(--suave);font-size:13px;line-height:1.4}
+.selo-pt{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(34,197,94,.16),rgba(234,179,8,.10));border:1px solid rgba(34,197,94,.35)}
+.selo-pt svg{width:40px;height:40px;flex:none;padding:8px;border-radius:12px;background:var(--verde,#22c55e);stroke:#04140a;stroke-width:2.2;fill:none;stroke-linecap:round}
+.selo-pt span{display:flex;flex-direction:column;gap:2px}.selo-pt b{font-size:18px}.selo-pt small{color:var(--verde,#22c55e);font-weight:600}

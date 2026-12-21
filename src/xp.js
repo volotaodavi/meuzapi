@@ -116,6 +116,12 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   app.post('/api/xp/entrar', rota(async (req, res) => {
     if (!passaNaCatraca(`xp:${req.ip}`, porMinutoIp())) throw new Erro(429, 'Muitas tentativas seguidas. Espere 1 minuto.');
     const email = limpar(req.body.email, 200).toLowerCase(), senha = String(req.body.senha || '').slice(0, 200);
+    // Personal convidado pela academia: e-mail sem senha abre a aba "Criar senha"
+    if (!senha) {
+      const c = emailOk(email) && await require('./xp-personal').convite(email);
+      if (c) return res.json({ criar_senha: true, academia: c.academia, nome: c.nome });
+      throw new Erro(400, 'Digite sua senha');
+    }
     // Trava por e-mail (8 erros) e por IP com folga maior: o Wi-Fi da academia é o mesmo IP para todos os alunos
     const chaves = [`xp:${email}`, `xpip:${req.ip}`];
     if (await travado([chaves[0]]) || await travado([chaves[1]], FALHAS_POR_IP)) throw new Erro(429, 'Muitas tentativas. Espere 15 minutos e tente de novo.');
@@ -539,7 +545,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   require('./xp-clubes').montar(app, { rota, Erro, aluno, limpar, HOJE });
   require('./xp-perfil').montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, passaNaCatraca, porMinutoIp, COOKIE });
   require('./xp-dopamina').montar(app, { rota, Erro, aluno });
-  require('./xp-personal').montar(app, { rota, Erro, aluno });
+  require('./xp-personal').montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, travado, registrarFalha, passaNaCatraca, porMinutoIp, COOKIE, linkApp, limpar, emailOk });
   require('./xp-ligas').montar(app, { rota, Erro, aluno, logado, soConversas, soAdmin, minhaAcademia, limpar });
 }
 

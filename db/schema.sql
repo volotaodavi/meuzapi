@@ -750,3 +750,18 @@ CREATE TABLE IF NOT EXISTS xp_momentos (
 );
 CREATE INDEX IF NOT EXISTS xp_momentos_aluno ON xp_momentos (aluno_id, criado_em DESC);
 ALTER TABLE xp_momentos ENABLE ROW LEVEL SECURITY;
+
+-- Rodada 6: a academia cadastra o personal pelo e-mail. A conta só nasce quando ele cria a senha
+-- com o código de 6 dígitos que a academia manda no WhatsApp (sem código, quem soubesse o e-mail tomaria a conta).
+CREATE TABLE IF NOT EXISTS xp_convites_personal (
+  id           SERIAL PRIMARY KEY,
+  academia_id  INT NOT NULL REFERENCES academias(id) ON DELETE CASCADE,
+  email        TEXT NOT NULL UNIQUE,
+  nome         TEXT NOT NULL,
+  telefone     TEXT,
+  codigo_hash  TEXT NOT NULL,
+  tentativas   INT NOT NULL DEFAULT 0,
+  criado_em    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expira_em    TIMESTAMPTZ NOT NULL DEFAULT now() + interval '7 days'
+);
+ALTER TABLE xp_convites_personal ENABLE ROW LEVEL SECURITY;

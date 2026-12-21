@@ -9,7 +9,7 @@
 <link rel="icon" href="/xp/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/xp/icone-180.png">
 <link rel="manifest" href="/xp/app.webmanifest">
-<link rel="stylesheet" href="/xp/xp.css?v=15">
+<link rel="stylesheet" href="/xp/xp.css?v=21">
 </head>
 <body>
 <main class="conta">
@@ -17,7 +17,7 @@
   <div class="marca-app"><h1>{{MARCA}}</h1><p>Cada treino vale ponto. Veja quem treinou hoje e fale com a galera da academia.</p></div>
   <form id="form" novalidate>
     <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" inputmode="email" placeholder="E-mail" required></div>
-    <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" placeholder="Senha" required></div>
+    <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" placeholder="Senha"><small class="dica-conta" id="dica-pt" hidden>Personal convidado pela academia? Deixe a senha em branco e toque em Entrar.</small></div>
     <div class="aviso" id="erro" role="alert" hidden></div>
     <button class="btn total" id="botao">Entrar</button>
     <button type="button" class="link-esqueci" id="abrir-esqueci">Esqueci minha senha</button>
@@ -29,6 +29,16 @@
     <div class="aviso" id="e-msg" role="status" hidden></div>
     <button class="btn total" id="e-botao">Pedir senha nova</button>
     <button type="button" class="link-esqueci" id="fechar-esqueci">Voltar para entrar</button>
+  </form>
+  <form id="criar-senha" novalidate hidden>
+    <div class="selo-pt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg><span><b id="cs-titulo">Personal</b><small id="cs-acad"></small></span></div>
+    <p style="margin:0;color:var(--suave);font-size:14px;line-height:1.45">Crie sua senha. Na próxima vez, é só entrar com o e-mail e ela.</p>
+    <div class="campo"><label for="cs-cod">Código da academia (6 números)</label><input id="cs-cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Código que veio no WhatsApp"></div>
+    <div class="campo"><label for="cs-senha">Nova senha</label><input id="cs-senha" type="password" autocomplete="new-password" placeholder="8 ou mais caracteres"></div>
+    <label class="check"><input type="checkbox" id="cs-aceite"> <span>Li e aceito os <a href="/termos" target="_blank">Termos</a> e a <a href="/privacidade" target="_blank">Política de Privacidade</a>. Meu nome e meus posts aparecem para os alunos da minha academia.</span></label>
+    <div class="aviso" id="cs-erro" role="alert" hidden></div>
+    <button class="btn total" id="cs-botao">Criar senha e entrar</button>
+    <button type="button" class="link-esqueci" id="cs-voltar">Voltar</button>
   </form>
   <div class="ou">OU</div>
   <div class="rodape-conta">Não tem conta? <a id="criar" href="/xp/criar-conta">Cadastre-se</a></div>
@@ -44,8 +54,29 @@ $('#form').addEventListener('submit', async (e) => {
     const r = await fetch('/api/xp/entrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('#email').value, senha: $('#senha').value }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.erro || 'Não deu certo. Tente de novo.');
+    if (j.criar_senha) { $('#botao').disabled = false; return abrirCriar(j); }
     location.replace('/xp');
   } catch (err) { $('#erro').textContent = err.message; $('#erro').hidden = false; $('#botao').disabled = false; }
+});
+// Personal convidado: a academia mandou o link com e-mail e código
+const P = new URLSearchParams(location.search);
+if (P.get('convite')) { $('#email').value = P.get('email') || ''; $('#dica-pt').hidden = false; $('#cs-cod').value = (P.get('c') || '').replace(/\D/g, '').slice(0, 6); }
+function abrirCriar(j) {
+  $('#cs-titulo').textContent = `Olá, ${String(j.nome || '').split(' ')[0] || 'personal'}!`;
+  $('#cs-acad').textContent = `Personal da ${j.academia}`;
+  $('#form').hidden = true; $('#criar-senha').hidden = false; document.querySelector('.ou').hidden = true; document.querySelector('.rodape-conta').hidden = true;
+  ($('#cs-cod').value.length === 6 ? $('#cs-senha') : $('#cs-cod')).focus();
+}
+$('#cs-voltar').onclick = () => { $('#criar-senha').hidden = true; $('#form').hidden = false; document.querySelector('.ou').hidden = false; document.querySelector('.rodape-conta').hidden = false; };
+$('#criar-senha').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#cs-erro').hidden = true; $('#cs-botao').disabled = true;
+  try {
+    const r = await fetch('/api/xp/convite/aceitar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('#email').value, codigo: $('#cs-cod').value, senha: $('#cs-senha').value, aceite: $('#cs-aceite').checked }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erro || 'Não deu certo. Tente de novo.');
+    location.replace('/xp#alunos');
+  } catch (err) { $('#cs-erro').textContent = err.message; $('#cs-erro').hidden = false; $('#cs-botao').disabled = false; }
 });
 const trocar = (esqueci) => { $('#form').hidden = esqueci; $('#esqueci').hidden = !esqueci; if (esqueci) { $('#e-email').value = $('#email').value; $('#e-email').focus(); } };
 $('#abrir-esqueci').onclick = () => trocar(true);
