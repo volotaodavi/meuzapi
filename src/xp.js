@@ -546,6 +546,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   require('./xp-perfil').montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, passaNaCatraca, porMinutoIp, COOKIE });
   require('./xp-dopamina').montar(app, { rota, Erro, aluno });
   require('./xp-personal').montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, travado, registrarFalha, passaNaCatraca, porMinutoIp, COOKIE, linkApp, limpar, emailOk });
+  require('./xp-social').montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, limpar });
   require('./xp-ligas').montar(app, { rota, Erro, aluno, logado, soConversas, soAdmin, minhaAcademia, limpar });
 }
 

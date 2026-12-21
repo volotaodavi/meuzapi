@@ -217,7 +217,9 @@ async function pintarExtra() {
   DZ.extra = x;
   const kRec = `gm_recomeco_${x.hoje}`;
   const cardPt = eu.papel === 'personal' ? await cardPersonalDia() : '';
+  const cardRt = typeof cardRetro === 'function' ? await cardRetro() : '';
   box.innerHTML = [
+    cardRt,
     cardPt,
     (x.segunda || x.dia1) && !lembra(kRec) ? cardRecomeco(x) : '',
     x.onboarding.feitos < x.onboarding.total ? cardOnboarding(x.onboarding) : '',

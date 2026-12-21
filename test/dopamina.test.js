@@ -229,6 +229,13 @@ test('fluxo: plano, meta, dupla, reações, dobro, ligas de academia/amigos e te
     assert.equal((await cliente()('POST', '/api/xp/entrar', { email: 'rita@d.dev', senha: '12345678' })).status, 200, 'entra normal depois');
     // E-mail que já é aluno daqui: vira personal na hora
     assert.equal((await dono('POST', `/api/academias/${ac.id}/xp/personais`, { email: 'bia@d.dev' })).j.promovido, true);
+
+    // Retrospectiva do ano: só números do próprio aluno
+    const rt = await ana('GET', '/api/xp/retro');
+    assert.equal(rt.status, 200);
+    assert.ok(rt.j.treinos >= 1 && rt.j.maior_sequencia >= 1, 'ana treinou no ano');
+    assert.equal(typeof rt.j.kg, 'number');
+    assert.equal((await ana('GET', '/api/xp/retro?ano=1999')).status, 400);
   } finally {
     srv.close();
   }
