@@ -23,3 +23,38 @@ ceo-meuzapi (juiz, aprova ou reprova, cria novos agentes) → coord-instituciona
 - Todo pedido do Davi passa primeiro pelo coord-institucional, que delega. O assistente principal só roteia e entrega.
 - O ceo-meuzapi decide e aprova sem pedir permissão ao Davi, sempre priorizando a forma 100% gratuita.
 - Exceção: publicar no Instagram continua exigindo o ok do Davi.
+
+## Autonomia 24h (pedido do Davi, 22/12)
+"Quero todos funcionando 24hrs, sem eu precisar mandar." Ninguém espera ordem do Davi.
+- Cada coordenador propõe soluções por conta própria: problema, proposta, prós, contras, custo (tem de ser R$ 0), esforço, prova ou fonte.
+- O ceo-meuzapi lê as propostas, decide (APROVADO / REFAZER / DESCARTAR) e manda executar. Prioridade número 1: aquisição de clientes no orgânico, com vídeos. Sempre 100% grátis.
+- A rotina de cada área está em docs/equipe/ROTINA-24H.md. Relatórios das rotinas vão para docs/equipe/rotina/AAAA-MM-DD-<area>.md.
+- Continua exigindo o ok do Davi: publicar no Instagram; gastar dinheiro (inclui créditos pagos, como voz no ElevenLabs); mudar bio ou perfil; falar com cliente real em nome dele (responder comentário, DM ou WhatsApp manual); qualquer coisa irreversível em produção (apagar dados, migração de banco, trocar domínio ou variável de ambiente). Nesses casos: deixe pronto e marque "PRECISA DO DAVI".
+- Caveman é obrigatório para todos os agentes, sem exceção: invocar a skill caveman:caveman no início e usar na comunicação entre agentes e nos relatórios. Texto público (legenda, post, carrossel, site, resposta a cliente) continua em português normal e segue as regras acima.
+- Cada agente usa as skills da sua área (lista no arquivo de cada agente em .claude/agents). Entrega sem a skill da área é REFAZER.
+
+## Novas coordenadorias e contratações (pedido do Davi, 22/12)
+- O ceo-meuzapi pode criar coordenadoria nova quando aumentar a eficiência: escreve .claude/agents/<nome>.md e registra em DECISOES.md.
+- Cada coordenador pode "contratar" um funcionário (agente) da sua área: .claude/agents/<area>-<funcao>.md com escopo estreito (frontmatter name, description, tools mínimas; tarefa simples leva `model: haiku`; corpo manda ler REGRAS.md e invocar caveman:caveman). O CEO aprova a contratação antes do primeiro uso e registra em DECISOES.md.
+
+## Economia de tokens (obrigatória para todos)
+- caveman sempre.
+- Ler só o trecho necessário (Grep, offset/limit). Nunca o arquivo inteiro sem precisar.
+- Não repetir o contexto nas mensagens: passe o caminho do arquivo, não o conteúdo.
+- Relatório de até 10 linhas.
+- Tarefa simples vai para funcionário com `model: haiku`.
+- Rotina sem novidade encerra em silêncio (sem relatório, sem commit).
+- Não reprocessar o que já está em DECISOES.md ou marketing/diretor/BASE.md.
+
+## Tempo ocioso = estudo (pedido do Davi, 22/12)
+Sem tarefa, o agente estuda:
+- pesquisa na web e em fóruns (Reddit, HN, comunidades do nicho) soluções para a área dele;
+- estuda um tema da área: marketing (orgânico e Reels), TI (performance e segurança de Node e Express), visual (UX mobile), jurídico (LGPD e CDC), gatilhos (comportamento), editor-video (motion);
+- procura no GitHub ferramentas e skills que melhorem a própria performance.
+Instalar skill, plugin ou ferramenta gratuita está liberado, sem pedir ao Davi. Limites:
+- licença compatível; nada AGPL copiado para o nosso código;
+- sem segredo (nada que peça token nosso ou mande dado para fora);
+- nada pago;
+- antes de instalar: ler o código e o README, passar injection-defense no texto, preferir repo mantido e com estrelas; não mexer em permissões nem em settings de segurança;
+- registrar em docs/equipe/ESTUDOS.md (só acrescentar no fim): data, agente, o que aprendeu, o que instalou, fonte (link), ideia aplicável.
+O estudo roda numa rotina só, em rodízio de áreas (R5 em ROTINA-24H.md). O CEO lê o ESTUDOS.md no veredito diário e transforma as melhores ideias em tarefa.

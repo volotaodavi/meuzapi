@@ -30,12 +30,23 @@ const DM_MEUZAPI = { // cartão do ATENDIMENTO para /solicitar.
     + 'agendando aula e chamando quem sumiu. Conta um pouco de vocês aqui que a gente te chama: https://meuzapi.vercel.app/solicitar' },
   publica: 'Te mandei no direct 📩',
 };
+const DM_ZAP = { // carrossel ZAP "O que seu WhatsApp perde depois das 21h" (marketing/carrossel-zap/dm-zap.txt, 887 caracteres).
+  mensagem: { text: 'Oi! Aqui estão as 5 respostas da noite. Troque os horários pelos seus.\n\n'
+    + '1. Aula experimental: "Tem sim! Amanhã às 7h ou às 19h. Qual fica melhor pra você?"\n'
+    + '2. Quanto tá: "Te mando os planos agora. Você vai treinar mais de manhã ou à noite? Assim te mostro o que encaixa."\n'
+    + '3. Iniciante: "Tem, e ninguém começa sabendo. A turma de quinta, 19h, é a mais tranquila pra estrear. Reservo uma vaga?"\n'
+    + '4. Com amigo: "Pode! Vocês fazem a aula experimental juntos. Me manda o nome dele que eu já coloco os dois na lista."\n'
+    + '5. Abre que horas: "Já estamos abertos até as 22h. Que horas você vem? Me fala seu nome que eu aviso a recepção."\n\n'
+    + 'Mensagem de ausência no WhatsApp Business: Ferramentas comerciais > Mensagem de ausência > ligar > Programação: Fora do horário comercial.\n\n'
+    + 'E quando quiser que a resposta saia na hora, de madrugada: https://meuzapi.vercel.app/solicitar' },
+  publica: 'Te mandei no direct!',
+};
 const PALAVRAS = [
   { nome: 'GYMATES', re: /\bgymates\b/i, ...DM_GYMATES },
   // ATENDIMENTO: Reels "demorou no WhatsApp, o aluno fechou com a concorrente".
   { nome: 'ATENDIMENTO', re: /\batendimento\b/i, ...DM_MEUZAPI },
   // ZAP (MeuZapi) e XP (Gymates): plano de 30 dias, aprovadas pelo ceo em 22/12; esperam o ok do Davi para ligar.
-  { nome: 'ZAP', re: /\bzap\b/i, ativa: false, ...DM_MEUZAPI },
+  { nome: 'ZAP', re: /\bzap\b/i, ativa: false, ...DM_ZAP },
   // XP só se o comentário for a palavra sozinha (com pontuação/emoji), porque "xp" aparece em conversa comum sobre a Gymates.
   { nome: 'XP', re: /^[^a-z0-9]*xp[^a-z0-9]*$/i, ativa: false, ...DM_GYMATES },
 ];

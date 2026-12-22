@@ -43,3 +43,10 @@ Arquivos separados (editor-video só mexe em animation-films/src/films/meuzapi-a
 | Estudo do nicho + 3 opções (docs/equipe/pesquisa/legenda-atendimento-v4.md) | coord-marketing | feito | 2026-12-22 | arquivo v4 |
 | Ranking (A > C > B), ajustes e recomendada A gravada em legenda-atendimento.txt | ceo-meuzapi | feito | 2026-12-22 | DECISOES.md |
 | Escolher entre A, B e C (prévia com o corte curto) | Davi | aguardando | 2026-12-23 | resposta do Davi |
+
+## Pedido 2026-12-22 (5): carrossel ZAP
+| tarefa | dono | status | prazo | prova |
+|---|---|---|---|---|
+| Veredito do carrossel ZAP | ceo-meuzapi | feito: APROVADO | 2026-12-22 | DECISOES.md |
+| Criar DM_ZAP (texto de marketing/carrossel-zap/dm-zap.txt) e apontar a entrada ZAP de scripts/ig-gymates-dm.js para ela, mantendo ativa: false; npm test | coord-marketing | a fazer | 2026-12-23 | diff + npm test |
+| Publicar em collab com o Enzo (sexta) e ligar a ZAP | Davi / Enzo | aguardando ok | 2026-12-26 | ok do Davi + convite aceito |
