@@ -49,6 +49,8 @@
   <p class="legal"><a href="/termos">Termos</a> e <a href="/privacidade">Privacidade</a></p>
 </main>
 <script>
+// Já entrou neste aparelho antes: vai para o login rápido ("Continuar como...")
+try { if (localStorage.getItem('gm-conta') && !location.search) location.replace('/xp/entrar'); } catch (e) { /* modo privado */ }
 fetch('/api/xp/eu').then((r) => { if (r.ok) location.replace('/xp'); }).catch(() => {});
 if (location.search) { document.getElementById('criar').href += location.search; document.getElementById('entrar').href += location.search; }
 </script>

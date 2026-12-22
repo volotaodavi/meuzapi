@@ -610,3 +610,23 @@ h2 .verif { width: 20px; height: 20px; }
 @media (hover: hover) { .icone-btn:hover { background: var(--sup); } .btn:hover { filter: brightness(1.06); } }
 /* Instalado como app (Android/iOS): sem seleção de texto acidental nem rolagem elástica do fundo */
 @media (display-mode: standalone) { body { overscroll-behavior-y: none; } .nav, .topo { user-select: none; -webkit-user-select: none; } }
+
+/* ---------- Rodada 6: tela de carregamento e login rápido ---------- */
+.abertura { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: var(--fundo); transition: opacity .25s ease; }
+.abertura[hidden] { display: none; }
+.abertura.saindo { opacity: 0; pointer-events: none; }
+.abertura-marca { font-size: 40px; font-weight: 800; letter-spacing: -.03em; color: var(--texto); animation: abre-marca .5s cubic-bezier(.2, .8, .2, 1) both; }
+.abertura-barra { position: relative; width: 120px; height: 3px; border-radius: 3px; background: var(--sup3); overflow: hidden; }
+.abertura-barra i { position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: 3px; background: var(--verde); animation: corre-barra 1s ease-in-out infinite; }
+.abertura small { color: var(--suave); font-size: 13px; min-height: 1em; }
+@keyframes abre-marca { from { opacity: 0; transform: scale(.94); } }
+@keyframes corre-barra { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { .abertura-marca, .abertura-barra i { animation: none; } .abertura-barra i { width: 100%; opacity: .6; } }
+/* Conta lembrada: "Continuar como..." */
+.rapido { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 8px 0 4px; }
+.rapido .avatar { width: 76px; height: 76px; font-size: 26px; margin-bottom: 6px; }
+.rapido b { font-size: 19px; }
+.rapido small { color: var(--suave); font-size: 14px; margin-bottom: 12px; }
+.rapido .btn { margin-top: 4px; }
+.rapido .aviso { width: 100%; }
+.check.manter { align-items: center; color: var(--texto); font-size: 14px; margin: 2px 0 4px; }

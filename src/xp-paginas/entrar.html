@@ -5,21 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{APP}} | Entrar</title>
 <meta name="theme-color" content="#000000">
+<script>/* tema antes de pintar */(function(){var t='auto';try{t=localStorage.getItem('gm-tema')||'auto'}catch(e){}var c=t==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'claro':'escuro'):t;document.documentElement.dataset.tema=c;document.querySelector('meta[name=theme-color]').content=c==='claro'?'#FFFFFF':'#000000'})()</script>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/xp/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/xp/icone-180.png">
 <link rel="manifest" href="/xp/app.webmanifest">
 <link rel="stylesheet" href="/xp/xp.css?v=21">
+<script src="/xp/acesso.js?v=1"></script>
 </head>
 <body>
 <main class="conta">
   <a class="voltar-conta" href="/xp/inicio" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></a>
   <div class="marca-app"><h1>{{MARCA}}</h1><p>Cada treino vale ponto. Veja quem treinou hoje e fale com a galera da academia.</p></div>
+  <section class="rapido" id="rapido" hidden>
+    <span class="avatar xg" id="r-ini"></span>
+    <b id="r-nome"></b><small id="r-email"></small>
+    <button class="btn total grande" id="r-bio" hidden></button>
+    <button class="btn total grande" id="r-senha">Entrar</button>
+    <div class="aviso" id="r-erro" role="alert" hidden></div>
+    <button type="button" class="link-esqueci" id="r-outra">Usar outra conta</button>
+  </section>
   <form id="form" novalidate>
-    <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" inputmode="email" placeholder="E-mail" required></div>
-    <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" placeholder="Senha"><small class="dica-conta" id="dica-pt" hidden>Personal convidado pela academia? Deixe a senha em branco e toque em Entrar.</small></div>
+    <div class="campo"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="username webauthn" inputmode="email" placeholder="E-mail" required></div>
+    <div class="campo"><label for="senha">Senha</label><input id="senha" name="password" type="password" autocomplete="current-password" placeholder="Senha"><small class="dica-conta" id="dica-pt" hidden>Personal convidado pela academia? Deixe a senha em branco e toque em Entrar.</small></div>
     <div class="aviso" id="erro" role="alert" hidden></div>
+    <label class="check manter"><input type="checkbox" id="manter" checked> <span>Manter conectado neste aparelho</span></label>
     <button class="btn total" id="botao">Entrar</button>
+    <button type="button" class="btn sec total" id="bio" hidden></button>
     <button type="button" class="link-esqueci" id="abrir-esqueci">Esqueci minha senha</button>
   </form>
   <form id="esqueci" novalidate hidden>
@@ -46,16 +58,49 @@
 <script>
 const $ = (s) => document.querySelector(s);
 const qs = location.search; if (qs) $('#criar').href += qs;
-fetch('/api/xp/eu').then((r) => { if (r.ok) location.replace('/xp'); });
+const MARCA = document.querySelector('.marca-app h1').innerHTML;
+// Tela de carregamento: aparece no toque e segue até o app pintar (o /xp mostra a mesma marca)
+const abrirApp = (texto) => { ACESSO.carregando(MARCA, texto); location.replace('/xp'); };
+// Já tem sessão salva: vai direto
+fetch('/api/xp/eu').then((r) => { if (r.ok) abrirApp('Entrando...'); });
+const NOME_BIO = /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? 'Face ID' : /Android/.test(navigator.userAgent) ? 'digital' : 'biometria';
+const ROTULO_BIO = `Entrar com ${NOME_BIO === 'digital' ? 'a digital' : NOME_BIO}`;
+async function entrarBio(btn, erroEl) {
+  erroEl.hidden = true; btn.disabled = true;
+  try { await ACESSO.entrar(); abrirApp('Entrando...'); }
+  catch (err) { erroEl.textContent = err.message; erroEl.hidden = false; btn.disabled = false; ACESSO.preparar('entrar'); }
+}
+// Login rápido: conta lembrada neste aparelho (só nome e e-mail ficam salvos)
+const conta = ACESSO.conta();
+const mostrarForm = () => { $('#rapido').hidden = true; $('#form').hidden = false; };
+if (conta?.email && !location.search.includes('convite')) {
+  $('#rapido').hidden = false; $('#form').hidden = true;
+  $('#r-ini').textContent = (conta.nome || conta.email).split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+  $('#r-nome').textContent = `Continuar como ${String(conta.nome || '').split(' ')[0] || conta.email}`;
+  $('#r-email').textContent = conta.email;
+  $('#email').value = conta.email;
+  ACESSO.suporta().then((ok) => {
+    if (!ok || !conta.rapido) return;
+    $('#r-bio').hidden = false; $('#r-bio').textContent = ROTULO_BIO;
+    $('#r-senha').className = 'btn sec total'; $('#r-senha').textContent = 'Entrar com senha';
+  });
+}
+$('#r-bio').onclick = () => entrarBio($('#r-bio'), $('#r-erro'));
+$('#r-senha').onclick = () => { mostrarForm(); $('#senha').focus(); };
+$('#r-outra').onclick = () => { ACESSO.esquecer(); $('#email').value = ''; mostrarForm(); $('#email').focus(); };
+ACESSO.suporta().then((ok) => { if (ok) { $('#bio').hidden = false; $('#bio').textContent = ROTULO_BIO; ACESSO.preparar('entrar'); } });
+$('#bio').onclick = () => entrarBio($('#bio'), $('#erro'));
 $('#form').addEventListener('submit', async (e) => {
   e.preventDefault();
   $('#erro').hidden = true; $('#botao').disabled = true;
   try {
-    const r = await fetch('/api/xp/entrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('#email').value, senha: $('#senha').value }) });
+    const r = await fetch('/api/xp/entrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('#email').value, senha: $('#senha').value, manter: $('#manter').checked }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.erro || 'Não deu certo. Tente de novo.');
     if (j.criar_senha) { $('#botao').disabled = false; return abrirCriar(j); }
-    location.replace('/xp');
+    // Salvar login: oferece guardar no gerenciador de senhas do celular (Chrome/Android; iPhone oferece sozinho)
+    if ($('#manter').checked && window.PasswordCredential) { try { await navigator.credentials.store(new PasswordCredential({ id: $('#email').value, password: $('#senha').value })); } catch { /* recusou */ } }
+    abrirApp('Entrando...');
   } catch (err) { $('#erro').textContent = err.message; $('#erro').hidden = false; $('#botao').disabled = false; }
 });
 // Personal convidado: a academia mandou o link com e-mail e código

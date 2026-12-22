@@ -70,12 +70,14 @@ const emailOk = (e) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(e);
 
 function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, logado, soConversas, soAdmin, minhaAcademia }) {
   // ---------- Sessão do aluno ----------
-  const aluno = rota(async (req, _res, next) => {
+  const aluno = rota(async (req, res, next) => {
     const s = A.lerSessao(req, COOKIE);
     const a = s && await db.q1(`SELECT x.id, x.nome, x.email, x.papel, x.ativo, x.senha_hash, x.academia_id, x.bio, x.personal_id, x.usuario, x.foto_id, x.link, x.verificado, ac.nome AS academia, ac.handle, ac.xp_ativo
       FROM xp_alunos x JOIN academias ac ON ac.id = x.academia_id WHERE x.id = $1`, [s.id]);
     if (a && !a.xp_ativo) throw new Erro(401, SEM_APP);
     if (!a || !a.ativo || !A.chaveIgual(s.v, A.versaoSenha(a.senha_hash))) throw new Erro(401, 'Entre de novo na sua conta');
+    // Salvar login: quem marcou "manter conectado" e usa o app nunca é deslogado (renova 30 dias a cada uso, no máximo 1x por dia)
+    if (s.m && s.exp - Date.now() < 29 * 864e5) A.criarSessao(res, a, req, true, COOKIE);
     delete a.senha_hash;
     req.aluno = a;
     next();
@@ -552,6 +554,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   require('./xp-comida').montar(app, { rota, Erro, aluno, limpar, HOJE, alvo });
   require('./xp-ficha').montar(app, { rota, Erro, aluno, limpar });
   push.montar(app, { rota, Erro, aluno });
+  require('./xp-passkey').montar(app, { rota, Erro, aluno, passaNaCatraca, porMinutoIp, COOKIE, SEM_APP });
   require('./xp-jogo').montar(app, { rota, Erro, aluno, HOJE });
   require('./xp-aulas').montar(app, { rota, Erro, aluno, HOJE, limpar });
   require('./xp-clubes').montar(app, { rota, Erro, aluno, limpar, HOJE });

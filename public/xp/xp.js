@@ -59,7 +59,7 @@ async function api(url, opt = {}) {
   if (c && Date.now() - c.t < FRESCO) return c.p;
   const p = (async () => {
     const r = await fetch(url, { method: opt.method, headers: opt.body ? { 'Content-Type': 'application/json' } : undefined, body: opt.body ? JSON.stringify(opt.body) : undefined });
-    if (r.status === 401) { location.replace('/xp/inicio'); throw new Error('Entre de novo'); }
+    if (r.status === 401) { location.replace(typeof ACESSO !== 'undefined' && ACESSO.conta() ? '/xp/entrar' : '/xp/inicio'); throw new Error('Entre de novo'); }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.erro || 'Algo deu errado. Tente de novo.');
     return j;
@@ -88,6 +88,7 @@ function folha(html) {
 let eu = null;
 async function carregarEu(abriu) {
   eu = await api(abriu ? '/api/xp/eu?abriu=1' : '/api/xp/eu');
+  if (typeof ACESSO !== 'undefined' && eu.email) ACESSO.lembrar({ nome: eu.nome, email: eu.email }); // "Continuar como..." no próximo login
   const chip = $('#chip-xp');
   chip.innerHTML = `${eu.sequencia ? `${ICO.fogo}<span>${eu.sequencia}</span><span style="width:1px;height:14px;background:currentColor;opacity:.35"></span>` : ''}<span>${eu.xp} XP</span>`; chip.hidden = false;
   const n = $('#eu-nav');
@@ -513,6 +514,7 @@ function configuracoes() {
     <div class="lista cfg-lista">
       <button class="item" data-cfg="editar"><span class="meio"><b>Editar perfil</b><small>Foto, nome, @, bio e link</small></span>${ICO.seta}</button>
       ${typeof estadoPush === 'function' && estadoPush() === 'pedir' ? `<button class="item" data-cfg="push"><span class="meio"><b>Notificações</b><small>Avisar curtidas, duelos e mensagens</small></span>${ICO.seta}</button>` : ''}
+      ${RAPIDO.ok ? `<button class="item" data-cfg="rapido"><span class="meio"><b>Entrar com ${RAPIDO.nome}</b><small>${ACESSO.conta()?.rapido ? 'Ativado neste aparelho' : 'Sem senha, em 1 toque'}</small></span>${ICO.seta}</button>` : ''}
       <button class="item" data-cfg="senha"><span class="meio"><b>Trocar senha</b></span>${ICO.seta}</button>
       <button class="item" data-cfg="sair"><span class="meio"><b style="color:var(--perigo)">Sair da conta</b></span></button>
     </div>`);
@@ -525,8 +527,51 @@ function configuracoes() {
     if (c === 'editar') editarPerfil();
     if (c === 'senha') trocarSenha();
     if (c === 'push' && typeof ligarPush === 'function') ligarPush().catch((err) => toast(err.message));
-    if (c === 'sair') api('/api/xp/sair', { method: 'POST' }).finally(() => location.replace('/xp/inicio'));
+    if (c === 'sair') api('/api/xp/sair', { method: 'POST' }).finally(() => location.replace('/xp/entrar'));
+    if (c === 'rapido') entradaRapida();
   });
+}
+
+// ---------- Login rápido (digital/Face ID) ----------
+const RAPIDO = { ok: false, nome: /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? 'Face ID' : /Android/.test(navigator.userAgent) ? 'a digital' : 'biometria' };
+if (typeof ACESSO !== 'undefined') ACESSO.suporta().then((ok) => { RAPIDO.ok = ok; });
+async function ativarRapido(f) {
+  try { await ACESSO.cadastrar(); f?.remove(); toast(`Pronto! Na próxima vez, entre com ${RAPIDO.nome}`); }
+  catch (err) { toast(err.message); }
+}
+async function entradaRapida() {
+  const lista = await api('/api/xp/passkey').catch(() => []);
+  const data = (d) => new Date(d).toLocaleDateString('pt-BR');
+  const f = folha(`<h2>Entrar com ${RAPIDO.nome}</h2>
+    <p style="margin:0;color:var(--suave);font-size:14px">Entra em 1 toque, sem digitar senha. A digital/Face ID fica no seu celular, o app nunca vê.</p>
+    ${lista.length ? `<div class="lista cfg-lista">${lista.map((k) => `<div class="item"><span class="meio"><b>${esc(k.aparelho || 'Aparelho')}</b><small>Ativado em ${data(k.criado_em)}${k.usado_em ? ` · último uso ${data(k.usado_em)}` : ''}</small></span><button class="btn sec peq" data-tirar-pk="${k.id}">Remover</button></div>`).join('')}</div>` : ''}
+    <button class="btn total" id="pk-ativar">${lista.length ? 'Ativar em mais um aparelho' : 'Ativar neste aparelho'}</button>`);
+  ACESSO.preparar('cadastro');
+  $('#pk-ativar', f).onclick = () => ativarRapido(f);
+  f.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-tirar-pk]');
+    if (!b || !confirm('Remover a entrada rápida desse aparelho?')) return;
+    await api(`/api/xp/passkey/${b.dataset.tirarPk}`, { method: 'DELETE' });
+    b.closest('.item').remove(); ACESSO.lembrar({ rapido: false }); toast('Removido');
+  });
+}
+// Oferece uma vez, logo depois de entrar com senha num aparelho que tem digital/Face ID
+async function oferecerRapido() {
+  if (typeof ACESSO === 'undefined' || eu.papel === 'academia' || ACESSO.conta()?.rapido || localStorage.getItem('gm-oferta-rapido')) return;
+  if (!(await ACESSO.suporta())) return;
+  localStorage.setItem('gm-oferta-rapido', '1');
+  const f = folha(`<h2>Entrar mais rápido?</h2><p style="margin:0;color:var(--suave)">Da próxima vez, entre com ${RAPIDO.nome} em 1 toque, sem digitar e-mail e senha.</p>
+    <button class="btn total" id="of-sim">Usar ${RAPIDO.nome}</button><button class="btn sec total" id="of-nao">Agora não</button>`);
+  ACESSO.preparar('cadastro');
+  $('#of-sim', f).onclick = () => ativarRapido(f);
+  $('#of-nao', f).onclick = () => f.remove();
+}
+// Tira a tela de carregamento assim que a primeira tela pintou
+function fecharAbertura() {
+  const a = document.getElementById('abertura');
+  if (!a) return;
+  a.classList.add('saindo');
+  setTimeout(() => a.remove(), 260);
 }
 
 function trocarSenha() {
@@ -622,7 +667,7 @@ document.addEventListener('click', async (e) => {
     else if (d.acao === 'nova-conversa') await novaConversa();
     else if (d.acao === 'editar') editarPerfil();
     else if (d.acao === 'config') configuracoes();
-    else if (d.acao === 'sair') { await api('/api/xp/sair', { method: 'POST' }); location.replace('/xp/inicio'); }
+    else if (d.acao === 'sair') { await api('/api/xp/sair', { method: 'POST' }); location.replace('/xp/entrar'); }
     else if (d.periodo) { periodo = d.periodo; secaoRank = 'geral'; await telaRanking(); }
     else if (d.curtir) await curtir(d.curtir, b);
     else if (d.comentar) await comentarios(d.comentar);
@@ -647,4 +692,4 @@ window.addEventListener('hashchange', rotear);
 // Bolinha de não lidas atualiza sozinha
 setInterval(() => { if (!document.hidden && eu) { api('/api/xp/conversas', { aoVivo: true }).then(atualizarBolinha).catch(() => {}); checarNovas().catch(() => {}); } }, 20000);
 
-carregarEu(true).then(() => { rotear().then(preaquecer); api('/api/xp/conversas').then(atualizarBolinha).catch(() => {}); checarNovas().catch(() => {}); }).catch(() => {});
+carregarEu(true).then(() => { rotear().then(() => { fecharAbertura(); preaquecer(); setTimeout(oferecerRapido, 1200); }); api('/api/xp/conversas').then(atualizarBolinha).catch(() => {}); checarNovas().catch(() => {}); }).catch(() => fecharAbertura());

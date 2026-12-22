@@ -57,7 +57,7 @@ function lerSessao(req, nome = 'mz') {
   if (!dados || !ass || !chaveIgual(ass, assinar(dados))) return null;
   try {
     const s = JSON.parse(Buffer.from(dados, 'base64url').toString());
-    return s.exp > Date.now() && s.id ? { id: s.id, v: s.v } : null;
+    return s.exp > Date.now() && s.id ? { id: s.id, v: s.v, m: s.m, exp: s.exp } : null;
   } catch {
     return null;
   }

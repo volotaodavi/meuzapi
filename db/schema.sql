@@ -830,3 +830,26 @@ CREATE TABLE IF NOT EXISTS xp_aberturas (
 );
 CREATE INDEX IF NOT EXISTS xp_aberturas_dia ON xp_aberturas (dia);
 ALTER TABLE xp_aberturas ENABLE ROW LEVEL SECURITY;
+
+-- Gymates: login rápido com digital/Face ID (passkey/WebAuthn). Só a chave PÚBLICA fica aqui; a privada nunca sai do celular.
+CREATE TABLE IF NOT EXISTS xp_passkeys (
+  id          SERIAL PRIMARY KEY,
+  aluno_id    INT NOT NULL REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  cred_id     TEXT NOT NULL UNIQUE,
+  chave       BYTEA NOT NULL,
+  contador    BIGINT NOT NULL DEFAULT 0,
+  transportes TEXT[] NOT NULL DEFAULT '{}',
+  aparelho    TEXT,
+  criado_em   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  usado_em    TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS xp_passkeys_aluno ON xp_passkeys (aluno_id);
+ALTER TABLE xp_passkeys ENABLE ROW LEVEL SECURITY;
+-- Desafio de uso único da passkey (vale 5 min). Sem guardar em memória: a Vercel roda várias instâncias.
+CREATE TABLE IF NOT EXISTS xp_passkey_desafios (
+  id        TEXT PRIMARY KEY,
+  desafio   TEXT NOT NULL,
+  aluno_id  INT REFERENCES xp_alunos(id) ON DELETE CASCADE,
+  criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE xp_passkey_desafios ENABLE ROW LEVEL SECURITY;
