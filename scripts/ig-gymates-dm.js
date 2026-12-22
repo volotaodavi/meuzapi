@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Comentou uma palavra-chave (GYMATES, ATENDIMENTO) num post do @meuzapi -> recebe a resposta no direct
+// Comentou uma palavra-chave (GYMATES, ATENDIMENTO; ZAP e XP prontas e desligadas) num post do @meuzapi -> recebe a resposta no direct
 // (private reply oficial da Meta) e uma resposta pública curta. Sem estado local: se o @meuzapi já respondeu o comentário, pula.
 // O token vem do ambiente (proxy injeta em graph.facebook.com). Nunca imprimir token.
 // Uso: NODE_USE_ENV_PROXY=1 node scripts/ig-gymates-dm.js [--seco]   (--seco = só lista o que faria;
@@ -14,26 +14,30 @@ const SECO = process.argv.includes('--seco');
 
 // Tabela palavra -> resposta privada (mesmos textos da ROTINA.md, seção C). A primeira palavra que bater vence.
 // mensagem: o que vai no direct; reserva: texto se a API recusar o cartão; publica: resposta no comentário.
+// ativa: false = palavra pronta mas desligada (o script lê comentários de todos os posts; ligar só quando um post pedir a palavra).
+const DM_GYMATES = { // o público é o dono da academia, que ativa a Gymates para os alunos.
+  mensagem: { text: 'Oi! Que bom 😊 Com a Gymates seus alunos ganham XP, foguinho e ranking, e no painel você vê quem sumiu. '
+    + 'Conta um pouco da academia aqui que a gente te chama pra ativar: https://meuzapi.vercel.app/solicitar' },
+  publica: 'Te mandei no direct! 📩',
+};
+const DM_MEUZAPI = { // cartão do ATENDIMENTO para /solicitar.
+  mensagem: { attachment: { type: 'template', payload: { template_type: 'generic', elements: [{
+    title: 'O WhatsApp da sua academia respondendo 24h',
+    subtitle: 'Academia, box, estúdio ou luta: atende, agenda aula e chama quem sumiu.',
+    buttons: [{ type: 'web_url', url: 'https://meuzapi.vercel.app/solicitar', title: 'Quero na minha academia' }],
+  }] } } },
+  reserva: { text: 'Oi! Que bom 😊 A MeuZapi deixa o WhatsApp da sua academia, box, estúdio ou clube de luta respondendo 24h, '
+    + 'agendando aula e chamando quem sumiu. Conta um pouco de vocês aqui que a gente te chama: https://meuzapi.vercel.app/solicitar' },
+  publica: 'Te mandei no direct 📩',
+};
 const PALAVRAS = [
-  { // GYMATES: o público é o dono da academia, que ativa a Gymates para os alunos.
-    nome: 'GYMATES',
-    re: /\bgymates\b/i,
-    mensagem: { text: 'Oi! Que bom 😊 Com a Gymates seus alunos ganham XP, foguinho e ranking, e no painel você vê quem sumiu. '
-      + 'Conta um pouco da academia aqui que a gente te chama pra ativar: https://meuzapi.vercel.app/solicitar' },
-    publica: 'Te mandei no direct! 📩',
-  },
-  { // ATENDIMENTO: Reels "demorou no WhatsApp, o aluno fechou com a concorrente".
-    nome: 'ATENDIMENTO',
-    re: /\batendimento\b/i,
-    mensagem: { attachment: { type: 'template', payload: { template_type: 'generic', elements: [{
-      title: 'O WhatsApp da sua academia respondendo 24h',
-      subtitle: 'Academia, box, estúdio ou luta: atende, agenda aula e chama quem sumiu.',
-      buttons: [{ type: 'web_url', url: 'https://meuzapi.vercel.app/solicitar', title: 'Quero na minha academia' }],
-    }] } } },
-    reserva: { text: 'Oi! Que bom 😊 A MeuZapi deixa o WhatsApp da sua academia, box, estúdio ou clube de luta respondendo 24h, '
-      + 'agendando aula e chamando quem sumiu. Conta um pouco de vocês aqui que a gente te chama: https://meuzapi.vercel.app/solicitar' },
-    publica: 'Te mandei no direct 📩',
-  },
+  { nome: 'GYMATES', re: /\bgymates\b/i, ...DM_GYMATES },
+  // ATENDIMENTO: Reels "demorou no WhatsApp, o aluno fechou com a concorrente".
+  { nome: 'ATENDIMENTO', re: /\batendimento\b/i, ...DM_MEUZAPI },
+  // ZAP (MeuZapi) e XP (Gymates): plano de 30 dias, aprovadas pelo ceo em 22/12; esperam o ok do Davi para ligar.
+  { nome: 'ZAP', re: /\bzap\b/i, ativa: false, ...DM_MEUZAPI },
+  // XP só se o comentário for a palavra sozinha (com pontuação/emoji), porque "xp" aparece em conversa comum sobre a Gymates.
+  { nome: 'XP', re: /^[^a-z0-9]*xp[^a-z0-9]*$/i, ativa: false, ...DM_GYMATES },
 ];
 
 async function graph(caminho, corpo) {
@@ -52,7 +56,7 @@ async function main() {
   for (const m of midias.filter((x) => x.comments_count > 0)) {
     const cs = (await graph(`${m.id}/comments?fields=id,text,username,timestamp&limit=100`)).data || [];
     for (const c of cs) {
-      const p = PALAVRAS.find((x) => x.re.test(c.text || ''));
+      const p = PALAVRAS.find((x) => x.ativa !== false && x.re.test(c.text || ''));
       if (!p || c.username === CONTA) continue;
       if (agora - new Date(c.timestamp).getTime() > JANELA_MS) continue;
       cont[p.nome].vistos++;

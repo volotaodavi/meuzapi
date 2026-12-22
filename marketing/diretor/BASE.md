@@ -117,3 +117,12 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 - Carrossel Gymates (17/12): alcance 5, views 23, envios 0, salvos 0. Parado. Não bateu envios.
 - Nenhum post bateu a meta de envios. O Reels de 10 a 12s no formato SUMIU decidido em 21/12 não foi publicado.
 - Decisão: Enzo aceitar hoje o convite de collab (é o que leva o carrossel ao público da VERA); depois, publicar o Reels curto no formato SUMIU com gancho em close no 1º segundo e pedido de envio no fim.
+
+## Métricas 22/12 (tarde) · estudo completo em ESTUDO-METRICAS.md
+- Conta: 3 seguidores, 4 seguindo. 30 dias: alcance 123 (121 não seguidores), views 299, 18 visitas ao perfil, 0 cliques, 27 interações (2 comentários, 2 envios, 0 salvos). Tirando o dia 11/12 (SUMIU, 104), a conta alcançou 19 pessoas em 29 dias.
+- Público, online_followers e follows_and_unfollows: sem dados até 100 seguidores. Collab de 21/12: @ogrupovera e @enzopomposelle ainda Pending.
+- Reels: SUMIU 10s alcance 104, 43% assistido, skip 48,1%, 0 envios; Gymates 23,6s alcance 7, 50%, skip 100%; 23h47 31s alcance 7, 37%, skip 42,9%, 1 envio; Júlia 60s alcance 9, 14%, skip 55,6%, 1 envio; Escala 49s alcance 5, 7%, skip 100%.
+- Carrosséis: alcance 3 a 5, 0 envios, 0 salvos. Post tweet de 11/12 não existe mais na API.
+- 0 comentários de palavra-chave em 9 pedidos. Nenhum post bateu as 3 metas.
+- Referência corrigida: @tecnofit é academia de fala espanhola, não o sistema. Usar @nextfitsistema (95,7 mil; topo = material grátis + "comente o nome da sua cidade", 109 comentários).
+- Decisão: plano de 30 dias em ESTUDO-METRICAS.md (Reels 8 a 15s, pedido na tela, ZAP/XP, collab semanal com o Enzo, 4 posts por semana fixos).
