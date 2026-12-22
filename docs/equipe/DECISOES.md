@@ -63,6 +63,10 @@ Ajustes nas 3:
 Checagem: nenhuma descreve o vídeo nem lista funções do produto. Sem travessão, preço, "IA", % ou promessa de resultado. Um pedido só (Comenta ATENDIMENTO), respondido por uma pessoa e não só pela DM automática.
 A recomendada A foi gravada em marketing/reel/legenda-atendimento.txt. A escolha final é do Davi.
 
+## 2026-12-22 | Davi (registrado por coord-institucional) | Autonomia 24h, coordenadorias, contratações, economia de tokens, estudo
+O quê: coordenadores propõem com prós e contras, CEO decide e manda executar sem esperar o Davi (prioridade: aquisição orgânica com vídeo, 100% grátis). CEO cria coordenadorias; coordenadores contratam funcionários com aprovação do CEO. Economia de tokens obrigatória. Tempo ocioso = estudo, com instalação grátis liberada dentro de limites. Caveman escrito em cada agente (subagente não enxerga a skill). 6 rotinas em docs/equipe/ROTINA-24H.md.
+Por quê: pedido do Davi. Continua com ele: publicar no IG, gastar, bio e perfil, falar com cliente real, irreversível em produção.
+
 ## 2026-12-22 | ceo-meuzapi | Carrossel ZAP ("O que seu WhatsApp perde depois das 21h"): APROVADO
 Por quê: é material útil (5 respostas para copiar e um print-resumo na tela 8), com troca de baixo esforço (ZAP) e sem pedido de venda. Isso segue o padrão que deu 109 e 118 comentários na Next Fit. A legenda abre com pergunta ao dono e não descreve o post. Sem travessão, preço (a tela 4 desvia do valor), "IA", %, promessa ou dado: os horários são cenas de exemplo. O visual tem conceito próprio (a noite escurece e amanhece na 06h05, os balões são de WhatsApp, as cores e a fonte Onest são da marca) e não parece template. A promessa bate com o direct: a tela 9 e a legenda prometem as 5 respostas, e o dm-zap.txt entrega as 5, o passo a passo da mensagem de ausência e o /solicitar (887 caracteres).
 Condição para publicar: criar em scripts/ig-gymates-dm.js uma entrada DM_ZAP com o texto de dm-zap.txt. Hoje a ZAP aponta para DM_MEUZAPI, que não traz as 5 respostas. A entrada fica com ativa: false até o ok do Davi. Sem isso, a legenda promete algo que o direct não entrega.

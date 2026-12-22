@@ -44,6 +44,18 @@ Arquivos separados (editor-video só mexe em animation-films/src/films/meuzapi-a
 | Ranking (A > C > B), ajustes e recomendada A gravada em legenda-atendimento.txt | ceo-meuzapi | feito | 2026-12-22 | DECISOES.md |
 | Escolher entre A, B e C (prévia com o corte curto) | Davi | aguardando | 2026-12-23 | resposta do Davi |
 
+## Pedido 2026-12-22 (5): autonomia 24h, skills, caveman, carrossel de aquisição
+Pedido do Davi: "Os coordenadores podem propor soluções e o CEO, vendo todas as tratativas prós e contra pode colocar em prática. Principalmente envolvendo na aquisição de clientes via orgânico, usando vídeos. Marketing, veja um carrossel top para isso também. Quero todos funcionando 24hrs, sem eu precisar mandar [...] Cada um com sua skill [...] A skill caveman são para todas, sem excessão". Depois: novas coordenadorias, contratações, economia de tokens, tempo ocioso = estudo.
+Carrossel: já produzido e APROVADO em paralelo como carrossel ZAP (marketing/carrossel-zap/, seção "(5): carrossel ZAP" abaixo). Não refazer: as linhas do carrossel aqui apontam para ele; visual só audita a arte pronta.
+
+| tarefa | dono | status | prazo | prova |
+|---|---|---|---|---|
+| REGRAS.md (autonomia, coordenadorias, contratações, economia de tokens, estudo), 8 agentes (caveman escrito, skills da área, rotina 24h, estudo) e ROTINA-24H.md com 6 rotinas e PROMPTS | coord-institucional | feito | 2026-12-22 | docs/equipe/REGRAS.md, .claude/agents/*.md, docs/equipe/ROTINA-24H.md |
+| Criar as 6 tarefas agendadas com os PROMPTS de ROTINA-24H.md | Davi / assistente principal | a fazer | 2026-12-23 | lista das tarefas agendadas |
+| Carrossel top de aquisição orgânica (dono de academia): copy e roteiro de 7 a 10 slides (1080x1350). Slide 1 com gancho que para o dedo na dor do dono (lead sem resposta, aluno que some); 1 ideia por slide; prova só real ou com fonte; último slide com CTA "Comenta ZAP" ou "Comenta ATENDIMENTO"; legenda de até 5 linhas com 3 a 5 hashtags. Sem preço, %, "IA", travessão ou emoji. Skills ig-carousel, ig-viral, ig-caption, ig-human, marketing-skills:social, marketing-skills:content-strategy. Pronto: marketing/carrossel/aquisicao-dono/roteiro.md + legenda.txt, com 2 referências de carrossel de alto envio no nicho (link) | coord-marketing | feito (atendido pelo carrossel ZAP) | 2026-12-22 | marketing/carrossel-zap/ROTEIRO.md, legenda.txt, dm-zap.txt |
+| Auditoria visual da arte pronta do carrossel ZAP (slide-1 a slide-9.png): leitura em celular 390 px, contraste AA, nada fora da margem, sem "cara de IA". Skills design:design-critique e design:accessibility-review. Só aponta ajustes; não refaz. Pronto: lista de ajustes ou "ok" com folha de contato | coord-visual | a fazer | 2026-12-24 | folha de contato + lista |
+| Veredito do carrossel | ceo-meuzapi | feito: APROVADO (DM_ZAP é condição para publicar) | 2026-12-22 | DECISOES.md (Carrossel ZAP) |
+
 ## Pedido 2026-12-22 (5): carrossel ZAP
 | tarefa | dono | status | prazo | prova |
 |---|---|---|---|---|

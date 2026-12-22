@@ -30,12 +30,12 @@ ceo-meuzapi (juiz, aprova ou reprova, cria novos agentes) → coord-instituciona
 - O ceo-meuzapi lê as propostas, decide (APROVADO / REFAZER / DESCARTAR) e manda executar. Prioridade número 1: aquisição de clientes no orgânico, com vídeos. Sempre 100% grátis.
 - A rotina de cada área está em docs/equipe/ROTINA-24H.md. Relatórios das rotinas vão para docs/equipe/rotina/AAAA-MM-DD-<area>.md.
 - Continua exigindo o ok do Davi: publicar no Instagram; gastar dinheiro (inclui créditos pagos, como voz no ElevenLabs); mudar bio ou perfil; falar com cliente real em nome dele (responder comentário, DM ou WhatsApp manual); qualquer coisa irreversível em produção (apagar dados, migração de banco, trocar domínio ou variável de ambiente). Nesses casos: deixe pronto e marque "PRECISA DO DAVI".
-- Caveman é obrigatório para todos os agentes, sem exceção: invocar a skill caveman:caveman no início e usar na comunicação entre agentes e nos relatórios. Texto público (legenda, post, carrossel, site, resposta a cliente) continua em português normal e segue as regras acima.
+- Caveman é obrigatório para todos os agentes, sem exceção: regra escrita em cada arquivo de agente (subagente não enxerga a skill caveman:caveman; quem enxerga pode invocá-la também): sem artigos, enrolação nem cortesias; frases curtas e fragmentos; setas →; termos técnicos exatos; relatório até 10 linhas. Vale na comunicação entre agentes e nos relatórios. Texto público (legenda, post, carrossel, site, resposta a cliente) continua em português normal e segue as regras acima.
 - Cada agente usa as skills da sua área (lista no arquivo de cada agente em .claude/agents). Entrega sem a skill da área é REFAZER.
 
 ## Novas coordenadorias e contratações (pedido do Davi, 22/12)
 - O ceo-meuzapi pode criar coordenadoria nova quando aumentar a eficiência: escreve .claude/agents/<nome>.md e registra em DECISOES.md.
-- Cada coordenador pode "contratar" um funcionário (agente) da sua área: .claude/agents/<area>-<funcao>.md com escopo estreito (frontmatter name, description, tools mínimas; tarefa simples leva `model: haiku`; corpo manda ler REGRAS.md e invocar caveman:caveman). O CEO aprova a contratação antes do primeiro uso e registra em DECISOES.md.
+- Cada coordenador pode "contratar" um funcionário (agente) da sua área: .claude/agents/<area>-<funcao>.md com escopo estreito (frontmatter name, description, tools mínimas; tarefa simples leva `model: haiku`; corpo manda ler REGRAS.md e traz a linha de regras caveman copiada de um agente existente). O CEO aprova a contratação antes do primeiro uso e registra em DECISOES.md.
 
 ## Economia de tokens (obrigatória para todos)
 - caveman sempre.
