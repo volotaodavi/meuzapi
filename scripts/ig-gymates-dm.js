@@ -1,16 +1,39 @@
 #!/usr/bin/env node
 // Comentou uma palavra-chave (GYMATES, ATENDIMENTO; ZAP e XP prontas e desligadas) num post do @meuzapi -> recebe a resposta no direct
-// (private reply oficial da Meta) e uma resposta pública curta. Sem estado local: se o @meuzapi já respondeu o comentário, pula.
+// (private reply oficial da Meta) e uma resposta pública curta. A Meta só aceita 1 private reply por comentário: o comment_id
+// é gravado em ESTADO logo depois que a DM sai (antes da resposta pública) e nunca recebe outra. Também pula se o @meuzapi já respondeu.
+// ESTADO (scripts/estado/ig-dm-enviados.json) é versionado: depois de rodar sem --seco, commitar o arquivo.
 // O token vem do ambiente (proxy injeta em graph.facebook.com). Nunca imprimir token.
 // Uso: NODE_USE_ENV_PROXY=1 node scripts/ig-gymates-dm.js [--seco]   (--seco = só lista o que faria;
 // sem NODE_USE_ENV_PROXY o fetch do Node não passa pelo proxy e a Graph responde "Provide valid app ID")
 'use strict';
+
+const fs = require('fs');
+const path = require('path');
 
 const G = 'https://graph.facebook.com/v23.0';
 const IG = process.env.IG_USER_ID || '17841472666653774';
 const CONTA = 'meuzapi';
 const JANELA_MS = 7 * 24 * 3600 * 1000; // a Meta só aceita private reply até 7 dias depois do comentário
 const SECO = process.argv.includes('--seco');
+const ESTADO = process.env.IG_DM_ESTADO || path.join(__dirname, 'estado', 'ig-dm-enviados.json');
+
+function lerEstado(arq = ESTADO) {
+  try {
+    const j = JSON.parse(fs.readFileSync(arq, 'utf8'));
+    return new Set(Array.isArray(j) ? j.filter((x) => typeof x === 'string') : []);
+  } catch (e) {
+    if (e.code === 'ENOENT') return new Set();
+    throw e; // estado ilegível: parar em vez de arriscar 2ª DM
+  }
+}
+
+function gravarEstado(ids, arq = ESTADO) {
+  fs.mkdirSync(path.dirname(arq), { recursive: true });
+  const tmp = `${arq}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify([...ids].sort(), null, 1) + '\n');
+  fs.renameSync(tmp, arq);
+}
 
 // Tabela palavra -> resposta privada (mesmos textos da ROTINA.md, seção C). A primeira palavra que bater vence.
 // mensagem: o que vai no direct; reserva: texto se a API recusar o cartão; publica: resposta no comentário.
@@ -60,36 +83,42 @@ async function graph(caminho, corpo) {
   return j;
 }
 
-async function main() {
-  const agora = Date.now();
-  const midias = (await graph(`${IG}/media?fields=id,timestamp,comments_count&limit=30`)).data || [];
+async function main({ graph: g = graph, estado = ESTADO, seco = SECO, agora = Date.now(), log = console.log } = {}) {
+  const enviados = lerEstado(estado);
+  const midias = (await g(`${IG}/media?fields=id,timestamp,comments_count&limit=30`)).data || [];
   const cont = Object.fromEntries(PALAVRAS.map((p) => [p.nome, { vistos: 0, enviados: 0 }]));
   for (const m of midias.filter((x) => x.comments_count > 0)) {
-    const cs = (await graph(`${m.id}/comments?fields=id,text,username,timestamp&limit=100`)).data || [];
+    const cs = (await g(`${m.id}/comments?fields=id,text,username,timestamp&limit=100`)).data || [];
     for (const c of cs) {
       const p = PALAVRAS.find((x) => x.ativa !== false && x.re.test(c.text || ''));
       if (!p || c.username === CONTA) continue;
       if (agora - new Date(c.timestamp).getTime() > JANELA_MS) continue;
       cont[p.nome].vistos++;
-      const resp = (await graph(`${c.id}/replies?fields=username&limit=50`)).data || [];
+      if (enviados.has(c.id)) continue; // DM já saiu: a Meta só aceita 1 por comentário
+      const resp = (await g(`${c.id}/replies?fields=username&limit=50`)).data || [];
       if (resp.some((x) => x.username === CONTA)) continue; // já atendido
-      if (SECO) { console.log(`faria ${p.nome}: @${c.username} (${c.id})`); continue; }
+      if (seco) { log(`faria ${p.nome}: @${c.username} (${c.id})`); continue; }
       try {
-        const dm = (message) => graph(`${IG}/messages`, { recipient: { comment_id: c.id }, message });
+        const dm = (message) => g(`${IG}/messages`, { recipient: { comment_id: c.id }, message });
         try { await dm(p.mensagem); } catch (e) {
           if (!p.reserva) throw e;
-          console.log(`cartão recusado (@${c.username}: ${e.message}), mandando texto`);
+          log(`cartão recusado (@${c.username}: ${e.message}), mandando texto`);
           await dm(p.reserva);
         }
-        await graph(`${c.id}/replies`, { message: p.publica });
+        enviados.add(c.id);
+        gravarEstado(enviados, estado); // antes da resposta pública: se ela falhar, não manda 2ª DM
         cont[p.nome].enviados++;
-        console.log(`enviado ${p.nome}: @${c.username}`);
-      } catch (e) { console.log(`falhou @${c.username}: ${e.message}`); }
+        log(`enviado ${p.nome}: @${c.username}`);
+        await g(`${c.id}/replies`, { message: p.publica });
+      } catch (e) { log(`falhou @${c.username}: ${e.message}`); }
     }
   }
-  for (const [nome, { vistos, enviados }] of Object.entries(cont)) {
-    console.log(`${nome}: ${vistos} comentário(s) na janela, ${enviados} enviado(s) agora${SECO ? ' (seco)' : ''}.`);
+  for (const [nome, { vistos, enviados: n }] of Object.entries(cont)) {
+    log(`${nome}: ${vistos} comentário(s) na janela, ${n} enviado(s) agora${seco ? ' (seco)' : ''}.`);
   }
+  return cont;
 }
 
-main().catch((e) => { console.error(e.message); process.exit(1); });
+module.exports = { main, lerEstado, gravarEstado, PALAVRAS };
+
+if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
