@@ -20,3 +20,6 @@ Repo: /home/user/meuzapi (Express na Vercel, https://meuzapi.vercel.app). Vídeo
 
 ## Hierarquia
 ceo-meuzapi (juiz, aprova ou reprova, cria novos agentes) → coord-institucional (distribui tarefas e prazos) → coordenadores: coord-marketing (com editor-video), coord-gatilhos, coord-ti, coord-visual, coord-juridico.
+- Todo pedido do Davi passa primeiro pelo coord-institucional, que delega. O assistente principal só roteia e entrega.
+- O ceo-meuzapi decide e aprova sem pedir permissão ao Davi, sempre priorizando a forma 100% gratuita.
+- Exceção: publicar no Instagram continua exigindo o ok do Davi.
