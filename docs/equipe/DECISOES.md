@@ -49,3 +49,16 @@ Os outros cortes batem: 5,12 a 7,12, 14,08 a 17,60, 3,36 a 5,68 e 36,32 a 39,15.
 ## 2026-12-22 | ceo-meuzapi | Corte curto do Reel ATENDIMENTO (15 s): APROVADO, pronto para prévia ao Davi
 O quê: marketing/reel/meuzapi-atendimento-curto.mp4 (1080x1920, 15,0 s, -14,7 LUFS, pico real -2,1 dBFS) aprovado, para publicar antes do Reel de 40 s. Vai com a legenda de conexão de marketing/reel/legenda-atendimento.txt. Publicar só com o ok do Davi.
 Por quê: os 2 cortes estão no som_curto.py (voz.mp3 a partir de 2,82 e voz2.mp3 até 3,10). Medi de novo com ffmpeg: o som da primeira palavra já sobe em 0,04 s do vídeo, então o ataque do "Dez" ficou inteiro. O fim de "sumiu" cai em cerca de 9,90 s, antes da próxima frase em 10,11. A imagem não mudou e já tinha passado. Limite: no MP4 a voz está misturada com música e efeitos, então a respiração removida foi conferida pelo script e pelo arquivo de voz, não isolada no MP4.
+
+## 2026-12-22 | ceo-meuzapi | Legenda ATENDIMENTO v4: ranking A > C > B, recomendada a A (ajustada), as 3 vão ao Davi
+Autocrítica: a história do jantar, que eu escolhi, falhou porque escolhi pela pesquisa acadêmica e não pelo que o Davi pediu nem pelo nicho. Era longa, inventada, não ligava ao vídeo e terminava em anúncio. Daqui em diante, legenda só é aprovada se passar no teste "parece post de dono de academia, não de empresa".
+Ranking:
+1. A (tapa/opinião): toma posição, segue a ideia do vídeo ("faz tudo") sem repetir e é o padrão do Enzo, que tem a melhor taxa de comentário por seguidor.
+2. C (pizzaria): a comparação de fora gera curiosidade, mas parte de uma generalização ("a pizzaria responde na hora") que o dono pode contestar.
+3. B (dor na fala do dono): a cena é boa, mas o CTA volta a explicar a função do produto.
+Ajustes nas 3:
+- "eu te mando" virou "a gente te manda/mostra". A @meuzapi fala no plural nas outras legendas e no vídeo ("enviaremos").
+- Na A, "Tem refém" virou "Tem um dono refém": deixa claro que o refém é o dono, como vítima e não como culpado. "Isso não é dedicação" virou "Não é falta de esforço", que reconhece o esforço em vez de diminuí-lo.
+- Na B, a 2a linha virou pergunta ("até o depois virar amanhã?").
+Checagem: nenhuma descreve o vídeo nem lista funções do produto. Sem travessão, preço, "IA", % ou promessa de resultado. Um pedido só (Comenta ATENDIMENTO), respondido por uma pessoa e não só pela DM automática.
+A recomendada A foi gravada em marketing/reel/legenda-atendimento.txt. A escolha final é do Davi.

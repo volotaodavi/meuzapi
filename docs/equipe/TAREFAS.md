@@ -36,3 +36,10 @@ Arquivos separados (editor-video só mexe em animation-films/src/films/meuzapi-a
 | PRECISA DO ENZO/DAVI: aceitar a collab do carrossel de 21/12, gravar 1 Reels por semana com rosto e fazer 20 min por dia de comentários manuais | Enzo / Davi | aguardando | 2026-12-24 | print das collabs aceitas |
 | Corte curto: no VOZT de scratchpad/atend/som_curto.py, trocar (VOZ,2.88,...) por (VOZ,2.82,4.88,...) e (VOZ2,0.0,3.3,...) por (VOZ2,0.0,3.10,...). Re-mixar e re-muxar sem mexer no vídeo, confirmar cerca de -14 LUFS | editor-video | feito (aprovado) | 2026-12-23 | MP4 + saída do som_curto.py + LUFS |
 | Veredito do corte curto | ceo-meuzapi | feito: REFAZER (som), depois APROVADO. Pronto para prévia ao Davi; publicar só com ok dele | 2026-12-22 | DECISOES.md |
+
+## Pedido 2026-12-22 (4): legenda reprovada pela 3a vez ("faça-os estudar")
+| tarefa | dono | status | prazo | prova |
+|---|---|---|---|---|
+| Estudo do nicho + 3 opções (docs/equipe/pesquisa/legenda-atendimento-v4.md) | coord-marketing | feito | 2026-12-22 | arquivo v4 |
+| Ranking (A > C > B), ajustes e recomendada A gravada em legenda-atendimento.txt | ceo-meuzapi | feito | 2026-12-22 | DECISOES.md |
+| Escolher entre A, B e C (prévia com o corte curto) | Davi | aguardando | 2026-12-23 | resposta do Davi |
