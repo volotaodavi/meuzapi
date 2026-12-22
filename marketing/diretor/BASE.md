@@ -110,3 +110,10 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 - Carrossel Gymates (17/12): alcance 5, views 23, envios 0, salvos 0. Não bateu envios.
 - Nenhum post novo desde 17/12 (4 dias). Os dois posts pararam de distribuir.
 - Decisão: publicar hoje o Reels de 10 a 12s no formato SUMIU com a tela nova do personal ("Bruno viu!", toque que vale +5 XP), gancho em close no 1º segundo e pedido de envio para o personal da academia no fim.
+
+## Métricas 22/12 (leitura diária 9h43)
+- Carrossel Gymates collab (21/12 20:43, id 17930704251445896): alcance 3, views 5, envios 0, salvos 0, 2 curtidas. Convites de collab para @ogrupovera e @enzopomposelle ainda pendentes, então o post só aparece para os seguidores do @meuzapi. Não bateu envios.
+- Reels Gymates (17/12): alcance 7, views 2, retenção 11,9s (51%), skip 100% (2 views), envios 0. Parado. Bateu % assistido; não bateu skip nem envios.
+- Carrossel Gymates (17/12): alcance 5, views 23, envios 0, salvos 0. Parado. Não bateu envios.
+- Nenhum post bateu a meta de envios. O Reels de 10 a 12s no formato SUMIU decidido em 21/12 não foi publicado.
+- Decisão: Enzo aceitar hoje o convite de collab (é o que leva o carrossel ao público da VERA); depois, publicar o Reels curto no formato SUMIU com gancho em close no 1º segundo e pedido de envio no fim.
