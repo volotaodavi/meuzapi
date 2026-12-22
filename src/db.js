@@ -4,15 +4,29 @@ const path = require('path');
 const { Pool } = require('pg');
 
 const url = process.env.DATABASE_URL;
-const local = /localhost|127\.0\.0\.1|@postgres:|@mzt-pg:/.test(url || '');
+
+// TLS do banco. Ordem: local → sem TLS; DB_CA → verifica com o CA dado; DB_CA_SUPABASE=1 e host Supabase →
+// verifica com db/supabase-ca.crt (Supabase Root 2021 CA, público, válido até 2031); senão criptografa sem checar
+// certificado (aceita MITM). DB_CA_SUPABASE fica atrás de flag até ser testado contra o pooler de produção.
+const CA_SUPABASE = path.join(__dirname, '..', 'db', 'supabase-ca.crt');
+function sslConfig(u = '', env = process.env, lerCa = () => fs.readFileSync(CA_SUPABASE, 'utf8')) {
+  if (/localhost|127\.0\.0\.1|@postgres:|@mzt-pg:/.test(u)) return false;
+  if (env.DB_CA) return { ca: env.DB_CA.replace(/\\n/g, '\n'), rejectUnauthorized: true };
+  let host = '';
+  try { host = new URL(u).hostname; } catch { /* url inválida: cai no aviso abaixo */ }
+  if (env.DB_CA_SUPABASE === '1' && /(^|\.)(supabase\.co|supabase\.com)$/.test(host)) {
+    return { ca: lerCa(), rejectUnauthorized: true };
+  }
+  return { rejectUnauthorized: false };
+}
+const ssl = sslConfig(url);
+if (url && ssl && !ssl.ca) console.warn('[banco] TLS sem verificar certificado: defina DB_CA ou DB_CA_SUPABASE=1');
 
 // Poucas conexões: na Vercel cada função é uma instância separada.
 const pool = new Pool({
   connectionString: url,
   max: Number(process.env.DB_MAX_CONEXOES || 3),
-  // Com DB_CA (certificado do Supabase, em Settings > Database) a conexão é verificada por completo;
-  // sem ele, a conexão continua criptografada, mas sem checar o certificado.
-  ssl: local ? false : process.env.DB_CA ? { ca: process.env.DB_CA.replace(/\\n/g, '\n') } : { rejectUnauthorized: false },
+  ssl,
   idleTimeoutMillis: 10000,
   connectionTimeoutMillis: 5000, // banco ocupado: falha rápido em vez de esperar até o limite da Vercel
 });
@@ -84,4 +98,4 @@ async function salvarAjuste(chave, valor) {
            ON CONFLICT (chave) DO UPDATE SET valor = EXCLUDED.valor, atualizado_em = now()`, [chave, valor]);
 }
 
-module.exports = { pool, q, q1, transacao, garantirSchema, ajuste, salvarAjuste };
+module.exports = { sslConfig, pool, q, q1, transacao, garantirSchema, ajuste, salvarAjuste };
