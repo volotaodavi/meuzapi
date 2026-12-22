@@ -1044,8 +1044,21 @@ const nomeHtml = xp.APP.nome.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 const marcaHtml = /^gymates$/i.test(xp.APP.nome)
   ? '<span class="marca-txt" aria-label="Gymates"><svg viewBox="88 138 336 236" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#22C55E"/><stop offset="1" stop-color="#A3E635"/></linearGradient><clipPath id="mcima"><rect x="0" y="0" width="512" height="256"/></clipPath><clipPath id="mbaixo"><rect x="0" y="256" width="512" height="256"/></clipPath><mask id="mmD" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><circle cx="206" cy="256" r="92" fill="none" stroke="#000" stroke-width="64" clip-path="url(#mcima)"/></mask><mask id="mmE" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><circle cx="306" cy="256" r="92" fill="none" stroke="#000" stroke-width="64" clip-path="url(#mbaixo)"/></mask></defs><circle cx="206" cy="256" r="92" fill="none" stroke="url(#mg)" stroke-width="44" mask="url(#mmE)"/><circle cx="306" cy="256" r="92" fill="none" stroke="#F5B83D" stroke-width="44" mask="url(#mmD)"/></svg>gymates</span>'
   : nomeHtml;
+// ?v= vira o hash do conteúdo de cada arquivo: com isso /xp/*.js|css pode ter cache de 1 ano (vercel.json)
+// e qualquer mudança no arquivo muda o endereço sozinha. Se o arquivo não for achado, mantém o ?v= do HTML.
+const hashXP = {};
+function versaoXP(arquivo) {
+  if (!(arquivo in hashXP)) {
+    try { hashXP[arquivo] = require('crypto').createHash('sha1').update(fs.readFileSync(path.join(__dirname, '..', 'public', arquivo))).digest('hex').slice(0, 10); }
+    catch { hashXP[arquivo] = null; }
+  }
+  return hashXP[arquivo];
+}
 function paginaXP(nome) {
-  if (!paginasXP[nome]) paginasXP[nome] = fs.readFileSync(path.join(__dirname, 'xp-paginas', `${nome}.html`), 'utf8').replaceAll('{{MARCA}}', marcaHtml).replaceAll('{{APP}}', nomeHtml);
+  if (!paginasXP[nome]) {
+    paginasXP[nome] = fs.readFileSync(path.join(__dirname, 'xp-paginas', `${nome}.html`), 'utf8').replaceAll('{{MARCA}}', marcaHtml).replaceAll('{{APP}}', nomeHtml)
+      .replace(/(\/xp\/[\w-]+\.(?:js|css))\?v=\w+/g, (tudo, arq) => (versaoXP(arq) ? `${arq}?v=${versaoXP(arq)}` : tudo));
+  }
   return paginasXP[nome];
 }
 app.get(/^\/xp(\/[a-z-]*)?\/?$/, (req, res) => {
@@ -1053,10 +1066,19 @@ app.get(/^\/xp(\/[a-z-]*)?\/?$/, (req, res) => {
   res.type('html').set('Cache-Control', 'no-cache').send(paginaXP(pagina));
 });
 app.get('/xp/app.webmanifest', (_req, res) => {
-  res.type('application/manifest+json').json({
-    name: xp.APP.nome, short_name: xp.APP.nome.slice(0, 12), start_url: '/xp', scope: '/xp', display: 'standalone',
-    background_color: '#000000', theme_color: '#000000', lang: 'pt-BR',
-    icons: [{ src: '/xp/icone-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' }, { src: '/xp/icone-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }],
+  res.type('application/manifest+json').set('Cache-Control', 'public, max-age=3600').json({
+    id: '/xp', name: xp.APP.nome, short_name: xp.APP.nome.slice(0, 12), description: 'Feed, treino, ranking e desafios da sua academia.',
+    start_url: '/xp', scope: '/xp', display: 'standalone', display_override: ['standalone', 'minimal-ui'], orientation: 'portrait',
+    background_color: '#000000', theme_color: '#000000', lang: 'pt-BR', dir: 'ltr', categories: ['health', 'fitness', 'social'],
+    icons: [
+      { src: '/xp/icone-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/xp/icone-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/xp/icone-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    ],
+    shortcuts: [
+      { name: 'Treino de hoje', short_name: 'Treino', url: '/xp#treino', icons: [{ src: '/xp/icone-192.png', sizes: '192x192' }] },
+      { name: 'Ranking', url: '/xp#ranking', icons: [{ src: '/xp/icone-192.png', sizes: '192x192' }] },
+    ],
   });
 });
 app.get('/favicon.ico', (_req, res) => res.redirect(301, '/logo.svg'));

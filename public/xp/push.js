@@ -55,5 +55,7 @@ document.addEventListener('click', async (e) => {
 
 // Quem já permitiu: renova a inscrição em silêncio a cada abertura (o navegador pode trocar o endereço).
 if (PUSH.suporta && Notification.permission === 'granted') addEventListener('load', () => setTimeout(() => inscreverPush().catch(() => {}), 1500));
+// Sempre registra o service worker: guarda o esqueleto do app e a próxima abertura é instantânea (e funciona offline)
+else if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/xp-sw.js', { scope: '/xp' }).catch(() => {}));
 // Toque na notificação com o app aberto (navegadores sem client.navigate)
 navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.ir) location.href = e.data.ir; });

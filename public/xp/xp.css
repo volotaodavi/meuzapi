@@ -563,3 +563,50 @@ h2 .verif { width: 20px; height: 20px; }
 :root[data-tema="claro"] .folha { box-shadow: 0 -8px 30px rgba(14, 21, 17, .12); }
 :root[data-tema="claro"] .fundo-folha { background: rgba(14, 21, 17, .35); }
 :root[data-tema="claro"] .bolinha { box-shadow: 0 0 0 2px var(--fundo); }
+
+/* ---------- Rodada 5: proporção, toque e telas (celular pequeno, iPhone, tablet, desktop) ---------- */
+/* Botão + dentro da barra, do mesmo tamanho dos outros alvos: nada salta para fora */
+.nav .dentro { height: 60px; }
+.nav .mais .anilha { width: 46px; height: 40px; margin-top: 0; border-radius: 14px; box-shadow: none; }
+.nav .mais .anilha svg.i { width: 22px; height: 22px; }
+.nav button { min-width: 44px; -webkit-tap-highlight-color: transparent; }
+.app { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+/* Topo respeita o entalhe/ilha do iPhone e a barra de status do app instalado */
+.topo { padding-top: env(safe-area-inset-top); height: calc(56px + env(safe-area-inset-top)); padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+/* Alvos de toque com no mínimo 36-44px */
+.xp-chip { height: 36px; }
+.icone-btn { min-width: 40px; min-height: 40px; }
+.link[data-acao="personal"] { padding: 8px 0; margin: -6px 0; }
+.so-nota small { max-width: 84px; }
+.so-bolha { max-width: 84px; }
+/* Pílulas e rótulos nunca quebram em duas linhas */
+.pilulas button, .abas button { white-space: nowrap; }
+.pilulas { overflow-x: auto; scrollbar-width: none; }
+.pilulas::-webkit-scrollbar { display: none; }
+.dia-topo .meio b, .dia-topo .meio small span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Botões do perfil: mesma altura, engrenagem quadrada, o resto divide o espaço */
+.perfil-botoes > .btn { height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.perfil-botoes > [data-acao="config"] { flex: 0 0 36px; min-width: 36px; padding: 0; }
+.perfil-botoes > [data-acao="config"] .i { width: 18px; height: 18px; }
+/* Celular pequeno (iPhone SE, Androids de 320-359px) */
+@media (max-width: 359px) {
+  .topo h1 { font-size: 18px; }
+  .xp-chip { padding: 0 8px; gap: 4px; font-size: 12px; }
+  .pilulas button { padding: 0 11px; }
+  .perfil-topo { gap: 12px; }
+  .perfil-topo .avatar.xg { width: 72px; height: 72px; font-size: 26px; }
+  .perfil-topo .numeros b { font-size: 16px; }
+  .perfil-topo .numeros small { font-size: 11.5px; }
+  .dia-topo { gap: 8px; }
+  .dia-topo .fogo, .missoes-btn { width: 46px; height: 46px; }
+  .dia-topo .meio small span + span { display: none; }
+}
+/* Tablet e desktop: coluna central com moldura, barra alinhada à coluna */
+@media (min-width: 600px) {
+  .app { border-inline: 1px solid var(--borda); }
+  .nav { border-top: 0; background: transparent; }
+  .nav .dentro { background: var(--fundo); border: 1px solid var(--borda); border-bottom: 0; }
+}
+@media (hover: hover) { .icone-btn:hover { background: var(--sup); } .btn:hover { filter: brightness(1.06); } }
+/* Instalado como app (Android/iOS): sem seleção de texto acidental nem rolagem elástica do fundo */
+@media (display-mode: standalone) { body { overscroll-behavior-y: none; } .nav, .topo { user-select: none; -webkit-user-select: none; } }
