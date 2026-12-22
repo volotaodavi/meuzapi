@@ -212,18 +212,17 @@ function cardRecomeco(x) {
 
 async function pintarExtra() {
   const [x, lg] = await Promise.all([api('/api/xp/extra', { aoVivo: true }).catch(() => null), api('/api/xp/ligas', { aoVivo: true }).catch(() => null)]);
-  const box = $('#dz-extra');
-  if (!x || !box) return;
+  const box = $('#dz-extra') || document.createElement('div'), social = $('#dz-social');
+  if (!x || (!box.isConnected && !social)) return;
   DZ.extra = x;
   const kRec = `gm_recomeco_${x.hoje}`;
   const cardPt = eu.papel === 'personal' ? await cardPersonalDia() : '';
   const [cardRt, cardNt, cardDs] = typeof cardRetro === 'function' ? await Promise.all([cardRetro(), cardNotas(), cardDestaque()]) : ['', '', ''];
   const cardDsf = typeof dsfCard === 'function' ? await dsfCard() : '';
+  // Início (social): notas, destaque do mês, retrospectiva. Treino: o resto (desafios, semana, duplas, clubes...)
+  if (social) { social.innerHTML = [cardNt, cardDs, cardRt].join(''); animar(social); }
   box.innerHTML = [
-    cardNt,
     cardDsf,
-    cardDs,
-    cardRt,
     cardPt,
     (x.segunda || x.dia1) && !lembra(kRec) ? cardRecomeco(x) : '',
     x.onboarding.feitos < x.onboarding.total ? cardOnboarding(x.onboarding) : '',

@@ -32,7 +32,7 @@
 .dz-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .dz-chip{min-height:46px;border-radius:12px;background:var(--sup2);display:grid;place-items:center;font-family:'Oxanium';font-weight:600;font-size:17px;transition:transform .15s}
 .dz-chip[aria-pressed="true"]{background:var(--verde);color:#03210F;animation:dzEscolhe .35s}
-.dz-confirma{display:flex;align-items:center;gap:10px;background:#0B3D22;color:var(--verde2);border-radius:12px;padding:12px;font-size:15px;font-weight:600;animation:dzSobe .35s both}
+.dz-confirma{display:flex;align-items:center;gap:10px;background:var(--verde-escuro);color:var(--verde2);border-radius:12px;padding:12px;font-size:15px;font-weight:600;animation:dzSobe .35s both}
 .dz-confirma svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;transform-origin:50% 10%;animation:dzSino .9s .3s ease-in-out}
 /* card base do Seu dia */
 .dz-card{background:var(--sup);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
@@ -191,7 +191,7 @@
 .dz-abas::-webkit-scrollbar{display:none}
 .dz-abas button{padding:8px 13px;border-radius:20px;background:var(--sup2);font-size:13px;white-space:nowrap;color:var(--suave);flex:none}
 .dz-abas button[aria-pressed="true"]{background:var(--texto,#F5F5F5);color:#000;font-weight:600}
-.dz-premio{display:flex;gap:12px;align-items:center;background:linear-gradient(120deg,#2A2310,#141414);border:1px solid #4a3a12;border-radius:16px;padding:12px;position:relative;overflow:hidden;text-align:left}
+.dz-premio{display:flex;gap:12px;align-items:center;background:var(--ouro-fundo);border:1px solid color-mix(in srgb,var(--ouro) 35%,transparent);border-radius:16px;padding:12px;position:relative;overflow:hidden;text-align:left}
 .dz-premio::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,230,160,.18) 50%,transparent 65%);transform:translateX(-120%);animation:dzReflexo2 3s 1s infinite;pointer-events:none}
 .dz-premio small{display:block;color:var(--ouro);font-size:12px}
 .dz-premio b{display:block;font-size:15px;line-height:1.25}
@@ -208,7 +208,7 @@
 .dz-rk .x{font-family:'Oxanium';font-weight:700}
 .dz-rk.top{box-shadow:inset 3px 0 0 var(--ouro)}
 .dz-rk.top .p{color:var(--ouro)}
-.dz-rk.eu{background:#0B3D22;box-shadow:inset 3px 0 0 var(--verde2),0 0 0 1.5px var(--verde)}
+.dz-rk.eu{background:var(--verde-escuro);box-shadow:inset 3px 0 0 var(--verde2),0 0 0 1.5px var(--verde)}
 .dz-rk.eu.subiu{animation:dzSobe2 .35s .1s both,dzSubirRank .6s .7s cubic-bezier(.3,1.2,.5,1) both}
 .dz-seta{display:inline-flex;align-items:center;gap:2px;color:var(--verde2);font-size:11px;font-weight:700;margin-left:6px;animation:dzPula .35s 1.3s cubic-bezier(.3,1.6,.5,1) both}
 .dz-cod{display:flex;gap:5px;justify-content:center}
@@ -296,13 +296,13 @@
 .pt-plano button{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:76px;padding:10px 12px;border-radius:14px;background:var(--sup)}
 .pt-plano b{font-size:16px;color:var(--ouro)}
 .pt-plano span{font-size:12px;color:var(--suave)}
-.pt-plano button.ok{background:#0B3D22}
+.pt-plano button.ok{background:var(--verde-escuro)}
 .pt-plano button.ok b{color:var(--verde2)}
 .pt-plano i{position:absolute;top:6px;right:6px;width:16px;height:16px;border-radius:50%;background:var(--verde);color:#03210F;display:grid;place-items:center}
 .pt-plano i svg{width:10px;height:10px}
 .pt-meta{display:grid;grid-template-columns:84px 1fr 40px;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--sup);font-size:13px;text-align:left}
 .pt-meta b{text-align:right;font-size:13px}
-.pt-resumo .pt-icone{width:40px;height:40px;border-radius:12px;background:#0B3D22;color:var(--verde2);display:grid;place-items:center;flex:none}
+.pt-resumo .pt-icone{width:40px;height:40px;border-radius:12px;background:var(--verde-escuro);color:var(--verde2);display:grid;place-items:center;flex:none}
 .pt-resumo .pt-icone svg{width:22px;height:22px}
 .pt-toque{display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:6px}
 .pt-toque .av .avatar{width:96px;height:96px;font-size:30px;animation:dzPula .5s .1s cubic-bezier(.3,1.5,.5,1) both}
@@ -344,7 +344,7 @@
 .so-nota .avatar{width:58px;height:58px}
 .so-nota small{font-size:12px;color:var(--suave);max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .so-nota.vou .avatar{box-shadow:0 0 0 3px var(--verde,#1DB954)}
-.so-bolha{position:absolute;top:-28px;left:50%;transform:translateX(-50%);max-width:78px;padding:5px 9px;border-radius:14px;background:#2A2A2A;color:var(--texto,#F5F5F5);border:1px solid rgba(255,255,255,.1);font-size:12px;line-height:1.2;box-shadow:0 2px 8px rgba(0,0,0,.18);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:1}
+.so-bolha{position:absolute;top:-28px;left:50%;transform:translateX(-50%);max-width:78px;padding:5px 9px;border-radius:14px;background:var(--sup3);color:var(--texto,#F5F5F5);border:1px solid rgba(255,255,255,.1);font-size:12px;line-height:1.2;box-shadow:0 2px 8px rgba(0,0,0,.18);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:1}
 .so-bolha.vazia{color:var(--suave)}
 .so-notas-vazio{align-self:center;font-size:13px;color:var(--suave);max-width:200px}
 .so-nota-grande{display:grid;justify-items:center;gap:10px;padding-top:8px}
@@ -383,3 +383,8 @@
 #quem{grid-template-columns:repeat(3,1fr)}
 #dsf-campo{display:flex;flex-direction:column;gap:8px}#dsf-campo:empty{display:none}
 .dsf-chips .dz-chip[aria-pressed="true"]{color:#03210F}
+
+/* Momentos imersivos (comemoração, retrospectiva, cartões de arte escura) ficam escuros nos dois temas */
+:root[data-tema="claro"] :is(.dz-cena,.so-rt,.dz-recomeco,.dz-pos,.visor,.reels,.cartao-story,.reel-cartao){
+  color-scheme:dark;--fundo:#000;--sup:#121212;--sup2:#1F1F1F;--sup3:#2A2A2A;--borda:#262626;--texto:#F5F5F5;--suave:#A8A8A8;
+  --verde:#22C55E;--verde2:#4ADE80;--verde-escuro:#0B3D22;--ouro:#F5B83D;--ouro-fundo:#2A2310;--sobre-verde:#03210F;color:var(--texto)}

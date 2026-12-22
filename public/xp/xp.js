@@ -4,8 +4,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ini = (n) => esc(String(n || '?').trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase());
-const CORES = ['#4ADE80', '#F5B83D', '#60A5FA', '#F472B6', '#A78BFA', '#2DD4BF', '#FB923C'];
-const avatar = (id, nome, cls = '') => `<span class="avatar ${cls}" style="background:${CORES[id % CORES.length]}">${ini(nome)}<img src="/api/xp/avatar/${id}${typeof eu !== 'undefined' && eu && id === eu.id ? `?v=${eu.foto_id || 0}` : ''}" alt="" loading="lazy" onerror="this.remove()"></span>`;
+const avatar = (id, nome, cls = '') => `<span class="avatar ${cls}">${ini(nome)}<img src="/api/xp/avatar/${id}${typeof eu !== 'undefined' && eu && id === eu.id ? `?v=${eu.foto_id || 0}` : ''}" alt="" loading="lazy" onerror="this.remove()"></span>`;
 // Ícones de traço no estilo das redes sociais (desenho próprio, mesma linguagem visual)
 const ICO = {
   heart: '<svg class="i" viewBox="0 0 24 24"><path d="M12 20 4.8 12.9a4.4 4.4 0 0 1 0-6.2 4.4 4.4 0 0 1 6.2 0l1 1 1-1a4.4 4.4 0 0 1 6.2 0 4.4 4.4 0 0 1 0 6.2Z"/></svg>',
@@ -27,6 +26,12 @@ const ICO = {
   fechar: '<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
   globo: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3c-2.4 2.5-3.5 5.5-3.5 9s1.1 6.5 3.5 9c2.4-2.5 3.5-5.5 3.5-9S14.4 5.5 12 3ZM3.5 9h17M3.5 15h17"/></svg>',
   clube: '<svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3 19.5a6 6 0 0 1 12 0M15.5 14.3a4.5 4.5 0 0 1 5.5 4.7"/></svg>',
+  engrenagem: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>',
+  seta: '<svg class="i seta-i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',
+  duelo: '<svg class="i" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 6.5 14 2h3v3l-4.5 4.5M5 14l2 2M3 19l2 2"/></svg>',
+  hashtag: '<svg class="i" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 3 8 21M16 3l-2 18"/></svg>',
+  bau: '<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11" rx="2"/><path d="M3.5 13h17M12 9v11M7.5 9c-1.8-1-2-4 .5-4 2 0 4 4 4 4s2-4 4-4c2.5 0 2.3 3 .5 4"/></svg>',
+  cadeado: '<svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
   casa: '<svg class="i" viewBox="0 0 24 24"><path class="enche" d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1Z"/></svg>',
 };
 // Avatar com anel de story (quem treinou hoje)
@@ -86,7 +91,7 @@ async function carregarEu(abriu) {
   const chip = $('#chip-xp');
   chip.innerHTML = `${eu.sequencia ? `${ICO.fogo}<span>${eu.sequencia}</span><span style="width:1px;height:14px;background:currentColor;opacity:.35"></span>` : ''}<span>${eu.xp} XP</span>`; chip.hidden = false;
   const n = $('#eu-nav');
-  n.style.background = CORES[eu.id % CORES.length]; n.innerHTML = `${ini(eu.nome)}${eu.foto_id ? `<img src="/api/xp/avatar/${eu.id}?v=${eu.foto_id}" alt="">` : ''}`;
+  n.innerHTML = `${ini(eu.nome)}${eu.foto_id ? `<img src="/api/xp/avatar/${eu.id}?v=${eu.foto_id}" alt="">` : ''}`;
   chip.hidden = eu.papel === 'academia';
 }
 
@@ -150,10 +155,10 @@ async function telaFeed() {
   view.className = 'view cheia';
   const geral = escopoFeed === 'geral';
   view.innerHTML = `<div class="pilulas escopo" role="group" aria-label="Comunidade"><button data-escopo="academia" aria-pressed="${!geral}">${ICO.clube} Minha academia</button><button data-escopo="geral" aria-pressed="${geral}">${ICO.globo} Geral</button><button data-reels aria-label="Ver em tela cheia">▶</button></div>`
-    + (geral ? '<p class="dica-geral">Posts de alunos de todas as academias que usam o app. Só aparece aqui quem escolheu "Todos" ao postar.</p>' : '<div class="stories" id="stories"></div>' + (eu.papel === 'academia' ? '' : (estadoPush() === 'bloqueado' ? '' : cartaoPush()) + '<div id="seu-dia"><section class="dia esqueleto"></section></div>')) + '<div id="posts"></div>';
+    + (geral ? '<p class="dica-geral">Posts de alunos de todas as academias que usam o app. Só aparece aqui quem escolheu "Todos" ao postar.</p>' : '<div class="stories" id="stories"></div>' + (eu.papel === 'academia' ? '' : (estadoPush() === 'bloqueado' ? '' : cartaoPush())) + '<div id="dz-social" class="dz-social"></div>') + '<div id="posts"></div>';
   ultimoPost = null;
   const st = geral ? null : api('/api/xp/hoje').then((r) => { stories = r; const b = $('#stories'); if (b) b.innerHTML = storiesHtml(); }).catch(() => {});
-  if (!geral && eu.papel !== 'academia') pintarDia();
+  if (!geral) pintarExtra().catch(() => {});
   await Promise.all([st, maisPosts()]);
 }
 async function maisPosts() {
@@ -174,6 +179,7 @@ async function treinei() {
   await carregarEu();
   festa(r.ganho, r.dobro ? `XP em dobro! +${r.dobro} extra ⚡` : eu.nivel > antes ? `Subiu para o nível ${eu.nivel}!` : r.escudo_novo ? `${r.sequencia} dias seguidos! Ganhou um 🛡️ escudo` : `${r.sequencia} ${r.sequencia === 1 ? 'dia' : 'dias'} seguidos 🔥`);
   if (location.hash === '' || location.hash === '#feed') telaFeed();
+  else if (location.hash === '#treino') telaTreino();
   depoisDoTreino();
 }
 
@@ -272,7 +278,7 @@ function postar(sessaoId, refeicaoId, fotoPronta, opc = {}) {
 
 // ---------- Ranking ----------
 // ---------- Comunidade: ranking, clubes e busca de pessoas ----------
-let periodo = 'semana', secaoRank = 'liga', pessoasCache = null;
+let periodo = 'semana', secaoRank = 'geral', pessoasCache = null;
 // Sem acento e sem caixa: "joao" acha "João"
 const semAcento = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 async function buscarPessoas(e) {
@@ -417,8 +423,8 @@ async function telaPerfil(id, aba = 'posts') {
       <div class="perfil-topo">${avatarAnel(p.id, p.nome, p.treinou_hoje, 'xg')}<div class="numeros"><div><b>${posts.length === 20 ? '20+' : posts.length}</b><small>posts</small></div><button data-rede="seguidores"><b>${p.seguidores || 0}</b><small>seguidores</small></button><button data-rede="seguindo"><b>${p.seguindo || 0}</b><small>seguindo</small></button></div></div>
       <div class="perfil-info"><h2>${esc(p.nome)}${papelSelo(p.papel, p.verificado)}</h2>${p.usuario ? `<span class="usuario">@${esc(p.usuario)}</span>` : ''}${p.papel === 'academia' ? '' : `<span class="nivel">${p.sequencia ? `${ICO.fogo} ${p.sequencia} ${p.sequencia === 1 ? 'dia' : 'dias'} · ` : ''}Nível ${p.nivel} · ${p.treinos} ${p.treinos === 1 ? 'treino' : 'treinos'}</span>`}${p.de_fora ? `<p style="color:var(--suave)">${ICO.globo} ${esc(p.academia)}</p>` : ''}${p.bio ? `<p>${esc(p.bio)}</p>` : ''}${p.link ? `<a class="link-bio" href="${esc(p.link)}" target="_blank" rel="noopener nofollow ugc">${ICO.globo} ${esc(p.link.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''))}</a>` : ''}${p.personal ? `<p style="color:var(--suave);font-size:14px">Personal: <button class="link" data-perfil="${p.personal.id}">${esc(p.personal.nome)}</button>${meu ? ' · <button class="link" data-acao="personal">trocar</button>' : ''}</p>` : meu && eu.papel === 'aluno' ? '<p style="font-size:14px"><button class="link" data-acao="personal">+ Escolher meu personal</button></p>' : ''}
         ${p.papel === 'academia' ? '' : `<div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div class="barra" style="flex:1"><i style="width:${pct}%"></i></div><small style="color:var(--suave);font-size:12px">${p.xp} XP · faltam ${p.proximo - p.xp} p/ nível ${p.nivel + 1}</small></div>`}</div>
-      ${academia ? '' : '<div class="dz-selos" id="dz-selos"></div>'}<div class="perfil-botoes">${meu ? `<button class="btn sec peq" data-acao="editar">Editar perfil</button>${eu.papel !== 'academia' && typeof dsfBotaoMeus === 'function' ? dsfBotaoMeus() : ''}${eu.papel === 'academia' ? '' : eu.papel === 'personal' ? '<button class="btn peq" data-ir="alunos">Meus alunos</button>' : `<button class="btn peq" data-fichas="${eu.id}">${ICO.halter} Ficha</button>`}`
-        : p.de_fora ? botaoSeguir(p) : `${botaoSeguir(p)}<button class="btn sec peq" data-dm="${p.id}">Mensagem</button>${!academia && eu.papel !== 'academia' ? `<button class="btn sec peq" data-desafiar="${p.id}">⚔️ Desafiar</button><button class="btn sec peq" data-dz-dupla="${p.id}">🔥 Dupla</button>${typeof dsfBotaoParceiro === 'function' ? dsfBotaoParceiro(p) : ''}` : ''}${p.personal?.id === eu.id ? `<button class="btn peq" data-fichas="${p.id}">Ficha</button><button class="btn sec peq" data-ir="comida/${p.id}">Alimentação</button>` : ''}${p.papel === 'personal' && eu.papel !== 'personal' && eu.personal?.id !== p.id ? `<button class="btn sec peq" data-ser-personal="${p.id}">Escolher como meu personal</button>` : ''}`}</div></section>
+      ${academia ? '' : '<div class="dz-selos" id="dz-selos"></div>'}<div class="perfil-botoes">${meu ? `<button class="btn sec peq" data-acao="editar">Editar perfil</button><button class="btn sec peq" data-acao="config" aria-label="Configurações">${ICO.engrenagem}</button>${eu.papel !== 'academia' && typeof dsfBotaoMeus === 'function' ? dsfBotaoMeus() : ''}${eu.papel === 'academia' ? '' : eu.papel === 'personal' ? '<button class="btn peq" data-ir="alunos">Meus alunos</button>' : `<button class="btn peq" data-fichas="${eu.id}">${ICO.halter} Ficha</button>`}`
+        : p.de_fora ? botaoSeguir(p) : `${botaoSeguir(p)}<button class="btn sec peq" data-dm="${p.id}">Mensagem</button>${!academia && eu.papel !== 'academia' ? `<button class="btn sec peq" data-desafiar="${p.id}">Desafiar</button><button class="btn sec peq" data-dz-dupla="${p.id}">🔥 Dupla</button>${typeof dsfBotaoParceiro === 'function' ? dsfBotaoParceiro(p) : ''}` : ''}${p.personal?.id === eu.id ? `<button class="btn peq" data-fichas="${p.id}">Ficha</button><button class="btn sec peq" data-ir="comida/${p.id}">Alimentação</button>` : ''}${p.papel === 'personal' && eu.papel !== 'personal' && eu.personal?.id !== p.id ? `<button class="btn sec peq" data-ser-personal="${p.id}">Escolher como meu personal</button>` : ''}`}</div></section>
     <div><div class="abas-perfil" style="grid-template-columns:repeat(${(evolucao ? 2 : 1) + (p.de_fora || academia ? 0 : 1)},1fr)"><button data-aba-perfil="posts" aria-pressed="${aba === 'posts'}" aria-label="Posts">${ICO.grade}</button>${evolucao ? `<button data-aba-perfil="evolucao" aria-pressed="${aba === 'evolucao'}" aria-label="Evolução">${ICO.halter}</button>` : ''}${p.de_fora || academia ? '' : `<button data-aba-perfil="calendario" aria-pressed="${aba === 'calendario'}" aria-label="Calendário">${ICO.cal}</button>`}</div>
       <div id="aba-perfil"></div></div>`;
   view._posts = posts;
@@ -474,8 +480,7 @@ function editarPerfil() {
     <div class="campo"><label for="pu">Seu @ no ${esc(document.title)}</label><input id="pu" maxlength="21" autocapitalize="none" autocomplete="off" spellcheck="false" value="@${esc(eu.usuario || '')}"></div>
     <div class="campo"><label for="pb">Bio</label><textarea id="pb" rows="2" maxlength="160" placeholder="${eu.papel === 'academia' ? 'Ex.: horários, endereço, modalidades' : 'Ex.: foco em hipertrofia, treino de manhã'}">${esc(eu.bio || '')}</textarea></div>
     <div class="campo"><label for="pl">Link</label><input id="pl" maxlength="200" inputmode="url" autocapitalize="none" placeholder="Ex.: seu Instagram ou site" value="${esc(eu.link || '')}"></div>
-    <button class="btn total" id="salvar">Salvar</button><button class="btn sec total" id="trocar-senha">Trocar senha</button><button class="btn sec total" data-acao="sair">Sair da conta</button>`);
-  $('#trocar-senha', f).onclick = () => { f.remove(); trocarSenha(); };
+    <button class="btn total" id="salvar">Salvar</button>`);
   const foto = async (dados) => {
     try {
       await api('/api/xp/eu/foto', { method: 'PUT', body: { foto: dados } });
@@ -492,6 +497,38 @@ function editarPerfil() {
   };
 }
 
+// ---------- Configurações: tema, conta ----------
+function aplicarTema(t) {
+  try { localStorage.setItem('gm-tema', t); } catch {}
+  const c = t === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro') : t;
+  document.documentElement.dataset.tema = c;
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', c === 'claro' ? '#FFFFFF' : '#000000');
+}
+matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => { let t = 'auto'; try { t = localStorage.getItem('gm-tema') || 'auto'; } catch {} if (t === 'auto') aplicarTema('auto'); });
+function configuracoes() {
+  let t = 'auto'; try { t = localStorage.getItem('gm-tema') || 'auto'; } catch {}
+  const f = folha(`<h2>Configurações</h2>
+    <div class="cfg-grupo"><b>Aparência</b><div class="seg" role="group" aria-label="Tema">${[['auto', 'Automático'], ['claro', 'Claro'], ['escuro', 'Escuro']].map(([k, n]) => `<button data-tema="${k}" aria-pressed="${t === k}">${n}</button>`).join('')}</div>
+      <small>Automático segue o tema do seu celular.</small></div>
+    <div class="lista cfg-lista">
+      <button class="item" data-cfg="editar"><span class="meio"><b>Editar perfil</b><small>Foto, nome, @, bio e link</small></span>${ICO.seta}</button>
+      ${typeof estadoPush === 'function' && estadoPush() === 'pedir' ? `<button class="item" data-cfg="push"><span class="meio"><b>Notificações</b><small>Avisar curtidas, duelos e mensagens</small></span>${ICO.seta}</button>` : ''}
+      <button class="item" data-cfg="senha"><span class="meio"><b>Trocar senha</b></span>${ICO.seta}</button>
+      <button class="item" data-cfg="sair"><span class="meio"><b style="color:var(--perigo)">Sair da conta</b></span></button>
+    </div>`);
+  f.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.tema) { aplicarTema(b.dataset.tema); f.querySelectorAll('[data-tema]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }
+    const c = b.dataset.cfg;
+    if (c) f.remove();
+    if (c === 'editar') editarPerfil();
+    if (c === 'senha') trocarSenha();
+    if (c === 'push' && typeof ligarPush === 'function') ligarPush().catch((err) => toast(err.message));
+    if (c === 'sair') api('/api/xp/sair', { method: 'POST' }).finally(() => location.replace('/xp/inicio'));
+  });
+}
+
 function trocarSenha() {
   const f = folha(`<h2>Trocar senha</h2>
     <div class="campo"><label for="sa">Senha atual (ou a provisória)</label><input id="sa" type="password" autocomplete="current-password"></div>
@@ -503,10 +540,10 @@ function trocarSenha() {
 }
 
 // ---------- Navegação ----------
-const TITULOS = { feed: null, ranking: 'Comunidade', conversas: 'Conversas', perfil: 'Perfil', exercicio: 'Progresso', comida: 'Alimentação', clube: 'Clube', chat: 'Conversas', notificacoes: 'Notificações', alunos: 'Meus alunos', evolucao: 'Sua evolução' };
+const TITULOS = { feed: null, ranking: 'Ranking', treino: 'Treino', aulas: 'Aulas', conversas: 'Conversas', perfil: 'Perfil', exercicio: 'Progresso', comida: 'Alimentação', clube: 'Clube', chat: 'Conversas', notificacoes: 'Notificações', alunos: 'Meus alunos', evolucao: 'Sua evolução' };
 // Telas internas ganham a seta de voltar (no app instalado não existe o voltar do navegador)
-const PAI = { evolucao: 'feed', exercicio: 'perfil', clube: 'ranking', notificacoes: 'feed', alunos: 'perfil' };
-const telaInterna = (tela, arg) => !!PAI[tela] || ((tela === 'perfil' || tela === 'comida') && !!arg);
+const PAI = { evolucao: 'treino', exercicio: 'perfil', clube: 'ranking', notificacoes: 'feed', alunos: 'perfil', aulas: 'treino' };
+const telaInterna = (tela, arg) => !!PAI[tela] || tela === 'comida' || (tela === 'perfil' && !!arg);
 let navegou = false;
 window.addEventListener('hashchange', () => { navegou = true; }, { once: true });
 async function rotear() {
@@ -518,13 +555,13 @@ async function rotear() {
   view.className = 'view';
   const [tela, arg] = (location.hash.slice(1) || 'feed').split('/');
   document.querySelectorAll('[data-ir]').forEach((b) => b.toggleAttribute('aria-current', false));
-  const ativo = { evolucao: 'perfil', chat: 'conversas', exercicio: 'perfil', clube: 'ranking' }[tela] || (tela === 'comida' && arg ? 'perfil' : tela);
+  const ativo = { evolucao: 'treino', chat: 'conversas', exercicio: 'perfil', clube: 'ranking', aulas: 'treino' }[tela] || (tela === 'comida' ? (arg ? 'perfil' : 'treino') : tela);
   document.querySelector(`[data-ir="${ativo}"]`)?.setAttribute('aria-current', 'page');
   const tit = TITULOS[tela] ?? TITULOS[ativo];
   $('#titulo').innerHTML = tit ? esc(tit) : esc(eu.academia);
   $('#titulo').classList.toggle('secao', !!tit);
   $('#voltar').hidden = !telaInterna(tela, arg);
-  $('#voltar').onclick = () => (navegou && history.length > 1 ? history.back() : (location.hash = `#${PAI[tela] || (tela === 'comida' ? `perfil/${arg}` : 'ranking')}`));
+  $('#voltar').onclick = () => (navegou && history.length > 1 ? history.back() : (location.hash = `#${PAI[tela] || (tela === 'comida' ? (arg ? `perfil/${arg}` : 'treino') : 'ranking')}`));
   scrollTo(0, 0);
   try {
     if (tela === 'ranking') await telaRanking();
@@ -537,6 +574,8 @@ async function rotear() {
     else if (tela === 'exercicio') await telaExercicio(arg, location.hash.split('/')[2]);
     else if (tela === 'notificacoes') await telaNotificacoes();
     else if (tela === 'alunos') await telaAlunos();
+    else if (tela === 'treino') await telaTreino();
+    else if (tela === 'aulas') { view.innerHTML = '<div id="sec" style="display:flex;flex-direction:column;gap:12px"></div>'; await telaAulas(); }
     else await telaFeed();
   } catch (err) { view.innerHTML = `<div class="vazio">${esc(err.message)}</div>`; }
 }
@@ -582,6 +621,7 @@ document.addEventListener('click', async (e) => {
     else if (d.acao === 'mais-posts') await maisPosts();
     else if (d.acao === 'nova-conversa') await novaConversa();
     else if (d.acao === 'editar') editarPerfil();
+    else if (d.acao === 'config') configuracoes();
     else if (d.acao === 'sair') { await api('/api/xp/sair', { method: 'POST' }); location.replace('/xp/inicio'); }
     else if (d.periodo) { periodo = d.periodo; secaoRank = 'geral'; await telaRanking(); }
     else if (d.curtir) await curtir(d.curtir, b);

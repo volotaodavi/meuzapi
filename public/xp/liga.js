@@ -1,4 +1,4 @@
-// Gymates: aba Comunidade. Ligas (oficial por temporada, da academia, de amigos), agenda de aulas coletivas, clubes e ranking geral.
+// Gymates: aba Ranking. Ligas (oficial por temporada, da academia, de amigos), agenda de aulas coletivas, clubes e ranking geral.
 // Usa api, esc, folha, toast, $, eu, ICO, avatar, papelSelo, festa, carregarEu, buscarPessoas, telaClubes do resto do app.
 'use strict';
 
@@ -6,15 +6,14 @@ const COR_LIGA = ['#9AA0A6', '#CD7F32', '#C9D1DA', '#F5B83D', '#5BD1F5'];
 const tempoFalta = (seg) => { const d = Math.floor(seg / 86400), h = Math.floor((seg % 86400) / 3600); return d ? `${d}d ${h}h` : `${h}h ${Math.floor((seg % 3600) / 60)}min`; };
 
 async function telaRanking() {
-  const sec = secaoRank === 'ranking' ? 'liga' : secaoRank;
+  const sec = ['ranking', 'aulas'].includes(secaoRank) ? 'geral' : secaoRank;
   view.innerHTML = `<label class="busca">${ICO.lupa}<input id="buscar" type="search" placeholder="Buscar pessoas da academia" aria-label="Buscar pessoas" autocomplete="off"></label>
     <div id="comunidade" style="display:flex;flex-direction:column;gap:16px">
-      <div class="abas tres" role="group" aria-label="Seção"><button data-secao="liga" aria-pressed="${sec === 'liga' || sec === 'geral'}">${ICO.trofeu} Liga</button><button data-secao="aulas" aria-pressed="${sec === 'aulas'}">${ICO.cal} Aulas</button><button data-secao="clubes" aria-pressed="${sec === 'clubes'}">${ICO.clube} Clubes</button></div>
+      <div class="abas tres" role="group" aria-label="Seção"><button data-secao="geral" aria-pressed="${sec === 'geral'}">Academia</button><button data-secao="liga" aria-pressed="${sec === 'liga'}">Liga</button><button data-secao="clubes" aria-pressed="${sec === 'clubes'}">Clubes</button></div>
       ${sec === 'clubes' ? '<div id="clubes" style="display:flex;flex-direction:column;gap:12px"></div>' : '<div id="sec" style="display:flex;flex-direction:column;gap:12px"><div class="vazio">Carregando...</div></div>'}
     </div><div class="lista" id="achados" hidden></div>`;
   $('#buscar').addEventListener('input', buscarPessoas);
   if (sec === 'clubes') return telaClubes();
-  if (sec === 'aulas') return telaAulas();
   if (sec === 'geral') return rankingGeral();
   return telaLiga();
 }
@@ -54,7 +53,7 @@ async function ligaOficial() {
     <div class="degraus">${r.ligas.map((l, i) => `<span style="--cor:${COR_LIGA[i]}" class="${i === r.divisao ? 'atual' : i < r.divisao ? 'passou' : ''}">${esc(l)}</span>`).join('')}</div>
     <p class="dica-liga">${prox ? `No fim da temporada, o top ${r.sobe} sobe pra <b>Liga ${esc(prox)}</b> e ganha +${r.premio} XP.` : 'Você está na liga mais alta. Segure o lugar!'} Temporada sem treino desce uma liga.</p>
     <div class="lista">${r.lista.map(linha).join('') || '<div class="vazio">Marque um treino pra entrar na liga.</div>'}</div>
-    <button class="btn sec" data-secao="geral">${ICO.trofeu} Ranking da academia toda</button>`;
+`;
 }
 
 const rankHtml = (lista) => `<div class="dz-rank">${lista.map((x, i) => `<button class="dz-rk ${i < 3 && x.xp > 0 ? 'top' : ''} ${x.id === eu.id ? 'eu' : ''}" style="--i:${Math.min(i, 12)}" data-perfil="${x.id}"><span class="p">${i + 1}</span>${avatar(x.id, x.nome)}<b>${x.id === eu.id ? 'Você' : esc(x.nome)}</b><span class="x">${x.xp} XP</span></button>`).join('') || '<div class="vazio">Ninguém pontuou ainda. Treine hoje e saia na frente.</div>'}</div>`;
@@ -157,7 +156,7 @@ document.addEventListener('click', async (e) => {
 // Ranking geral (todas as divisões), por semana ou mês
 async function rankingGeral() {
   const box = $('#sec');
-  box.innerHTML = `<div class="pilulas" role="group" aria-label="Período"><button data-secao="liga">← Liga</button><button data-periodo="semana" aria-pressed="${periodo === 'semana'}">Esta semana</button><button data-periodo="mes" aria-pressed="${periodo === 'mes'}">Este mês</button></div><div class="lista" id="rk"><div class="vazio">Carregando...</div></div>`;
+  box.innerHTML = `<div class="pilulas" role="group" aria-label="Período"><button data-periodo="semana" aria-pressed="${periodo === 'semana'}">Esta semana</button><button data-periodo="mes" aria-pressed="${periodo === 'mes'}">Este mês</button></div><div class="lista" id="rk"><div class="vazio">Carregando...</div></div>`;
   const r = await api(`/api/xp/ranking?periodo=${periodo}`);
   const nome = (x) => (x.id === eu.id ? 'Você' : esc(x.nome.split(' ')[0]));
   const degrau = (x, n) => (x ? `<button class="p${n}" data-perfil="${x.id}">${avatar(x.id, x.nome)}<span class="nome-p">${nome(x)}</span><span class="degrau"><b>${n}</b><span class="pontos" style="font-size:13px">${x.xp} XP</span></span></button>` : '<span></span>');

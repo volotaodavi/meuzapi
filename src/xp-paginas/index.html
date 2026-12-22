@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{APP}}</title>
 <meta name="theme-color" content="#000000">
+<script>/* tema antes de pintar: auto | claro | escuro */(function(){var t='auto';try{t=localStorage.getItem('gm-tema')||'auto'}catch(e){}var c=t==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'claro':'escuro'):t;document.documentElement.dataset.tema=c;document.querySelector('meta[name=theme-color]').content=c==='claro'?'#FFFFFF':'#000000'})()</script>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/xp/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/xp/icone-180.png">
 <link rel="manifest" href="/xp/app.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="{{APP}}">
-<link rel="stylesheet" href="/xp/xp.css?v=21"><link rel="stylesheet" href="/xp/dopamina.css?v=5">
+<link rel="stylesheet" href="/xp/xp.css?v=22"><link rel="stylesheet" href="/xp/dopamina.css?v=6">
 </head>
 <body>
 <div class="app">
@@ -24,17 +25,17 @@
 </div>
 <nav class="nav" aria-label="Menu"><div class="dentro">
   <button data-ir="feed"><svg class="i" viewBox="0 0 24 24"><path class="enche" d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1Z"/></svg><span>Início</span></button>
-  <button data-ir="ranking"><svg class="i" viewBox="0 0 24 24"><path class="enche" d="M9 20V9h6v11Z"/><path d="M3 20v-6h6M15 12h6v8M2.5 20h19"/></svg><span>Comunidade</span></button>
-  <button class="mais" id="btn-mais" aria-label="Criar: treino, refeição, foto ou clube"><span class="anilha"><svg class="i" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span></button>
-  <button data-ir="comida"><svg class="i" viewBox="0 0 24 24"><path class="enche" d="M3.5 11h17a8.5 8.5 0 0 1-17 0Z"/><path d="M9 3.5c-.9 1 .9 2.2 0 3.5M13.5 3.5c-.9 1 .9 2.2 0 3.5M9 19.5h6"/></svg><span>Comida</span></button>
+  <button data-ir="treino"><svg class="i" viewBox="0 0 24 24"><path class="enche" d="M7 8h2v8H7zM15 8h2v8h-2z"/><path d="M9 12h6M4 10v4M20 10v4"/></svg><span>Treino</span></button>
+  <button class="mais" id="btn-mais" aria-label="Registrar: treino, refeição, foto ou clube"><span class="anilha"><svg class="i" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span></button>
+  <button data-ir="ranking"><svg class="i" viewBox="0 0 24 24"><path class="enche" d="M9 20V9h6v11Z"/><path d="M3 20v-6h6M15 12h6v8M2.5 20h19"/></svg><span>Ranking</span></button>
   <button data-ir="perfil"><span class="avatar eu-nav" id="eu-nav"></span><span>Perfil</span></button>
 </div></nav>
-<script src="/xp/treino.js?v=11"></script><script src="/xp/ficha.js?v=2"></script><script src="/xp/push.js?v=1"></script><script src="/xp/jogo.js?v=4"></script><script src="/xp/liga.js?v=2"></script><script src="/xp/reels.js?v=1"></script>
+<script src="/xp/treino.js?v=11"></script><script src="/xp/ficha.js?v=2"></script><script src="/xp/push.js?v=1"></script><script src="/xp/jogo.js?v=5"></script><script src="/xp/liga.js?v=3"></script><script src="/xp/reels.js?v=1"></script>
 <script src="/xp/comida.js?v=3"></script>
 <script src="/xp/clubes.js?v=4"></script>
 <script src="/xp/evolucao.js?v=3"></script>
 <script src="/xp/compartilhar.js?v=2"></script>
-<script src="/xp/dopamina.js?v=5"></script><script src="/xp/personal.js?v=1"></script><script src="/xp/social.js?v=2"></script><script src="/xp/desafios.js?v=1"></script>
-<script src="/xp/xp.js?v=28"></script>
+<script src="/xp/dopamina.js?v=6"></script><script src="/xp/personal.js?v=1"></script><script src="/xp/social.js?v=2"></script><script src="/xp/desafios.js?v=1"></script>
+<script src="/xp/xp.js?v=29"></script>
 </body>
 </html>
