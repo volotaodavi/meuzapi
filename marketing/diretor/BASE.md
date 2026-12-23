@@ -135,3 +135,12 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 - Mercado: setor fala em trocar captação por retenção, e quem entra no "ano novo" é perfil de cancelamento frequente (Totalpass). Sem novidade confirmada de concorrente em dezembro.
 - Próxima semana: 3 Reels de 11 a 12 s em marketing/posts/2026-12-29-semana/PLANO.md (aguardando o ok). Testa reação com pessoa real contra tipografia.
 - 23/12, regra do Davi: todo Reels tem voz. Preferir Ana Alice (conector ElevenLabs, precisa estar ligado na rotina); sem ele, voz local gratuita com marketing/posts/2026-12-29-semana/voz.py. Nunca mandar prévia só com trilha.
+
+## Métricas 23/12 (leitura diária, últimos 7 dias)
+- Carrossel ZAP (22/12 21:13, id 17941773429409388): alcance 3, views 3, envios 0, salvos 0. Não bateu envios.
+- Reels ATENDIMENTO (22/12 12:08, id 18666485368017802): alcance 4, views 9, retenção 4,5 s de 15 s (30%), skip 100%, envios 0, salvos 0. Não bateu nenhuma das 3 metas.
+- Carrossel collab (21/12 20:43): alcance 3, views 5, envios 0. Parado. Não bateu envios.
+- Reels Gymates (17/12 21:19): alcance 7, views 2, retenção 11,9 s de 23,5 s (51%), skip 100%, envios 0. Parado. Só bateu % assistido.
+- Carrossel Gymates (17/12): alcance 5, views 23, envios 0. Parado.
+- 0 comentários nos 5 posts. Nenhum post bateu skip nem envios.
+- Decisão: Duelo v5 (26,9 s, com voz) só sai com o ok do Davi e com o 1º segundo em close na tela do duelo e a fala começando no quadro 0 (skip 100% nos dois últimos Reels mostra que o gancho perde antes de 3 s); pedido de envio na tela e na voz no fim.
