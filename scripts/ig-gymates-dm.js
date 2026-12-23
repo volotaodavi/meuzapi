@@ -94,8 +94,8 @@ const PALAVRAS = [
   { nome: 'ZAP', re: /\bzap\b/i, ativa: true, ...DM_ZAP },
   // SEMANAS (carrossel 6 semanas): pronta, desligada; ligar só com o ok do Davi.
   { nome: 'SEMANAS', re: /\bsemanas\b/i, ativa: false, ...DM_SEMANAS },
-  // DUELO (Reels duelo entre alunos): pronta, desligada; ligar só com o ok do Davi.
-  { nome: 'DUELO', re: /\bduelo\b/i, ativa: false, ...DM_DUELO },
+  // DUELO (Reels duelo entre alunos): ligada com o ok do Davi em 23/12.
+  { nome: 'DUELO', re: /\bduelo\b/i, ativa: true, ...DM_DUELO },
   // XP só se o comentário for a palavra sozinha (com pontuação/emoji), porque "xp" aparece em conversa comum sobre a Gymates.
   { nome: 'XP', re: /^[^a-z0-9]*xp[^a-z0-9]*$/i, ativa: false, ...DM_GYMATES },
 ];
