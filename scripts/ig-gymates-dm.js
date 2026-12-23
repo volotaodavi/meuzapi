@@ -69,7 +69,7 @@ const PALAVRAS = [
   // ATENDIMENTO: Reels "demorou no WhatsApp, o aluno fechou com a concorrente".
   { nome: 'ATENDIMENTO', re: /\batendimento\b/i, ...DM_MEUZAPI },
   // ZAP (MeuZapi) e XP (Gymates): plano de 30 dias, aprovadas pelo ceo em 22/12; esperam o ok do Davi para ligar.
-  { nome: 'ZAP', re: /\bzap\b/i, ativa: false, ...DM_ZAP },
+  { nome: 'ZAP', re: /\bzap\b/i, ativa: true, ...DM_ZAP },
   // XP só se o comentário for a palavra sozinha (com pontuação/emoji), porque "xp" aparece em conversa comum sobre a Gymates.
   { nome: 'XP', re: /^[^a-z0-9]*xp[^a-z0-9]*$/i, ativa: false, ...DM_GYMATES },
 ];
