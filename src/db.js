@@ -19,12 +19,21 @@ function sslConfig(u = '', env = process.env, lerCa = () => fs.readFileSync(CA_S
   }
   return { rejectUnauthorized: false };
 }
+// No pg, sslmode/sslrootcert/etc. na URL substituem o objeto ssl inteiro e desligariam a verificação sem aviso.
+// Só quando há CA para verificar: tira esses parâmetros, senão a URL passa intacta.
+function urlParaPg(u, conf) {
+  if (!u || !conf || !conf.ca) return u;
+  const i = u.indexOf('?');
+  if (i < 0) return u;
+  const resto = u.slice(i + 1).split('&').filter((p) => !/^(ssl|sslmode|sslrootcert|sslcert|sslkey|uselibpqcompat)=/i.test(p));
+  return u.slice(0, i) + (resto.length ? `?${resto.join('&')}` : '');
+}
 const ssl = sslConfig(url);
 if (url && ssl && !ssl.ca) console.warn('[banco] TLS sem verificar certificado: defina DB_CA ou DB_CA_SUPABASE=1');
 
 // Poucas conexões: na Vercel cada função é uma instância separada.
 const pool = new Pool({
-  connectionString: url,
+  connectionString: urlParaPg(url, ssl),
   max: Number(process.env.DB_MAX_CONEXOES || 3),
   ssl,
   idleTimeoutMillis: 10000,
@@ -98,4 +107,4 @@ async function salvarAjuste(chave, valor) {
            ON CONFLICT (chave) DO UPDATE SET valor = EXCLUDED.valor, atualizado_em = now()`, [chave, valor]);
 }
 
-module.exports = { sslConfig, pool, q, q1, transacao, garantirSchema, ajuste, salvarAjuste };
+module.exports = { sslConfig, urlParaPg, pool, q, q1, transacao, garantirSchema, ajuste, salvarAjuste };
