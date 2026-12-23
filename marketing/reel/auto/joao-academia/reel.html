@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Reel João Academia (12 s, 1080x1920)</title>
+<style>
+@font-face { font-family: 'Onest'; font-weight: 400 800; src: url('../../onest-latin.woff2') format('woff2'); }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #F1F4F3; font-family: 'Onest', sans-serif; -webkit-font-smoothing: antialiased; }
+.bg { position: absolute; inset: 0; }
+#claro { background: radial-gradient(75% 55% at 50% 42%, #FFFFFF 0%, #F1F4F3 45%, #D2DAD7 100%); }
+#preto { background: radial-gradient(80% 48% at 8% 84%, #A30008 0%, #4A0004 45%, transparent 100%), radial-gradient(55% 30% at 88% 8%, #3D0306 0%, transparent 100%), #050404; }
+#verde { background: radial-gradient(75% 48% at 50% 45%, #04604C 0%, #0B2E2A 62%, #061D1A 100%); }
+#palco { position: absolute; left: 0; top: 60px; width: 1080px; height: 1920px; }
+.anel { position: absolute; left: 0; top: 0; border-radius: 50%; border: 3px solid #00A884; }
+.av { position: absolute; left: 0; top: 0; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 3px solid; display: grid; place-items: center; }
+.av svg { width: 34px; height: 34px; }
+.c { position: absolute; left: 0; top: 0; white-space: nowrap; line-height: 1.12; letter-spacing: -.03em; color: #0B2E2A; font-weight: 800; will-change: transform; }
+.t36 { font-size: 36px; font-weight: 600; letter-spacing: -.02em; }
+.t56 { font-size: 56px; font-weight: 700; }
+.t80 { font-size: 80px; }
+.t28 { font-size: 28px; font-weight: 500; letter-spacing: 0; color: #A9CFC4; }
+.verde { color: #00A884; }
+.relevo { color: #00A884; text-shadow: 0 2px 0 #00916F, 0 4px 0 #008263, 0 14px 26px rgba(11,46,42,.18); }
+#num { font-size: 260px; line-height: 1; letter-spacing: -.05em; color: #00A884; text-shadow: 0 3px 0 #00916F, 0 7px 0 #007F61, 0 24px 40px rgba(11,46,42,.22); }
+.mask { position: absolute; left: 230px; width: 620px; overflow: hidden; }
+.mask .c { left: 310px; }
+#oi { color: #fff; } #oi span { display: inline-block; }
+#qual { color: #FF2B33; text-shadow: 0 0 22px rgba(255,30,40,.75), 0 0 60px rgba(255,20,30,.45); }
+#martins { color: #fff; }
+.pil { font-size: 36px; font-weight: 700; font-style: italic; letter-spacing: -.015em; color: #fff; display: flex; align-items: center; gap: 14px; height: 78px; padding: 0 32px 0 26px; border-radius: 99px; background: linear-gradient(#1CC49E, #00A884 55%, #008F70); border: 2px solid rgba(160,255,225,.55); box-shadow: 0 0 34px rgba(0,200,155,.45), 0 10px 24px rgba(0,0,0,.25); }
+.pil svg { width: 38px; height: 38px; }
+.pil.lima { color: #0B2E2A; background: linear-gradient(#DAFB8E, #C6F36B 55%, #A9DB47); border-color: #EDFFC2; box-shadow: 0 0 40px rgba(198,243,107,.5), 0 10px 24px rgba(0,0,0,.25); }
+#cta { font-size: 56px; color: #fff; letter-spacing: -.01em; padding: 18px 44px 20px; border-radius: 99px; background: linear-gradient(#1DBB97, #00A884 55%, #009473); }
+svg.tela { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div class="bg" id="claro"></div>
+<div class="bg" id="preto"></div>
+<div class="bg" id="verde"></div>
+<div class="bg" id="claro2" style="background:radial-gradient(75% 55% at 50% 42%, #FFFFFF 0%, #F1F4F3 45%, #D2DAD7 100%)"></div>
+<div id="palco">
+<div id="aneis"></div>
+<div id="avs"></div>
+<svg class="tela" id="moldura" fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="cheio" stroke="none"/><path id="esq"/><path id="dir"/></svg>
+
+<div class="mask" id="m1" style="top:492px;height:60px"><div class="c t36" id="para" data-t>Para de salvar aluno como</div></div>
+<div class="mask" id="m2" style="top:552px;height:112px"><div class="c t80" id="acad" data-t>João Academia</div></div>
+<div class="c" id="num" data-t>2</div>
+<div class="mask" id="m3" style="top:1080px;height:90px">
+  <div class="c t56 nome" data-t>João <span class="verde">Jiu-Jitsu</span></div>
+  <div class="c t56 nome" data-t>João <span class="verde">Amigo do Pedro</span></div>
+  <div class="c t56 nome" data-t>João <span class="verde">Academia Novo</span></div>
+  <div class="c t56 nome" data-t>João <span class="verde">Não Sei Quem</span></div>
+</div>
+
+<div class="c t56" id="oi" data-t><span>Oi,</span> <span>é o</span> <span>João!</span></div>
+<div class="c t80" id="qual" data-t>Qual deles?</div>
+
+<div class="c t80" id="martins" data-t>João Martins</div>
+<div class="c pil" data-t><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7v10M4 9v6M17 7v10M20 9v6M7 12h10"/></svg>Quer ganhar massa</div>
+<div class="c pil" data-t><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>Aula marcada: quinta, 19h</div>
+<div class="c pil lima" data-t><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Conversa guardada</div>
+<div class="c t28" id="ex" data-t>exemplo</div>
+
+<div class="c t80 relevo" id="cada" data-t>Cada João</div>
+<div class="c t80 relevo" id="lugar" data-t>no seu lugar<span id="ponto" style="display:inline-block;transform-origin:50% 78%">.</span></div>
+<svg class="tela" fill="none" stroke="#0B2E2A" stroke-width="6" stroke-linecap="round"><path id="traco" pathLength="1" d="M322 935 C 400 918, 480 916, 560 926 S 700 944, 742 922"/></svg>
+
+<div class="c t56" id="comente" data-t>Comente</div>
+<div class="c" id="cta" data-t>ATENDIMENTO</div>
+<div class="c t36" id="link" data-t>que enviaremos o link pra você</div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const lim = (x) => Math.max(0, Math.min(1, x)), mix = (a, b, k) => a + (b - a) * k;
+const p = (t, a, d) => lim((t - a) / d);
+const sai = (k) => 1 - (1 - k) ** 3, ent = (k) => k ** 3, io = (k) => k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
+const mola = (k) => k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.9 * (k - 1) ** 3 + 1.9 * (k - 1) ** 2;   // passa do ponto e volta
+const cor = (a, b, k) => `rgb(${a.map((v, i) => Math.round(mix(v, b[i], k))).join()})`;
+const VERDE = [0, 168, 132], LIMA = [198, 243, 107], RUBRO = [255, 43, 51];
+
+function poe(el, x, y, s = 1, o = 1, r = 0, b = 0) {
+  el.style.visibility = o > .004 && s > .004 ? 'visible' : 'hidden';
+  el.style.opacity = o;
+  el.style.filter = b > .1 ? `blur(${b}px)` : 'none';
+  el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s}) rotate(${r}deg)`;
+}
+const N = 14, T_CONTA = (i) => 2.06 + (i - 3) * .17;          // número i (3 a 14); o 14 cai em 3,93
+const NOMES = [2.0, 2.6, 3.2, 3.8], ORDEM = [3, 9, 1, 12, 6, 10, 4, 13, 7, 2, 11, 5, 8, 0];
+const avs = Array.from({ length: N }, () => {
+  const d = document.createElement('div'); d.className = 'av';
+  d.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.8 20c.9-4 3.7-5.8 7.2-5.8s6.3 1.8 7.2 5.8"/></svg>';
+  $('#avs').append(d); return d;
+});
+// anéis: [início, x, y]. Os três de -0,6 a 0 emendam com os de 11,4 a 12,0 (loop)
+const PULSOS = [[-.6, 780], [-.3, 780], [0, 780], [.7, 780], [1.4, 780], ...NOMES.map((t) => [t, 730]), [3.93, 730], [8.95, 800], [11.4, 780], [11.7, 780]];
+const aneis = PULSOS.map(() => { const d = document.createElement('div'); d.className = 'anel'; $('#aneis').append(d); return d; });
+
+window.seek = (t) => {
+  // fundos: preto abre do centro, verde abre dos colchetes, claro abre do ponto final
+  const abre = (id, a, d, x, y, fim) => { const k = p(t, a, d); const e = $(id); e.style.visibility = k > 0 && t < fim ? 'visible' : 'hidden'; e.style.clipPath = `circle(${k * k * 1500}px at ${x}px ${y + 60}px)`; };
+  const P = window.PONTO;
+  abre('#preto', 4.4, .2, 540, 730, 6.6); abre('#verde', 6.18, .3, 540, 860, 9.2); abre('#claro2', 8.8, .3, P.x, P.y, 99);
+  const luz = 1 + .06 * Math.sin((t % 12) / 12 * Math.PI * 4);
+  $('#claro').style.transform = $('#claro2').style.transform = `scale(${1.1 + .1 * Math.sin(t / 12 * Math.PI * 2)})`;
+  $('#preto').style.transform = `scale(${1.05 + .12 * p(t, 4.4, 2)}) translateY(${-50 * p(t, 4.4, 2)}px)`;
+  $('#verde').style.transform = `scale(${1.05 + .15 * p(t, 6.2, 2.6)})`;
+
+  PULSOS.forEach(([a, y], i) => {
+    const d = y === 780 ? 1.5 : 1.0, k = p(t, a, d), R = mix(150, 620, sai(k));
+    const e = aneis[i]; e.style.width = e.style.height = 2 * R + 'px';
+    e.style.transform = `translate(${540 - R}px,${y - R}px)`;
+    e.style.opacity = k > 0 && k < 1 && !(t > 4.6 && t < 8.8) ? .42 * (1 - k) : 0;
+  });
+
+  // cena 1 e 2
+  const s1 = ent(p(t, 1.96, .12));
+  poe($('#para'), 0, 30 - 62 * s1, 1, t < 2.09 ? 1 : 0); poe($('#acad'), 0, 56 - 112 * s1, 1, t < 2.09 ? 1 : 0);
+  let n = 2; for (let i = 3; i <= N; i++) if (t >= T_CONTA(i)) n = i;
+  $('#num').textContent = n;
+  const cy = mix(780, 730, io(p(t, 2, .3)));
+  let sn = mix(1.12, 1, sai(p(t, 0, .5)));
+  for (const b of [.7, 1.4]) sn += .06 * sai(p(t, b, .08)) * (1 - io(p(t, b + .08, .3)));   // pulso na batida
+  if (n > 2) sn = 1 + .07 * (1 - sai(p(t, T_CONTA(n), .16)));
+  let tx = 0, ry = 0;
+  if (n === N) { const u = t - T_CONTA(N), q = Math.exp(-u * 11); sn = 1 + .2 * q * Math.cos(u * 34); tx = 16 * q * Math.sin(u * 60); ry = 4 * q * Math.sin(u * 48); }
+  const g = p(t, 4.4, .22);
+  poe($('#num'), 540 + tx, cy, sn * (1 + 9 * ent(g)), t < 4.62 ? 1 - ent(g) : 0, ry, 10 * g);
+  $$('.nome').forEach((e, i) => {
+    const k = sai(p(t, NOMES[i], .13)), f = i < 3 ? sai(p(t, NOMES[i + 1], .13)) : 0;
+    poe(e, 0, 45 + 90 * (1 - k) - 90 * f, 1, t >= NOMES[i] && f < 1 && t < 4.46 ? 1 : 0);
+  });
+
+  // avatares: 1 por João, em volta de tudo
+  const abreR = mola(p(t, 4.4, .4)), arruma = io(p(t, 8.8, .4)), foge = ent(p(t, 9.95, .25));
+  const R = mix(mix(290, 470, abreR), 400, arruma) + 700 * foge, RY = mix(mix(290, 560, abreR), 400, arruma) + 700 * foge;
+  const C = mix(mix(cy, 850, abreR), 805, arruma);
+  const giro = -90 + 6 * t + (t > 4.4 ? 40 * sai(p(t, 4.4, 1.8)) : 0);
+  const passo = t < 4.58 ? -1 : t < 5.1 ? Math.floor((t - 4.5) / .1) : 6 + Math.floor((t - 5.1) / .18);
+  const foco = t >= 6.2 ? 13 : passo >= 0 ? ORDEM[passo % 13] : -1;
+  avs.forEach((e, i) => {
+    const nasce = i < 2 ? mola(p(t, 2.09 + i * .03, .2)) : mola(p(t, Math.max(2.12, T_CONTA(i + 1)), .22)), a = (giro + i * 360 / N) * Math.PI / 180;
+    let s = nasce, bg = '#00A884', c = '#fff', b = '#00A884', o = 1;
+    if (t >= 4.58 && t < 6.25) { const f = i === foco; bg = f ? '#FF2B33' : 'rgba(60,4,8,.6)'; c = f ? '#fff' : '#C2343A'; b = f ? '#FF2B33' : '#8E1A20'; s = f ? 1.4 : 1; }
+    else if (t >= 6.25 && t < 8.95) { const f = i === foco; bg = f ? '#C6F36B' : 'rgba(6,40,35,.6)'; c = f ? '#0B2E2A' : '#4FA892'; b = f ? '#C6F36B' : '#1F7C68'; s = f ? mix(1.4, 1.25 + .06 * Math.sin(t * 5), p(t, 6.25, .3)) : 1; }
+    else if (t >= 8.95) { s = 1 + .3 * Math.sin(Math.PI * p(t, 9.05 + i * .035, .22)); }
+    e.style.visibility = t < 10.2 && s > .01 ? 'visible' : 'hidden';
+    e.style.background = bg; e.style.color = c; e.style.borderColor = b;
+    e.style.transform = `translate(${540 + R * Math.cos(a)}px,${C + RY * Math.sin(a)}px) scale(${s})`;
+  });
+
+  // cena 3
+  const f3 = p(t, 6.13, .08);
+  poe($('#oi'), 540, 745, 1 + .03 * p(t, 4.6, 1.6), t >= 4.45 ? 1 - f3 : 0);
+  [...$('#oi').children].forEach((e, i) => { const k = p(t, 4.55 + i * .09, .16); e.style.opacity = k; e.style.transform = `translateY(${34 * (1 - sai(k))}px)`; });
+  const kq = p(t, 5.1, .18), treme = t > 5.28 && t < 5.5 ? 5 * Math.sin(t * 90) * (1 - p(t, 5.28, .22)) : 0;
+  poe($('#qual'), 540 + treme, 865, mix(1.25, 1, sai(kq)) + .025 * p(t, 5.3, .9) - .3 * f3, kq * (1 - f3), 0, 8 * (1 - kq) + 8 * f3);
+
+  // colchetes, que viram a borda do cartão e somem no ponto final
+  const fecha = mola(p(t, 5.1, .28)), vira = io(p(t, 6.2, .24)), some = ent(p(t, 8.8, .24));
+  let hw = mix(mix(420, 278, fecha), 300, vira), hh = mix(62, 300, vira), arm = mix(30, 301, vira), y0 = mix(865, 860, vira), x0 = 540 + treme * .6, raio = mix(3, 44, vira);
+  hw = mix(hw, 4, some); hh = mix(hh, 4, some); arm = Math.min(mix(arm, 5, some), hw); raio = Math.min(raio, hw, hh); x0 = mix(x0, P.x, some); y0 = mix(y0, P.y, some);
+  const lado = (d) => `M${x0 + d * (hw - arm)} ${y0 - hh} H${x0 + d * (hw - raio)} Q${x0 + d * hw} ${y0 - hh} ${x0 + d * hw} ${y0 - hh + raio} V${y0 + hh - raio} Q${x0 + d * hw} ${y0 + hh} ${x0 + d * (hw - raio)} ${y0 + hh} H${x0 + d * (hw - arm)}`;
+  $('#moldura').style.visibility = t >= 5.1 && some < 1 ? 'visible' : 'hidden';
+  $('#moldura').style.opacity = p(t, 5.1, .1);
+  const tinta = cor(RUBRO, [38, 214, 172], vira);
+  [['#esq', -1], ['#dir', 1]].forEach(([id, d]) => { const e = $(id); e.setAttribute('d', lado(d)); e.setAttribute('stroke', tinta); e.setAttribute('stroke-width', mix(7, 4, vira)); });
+  $('#cheio').setAttribute('d', lado(-1) + ' ' + lado(1).replace('M', 'L').replace(/^L/, 'M')); $('#cheio').setAttribute('fill', `rgba(255,255,255,${.06 * p(t, 6.45, .15)})`);
+
+  // cena 4
+  const suga = (e, x, y, a, s, o) => { const k = ent(p(t, a, .14)); poe(e, mix(x, P.x, k), mix(y, P.y, k), s * (1 - .97 * k), k < 1 ? o : 0); };
+  const km = p(t, 6.45, .18); suga($('#martins'), 540, 662, 8.8, mix(.8, 1, mola(km)), km);
+  $$('.pil').forEach((e, i) => { const k = p(t, 6.7 + i * .5, .26); suga(e, 540, 788 + i * 100, 8.8 + .025 * (2 - i), mix(.55, 1, mola(k)), lim(k * 3)); });
+  const ke = p(t, 7.8, .2); suga($('#ex'), 540, 1094, 8.8, 1, ke);
+
+  // cena 5
+  const f5 = ent(p(t, 9.87, .07)), d5 = 1 + .025 * p(t, 9.1, .9);
+  const kc = p(t, 8.91, .12), kl = p(t, 8.96, .12);
+  poe($('#cada'), 540, 750 + 50 * (1 - sai(kc)) - 60 * f5, d5, kc * (1 - f5)); poe($('#lugar'), 540, 850 + 50 * (1 - sai(kl)) - 60 * f5, d5, kl * (1 - f5));
+  const kp = p(t, 9.06, .3); $('#ponto').style.transform = `scale(${kp < 1 ? 1 + 1.6 * Math.sin(Math.PI * kp) * (1 - kp) : 1})`;
+  const tr = $('#traco'); tr.style.strokeDasharray = '1 1'; tr.style.strokeDashoffset = 1 - io(p(t, 9.3, .3)); tr.style.opacity = t > 9.31 ? 1 - f5 : 0;
+
+  // cena 6
+  const k6 = (a) => p(t, a, .1), y6 = (y, a) => y + 46 * (1 - sai(k6(a)));
+  poe($('#comente'), 540, y6(677, 9.92), 1, k6(9.92));
+  poe($('#cta'), 540, 780, mix(.6, 1, mola(p(t, 9.96, .26))), lim(p(t, 9.96, .26) * 3));
+  poe($('#link'), 540, y6(880, 10.1), 1, k6(10.1));
+  const br = .5 + .5 * Math.sin((t - 10.4) * Math.PI * 2 - Math.PI / 2);
+  $('#cta').style.boxShadow = `0 0 ${26 + 22 * br}px rgba(0,190,148,${.38 + .22 * br}), 0 8px 18px rgba(11,46,42,.16)`;
+};
+
+// textos visíveis e a caixa real deles (recortada pela máscara)
+window.medir = () => $$('[data-t]').filter((e) => { const s = getComputedStyle(e); return s.visibility === 'visible' && s.opacity > .05; }).map((e) => {
+  const r = e.getBoundingClientRect(), m = e.closest('.mask')?.getBoundingClientRect();
+  return { txt: e.textContent, x0: Math.round(r.left), x1: Math.round(r.right), y0: Math.round(m ? Math.max(r.top, m.top) : r.top), y1: Math.round(m ? Math.min(r.bottom, m.bottom) : r.bottom) };
+}).filter((r) => r.y1 > r.y0);
+window.pronto = Promise.all([400, 600, 700, 800].map((w) => document.fonts.load(`${w} 40px Onest`))).then(() => {
+  const l = $('#lugar'), q = $('#ponto'); l.style.transform = 'translate(540px,850px) translate(-50%,-50%)';
+  const r = q.getBoundingClientRect(); window.PONTO = { x: r.left + r.width / 2, y: 878 }; seek(0);
+});
+</script>
+</body>
+</html>
