@@ -234,3 +234,18 @@ Por quê:
 - Close na tela do duelo: tira o contexto que o Davi pediu ("Você x Rafa" mais a frase nos 3 primeiros segundos) e volta a mostrar o app antes da cena, o que ele já reprovou.
 - Pedido de envio: com o "Comente DUELO" vira 2 pedidos, coisa já reprovada.
 Mantém: o v5 segue como está, só com a correção dos quadros vazios. A meta de envio fica medida, não pedida. Os dados para revisar o gancho vêm do teste com alcance de 100 ou mais (referência: o SUMIU de 10 s, com 104 de alcance).
+
+## 2026-12-23 | ceo-meuzapi | Lemo-Opuscar (skillspector 31, CAUTION): opção (a), só estudo e referência de estilo
+Por quê:
+- Licença: os guias e o STYLE.md são CC-BY-NC-4.0 e o vídeo da MeuZapi é uso comercial. Só o código é MIT.
+- A opção (b) é risco jurídico. A (c) é desnecessária, porque (a) não depende de parecer.
+- ffmpeg 6.1 contra os 7 pedidos: irrelevante, a montagem fica no nosso Remotion.
+Regras:
+- Não copiar texto, guia nem STYLE.md para o repo ou para um vídeo.
+- Código próprio. Trecho MIT só com o aviso de licença junto.
+- Nada de atualizar o ffmpeg por causa dela.
+- O coord-juridico confere o uso na revisão de sexta.
+
+## 2026-12-23 | Davi (repassado pelo coord-institucional) | Lemo-Opuscar: uso comercial liberado, substitui a opção (a) acima
+Davi autorizou o uso comercial do Lemo-Opuscar em 23/12, assumindo o risco da licença CC-BY-NC.
+Regras: o editor-video pode seguir os estilos e guias para produzir. O render final usa o nosso código Remotion. Não copiar o texto dos guias nem o STYLE.md para o repo meuzapi ou para os vídeos. Trecho MIT só com o aviso de licença. O crédito "estilo inspirado em Lemo-Opuscar (lemomo-ai)" fica em docs/equipe/CREDITOS.md.
