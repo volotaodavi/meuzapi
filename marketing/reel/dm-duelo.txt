@@ -1,0 +1,16 @@
+DM DUELO (Reels "Duelo entre alunos"). Status: ativa: false. Ligar só com o ok do Davi.
+Público: dono da academia que vai ativar a Gymates. Entrada pronta para scripts/ig-gymates-dm.js (o coord coloca no script):
+
+const DM_DUELO = { // Reels "Duelo entre alunos" (marketing/reel/dm-duelo.txt).
+  mensagem: { text: 'Oi! Aqui está o roteiro da primeira semana de duelos na sua academia, para salvar.\n\n'
+    + '1. Escolha 2 alunos que já se provocam no treino e peça pra eles abrirem o primeiro duelo: Treino > Desafiar alguém > Quem treina mais dias > 7 dias, sem aposta (aposta 0).\n\n'
+    + '2. Conte na recepção e no grupo da academia que o duelo começou. Com plateia o duelo fica mais divertido.\n\n'
+    + '3. No meio da semana, comente o placar com os dois, ao vivo, no salão.\n\n'
+    + '4. No fim, quem vence leva +50 XP. Com aposta 0, quem perde não perde nada e pode pedir revanche. Sem dinheiro e sem castigo, só o placar.\n\n'
+    + '5. Na semana seguinte, cada um desafia um aluno novo. Assim o duelo espalha sozinho.\n\n'
+    + 'Quer ativar a Gymates na sua academia? https://meuzapi.vercel.app/solicitar' },
+  publica: 'Te mandei no direct!',
+};
+// em PALAVRAS:
+// DUELO (Reels duelo entre alunos): pronta, desligada; ligar só com o ok do Davi.
+{ nome: 'DUELO', re: /\bduelo\b/i, ativa: false, ...DM_DUELO },

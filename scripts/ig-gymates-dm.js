@@ -75,6 +75,16 @@ const DM_SEMANAS = { // carrossel "6 semanas" (marketing/carrossel-6semanas/dm.t
     + 'Quer ver a Gymates na sua academia? https://meuzapi.vercel.app/solicitar' },
   publica: 'Te mandei no direct!',
 };
+const DM_DUELO = { // Reels "Duelo entre alunos" (marketing/reel/dm-duelo.txt).
+  mensagem: { text: 'Oi! Aqui está o roteiro da primeira semana de duelos na sua academia, para salvar.\n\n'
+    + '1. Escolha 2 alunos que já se provocam no treino e peça pra eles abrirem o primeiro duelo: Treino > Desafiar alguém > Quem treina mais dias > 7 dias, sem aposta (aposta 0).\n\n'
+    + '2. Conte na recepção e no grupo da academia que o duelo começou. Com plateia o duelo fica mais divertido.\n\n'
+    + '3. No meio da semana, comente o placar com os dois, ao vivo, no salão.\n\n'
+    + '4. No fim, quem vence leva +50 XP. Com aposta 0, quem perde não perde nada e pode pedir revanche. Sem dinheiro e sem castigo, só o placar.\n\n'
+    + '5. Na semana seguinte, cada um desafia um aluno novo. Assim o duelo espalha sozinho.\n\n'
+    + 'Quer ativar a Gymates na sua academia? https://meuzapi.vercel.app/solicitar' },
+  publica: 'Te mandei no direct!',
+};
 const PALAVRAS = [
   { nome: 'GYMATES', re: /\bgymates\b/i, ...DM_GYMATES },
   // ATENDIMENTO: Reels "demorou no WhatsApp, o aluno fechou com a concorrente".
@@ -83,6 +93,8 @@ const PALAVRAS = [
   { nome: 'ZAP', re: /\bzap\b/i, ativa: true, ...DM_ZAP },
   // SEMANAS (carrossel 6 semanas): pronta, desligada; ligar só com o ok do Davi.
   { nome: 'SEMANAS', re: /\bsemanas\b/i, ativa: false, ...DM_SEMANAS },
+  // DUELO (Reels duelo entre alunos): pronta, desligada; ligar só com o ok do Davi.
+  { nome: 'DUELO', re: /\bduelo\b/i, ativa: false, ...DM_DUELO },
   // XP só se o comentário for a palavra sozinha (com pontuação/emoji), porque "xp" aparece em conversa comum sobre a Gymates.
   { nome: 'XP', re: /^[^a-z0-9]*xp[^a-z0-9]*$/i, ativa: false, ...DM_GYMATES },
 ];

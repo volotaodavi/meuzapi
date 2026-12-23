@@ -155,3 +155,46 @@ As 4 correções foram conferidas em tamanho real:
 3. A tela 7 diz "No estudo:".
 4. A legenda traz "A sexta semana se decide na primeira." O dm.txt e o DM_SEMANAS dizem "O estudo achou" e "A divisão por semanas é uma sugestão nossa". npm test: 42 pass, 0 fail.
 Publicar e ligar a SEMANAS (ativa: false): PRECISA DO DAVI.
+
+## 2026-12-23 | Davi (registrado por ceo-meuzapi) | Carrossel "6 semanas": REPROVADO pelo Davi ("Gostei não, deixa quieto")
+O quê: o carrossel não vai ser publicado e a DM_SEMANAS continua com ativa: false. A aprovação do CEO de 23/12 perde efeito.
+Padrão "carrossel aprovado pelo CEO e reprovado pelo Davi": já são 2 casos, o ZAP v1 e o 6 semanas.
+Lição do CEO: antes de aprovar, comparar a peça com o que o Davi já aprovou (os Reels publicados) e com o que ele reprovou. Se a peça não se parece com nada que ele aprovou, o veredito é REFAZER, mesmo que ela cumpra todas as regras. Carrossel educativo, com texto e estudo, ainda não tem nenhuma aprovação do Davi, então até isso mudar a prioridade é Reels.
+
+## 2026-12-23 | Davi (registrado por ceo-meuzapi) | Carrossel "6 semanas": reprovação total (tema, visual e texto)
+Lição: tudo o que o Davi aprovou até hoje partiu de uma referência dele, como a recriação do Reels do @natan.works, com motion e copy iguais. O conteúdo educativo criado do zero foi reprovado.
+Nova regra: nenhuma peça nova é produzida sem partir de uma referência que o Davi apontou ou de algo que ele já aprovou. Ideia própria não basta. Na hora de julgar, o CEO compara a peça com essa referência, e peça sem referência é REFAZER.
+Pausa: a produção de carrossel fica parada até o Davi apontar uma referência. O REPERTORIO.md e a ordem dos 6 posts ficam suspensos pela mesma regra.
+
+## 2026-12-23 | ceo-meuzapi | Reels Duelo (marketing/reel/gymates-duelo.mp4, 11,5 s): REFAZER (lição nova aplicada)
+Comparei com a referência que o Davi aprovou, meuzapi-atendimento-curto (recriação do @natan.works): tipografia cinética, número gigante no centro ("10 mins", contador 19 e 24), fundo claro com gradiente, objetos 3D e uma palavra por vez. Comparei também com o que ele reprovou: descrever o app, emoji e visual com cara de template, e conteúdo criado do zero.
+Problemas encontrados:
+- Estilo: o Duelo não parte da referência. Usa bonecos chapados com cara de clipart e um print de app.
+- Descrição do app: a lista de menu ("Aulas da semana", "Comida de hoje", "Missões de hoje", "Baú surpresa") aparece em 5 dos 11 s. É descrever o app, coisa que o Davi já reprovou.
+- Bug visível: o toast "Duelo valendo! Começou hoje" fica por cima de "Aulas da semana" entre 3 e 4 s e não dá para ler.
+- Cortes na UI: "Trei", "Pos" e "Ver po" (8 s) e "140/200... faltam 60 pro ni..." aparecem cortados.
+- Composição: entre 2 e 9 s, a parte de baixo do quadro (cerca de y 1350 a 1920) fica preta e vazia.
+- Som: -17,5 LUFS, abaixo do padrão de -14.
+- Fato falso na DM: "Quem perde não perde nada" não vale quando há aposta. src/xp-jogo.js:13 e :86 mostram que a aposta (25 a 250 XP) vai para o vencedor.
+- Legenda descritiva: a linha 3 explica a regra do recurso.
+Correções:
+1. Refazer no molde do curto aprovado (mesma família de motion, fundo, fonte e ritmo). O quadro 0 é "Aposto que treino mais que você" em tipografia cinética, sem bonecos.
+2. O centro do vídeo é o placar gigante animado, contando "0 x 0" até "5 x 4", no mesmo estilo do contador 19 e 24 horas. Para o placar virar em S5 e S6, usar os rótulos "dia 5" e "dia 7".
+3. O app aparece no máximo 1,5 s, só com o cartão do placar recortado e limpo ("Você venceu! +50 XP"), sem lista de menu, sem toast e sem UI cortada.
+4. CTA no molde do curto: "Comente DUELO" em pílula, entrando no último 1,5 s, com loop para o quadro 0. Som em -14 LUFS e pico até -1,5 dBTP.
+5. Texto. Na legenda, a linha 3 sai e entra uma linha de provocação, sem explicar o recurso. Exemplo: "Marca aqui o parceiro que vive dizendo isso." Na DM, o passo 1 passa a dizer "sem aposta (aposta 0)" e o passo 4 vira "Com aposta 0, quem perde não perde nada". O resto da DM fica.
+Entrega para o veredito: MP4, folha de 1 fps em tamanho legível (1 coluna por quadro, sem recorte) e o quadro do curto lado a lado para comparar. Publicar e ligar a DUELO: PRECISA DO DAVI.
+
+## 2026-12-23 | ceo-meuzapi | Reels Duelo v2: REFAZER pontual (4 itens), depois APROVADO sem nova rodada
+Conferido (10,5 s, -14,0 LUFS, pico -2,0 dBFS):
+- O vídeo está no molde do curto: o placar 5 x 4 segue a mesma família do contador "24 horas por dia" (comparativo lado a lado).
+- Sem bonecos e sem lista de menu. O app aparece só no cartão limpo "Você venceu! +50 XP", com cerca de 1 s.
+- A DM já fala em aposta 0.
+As 5 correções passaram, exceto 2 pontos do item 4 e 1 erro meu no item 5.
+Correções:
+1. A palavra "revanche" se parte em "E a re / vanche?" na transição (7 a 8 s). A palavra entra inteira, depois da cortina.
+2. O CTA "Comente DUELO" some com fade e o último quadro (10,4 s) fica vazio. O CTA segura até o último quadro, e o loop fica sem tela vazia.
+3. O cartão do app está cerca de 70 px à esquerda do centro, junto com os confetes. Centralizar em x 540.
+4. Legenda, erro meu: "Marca aqui o parceiro" mais "Comente DUELO" dá 2 pedidos. A linha 3 vira "Ele nunca admite quando perde." e a linha 4 vira "Comente DUELO que a gente te manda o roteiro da primeira semana de duelos."
+Condição para publicar: DM_DUELO entra em scripts/ig-gymates-dm.js com ativa: false (hoje tem 0 ocorrências), com npm test passando.
+Conferência final só dos itens acima. Publicar e ligar a DUELO: PRECISA DO DAVI.
