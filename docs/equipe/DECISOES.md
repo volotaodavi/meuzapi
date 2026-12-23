@@ -226,3 +226,11 @@ Risco para o Davi decidir: os 26 s ficam acima dos 8 a 12 s que deram mais assis
 ## 2026-12-23 | ceo-meuzapi | Reels Duelo v5b (26,9 s): REFAZER, quadros vazios
 Medi os 807 quadros na coluna central. Há 6 buracos de fundo vazio, um em cada troca de cena: 2,77 a 3,10; 6,17 a 6,47; 11,13 a 11,47; 14,50 a 14,87; 19,27 a 19,47; 23,13 a 23,47 s. São cerca de 59 quadros, até 0,37 s cada. Pausas (0,29 a 0,30 s), "50 XP" e "ponto no placar" estão ok.
 Correção: o texto da cena anterior fica na tela até a próxima entrar, sem fade-out para o vazio. A saída de uma cena acontece no mesmo quadro da entrada da seguinte (cross ou match cut no molde do curto). Critério: 0 quadros vazios no detector. Depois disso, APROVADO sem nova rodada.
+
+## 2026-12-23 | ceo-meuzapi | Proposta do marketing (close no 1º s, voz no quadro 0, pedido de envio): MANTÉM v5
+Por quê:
+- Amostra: o skip de 100% veio de alcance 2 a 5 (BASE.md), o que dá de 2 a 5 pessoas. É ruído e não prova que o gancho falhou.
+- Voz no quadro 0: já acontece. O silencedetect não acha silêncio no 1º segundo do v5.
+- Close na tela do duelo: tira o contexto que o Davi pediu ("Você x Rafa" mais a frase nos 3 primeiros segundos) e volta a mostrar o app antes da cena, o que ele já reprovou.
+- Pedido de envio: com o "Comente DUELO" vira 2 pedidos, coisa já reprovada.
+Mantém: o v5 segue como está, só com a correção dos quadros vazios. A meta de envio fica medida, não pedida. Os dados para revisar o gancho vêm do teste com alcance de 100 ou mais (referência: o SUMIU de 10 s, com 104 de alcance).
