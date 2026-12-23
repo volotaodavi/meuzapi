@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Carrossel ZAP v2</title>
+<style>
+@font-face { font-family: 'Onest'; font-weight: 100 900; src: url('onest-latin.woff2') format('woff2'); }
+:root {
+  --noite: #0B2E2A; --zap: #00A884; --lima: #C6F36B;
+  --texto: #F2F7F3; --nevoa: #A3C2B9; --papel: #EEF3EA; --tinta: #0B2E2A; --tela: #DDE7E1;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Onest', sans-serif; background: #222; -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 0; }
+p, h1, h2 { text-wrap: pretty; }
+h1, h2, .quer, .big { text-wrap: balance; }
+.s { width: 1080px; height: 1350px; position: relative; overflow: hidden; margin-bottom: 40px;
+     background: var(--bg, var(--noite)); color: var(--texto); padding: 0 100px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* rodapé: marca + teaser da próxima tela */
+.pe { position: absolute; left: 100px; right: 100px; bottom: 58px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 27px; font-weight: 600; color: var(--nevoa); }
+.pe b { color: var(--texto); font-weight: 700; }
+.pe .prox { display: flex; align-items: center; gap: 14px; color: var(--texto); }
+.pe .prox svg { width: 40px; height: 40px; }
+.pe .pag { margin-left: 22px; font-weight: 500; }
+
+/* ===== 1 capa ===== */
+.capa h1 { position: relative; z-index: 2; padding-top: 112px; font-size: 110px; line-height: .96; font-weight: 800; letter-spacing: -.045em; }
+.capa .sub { position: relative; z-index: 2; margin-top: 34px; width: 330px; font-size: 36px; line-height: 1.3; font-weight: 500; color: var(--nevoa); }
+.lock { position: absolute; left: 450px; top: 590px; width: 610px; height: 960px; border-radius: 76px; background: #020B09;
+        padding: 16px; box-shadow: 0 40px 120px rgba(0,0,0,.5), 0 0 0 2px rgba(255,255,255,.08); transform: rotate(-3deg); transform-origin: top left; }
+.lock .tl { width: 100%; height: 100%; border-radius: 62px; overflow: hidden; position: relative;
+            background: linear-gradient(170deg, #134B42 0%, #0D6B58 55%, #00A884 100%); padding: 74px 30px 0; }
+.lock .tl > small { display: block; text-align: center; font-size: 26px; font-weight: 500; color: rgba(255,255,255,.85); }
+.lock .clk { text-align: center; font-size: 170px; font-weight: 300; letter-spacing: -.03em; line-height: 1; color: #fff; margin-top: 2px; }
+.ntf { margin-top: 54px; } .pilha { position: relative; }
+.ntf .c { background: #F5F9F6; color: var(--tinta); border-radius: 30px; padding: 22px 24px; display: grid; grid-template-columns: 56px 1fr; gap: 4px 18px; position: relative; z-index: 3; }
+.ntf .ic { grid-row: span 2; width: 56px; height: 56px; border-radius: 15px; background: var(--zap); display: grid; place-items: center; }
+.ntf .ic svg { width: 32px; height: 32px; }
+.ntf .t { display: flex; justify-content: space-between; font-size: 22px; font-weight: 700; }
+.ntf .t span { font-weight: 500; color: #4A625B; }
+.ntf .m { font-size: 30px; font-weight: 500; line-height: 1.2; }
+.ntf .b1, .ntf .b2 { position: absolute; left: 18px; right: 18px; height: 60px; border-radius: 26px; background: rgba(250,253,251,.62); bottom: -18px; z-index: 2; }
+.ntf .b2 { left: 36px; right: 36px; bottom: -34px; background: rgba(250,253,251,.38); z-index: 1; }
+.ntf .mais { margin: 70px auto 0; width: fit-content; padding: 12px 26px; border-radius: 999px; background: rgba(2,11,9,.55); font-size: 26px; font-weight: 600; color: #fff; }
+
+/* ===== 2 aposta ===== */
+.aposta { display: flex; flex-direction: column; padding-top: 120px; }
+.aposta .big { font-size: 90px; line-height: 1.02; font-weight: 800; letter-spacing: -.04em; }
+.aposta .big + .big { color: var(--lima); margin-top: 26px; }
+.gap { margin-top: auto; margin-bottom: 44px; }
+.gap .linha { position: relative; height: 120px; }
+.gap .linha::before { content: ""; position: absolute; left: 14px; right: 14px; top: 58px; border-top: 4px dashed rgba(163,194,185,.55); }
+.gap .pt { position: absolute; top: 44px; width: 32px; height: 32px; border-radius: 50%; }
+.gap .a { left: 0; background: var(--texto); } .gap .z { right: 0; background: var(--lima); }
+.gap .meio { position: absolute; left: 50%; top: 32px; transform: translateX(-50%); background: var(--bg, var(--noite)); padding: 0 22px;
+             font-size: 46px; font-weight: 300; color: var(--texto); }
+.gap .rot { display: flex; justify-content: space-between; font-size: 28px; font-weight: 600; color: var(--nevoa); }
+.gap .rot b { display: block; font-size: 46px; font-weight: 700; color: var(--texto); }
+.gap .rot div:last-child { text-align: right; } .gap .rot div:last-child b { color: var(--lima); }
+.aposta .fim { margin-bottom: 190px; font-size: 40px; line-height: 1.3; font-weight: 500; color: var(--nevoa); max-width: 840px; }
+.aposta .fim b { color: var(--texto); font-weight: 700; }
+
+/* ===== 3 a 7: a noite ===== */
+.hs { padding-top: 92px; }
+.trilha { display: flex; justify-content: space-between; position: relative; font-size: 24px; font-weight: 600; color: var(--nevoa); }
+.trilha::before { content: ""; position: absolute; left: 0; right: 0; top: 13px; height: 2px; background: rgba(163,194,185,.3); }
+.trilha span { position: relative; padding-top: 38px; }
+.trilha span::before { content: ""; position: absolute; top: 6px; left: 0; width: 16px; height: 16px; border-radius: 50%; background: #3F6A61; }
+.trilha span:last-child { text-align: right; } .trilha span:last-child::before { left: auto; right: 0; }
+.trilha span.foi::before { background: var(--nevoa); }
+.trilha span.on { color: var(--lima); } .trilha span.on::before { background: var(--lima); box-shadow: 0 0 0 8px rgba(198,243,107,.22); }
+.relogio { margin-top: 44px; font-size: 200px; line-height: .9; font-weight: 250; letter-spacing: -.035em; }
+.quer { margin-top: 30px; max-width: 860px; font-size: 46px; line-height: 1.18; font-weight: 700; letter-spacing: -.015em; }
+.quer em { font-style: normal; color: var(--nevoa); font-weight: 500; }
+
+.fone { position: absolute; top: 640px; bottom: 150px; width: 1000px; background: #020B09; border-radius: 70px; padding: 16px;
+        box-shadow: 0 30px 100px rgba(0,0,0,.45), 0 0 0 2px rgba(255,255,255,.07); }
+.dir .fone { left: 100px; } .esq .fone { right: 100px; }
+.fone .tl { height: 100%; border-radius: 56px; background: var(--tela); color: var(--tinta); overflow: hidden; padding: 0 44px; }
+.dir .fone .tl { padding-right: 140px; } .esq .fone .tl { padding-left: 140px; }
+.dir .fone { width: 1060px; } .esq .fone { width: 1060px; }
+.ct { display: flex; align-items: center; gap: 18px; height: 96px; margin: 0 -44px 26px; padding: 0 44px; background: #F7FAF8; font-size: 26px; font-weight: 700; }
+.dir .ct { margin-right: -140px; } .esq .ct { margin-left: -140px; padding-left: 140px; }
+.ct i { width: 56px; height: 56px; border-radius: 50%; background: var(--noite); display: grid; place-items: center; flex: none; }
+.ct i svg { width: 38px; height: 38px; }
+.esq .fone { top: 200px; bottom: auto; height: 600px; }
+.esq .relogio { margin-top: 690px; }
+.ct span { display: block; font-size: 21px; font-weight: 500; color: #4A625B; }
+.in, .out { position: relative; border-radius: 30px; line-height: 1.22; }
+.in { display: inline-block; max-width: 92%; background: #fff; border-top-left-radius: 8px; padding: 22px 28px 16px; font-size: 38px; font-weight: 600; }
+.in small, .out small { display: block; text-align: right; font-size: 20px; font-weight: 500; color: #5E746D; margin-top: 4px; }
+.rot2 { margin: 26px 0 10px auto; width: fit-content; font-size: 27px; font-weight: 700; color: #2F4A43; }
+.out { margin-left: auto; width: fit-content; max-width: 96%; background: var(--lima); border-top-right-radius: 8px; padding: 24px 30px 16px; font-size: 40px; font-weight: 600; }
+.out mark { background: none; color: inherit; box-shadow: inset 0 -12px 0 rgba(0,168,132,.45); padding: 0 2px; }
+.nota { margin-top: 16px; text-align: right; font-size: 27px; font-weight: 500; color: #3C5650; }
+
+/* amanhecer */
+.dawn { background: linear-gradient(180deg, #0B2E2A 0%, #0E5146 40%, #079478 74%, #7DDB7E 100%); }
+.dawn .pe, .dawn .pe .prox { color: var(--tinta); } .dawn .pe b { color: var(--tinta); }
+.dawn .trilha span.on { color: var(--lima); }
+
+/* ===== 8 resumo ===== */
+.resumo { --bg: var(--papel); color: var(--tinta); padding-top: 104px; }
+.resumo h2 { font-size: 84px; line-height: .98; font-weight: 800; letter-spacing: -.04em; }
+.folha { margin-top: 48px; background: #fff; border-radius: 22px; padding: 10px 40px; box-shadow: 0 2px 0 rgba(11,46,42,.06), 0 18px 50px rgba(11,46,42,.10); }
+.lin { display: grid; grid-template-columns: 150px 1fr; padding: 24px 0; border-bottom: 2px solid #E3EAE5; }
+.lin:last-child { border-bottom: 0; }
+.lin .h { font-size: 32px; font-weight: 700; display: flex; align-items: baseline; gap: 12px; }
+.lin .h::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--zap); transform: translateY(-4px); }
+.lin p { font-size: 33px; font-weight: 700; line-height: 1.2; }
+.lin p span { display: block; font-size: 28px; font-weight: 500; color: #3E5A53; margin-top: 4px; }
+.regra { margin-top: 30px; background: var(--noite); color: var(--lima); border-radius: 22px; padding: 30px 40px; font-size: 40px; line-height: 1.18; font-weight: 700; letter-spacing: -.01em; }
+.resumo .pe { color: #3E5A53; } .resumo .pe b, .resumo .pe .prox { color: var(--tinta); }
+
+/* ===== 9 cta ===== */
+.cta { display: flex; flex-direction: column; justify-content: center; padding-top: 40px; padding-bottom: 150px; }
+.cta .big { font-size: 170px; line-height: .95; font-weight: 800; letter-spacing: -.045em; }
+.campo { margin-top: 44px; display: flex; align-items: center; gap: 28px; background: #0B2E2A; border: 4px solid var(--lima); color: var(--lima); border-radius: 999px; padding: 26px 30px 26px 30px; }
+.campo i { width: 96px; height: 96px; flex: none; } .campo i svg { width: 96px; height: 96px; border-radius: 26px; box-shadow: 0 0 0 2px rgba(198,243,107,.5); }
+.campo .zap { flex: 1; font-size: 150px; line-height: 1; font-weight: 800; letter-spacing: -.02em; display: flex; align-items: center; }
+.campo .zap::after { content: ""; width: 8px; height: 124px; background: var(--texto); margin-left: 10px; border-radius: 4px; }
+.campo b { font-size: 32px; font-weight: 700; color: var(--texto); padding-right: 20px; }
+.cta .txt { margin-top: 60px; font-size: 46px; line-height: 1.28; font-weight: 500; color: var(--nevoa); max-width: 860px; }
+.cta .txt b { color: var(--texto); font-weight: 700; }
+.ponte { margin-top: 64px; padding-top: 40px; border-top: 2px solid rgba(163,194,185,.3);
+         font-size: 36px; line-height: 1.3; font-weight: 500; color: var(--nevoa); }
+.ponte b { color: var(--lima); font-weight: 700; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="seta" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 13l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<!-- 1 capa -->
+<section class="s capa" id="s1">
+  <h1>O que seu WhatsApp perde depois das 21h</h1>
+  <p class="sub">5 mensagens que chegam com a recepção fechada. E a resposta pra cada uma.</p>
+  <div class="lock"><div class="tl">
+    <small>a recepção abre às 7h</small>
+    <div class="clk num">06:05</div>
+    <div class="ntf"><div class="pilha">
+      <div class="c"><div class="ic"><svg viewBox="0 0 32 32"><path d="M6 8h20v13H13l-6 5v-5H6z" fill="#fff"/></svg></div>
+        <div class="t">Mensagem nova <span>agora</span></div><div class="m">abre que horas hoje?</div></div>
+      <div class="b1"></div><div class="b2"></div></div>
+      <p class="mais">+4 sem resposta desde 21:12</p>
+    </div>
+  </div></div>
+  <div class="pe"><span><b>@meuzapi</b><span class="pag">1/9</span></span></div>
+</section>
+
+<!-- 2 aposta -->
+<section class="s aposta" id="s2">
+  <p class="big">Quem manda mensagem às 23h já decidiu treinar.</p>
+  <p class="big">Só falta escolher onde.</p>
+  <div class="gap">
+    <div class="linha"><i class="pt a"></i><span class="meio">10 horas</span><i class="pt z"></i></div>
+    <div class="rot"><div><b class="num">23h</b>ele pergunta</div><div><b class="num">9h</b>você responde</div></div>
+  </div>
+  <p class="fim">Se a resposta sai às 9h do dia seguinte, <b>ele pode já ter escolhido.</b></p>
+  <div class="pe"><span><b>@meuzapi</b><span class="pag">2/9</span></span><span class="prox">A noite começa às 21h12<svg><use href="#seta"/></svg></span></div>
+</section>
+
+<!-- 3 -->
+<section class="s hs dir" id="s3" style="--bg:#0B2E2A">
+  <div class="trilha"><span class="on">21h12</span><span>22h40</span><span>23h47</span><span>00h30</span><span>06h05</span></div>
+  <div class="relogio num">21:12</div>
+  <p class="quer">Ele quer um dia e um horário. <em>Não um "temos sim".</em></p>
+  <div class="fone"><div class="tl">
+    <div class="ct"><i class="av"><svg viewBox="0 0 50 50"><g fill="#C6F36B"><rect x="9" y="16" width="6" height="18" rx="2"/><rect x="35" y="16" width="6" height="18" rx="2"/><rect x="4" y="20" width="5" height="10" rx="2"/><rect x="41" y="20" width="5" height="10" rx="2"/><rect x="15" y="23" width="20" height="4" rx="1.5"/></g></svg></i><div>Recepção da academia<span>fora do horário</span></div></div>
+    <div class="in">oi, vcs tem aula experimental?<small>21:12</small></div>
+    <p class="rot2">Responda assim</p>
+    <div class="out">Tem sim! Amanhã às <mark>7h</mark> ou às <mark>19h</mark>. Qual fica melhor pra você?</div>
+    <p class="nota">Troque os horários marcados pelos seus.</p>
+  </div></div>
+  <div class="pe"><span><b>@meuzapi</b><span class="pag">3/9</span></span><span class="prox">22h40: quanto tá?<svg><use href="#seta"/></svg></span></div>
+</section>
+
+<!-- 4 -->
+<section class="s hs esq" id="s4" style="--bg:#082621">
+  <div class="trilha"><span class="foi">21h12</span><span class="on">22h40</span><span>23h47</span><span>00h30</span><span>06h05</span></div>
+  <div class="relogio num">22:40</div>
+  <p class="quer">Ele quer saber se cabe. <em>Antes de se comprometer.</em></p>
+  <div class="fone"><div class="tl">
+    <div class="ct"><i class="av"><svg viewBox="0 0 50 50"><g fill="#C6F36B"><rect x="9" y="16" width="6" height="18" rx="2"/><rect x="35" y="16" width="6" height="18" rx="2"/><rect x="4" y="20" width="5" height="10" rx="2"/><rect x="41" y="20" width="5" height="10" rx="2"/><rect x="15" y="23" width="20" height="4" rx="1.5"/></g></svg></i><div>Recepção da academia<span>fora do horário</span></div></div>
+    <div class="in">quanto tá o plano?<small>22:40</small></div>
+    <p class="rot2">Responda assim</p>
+    <div class="out">Te mando os planos agora. Você vai treinar mais de manhã ou à noite? Assim te mostro o que encaixa.</div>
+  </div></div>
+  <div class="pe"><span><b>@meuzapi</b><span class="pag">4/9</span></span><span class="prox">23h47: o medo<svg><use href="#seta"/></svg></span></div>
+</section>
+
+<!-- 5 -->
+<section class="s hs dir" id="s5" style="--bg:#061D19">
+  <style>#s5 .fone{top:600px} #s5 .out{font-size:38px}</style>
+  <div class="trilha"><span class="foi">21h12</span><span class="foi">22h40</span><span class="on">23h47</span><span>00h30</span><span>06h05</span></div>
+  <div class="relogio num">23:47</div>
+  <p class="quer">Ele quer não passar vergonha <em>no primeiro dia.</em></p>
+  <div class="fone"><div class="tl">
+    <div class="ct"><i class="av"><svg viewBox="0 0 50 50"><g fill="#C6F36B"><rect x="9" y="16" width="6" height="18" rx="2"/><rect x="35" y="16" width="6" height="18" rx="2"/><rect x="4" y="20" width="5" height="10" rx="2"/><rect x="41" y="20" width="5" height="10" rx="2"/><rect x="15" y="23" width="20" height="4" rx="1.5"/></g></svg></i><div>Recepção da academia<span>fora do horário</span></div></div>
+    <div class="in">tem turma pra iniciante? nunca treinei<small>23:47</small></div>
+    <p class="rot2">Responda assim</p>
+    <div class="out">Tem, e ninguém começa sabendo.<br>A turma de <mark>quinta, 19h</mark>, é a mais tranquila pra estrear. Reservo&nbsp;uma&nbsp;vaga?</div>
+  </div></div>
+  <div class="pe"><span><b>@meuzapi</b><span class="pag">5/9</span></span><span class="prox">00h30: o amigo<svg><use href="#seta"/></svg></span></div>
+</section>
+
+<!-- 6 -->
+<section class="s hs esq" id="s6" style="--bg:#041512">
+  <div class="trilha"><span class="foi">21h12</span><span class="foi">22h40</span><span class="foi">23h47</span><span class="on">00h30</span><span>06h05</span></div>
+  <div class="relogio num">00:30</div>
+  <p class="quer">Ele quer companhia <em>pra não desistir sozinho.</em></p>
+  <div class="fone"><div class="tl">
+    <div class="ct"><i class="av"><svg viewBox="0 0 50 50"><g fill="#C6F36B"><rect x="9" y="16" width="6" height="18" rx="2"/><rect x="35" y="16" width="6" height="18" rx="2"/><rect x="4" y="20" width="5" height="10" rx="2"/><rect x="41" y="20" width="5" height="10" rx="2"/><rect x="15" y="23" width="20" height="4" rx="1.5"/></g></svg></i><div>Recepção da academia<span>fora do horário</span></div></div>
+    <div class="in">posso ir com um amigo?<small>00:30</small></div>
+    <p class="rot2">Responda assim</p>
+    <div class="out">Pode! Vocês fazem a aula experimental juntos. Me manda o nome dele que eu já coloco os dois na lista.</div>
+  </div></div>
+  <div class="pe"><span><b>@meuzapi</b><span class="pag">6/9</span></span><span class="prox">06h05: o dia nasce<svg><use href="#seta"/></svg></span></div>
+</section>
+
+<!-- 7 amanhecer -->
+<section class="s hs dir dawn" id="s7">
+  <div class="trilha"><span class="foi">21h12</span><span class="foi">22h40</span><span class="foi">23h47</span><span class="foi">00h30</span><span class="on">06h05</span></div>
+  <div class="relogio num">06:05</div>
+  <p class="quer">Ele quer ir hoje, <em>antes de mudar de ideia.</em></p>
+  <div class="fone"><div class="tl">
+    <div class="ct"><i class="av"><svg viewBox="0 0 50 50"><g fill="#C6F36B"><rect x="9" y="16" width="6" height="18" rx="2"/><rect x="35" y="16" width="6" height="18" rx="2"/><rect x="4" y="20" width="5" height="10" rx="2"/><rect x="41" y="20" width="5" height="10" rx="2"/><rect x="15" y="23" width="20" height="4" rx="1.5"/></g></svg></i><div>Recepção da academia<span>abre às 7h</span></div></div>
+    <div class="in">abre que horas hoje?<small>06:05</small></div>
+    <p class="rot2">Responda assim</p>
+    <div class="out">Hoje a gente abre às <mark>7h</mark> e vai até as <mark>22h</mark>. Que horas você vem? Me fala seu nome que eu aviso a recepção.</div>
+  </div></div>
+  <div class="pe"><span><b>@meuzapi</b><span class="pag">7/9</span></span><span class="prox">As 5 num print só<svg><use href="#seta"/></svg></span></div>
+</section>
+
+<!-- 8 resumo -->
+<section class="s resumo" id="s8">
+  <h2>As 5 da noite, num print só</h2>
+  <div class="folha">
+    <div class="lin"><span class="h num">21h12</span><p>Aula experimental?<span>Dê dois horários e pergunte qual.</span></p></div>
+    <div class="lin"><span class="h num">22h40</span><p>Quanto tá?<span>Mande os planos e pergunte a rotina.</span></p></div>
+    <div class="lin"><span class="h num">23h47</span><p>Turma pra iniciante?<span>Tire a vergonha e ofereça a vaga.</span></p></div>
+    <div class="lin"><span class="h num">00h30</span><p>Posso levar alguém?<span>Coloque os dois na lista.</span></p></div>
+    <div class="lin"><span class="h num">06h05</span><p>Abre que horas?<span>Pergunte que horas ele vem.</span></p></div>
+  </div>
+  <p class="regra">Toda resposta termina com um horário ou com uma pergunta.</p>
+  <div class="pe"><span><b>@meuzapi</b><span class="pag">8/9</span></span><span class="prox">Manda pra quem cuida da recepção</span></div>
+</section>
+
+<!-- 9 cta -->
+<section class="s cta" id="s9">
+  <p class="big">Comenta</p>
+  <div class="campo"><i class="mz"><svg viewBox="0 0 120 120"><rect width="120" height="120" rx="30" fill="#0B2E2A"/><path transform="translate(0 -4)" fill="#C6F36B" fill-rule="evenodd" d="M26.5 97 V53 A21 21 0 0 1 60 36.13 A21 21 0 0 1 93.5 53 V77 A9 9 0 0 1 84.5 86 H43.5 Z M43.5 86 V53 A4 4 0 0 1 51.5 53 V86 Z M68.5 86 V53 A4 4 0 0 1 76.5 53 V86 Z"/></svg></i><span class="zap">ZAP</span><b>Publicar</b></div>
+  <p class="txt">e a gente te manda no direct <b>as 5 respostas prontas pra copiar</b> e o passo a passo da mensagem de ausência.</p>
+  <p class="ponte">Quando não tiver ninguém acordado pra responder, a <b>MeuZapi</b> responde o WhatsApp da sua academia 24h.</p>
+  <div class="pe"><span><b>@meuzapi</b><span class="pag">9/9</span></span></div>
+</section>
+</body>
+</html>

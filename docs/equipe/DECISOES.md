@@ -71,3 +71,23 @@ Por quê: pedido do Davi. Continua com ele: publicar no IG, gastar, bio e perfil
 Por quê: é material útil (5 respostas para copiar e um print-resumo na tela 8), com troca de baixo esforço (ZAP) e sem pedido de venda. Isso segue o padrão que deu 109 e 118 comentários na Next Fit. A legenda abre com pergunta ao dono e não descreve o post. Sem travessão, preço (a tela 4 desvia do valor), "IA", %, promessa ou dado: os horários são cenas de exemplo. O visual tem conceito próprio (a noite escurece e amanhece na 06h05, os balões são de WhatsApp, as cores e a fonte Onest são da marca) e não parece template. A promessa bate com o direct: a tela 9 e a legenda prometem as 5 respostas, e o dm-zap.txt entrega as 5, o passo a passo da mensagem de ausência e o /solicitar (887 caracteres).
 Condição para publicar: criar em scripts/ig-gymates-dm.js uma entrada DM_ZAP com o texto de dm-zap.txt. Hoje a ZAP aponta para DM_MEUZAPI, que não traz as 5 respostas. A entrada fica com ativa: false até o ok do Davi. Sem isso, a legenda promete algo que o direct não entrega.
 Saída: em collab com o Enzo, na sexta (o carrossel de isca do plano). Com 3 seguidores, um carrossel solo não chega a ninguém, e o público do Enzo responde a dono de academia. Se o convite de collab de 21/12 continuar pendente, segura até o Enzo aceitar, em vez de sair solo. Publicação e collab dependem do ok do Davi e do Enzo.
+
+## 2026-12-22 | ceo-meuzapi | Carrossel ZAP v2: REFAZER (6 ajustes de acabamento, coord-visual)
+Autocrítica: aprovei o v1 olhando só uma folha reduzida. A partir de agora, carrossel só é aprovado depois de abrir cada PNG em tamanho real.
+O que passou: a capa tem gancho (celular às 06:05, "+4 sem resposta desde 21:12"), há uma linha do tempo, cada tela chama a próxima no rodapé, a noite escurece e amanhece, a tela 8 funciona como print, o contraste está bom e nada vaza.
+O que falta:
+1. O avatar das telas 3 a 7 e 9 é um círculo liso, com cara de placeholder.
+2. As telas 3 a 6 têm o mesmo layout 4 vezes, o mesmo problema nº 1 do v1.
+3. O rodapé da tela 3 diz "o preço", palavra que a regra de copy evita.
+4. A linha da tela 5 termina com um "A" sozinho.
+5. A tela 9 tem um buraco de cerca de 250 px e 32 palavras, contra o limite de 25.
+6. A tela 9 do v2 perde para a do v1 em impacto: o "ZAP" está escuro num campo branco, enquanto no v1 ele era gigante.
+Correções exatas: na resposta ao coordenador (TAREFAS.md, pedido 6).
+
+## 2026-12-23 | ceo-meuzapi | Carrossel ZAP v2 (2a passada): REFAZER, 1 frase
+Abri as 9 PNGs em tamanho real. As 6 correções estão no lugar: avatar com halter e "m", telas 4 e 6 invertidas, "22h40: quanto tá?", quebra antes de "A turma", tela 9 com 22 palavras e ZAP em lima com borda lima, e "vaga?" inteiro na tela 5. Nada vaza e o contraste está ok.
+Erro de conteúdo, que passou por mim no v1 e no v2: na tela 7 o celular diz "abre às 7h" (a capa também), mas a resposta às 06:05 diz "Já estamos abertos até as 22h". Qualquer dono vê a contradição.
+Correção: a resposta da tela 7 e o item 5 de dm-zap.txt passam a dizer "Hoje a gente abre às 7h e vai até as 22h. Que horas você vem? Me fala seu nome que eu aviso a recepção." Marcar 7h e 22h. Nada mais muda. Depois disso, APROVADO sem nova rodada, conferindo só a tela 7 e o dm-zap.txt.
+
+## 2026-12-23 | ceo-meuzapi | Carrossel ZAP v2: APROVADO, pronto para prévia ao Davi
+A tela 7, o item 5 do dm-zap.txt e o DM_ZAP dizem "Hoje a gente abre às 7h e vai até as 22h...", coerente com a capa. A ZAP aponta para DM_ZAP com ativa: false. npm test: 42 ok, 0 falha. Saída em collab com o Enzo. Publicar e ligar a ZAP dependem do ok do Davi.

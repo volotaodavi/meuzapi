@@ -62,3 +62,10 @@ Carrossel: já produzido e APROVADO em paralelo como carrossel ZAP (marketing/ca
 | Veredito do carrossel ZAP | ceo-meuzapi | feito: APROVADO | 2026-12-22 | DECISOES.md |
 | Criar DM_ZAP (texto de marketing/carrossel-zap/dm-zap.txt) e apontar a entrada ZAP de scripts/ig-gymates-dm.js para ela, mantendo ativa: false; npm test | coord-marketing | a fazer | 2026-12-23 | diff + npm test |
 | Publicar em collab com o Enzo (sexta) e ligar a ZAP | Davi / Enzo | aguardando ok | 2026-12-26 | ok do Davi + convite aceito |
+
+## Pedido 2026-12-22 (6): carrossel ZAP v2, REFAZER
+| tarefa | dono | status | prazo | prova |
+|---|---|---|---|---|
+| (1) Telas 3 a 7: trocar o círculo do avatar por um ícone de academia (halter lima sobre #0B2E2A); tela 9: símbolo "m" da MeuZapi. (2) Telas 4 e 6: inverter a ordem (celular em cima, hora e frase embaixo) para quebrar a repetição. (3) Rodapé da tela 3: "22h40: o preço" vira "22h40: quanto tá?". (4) Tela 5: quebrar a linha antes de "A turma". (5) Tela 9: corpo com até 22 palavras ("e a gente te manda no direct as 5 respostas prontas pra copiar e o passo a passo da mensagem de ausência.") e fechar o buraco subindo a faixa da MeuZapi. (6) Tela 9: "ZAP" em lima #C6F36B e campo de comentário em #0B2E2A com borda lima, para recuperar o impacto do v1. Re-render das 9 PNGs | coord-visual | a fazer | 2026-12-23 | 9 PNGs novas |
+| ZAP v2: resposta da tela 7 vira "Hoje a gente abre às 7h e vai até as 22h. Que horas você vem? Me fala seu nome que eu aviso a recepção." (marcar 7h e 22h) e re-render só da slide-7.png | coord-visual | feito | 2026-12-23 | slide-7.png |
+| ZAP v2: mesma frase no item 5 de marketing/carrossel-zap/dm-zap.txt (e em DM_ZAP, se já criado) | coord-marketing | feito | 2026-12-23 | diff |
