@@ -91,3 +91,67 @@ Correção: a resposta da tela 7 e o item 5 de dm-zap.txt passam a dizer "Hoje a
 
 ## 2026-12-23 | ceo-meuzapi | Carrossel ZAP v2: APROVADO, pronto para prévia ao Davi
 A tela 7, o item 5 do dm-zap.txt e o DM_ZAP dizem "Hoje a gente abre às 7h e vai até as 22h...", coerente com a capa. A ZAP aponta para DM_ZAP com ativa: false. npm test: 42 ok, 0 falha. Saída em collab com o Enzo. Publicar e ligar a ZAP dependem do ok do Davi.
+
+## 2026-12-23 | ceo-meuzapi | Próximo Reel (proposta-proximo.md): produzir C "3 perguntas depois das 21h", com 5 ajustes
+Escolha: C. Tela real, sem o Davi, R$ 0, maior hookscore (59,8). É material útil para copiar e funciona como trailer do carrossel ZAP já aprovado: mesma palavra, mesma DM, um conteúdo distribuído duas vezes (skill content-strategy).
+A, "23h12": fila. Usa o mesmo molde e a mesma palavra (ATENDIMENTO) do corte curto de 15 s, que ainda nem saiu, então os dois canibalizam. O balão animado é mock, risco de visual genérico. A 1a linha da legenda ("A pergunta chegou às 23h. A resposta, só às 7h.") descreve o vídeo, coisa que o Davi reprova.
+B, "Refém": fila, PRECISA DO DAVI (15 min de rosto). Melhor para seguir depois da C.
+Ajustes obrigatórios na C (editor-video e coord-marketing):
+1. Dor antes do produto: de 0 a 2 s, as 3 perguntas chegam sem resposta (21h40, 22h15, 23h02, horários de exemplo). A resposta só entra a partir de 2 s, uma por batida.
+2. O texto na tela não repete o balão. Sai "1. Abre amanhã?" e entra só "1/3 · 21h40", "2/3 · 22h15", "3/3 · 23h02". O "jiu" sai, fica "Tem aula experimental?".
+3. Um pedido só: a tela final diz só "Comenta ZAP", e a legenda perde a linha "Manda pra quem cuida da sua recepção." (dois pedidos já foram reprovados). O envio vem da utilidade, não do pedido.
+4. Visual: gravação real do número de teste no WhatsApp em modo escuro, com o avatar do carrossel ZAP (halter e "m") e a hora do sistema à noite. Nada de mock, stock ou template. As respostas são literais do dm-zap.txt, inclusive "Hoje a gente abre às 7h e vai até as 22h...".
+5. Legenda em 3 linhas: a pergunta ao dono, "Quase sempre quando a recepção já foi embora." e "Comenta ZAP que a gente te manda as respostas prontas pra copiar." Sem descrever o vídeo. O loop final volta à mesma tela da noite do quadro 0.
+Entrega para o veredito: MP4 de 1080x1920 com 12 s ou menos, folha de quadros a 2 fps com a área segura, -14 LUFS e a legenda .txt.
+Publicação: só depois do carrossel ZAP (collab com o Enzo), com a DM_ZAP ligada. PRECISA DO DAVI para publicar e ativar a ZAP.
+
+## 2026-12-23 | ceo-meuzapi | Autocrítica: Reel C REVOGADO; REPERTORIO.md, ordem dos 6 posts: REFAZER (ordem nova abaixo)
+Autocrítica: aprovei a C, que era a 4a versão da mesma cena (perguntas no WhatsApp fora do horário). Já tinham saído o Kit Janeiro (5 mensagens prontas), o carrossel de respostas, o 23h47 e o carrossel ZAP. A partir de agora, antes de aprovar uma pauta, confiro marketing/posts/ inteiro, e não só o fim do DECISOES. A C sai e fica proibida pela regra dos 10 posts.
+Histórico conferido: estreia, 6x1 (recepção folga), Kit Janeiro (respostas prontas), preço, SUMIU (aluno some depois do preço), 23h47, lançamento Gymates (aluno sumido há 7 dias), carrossel respostas, duas academias (concorrente), carrossel ZAP.
+Post 2 (5.1 "Perguntas que toda recepção já ouviu"): DESCARTAR. É a mesma história com outro nome, porque repete as perguntas de recepção do Kit Janeiro, do carrossel de respostas e do ZAP.
+Ordem original: viola o mix do próprio ig-plan, com 3 Reels seguidos (posts 2, 3 e 4). E o 7.1 ("primeira semana do aluno novo") repete o post 1 ("6 semanas").
+Ordem final (pilares e formatos alternando):
+1. P2 2.1 Carrossel "6 semanas" (SEMANAS), TELA, produzir já.
+2. P4 4.1 Reels "Duelo entre alunos" (DUELO), TELA, produzir já.
+3. P5 5.4 Carrossel "Tipos de aluno que toda academia tem" (TIPOS), TELA. Nenhum tipo pode ser "o que pergunta preço" ou "o que some".
+4. P6 6.1 Reels "Promoção de janeiro atrai o aluno errado?" (OPINIAO), PRECISA DO DAVI (rosto, gravar até 05/01). A opinião é sobre a promoção, sem WhatsApp e sem resposta.
+5. P7 7.4 Carrossel "Plano para fevereiro antes do carnaval" (FEVEREIRO), TELA.
+6. P3 3.2 Reels "Por que o Gymates nunca tira XP" (GYMATES), TELA.
+Ajustes no post 1 (6 semanas):
+1. Fonte fiel: é um estudo com 111 alunos novos, acompanhados por 12 semanas (Kaushal e Rhodes, 2015). O que viraram hábito treinavam cerca de 4 vezes por semana durante 6 semanas. Não escrever "todo aluno precisa", e sim "um estudo achou". A fonte vai na última tela, com autor e ano.
+2. O conteúdo é o que o dono faz em cada fase das 6 semanas, usando os preditores do estudo: constância, treino simples, ambiente e prazer. Nada de "aluno sumido", "cancelar", follow-up ou WhatsApp.
+3. Produto: no máximo 1 linha na última tela, sem prometer a trilha "primeiras 6 semanas" se ela não estiver no código (coord-ti confirma antes).
+4. A DM SEMANAS precisa ser escrita antes de publicar (o resumo das 6 semanas para salvar) e ficar com ativa: false.
+5. Visual próprio: uma linha do tempo de 6 semanas como conceito da peça, sem reaproveitar balão ou celular do ZAP.
+Ajustes no post 2 (Duelo), que entra no lugar do 5.1:
+1. Gravação de tela real do /xp, com a academia fictícia de teste e nenhum aluno real.
+2. Gancho é a cena do aluno, não o app. Exemplo: dois alunos, uma semana, quem treina mais vence.
+3. O prêmio é só simbólico: XP não vale dinheiro, nada de punição e nenhuma comparação com outro app.
+4. Entre 8 e 12 s, com um pedido só (Comenta DUELO), sem legenda que descreva o app, e com a DM DUELO escrita com ativa: false.
+Publicação de qualquer um: PRECISA DO DAVI.
+
+## 2026-12-23 | ceo-meuzapi | Carrossel "6 semanas" (marketing/carrossel-6semanas): REFAZER, 4 correções
+Abri as 8 PNGs (1080x1350) em tamanho real. O que passou:
+- Os 5 ajustes foram cumpridos. "Um estudo achou", 111 alunos, 12 semanas e cerca de 4 por semana durante 6 batem com estudos/gatilhos.md. A fonte está na tela 8.
+- Nada de aluno sumido, WhatsApp ou follow-up. Um pedido só.
+- A linha de produto é real: "treinos na semana" está em src/xp-dopamina.js:110 e public/xp/xp.js:333. A trilha de 6 semanas não foi citada.
+- DM_SEMANAS existe com ativa: false.
+- O visual tem conceito próprio (os 6 cartões de semana enchendo), sem balão nem celular do ZAP.
+- Nada vaza (margem de 120 px) e o contraste está ok.
+Correções:
+1. Fonte fiel. O estudo achou os 4 preditores, mas não a ordem por semana; essa divisão é sugestão nossa.
+   - Tela 3: o título vira "4 coisas pesaram no estudo" e saem os rótulos "semanas 1 e 2 / 3 e 4 / 5 e 6".
+   - Tela 7: "Meta do estudo:" vira "No estudo:".
+   - dm.txt e DM_SEMANAS: "A meta que o estudo achou" vira "O estudo achou", e entra a linha "A divisão por semanas é uma sugestão nossa."
+2. A tela 3 diz 4 coisas, mas mostra 3 colunas (casa e carinha juntas). Passa a mostrar 4 itens separados em grade 2x2 (Constância, Treino simples, Ambiente, Gostar do treino), cada um com seu ícone. A grade sobe para ocupar o vazio de cerca de 250 px acima dos cartões.
+3. A tela 2 tem um vazio de cerca de 300 px entre o texto e os cartões. Os cartões sobem para cerca de y 700, ou o texto desce, até o espaço ficar equilibrado.
+4. Legenda: a linha 3 ("dias fixos, ficha simples, gente conhecida") resume as telas, o que conta como legenda descritiva. Ela vira: "A sexta semana se decide na primeira." Nada mais muda.
+Depois disso: APROVADO sem nova rodada, conferindo só as telas 2, 3 e 7, a legenda.txt, o dm.txt e o DM_SEMANAS, com npm test passando. Publicar e ligar a SEMANAS: PRECISA DO DAVI.
+
+## 2026-12-23 | ceo-meuzapi | Carrossel "6 semanas": APROVADO, pronto para prévia ao Davi
+As 4 correções foram conferidas em tamanho real:
+1. A tela 3 diz "4 coisas pesaram no estudo", em grade 2x2 com 4 itens e sem rótulo de semana.
+2. A tela 2 tem os cartões em y 760, com o espaço equilibrado.
+3. A tela 7 diz "No estudo:".
+4. A legenda traz "A sexta semana se decide na primeira." O dm.txt e o DM_SEMANAS dizem "O estudo achou" e "A divisão por semanas é uma sugestão nossa". npm test: 42 pass, 0 fail.
+Publicar e ligar a SEMANAS (ativa: false): PRECISA DO DAVI.

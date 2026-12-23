@@ -64,12 +64,25 @@ const DM_ZAP = { // carrossel ZAP "O que seu WhatsApp perde depois das 21h" (mar
     + 'E quando quiser que a resposta saia na hora, de madrugada: https://meuzapi.vercel.app/solicitar' },
   publica: 'Te mandei no direct!',
 };
+const DM_SEMANAS = { // carrossel "6 semanas" (marketing/carrossel-6semanas/dm.txt, 823 caracteres).
+  mensagem: { text: 'Oi! Aqui está o plano das 6 semanas do aluno novo para salvar.\n\n'
+    + 'Semanas 1 e 2, constância: na matrícula, combine os dias e o horário fixo da semana. O estudo achou cerca de 4 treinos por semana.\n\n'
+    + 'Semanas 3 e 4, treino simples: ficha curta, poucos exercícios, sempre na mesma ordem. Ele chega e já sabe o que fazer.\n\n'
+    + 'Semanas 5 e 6, ambiente e prazer: chame pelo nome, apresente quem treina no mesmo horário e pergunte do que ele mais gosta no treino. Mantenha isso na ficha.\n\n'
+    + 'Toda semana: confira quantos treinos cada novato fez e converse pessoalmente com quem ficou abaixo da meta.\n\n'
+    + 'Fonte: Kaushal e Rhodes (2015), estudo com 111 alunos novos acompanhados por 12 semanas, Journal of Behavioral Medicine.\n\n'
+    + 'A divisão por semanas é uma sugestão nossa.\n\n'
+    + 'Quer ver a Gymates na sua academia? https://meuzapi.vercel.app/solicitar' },
+  publica: 'Te mandei no direct!',
+};
 const PALAVRAS = [
   { nome: 'GYMATES', re: /\bgymates\b/i, ...DM_GYMATES },
   // ATENDIMENTO: Reels "demorou no WhatsApp, o aluno fechou com a concorrente".
   { nome: 'ATENDIMENTO', re: /\batendimento\b/i, ...DM_MEUZAPI },
   // ZAP (MeuZapi) e XP (Gymates): plano de 30 dias, aprovadas pelo ceo em 22/12; esperam o ok do Davi para ligar.
   { nome: 'ZAP', re: /\bzap\b/i, ativa: true, ...DM_ZAP },
+  // SEMANAS (carrossel 6 semanas): pronta, desligada; ligar só com o ok do Davi.
+  { nome: 'SEMANAS', re: /\bsemanas\b/i, ativa: false, ...DM_SEMANAS },
   // XP só se o comentário for a palavra sozinha (com pontuação/emoji), porque "xp" aparece em conversa comum sobre a Gymates.
   { nome: 'XP', re: /^[^a-z0-9]*xp[^a-z0-9]*$/i, ativa: false, ...DM_GYMATES },
 ];

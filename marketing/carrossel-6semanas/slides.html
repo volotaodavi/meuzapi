@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Carrossel 6 semanas</title>
+<style>
+@font-face { font-family: 'Onest'; font-weight: 100 900; src: url('onest-latin.woff2') format('woff2'); }
+:root { --noite: #0B2E2A; --zap: #00A884; --lima: #C6F36B; --claro: #EEF3EA; --nevoa: #A3C2B9; --musgo: #3E5A53; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Onest', sans-serif; background: #222; -webkit-font-smoothing: antialiased; }
+h1, h2, p { text-wrap: pretty; } h1, h2 { text-wrap: balance; }
+.s { width: 1080px; height: 1350px; position: relative; overflow: hidden; margin-bottom: 40px; padding: 120px 120px 0; }
+.esc { background: var(--noite); color: #F2F7F3; --sub: var(--nevoa); --linha: rgba(163,194,185,.45); --feito: var(--zap); --feitoTx: var(--noite); }
+.cla { background: var(--claro); color: var(--noite); --sub: var(--musgo); --linha: rgba(11,46,42,.28); --feito: var(--noite); --feitoTx: var(--claro); }
+.lim { background: var(--lima); color: var(--noite); --sub: #2B4842; --linha: rgba(11,46,42,.3); --feito: var(--noite); --feitoTx: var(--lima); }
+
+h1 { font-size: 104px; line-height: .98; font-weight: 800; letter-spacing: -.045em; }
+h2 { font-size: 94px; line-height: 1; font-weight: 800; letter-spacing: -.04em; }
+.corpo { margin-top: 40px; font-size: 40px; line-height: 1.3; font-weight: 500; color: var(--sub); max-width: 820px; }
+.corpo b { color: inherit; font-weight: 700; } .esc .corpo b { color: #F2F7F3; } .cla .corpo b { color: var(--noite); }
+
+/* linha do tempo: âncora fixa em todas as telas */
+.tl { position: absolute; left: 120px; right: 120px; top: 780px; height: 380px; }
+.tl .chave { position: absolute; top: 0; height: 32px; border: 3px solid currentColor; border-bottom: 0; border-radius: 14px 14px 0 0;
+             font-size: 28px; font-weight: 700; padding: 0 18px; display: flex; align-items: flex-start; }
+.tl .chave span { transform: translateY(-24px); background: var(--bgc); padding: 0 12px; }
+.segs { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.seg { border: 3px solid var(--linha); border-radius: 20px; padding: 20px 20px 0; display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 22px; }
+.seg b { font-size: 40px; font-weight: 800; letter-spacing: -.02em; color: var(--sub); }
+.seg i { display: grid; grid-template-columns: repeat(2, 26px); gap: 12px; }
+.seg i u { width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid var(--linha); }
+.seg.f { background: var(--feito); border-color: var(--feito); } .seg.f b { color: var(--feitoTx); } .seg.f i u { border-color: var(--feitoTx); background: var(--feitoTx); opacity: .55; }
+.seg.on { background: var(--lima); border-color: var(--lima); transform: translateY(-40px); height: calc(100% + 40px); } .seg.on b { color: var(--noite); }
+.seg.on i u { background: var(--noite); border-color: var(--noite); opacity: 1; }
+.lim .seg.on { background: var(--noite); border-color: var(--noite); } .lim .seg.on b { color: var(--lima); } .lim .seg.on i u { background: var(--lima); border-color: var(--lima); }
+.seg.d i u { background: var(--zap); border-color: var(--zap); opacity: 1; }
+.cla .seg.d i u { background: var(--noite); border-color: var(--noite); }
+
+.pe { position: absolute; left: 120px; right: 120px; bottom: 64px; display: flex; justify-content: space-between; align-items: center; font-size: 26px; font-weight: 600; color: var(--sub); }
+.pe .prox { display: flex; align-items: center; gap: 16px; font-weight: 700; color: inherit; }
+.esc .pe .prox { color: #F2F7F3; } .cla .pe .prox, .lim .pe .prox { color: var(--noite); }
+.pe .prox svg { width: 56px; height: 20px; }
+
+/* 1 capa */
+.capa h1 { display: flex; align-items: flex-end; gap: 34px; margin-top: 40px; font-size: 112px; line-height: .98; letter-spacing: -.045em; }
+.capa h1 .n { font-size: 560px; line-height: .72; letter-spacing: -.07em; color: var(--lima); margin-left: -22px; }
+.capa h1 .t { padding-bottom: 6px; }
+.capa .corpo { margin-top: 56px; font-size: 42px; max-width: 700px; }
+
+/* 3 icones */
+.ics { position: absolute; left: 120px; right: 120px; top: 350px; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 44px 40px; }
+#s2 .tl { top: 680px; } #s2 { padding-top: 190px; }
+.ic { border-top: 2px solid rgba(163,194,185,.3); padding-top: 34px !important; }
+.ic .duo { display: flex; gap: 40px; }
+.ic { display: flex; flex-direction: column; gap: 22px; padding-left: 4px; }
+.ic svg { width: 96px; height: 96px; stroke: var(--lima); fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.ic p { font-size: 34px; line-height: 1.15; font-weight: 700; }
+.ic p span { display: block; font-size: 26px; font-weight: 500; color: var(--nevoa); margin-top: 6px; }
+
+/* 7 resumo */
+.res { position: absolute; left: 120px; right: 120px; top: 400px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.res div { border-left: 4px solid var(--noite); padding: 6px 0 6px 20px; }
+.res b { display: block; font-size: 30px; font-weight: 800; }
+.res p { text-wrap: balance; margin-top: 10px; font-size: 32px; line-height: 1.22; font-weight: 600; }
+.meta { position: absolute; left: 120px; right: 120px; top: 640px; font-size: 34px; font-weight: 600; color: var(--sub); }
+.meta b { color: var(--noite); font-weight: 800; }
+
+/* 8 cta */
+.cta h1 { font-size: 120px; }
+.cta h1 span { display: block; font-size: 172px; letter-spacing: -.05em; color: var(--lima); margin-left: -8px; }
+.cta .prod { margin-top: 34px; font-size: 32px; line-height: 1.3; font-weight: 600; color: #F2F7F3; max-width: 800px; padding-top: 30px; border-top: 2px solid var(--linha); }
+.fonte { position: absolute; left: 120px; bottom: 122px; font-size: 24px; color: var(--nevoa); font-weight: 500; }
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="ar" viewBox="0 0 56 20"><path d="M2 10h48M42 3l8 7-8 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<section class="s esc capa" id="s1" data-tl="" style="--bgc:#0B2E2A">
+  <h1><span class="n">6</span><span class="t">semanas<br>para virar<br>hábito</span></h1>
+  <p class="corpo">O que um estudo com 111 alunos novos achou.</p>
+  <div class="pe"><span>1/8 @meuzapi</span><span class="prox">O que ele achou<svg><use href="#ar"/></svg></span></div>
+</section>
+
+<section class="s cla" id="s2" data-tl="d,d,d,d,d,d" style="--bgc:#EEF3EA">
+  <h2>Cerca de 4 treinos por semana</h2>
+  <p class="corpo">Um estudo acompanhou <b>111 alunos novos por 12 semanas</b>. Quem criou o hábito treinou cerca de 4 vezes por semana durante as 6 primeiras.</p>
+  <div class="pe"><span>2/8 @meuzapi</span><span class="prox">O que pesou<svg><use href="#ar"/></svg></span></div>
+</section>
+
+<section class="s esc" id="s3" data-tl="" style="--bgc:#0B2E2A">
+  <h2>4 coisas pesaram no estudo</h2>
+  <div class="ics">
+    <div class="ic"><svg viewBox="0 0 96 96"><rect x="10" y="18" width="76" height="68" rx="10"/><path d="M10 38h76M30 10v16M66 10v16"/><path d="M26 54h8M44 54h8M62 54h8M26 70h8M44 70h8"/></svg><p>Constância</p></div>
+    <div class="ic"><svg viewBox="0 0 96 96"><path d="M30 24h52M30 48h52M30 72h52"/><circle cx="16" cy="24" r="4"/><circle cx="16" cy="48" r="4"/><circle cx="16" cy="72" r="4"/></svg><p>Treino simples</p></div>
+    <div class="ic"><svg viewBox="0 0 96 96"><path d="M12 44L48 14l36 30"/><path d="M20 38v46h56V38"/><path d="M40 84V60h16v24"/></svg><p>Ambiente</p></div>
+    <div class="ic"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="36"/><path d="M33 56c4 8 26 8 30 0"/><path d="M36 38v4M60 38v4"/></svg><p>Gostar do treino</p></div>
+  </div>
+  <div class="pe"><span>3/8 @meuzapi</span><span class="prox">Semanas 1 e 2<svg><use href="#ar"/></svg></span></div>
+</section>
+
+<section class="s cla" id="s4" data-tl="on,on" data-chave="0,2,Semanas 1 e 2" style="--bgc:#EEF3EA">
+  <h2>Dias fixos desde o começo</h2>
+  <p class="corpo">Na matrícula, combine com o aluno <b>os dias e o horário da semana</b>. Mesmo horário ajuda a repetir sem pensar.</p>
+  <div class="pe"><span>4/8 @meuzapi</span><span class="prox">Semanas 3 e 4<svg><use href="#ar"/></svg></span></div>
+</section>
+
+<section class="s esc" id="s5" data-tl="f,f,on,on" data-chave="2,2,Semanas 3 e 4" style="--bgc:#0B2E2A">
+  <h2>Ficha curta, sem dúvida</h2>
+  <p class="corpo">Poucos exercícios, <b>sempre na mesma ordem</b>. Se o aluno sabe o que fazer ao chegar, ele começa mais rápido.</p>
+  <div class="pe"><span>5/8 @meuzapi</span><span class="prox">Semanas 5 e 6<svg><use href="#ar"/></svg></span></div>
+</section>
+
+<section class="s cla" id="s6" data-tl="f,f,f,f,on,on" data-chave="4,2,Semanas 5 e 6" style="--bgc:#EEF3EA">
+  <h2>Lugar conhecido, treino que ele curte</h2>
+  <p class="corpo">Chame pelo nome, apresente a turma do horário dele e <b>pergunte do que ele mais gosta no treino</b>. Mantenha isso na ficha.</p>
+  <div class="pe"><span>6/8 @meuzapi</span><span class="prox">Tudo num print<svg><use href="#ar"/></svg></span></div>
+</section>
+
+<section class="s lim" id="s7" data-tl="on,on,on,on,on,on" style="--bgc:#C6F36B">
+  <h2>As 6 semanas do aluno novo</h2>
+  <div class="res">
+    <div><b>S1 e S2</b><p>Dias e horário fixos</p></div>
+    <div><b>S3 e S4</b><p>Ficha curta, mesma ordem</p></div>
+    <div><b>S5 e S6</b><p>Nome, turma, treino que ele gosta</p></div>
+  </div>
+  <p class="meta">No estudo: <b>cerca de 4 treinos por semana</b></p>
+  <div class="pe"><span>7/8 @meuzapi</span><span class="prox">Receba o plano<svg><use href="#ar"/></svg></span></div>
+</section>
+
+<section class="s esc cta" id="s8" data-tl="f,f,f,f,f,f" style="--bgc:#0B2E2A">
+  <h1>Comenta <span>SEMANAS</span></h1>
+  <p class="corpo">Que a gente te manda o plano das 6 semanas em texto, pra salvar.</p>
+  <p class="prod">Na Gymates, cada aluno vê quantos treinos fez na semana.</p>
+  <p class="fonte">Fonte: Kaushal e Rhodes, 2015. Journal of Behavioral Medicine.</p>
+  <div class="pe"><span>8/8 @meuzapi</span></div>
+</section>
+
+<script>
+document.querySelectorAll('section').forEach(s => {
+  const st = (s.dataset.tl || '').split(',');
+  const tl = document.createElement('div'); tl.className = 'tl';
+  const g = document.createElement('div'); g.className = 'segs';
+  for (let i = 0; i < 6; i++) {
+    const k = st[i] || '';
+    g.insertAdjacentHTML('beforeend', `<div class="seg ${k}"><b>S${i + 1}</b><i><u></u><u></u><u></u><u></u></i></div>`);
+  }
+  tl.appendChild(g);
+  if (s.dataset.chave) {
+    const [a, n, t] = s.dataset.chave.split(',');
+    const w = (840 - 60) / 6, x = a * (w + 12), L = n * w + (n - 1) * 12;
+    tl.insertAdjacentHTML('afterbegin', `<div class="chave" style="left:${x}px;width:${L}px"><span>${t}</span></div>`);
+  }
+  s.insertBefore(tl, s.querySelector('.pe'));
+});
+</script>
+</body>
+</html>
