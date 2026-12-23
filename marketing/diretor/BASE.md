@@ -126,3 +126,11 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 - 0 comentários de palavra-chave em 9 pedidos. Nenhum post bateu as 3 metas.
 - Referência corrigida: @tecnofit é academia de fala espanhola, não o sistema. Usar @nextfitsistema (95,7 mil; topo = material grátis + "comente o nome da sua cidade", 109 comentários).
 - Decisão: plano de 30 dias em ESTUDO-METRICAS.md (Reels 8 a 15s, pedido na tela, ZAP/XP, collab semanal com o Enzo, 4 posts por semana fixos).
+
+## Fechamento da semana 16 a 23/12 (rotina semanal, 23/12)
+- Conta: 3 seguidores. 7 dias: alcance 10, views 79, 3 visitas ao perfil, 11 interações, 0 comentários de palavra-chave.
+- Reels ATENDIMENTO curto (22/12): alcance 4, views 9, retenção 4,5 s de 15 s (30%), skip 100%, 0 envios. Carrossel ZAP (22/12): alcance 3, 0 envios. Carrossel collab (21/12): alcance 3; Enzo e VERA ainda Pending.
+- SUMIU segue sendo o único com distribuição (104). Amostra minúscula: não dá para concluir sobre tema nem horário.
+- Next Fit (95,7 mil), mais recentes no topo: retrospectiva de 2026 (279 curtidas, 22 com.), abordagem de assunto delicado com aluno (179, 20), "Comente QUERO" (54, 45). @sistemapacto não existe na API.
+- Mercado: setor fala em trocar captação por retenção, e quem entra no "ano novo" é perfil de cancelamento frequente (Totalpass). Sem novidade confirmada de concorrente em dezembro.
+- Próxima semana: 3 Reels de 11 a 12 s em marketing/posts/2026-12-29-semana/PLANO.md (aguardando o ok). Testa reação com pessoa real contra tipografia.
