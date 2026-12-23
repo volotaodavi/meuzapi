@@ -134,3 +134,4 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 - Next Fit (95,7 mil), mais recentes no topo: retrospectiva de 2026 (279 curtidas, 22 com.), abordagem de assunto delicado com aluno (179, 20), "Comente QUERO" (54, 45). @sistemapacto não existe na API.
 - Mercado: setor fala em trocar captação por retenção, e quem entra no "ano novo" é perfil de cancelamento frequente (Totalpass). Sem novidade confirmada de concorrente em dezembro.
 - Próxima semana: 3 Reels de 11 a 12 s em marketing/posts/2026-12-29-semana/PLANO.md (aguardando o ok). Testa reação com pessoa real contra tipografia.
+- 23/12, regra do Davi: todo Reels tem voz. Preferir Ana Alice (conector ElevenLabs, precisa estar ligado na rotina); sem ele, voz local gratuita com marketing/posts/2026-12-29-semana/voz.py. Nunca mandar prévia só com trilha.

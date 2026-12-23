@@ -10,7 +10,7 @@ Mídia: a Meta busca a arte em URL pública. Salvar em `public/mkt/AAAA-MM-DD-sl
 3. **Planejar** com as skills `marketing-skills:social`, `marketing-skills:marketing-psychology` e `calendario-reels`: 3 posts (ter, qua, sex 19h, horário de Brasília) cobrindo pilares diferentes, sendo pelo menos 1 Reels.
 4. **Fazer**:
    - Arte/carrossel: HTML 1080x1350 nas cores do logo (limão #C6F36B, verde-escuro #0B2E2A), render com Playwright.
-   - Reels: 1080x1920, 15 a 30 s, animação HTML gravada com Playwright (recordVideo) + ffmpeg; legenda queimada; trilha livre ou sem áudio. Narração ElevenLabs só se o Davi liberar créditos.
+   - Reels: 1080x1920, 15 a 30 s, animação HTML gravada com Playwright (recordVideo) + ffmpeg; legenda queimada; trilha livre ou sem áudio. Sempre com voz (regra do Davi, 23/12): ElevenLabs Ana Alice se o conector estiver carregado; senão, voz local com marketing/posts/2026-12-29-semana/voz.py.
    - Legenda curta, gancho na 1ª linha, 3 a 5 hashtags, palavra-chave para comentar.
 5. **Prévia**: mandar ao Davi (SendUserFile com as imagens/vídeo + texto com dia, hora e legenda de cada post), com notificação. Nada é publicado antes do "ok".
 6. **Depois do ok**: subir mídias para `public/mkt/`, conferir URLs, e criar um lembrete (send_later) para cada horário: "Publicar o post X da semana" com o caminho e a legenda. Ajustes pedidos: refazer e mandar de novo.

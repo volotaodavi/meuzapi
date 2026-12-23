@@ -1,7 +1,7 @@
 # Trilha e efeitos originais (sem direitos de terceiros). Uso: python3 -I som.py janeiro|reacao saida.wav
 import sys, wave
 import numpy as np
-SR=44100; modo,arq=sys.argv[1:3]; D=12.0 if modo=='janeiro' else 11.0
+SR=44100; modo,arq=sys.argv[1:3]; D=17.6 if modo=='janeiro' else 11.6
 N=int(SR*D); m=np.zeros(N); rng=np.random.default_rng(3)
 def poe(x,t,g=1.0):
     i=int(t*SR)
@@ -16,16 +16,16 @@ def pop(f): t=np.arange(int(SR*.07))/SR; return np.sin(2*np.pi*(f*t+f*3*t*t))*np
 if modo=='janeiro':
     b=60/120; ac=[(45,[57,60,64]),(41,[57,60,65]),(48,[55,60,64]),(43,[55,59,62])]
     for i in range(int(D/b)):
-        t=i*b; esc=2.3<=t<4.6; bx,c=ac[(i//4)%4]
+        t=i*b; esc=1.9<=t<4.3; bx,c=ac[(i//4)%4]
         if not esc:
             poe(bumbo(),t,.55); poe(chiado(.05,80),t+b/2,.25)
             for n in c: poe(nota(n+12,.35,9),t+b/2,.07)
         poe(nota(bx-(5 if esc else 0),.48,3),t,.22)
-    for i in range(48): poe(pop(500+i*14),max(0,-.45+i*.045),.13)
-    for i in range(43): poe(pop(900-i*15),2.55+i*.035,.11)
-    for t in (2.2,4.6,8.2,10.2): poe(vento(.32),t,.8)
-    for t,n in ((5.2,76),(5.95,74),(6.7,69),(7.4,57)): poe(nota(n,.6,6),t,.32)
-    for t,n in ((8.55,76),(8.65,81),(10.48,72),(10.56,76),(10.64,79)): poe(nota(n,.9,4),t,.2)
+    for i in range(48): poe(pop(500+i*14),max(0,-.45+i*.038),.13)
+    for i in range(43): poe(pop(900-i*15),2.15+i*.035,.11)
+    for t in (1.8,4.3,9.85,14.35): poe(vento(.32),t,.8)
+    for t,n in ((4.85,76),(7.7,74),(8.35,69),(9.1,57)): poe(nota(n,.6,6),t,.32)
+    for t,n in ((10.45,76),(10.55,81),(14.63,72),(14.71,76),(14.79,79)): poe(nota(n,.9,4),t,.2)
 else:
     b=60/104
     for i in range(int(D/b)):          # pizzicato cômico; muda para maior quando ela sorri

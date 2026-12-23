@@ -9,7 +9,7 @@
 svg{position:absolute;left:0;top:0}</style>
 <div class="c claro" id="A"><div class="t" id="a1" style="top:330px;font-size:60px;font-weight:600">Academia em</div><div class="t g" id="a2" style="top:396px;font-size:190px">janeiro</div><svg id="ga" width="1080" height="1920"></svg></div>
 <div class="c verm" id="B"><div class="t" id="b1" style="top:330px;font-size:60px;font-weight:600;color:#fff">Academia em</div><div class="t" id="b2" style="top:396px;font-size:190px;color:#ff3434;text-shadow:0 0 50px #f008">março</div><svg id="gb" width="1080" height="1920"></svg></div>
-<div class="c claro" id="C"><div class="t" id="c0" style="top:330px;font-size:64px">Ninguém some<br>de um dia pro outro.</div><svg id="an" width="1080" height="1920"></svg><div class="t" id="c1" style="top:690px;font-size:330px;line-height:1"></div><div class="t" id="c2" style="top:1030px;font-size:50px;font-weight:600">treinos na semana</div><div class="t" style="top:1330px;font-size:32px;font-weight:500;opacity:.65">exemplo</div><div class="pil" id="c3" style="top:1180px;font-size:42px;padding:14px 40px"></div></div>
+<div class="c claro" id="C"><div class="t" id="c0" style="top:330px;font-size:64px">Ninguém some<br>de um dia pro outro.</div><svg id="an" width="1080" height="1920"></svg><div class="t" id="c1" style="top:690px;font-size:330px;line-height:1"></div><div class="t" id="c2" style="top:1030px;font-size:50px;font-weight:600">treinos na semana</div><div class="t" style="top:1330px;font-size:32px;font-weight:500;opacity:0" id="ex">exemplo</div><div class="pil" id="c3" style="top:1180px;font-size:42px;padding:14px 40px"></div></div>
 <div class="c verde" id="D"><div class="t" id="d1" style="top:690px;font-size:100px;color:#fff">Dá pra ver</div><div class="t" id="d2" style="top:800px;font-size:150px;color:#C6F36B">antes.</div><div class="t" id="d3" style="top:1010px;font-size:50px;font-weight:600;color:#fff">O painel da Gymates mostra<br>quem não treina há 7 dias.</div></div>
 <div class="c claro" id="E"><div class="t" id="e1" style="top:640px;font-size:68px">Comente</div><div class="pil" id="e2" style="top:745px;font-size:92px">GYMATES</div><div class="t" id="e3" style="top:925px;font-size:50px;font-weight:600">que a gente te mostra<br>no direct</div></div>
 <script>
@@ -18,20 +18,20 @@ function ent(id,t,a,dy=50){const p=(t-a)/.35,e=$(id);e.style.opacity=cl(p*1.6);e
 const N=48,pos=[...Array(N)].map((_,i)=>[260+(i%8)*80,760+Math.floor(i/8)*100]),ord=[...Array(N).keys()].sort((a,b)=>((a*29+7)%N)-((b*29+7)%N)),rk=[];ord.forEach((v,i)=>rk[v]=i);
 const gente=(x,y,s,c,o)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}" opacity="${o}"><circle cy="-20" r="15"/><path d="M-26 30a26 28 0 0 1 52 0z"/></g>`;
 function render(t){
- const S={A:[0,2.3],B:[2.3,4.7],C:[4.7,8.3],D:[8.3,10.3],E:[10.3,99]};
+ const S={A:[0,1.9],B:[1.9,4.4],C:[4.4,9.95],D:[9.95,14.45],E:[14.45,99]};
  for(const k in S)$(k).style.opacity=t>=S[k][0]&&t<S[k][1]?1:0;
  // A: quadro 0 ja legivel, gente entrando
  const z=1+t*.012;$('a2').style.transform=`scale(${z})`;
- $('ga').innerHTML=pos.map((p,i)=>{const a=-.45+rk[i]*.045,q=(t-a)/.3;return q>0?gente(p[0],p[1],bk(q),i%5==2?'#0B2E2A':'#00A884',cl(q*2)):''}).join('');
+ $('ga').innerHTML=pos.map((p,i)=>{const a=-.45+rk[i]*.038,q=(t-a)/.3;return q>0?gente(p[0],p[1],bk(q),i%5==2?'#0B2E2A':'#00A884',cl(q*2)):''}).join('');
  // B: vao saindo, sobram 5
- const u=t-2.3;ent('b2',u,0,20);$('b1').style.opacity=1;
+ const u=t-1.9;ent('b2',u,0,20);$('b1').style.opacity=1;
  $('gb').innerHTML=pos.map((p,i)=>{const fica=rk[i]>=43,q=fica?0:cl((u-.25-rk[i]*.035)/.28);return gente(p[0],p[1]+q*60,1-q*.4,fica?'#fff':'#ff3434',fica?1:Math.max(.1,1-q))}).join('');
  // C: contador
- const w=t-4.7;ent('c0',w,0,30);const et=[[.5,4,'semana 1'],[1.25,3,'semana 3'],[2,1,'semana 5'],[2.7,0,'semana 8']];let k=-1;et.forEach((e,i)=>{if(w>=e[0])k=i});
- for(const i of['c1','c2','c3'])$(i).style.opacity=k<0?0:1;
+ const w=t-4.4;ent('c0',w,0,30);const et=[[.4,4,'semana 1'],[3.3,3,'semana 3'],[3.95,1,'semana 5'],[4.7,0,'semana 8']];let k=-1;et.forEach((e,i)=>{if(w>=e[0])k=i});
+ for(const i of['c1','c2','c3'])$(i).style.opacity=k<0?0:1;$('ex').style.opacity=k<0?0:.65;
  if(k>=0){const e=et[k],q=(w-e[0])/.28;$('c1').textContent=e[1];$('c3').textContent=e[2];$('c1').style.color=k==3?'#e02424':'#00A884';$('c1').style.transform=`translateY(${(1-eo(q))*-60}px) scale(${.75+.25*bk(q)})`;$('c1').style.opacity=cl(q*3);$('c3').style.transform='translateX(-50%)';$('c3').style.background=k==3?'linear-gradient(#f04a4a,#c01818)':'';$('c3').style.boxShadow=k==3?'0 0 40px #e0242466':''}
- $('an').innerHTML=w>.4?[290,390].map((r,i)=>`<circle cx="540" cy="890" r="${r*eo((w-.4-i*.1)/.5)}" fill="none" stroke="${k==3?'#e02424':'#00A884'}" stroke-opacity=".22" stroke-width="3"/>`).join(''):'';
- const d=t-8.3;ent('d1',d,0);ent('d2',d,.25);ent('d3',d,.65);
- const e=t-10.3;ent('e1',e,0);ent('e2',e,.18);ent('e3',e,.45);if(e>.6)$('e2').style.transform=`translateX(-50%) scale(${1+.025*Math.sin((e-.6)*6)})`;
+ $('an').innerHTML=w>.3?[290,390].map((r,i)=>`<circle cx="540" cy="890" r="${r*eo((w-.3-i*.1)/.5)}" fill="none" stroke="${k==3?'#e02424':'#00A884'}" stroke-opacity=".22" stroke-width="3"/>`).join(''):'';
+ const d=t-9.95;ent('d1',d,0);ent('d2',d,.5);ent('d3',d,1.35);
+ const e=t-14.45;ent('e1',e,0);ent('e2',e,.18);ent('e3',e,.45);if(e>.6)$('e2').style.transform=`translateX(-50%) scale(${1+.025*Math.sin((e-.6)*6)})`;
 }
 render(0)</script>
