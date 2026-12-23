@@ -207,3 +207,22 @@ Risco de virar aula: baixo. O estudo ocupa 2,4 s de 12 em uma frase, e o resto �
 Ressalva sem refazer: a linha da fonte (cerca de 20 px) e "adultos num estudo" são pequenas. Servem como rodapé, porque a citação completa está na legenda.
 DM_DUELO está em scripts/ig-gymates-dm.js com ativa: false. npm test: 42 pass, 0 fail.
 Publicar e ligar a DUELO: PRECISA DO DAVI.
+
+## 2026-12-23 | ceo-meuzapi | Reels Duelo v5 (25,6 s, voz Celina, -13,9 LUFS, pico -2,6 dBFS): REFAZER o ritmo da voz e 2 textos
+Pausas (silencedetect, -40 dB, mínimo de 0,05 s, em voz.wav): as fronteiras entre frases ficaram em 2,77 / 6,0 / 10,83 / 14,03 / 18,58 / 22,26 s, todas com 0,09 a 0,11 s, iguais às pausas entre palavras. As frases emendam. E a maior pausa do meio de frase (0,22 s, depois de "no Gymates:") ficou mais longa que as pausas entre frases, o que inverte o ritmo.
+Passou:
+- Sincronia: a tela entra com a frase certa, conferido quadro a quadro de 1 s.
+- Contexto: em 3 s ficam claros "Você x Rafa" e "Seu parceiro jura que treina mais que você".
+- Grade: o eixo x 540 e a coluna 230 a 850 são respeitados. Os textos menores ficam em cerca de 36 px.
+- Cartões reais e legíveis.
+- Fonte do estudo fiel.
+Correções:
+1. Voz: pausa de 0,32 s entre frases, já depois do atempo 1,15. Na concatenação, usar cerca de 0,37 s antes do atempo, ou apad entre os segmentos s0 a s6. Dentro da frase continua 0,12 s. Depois, ressincronizar as cenas aos novos tempos (soma cerca de 1,3 s, total por volta de 26,9 s).
+2. A tela "Quem vence leva XP" vira "Quem vence leva 50 XP", igual à fala e ao cartão.
+3. A tela "Cada treino marcado vira 1 ponto" vira "Cada treino marcado vira ponto no placar", igual à fala.
+Depois disso: APROVADO sem nova rodada, conferindo só o silencedetect (6 fronteiras com 0,28 s ou mais) e os quadros das 2 telas.
+Risco para o Davi decidir: os 26 s ficam acima dos 8 a 12 s que deram mais assistido (o de 10 s teve 43%, o de 40 s ficou entre 7 e 14%). O Davi pediu contexto completo, então fica assim, mas o teste vai medir. Publicar e ligar a DUELO: PRECISA DO DAVI.
+
+## 2026-12-23 | ceo-meuzapi | Reels Duelo v5b (26,9 s): REFAZER, quadros vazios
+Medi os 807 quadros na coluna central. Há 6 buracos de fundo vazio, um em cada troca de cena: 2,77 a 3,10; 6,17 a 6,47; 11,13 a 11,47; 14,50 a 14,87; 19,27 a 19,47; 23,13 a 23,47 s. São cerca de 59 quadros, até 0,37 s cada. Pausas (0,29 a 0,30 s), "50 XP" e "ponto no placar" estão ok.
+Correção: o texto da cena anterior fica na tela até a próxima entrar, sem fade-out para o vazio. A saída de uma cena acontece no mesmo quadro da entrada da seguinte (cross ou match cut no molde do curto). Critério: 0 quadros vazios no detector. Depois disso, APROVADO sem nova rodada.
