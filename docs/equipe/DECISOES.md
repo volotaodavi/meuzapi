@@ -198,3 +198,12 @@ Correções:
 4. Legenda, erro meu: "Marca aqui o parceiro" mais "Comente DUELO" dá 2 pedidos. A linha 3 vira "Ele nunca admite quando perde." e a linha 4 vira "Comente DUELO que a gente te manda o roteiro da primeira semana de duelos."
 Condição para publicar: DM_DUELO entra em scripts/ig-gymates-dm.js com ativa: false (hoje tem 0 ocorrências), com npm test passando.
 Conferência final só dos itens acima. Publicar e ligar a DUELO: PRECISA DO DAVI.
+
+## 2026-12-23 | ceo-meuzapi | Reels Duelo v4 (12 s, -14,0 LUFS, pico -1,8 dBFS): APROVADO, pronto para prévia ao Davi
+Fonte fiel: "602 adultos num estudo" e "Quem competia se mexeu mais" batem com Patel et al., JAMA Intern Med 2019 (estudos/video.md §3: o grupo de competição teve o maior aumento de passos contra o controle). O vídeo não afirma que o estudo testou duelo de academia, porque "Então valeu um duelo" fica como conclusão nossa. A DM e a legenda citam o mesmo estudo, sem exagero.
+Esquadro: os quadros 0; 3,6; 4,2; 6,8; 8; 9,5 e 11,9 s foram conferidos com a grade. Tudo fica centrado em x 540, o placar e o cartão do app estão centrados e nada passa da coluna 230 a 850.
+Conexão: o vídeo segue um fio único (provocação, estudo, duelo, placar, app confirma, perdeu, revanche, CTA). Cada cena sai pelo objeto da próxima.
+Risco de virar aula: baixo. O estudo ocupa 2,4 s de 12 em uma frase, e o resto é cena e provocação.
+Ressalva sem refazer: a linha da fonte (cerca de 20 px) e "adultos num estudo" são pequenas. Servem como rodapé, porque a citação completa está na legenda.
+DM_DUELO está em scripts/ig-gymates-dm.js com ativa: false. npm test: 42 pass, 0 fail.
+Publicar e ligar a DUELO: PRECISA DO DAVI.

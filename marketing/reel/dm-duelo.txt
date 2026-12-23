@@ -3,6 +3,7 @@ Público: dono da academia que vai ativar a Gymates. Entrada pronta para scripts
 
 const DM_DUELO = { // Reels "Duelo entre alunos" (marketing/reel/dm-duelo.txt).
   mensagem: { text: 'Oi! Aqui está o roteiro da primeira semana de duelos na sua academia, para salvar.\n\n'
+    + 'Por que funciona: num estudo com 602 adultos, o grupo que competia foi o que mais aumentou os passos por dia (Patel et al., JAMA Internal Medicine, 2019).\n\n'
     + '1. Escolha 2 alunos que já se provocam no treino e peça pra eles abrirem o primeiro duelo: Treino > Desafiar alguém > Quem treina mais dias > 7 dias, sem aposta (aposta 0).\n\n'
     + '2. Conte na recepção e no grupo da academia que o duelo começou. Com plateia o duelo fica mais divertido.\n\n'
     + '3. No meio da semana, comente o placar com os dois, ao vivo, no salão.\n\n'

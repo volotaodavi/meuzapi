@@ -29,3 +29,27 @@ Problema: Reels 40s+ → 7 a 14% assistido. Reels 10s → 43%. Gargalo = retenç
 - Esforço: baixo. Ajuste de 1 batida por filme.
 
 Não verificado: GitHub API bloqueada nesta sessão; repos de temas de legenda (ex.: vshukla7/remotion-captions-themes, MIT, 14 estrelas) vistos só na busca, não lidos nem instalados.
+
+# Estudo editor-video: Reels de alcance, rivalidade de parceiro de treino (23/12/2026)
+Pedido do Davi: Reels Duelo "solto", fora do esquadro, sem contexto. Objetivo = alcance (gente nova).
+
+## 1. Gancho em 1 a 3 s, entendido sem som
+- Fonte: Later, "Instagram Reels in 2026" (later.com/blog/instagram-reels-tips, 21/04/2026): algoritmo prioriza gancho forte nos 3 primeiros segundos; maioria assiste sem som → texto na tela obrigatório.
+- Aplicação: quadro 0 já com frase que todo frequentador reconhece ("Seu parceiro de treino: essa semana eu treino mais que você."). Rótulo de contexto + fala, sem depender de áudio.
+
+## 2. Alcance vem de compartilhar
+- Fonte: Instagram, "Instagram Ranking Explained" (já citado acima): compartilhar e assistir até o fim estão entre as previsões que mais pesam em Reels.
+- Aplicação: tema "parceiro que provoca" é de mandar pro amigo. Legenda faz a ponte ("Ele nunca admite quando perde."). CTA continua um só (Comente DUELO).
+
+## 3. Prova: competir aumenta e sustenta atividade
+- Fonte: Patel et al., STEP UP, JAMA Internal Medicine 2019;179(12):1624-1632 (PMID 31498375). 602 adultos, 24 semanas. Grupo competição: +920 passos/dia vs controle (maior efeito entre apoio, colaboração e competição) e único que seguiu acima do controle no acompanhamento.
+- Fonte: Feltz, Kerr e Irwin, J Sport Exerc Psychol 2011;33(4):506-26 (PMID 21808077), efeito Köhler: com parceiro melhor, persistência na prancha foi maior que treinando só.
+- Aplicação: uma tela de contexto com "602 adultos" e a fonte, ligando a provocação do gancho ao duelo.
+
+## 4. Fio narrativo único (molde do curto ATENDIMENTO)
+- Base: meuzapi-atendimento-curto (aprovado). Padrão: uma ideia por cena, número gigante com anéis, cena escura de virada, pílula de CTA; cada cena sai pelo mesmo objeto que a próxima usa.
+- Aplicação v4: provocação → estudo (anéis nascem no 602) → os mesmos anéis viram o placar → placar encolhe e vira o cartão real do app → virada escura "ele perdeu" → revanche → CTA. Personagem único (o parceiro) do início ao fim.
+
+## 5. Esquadro
+- Eixo único x 540, coluna 230 a 850 (620 px, margens iguais de 230), meio vertical y 835. Escala de texto fixa: 80 / 56 / 36 e números 260. Cartão do app em proporção original (sem achatar).
+- Limite: busca web bloqueada para exemplos de Reels específicos (Bing/DDG com captcha); padrões de formato vieram das fontes acima e do curto aprovado, sem métrica de posts de terceiros.
