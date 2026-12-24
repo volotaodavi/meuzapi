@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-24T22:09:28.437Z",
+  "atualizado": "2026-12-24T23:23:26.421Z",
   "agentes": {
     "coord-marketing": {
       "agente": "coord-marketing",
@@ -8,6 +8,14 @@
       "rotina": "R1",
       "ts": "2026-12-24T22:09:28.437Z",
       "commit": "2b1a739"
+    },
+    "marketing-radar": {
+      "agente": "marketing-radar",
+      "estado": "feito",
+      "tarefa": "agencias B2B 6 contas, BANCO-GANCHOS +5, CONTAS +5",
+      "rotina": "R7",
+      "ts": "2026-12-24T23:23:26.421Z",
+      "commit": "28f6ad4"
     }
   }
 }
