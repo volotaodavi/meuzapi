@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { main, lerEstado } = require('../scripts/ig-gymates-dm');
+const { main, lerEstado, PALAVRAS } = require('../scripts/ig-gymates-dm');
 
 const AGORA = Date.parse('2026-12-22T12:00:00Z');
 
@@ -48,4 +48,18 @@ test('ig-gymates-dm: estado corrompido para o script em vez de reenviar', async 
   await assert.rejects(main({ graph: graphFalsa(chamadas), estado, seco: false, agora: AGORA, log: () => {} }));
   assert.equal(chamadas.length, 0);
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('ig-gymates-dm: ZAP e ATENDIMENTO só com palavra sozinha ou pedido curto', () => {
+  for (const nome of ['ZAP', 'ATENDIMENTO']) {
+    const { re } = PALAVRAS.find((p) => p.nome === nome);
+    const w = nome.toLowerCase();
+    for (const t of [nome, w, `${nome}!!! 😊`, `"${nome}"`, `#${w}`, `Quero o ${nome}`, `quero ${w}`, `eu quero ${w} 🙌`,
+      `manda ${w}`, `Me manda o ${w}, 📩`, `\n${nome}\n`, `quero um ${w}`, `@meuzapi ${w}`, `@meuzapi @amigo.x quero o ${w}`]) assert.ok(re.test(t), `deveria aceitar: ${t}`);
+    for (const t of ['', `me chama no ${w}`, `não quero ${w}`, `o ${w} da academia é ruim`, `quero saber se tem ${w}`,
+      `${w} de vocês demora`, `me manda no ${w}`, `${w}zap`, `qual o ${w}?`, 'quero', 'meuzapi', `@amigo me chama no ${w}`]) assert.ok(!re.test(t), `deveria recusar: ${t}`);
+    const t0 = Date.now();
+    for (const t of ['@. '.repeat(700) + 'x', '@'.repeat(2200), ' '.repeat(2200) + 'x', 'quero' + ' '.repeat(2200)]) assert.ok(!re.test(t));
+    assert.ok(Date.now() - t0 < 500, 'comentário longo não trava a regex');
+  }
 });

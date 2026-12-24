@@ -86,12 +86,17 @@ const DM_DUELO = { // Reels "Duelo entre alunos" (marketing/reel/dm-duelo.txt).
     + 'Quer ativar a Gymates na sua academia? https://meuzapi.vercel.app/solicitar' },
   publica: 'Te mandei no direct!',
 };
+// Palavra sozinha ou pedido curto ("quero o ZAP", "me manda atendimento"), com @menção antes, pontuação e emoji livres.
+// Frase comum ("me chama no zap") não dispara. Regra do ceo de 23/12.
+const S = '[^\\p{L}\\p{N}]';
+const pedidoCurto = (palavra) => new RegExp(
+  `^(?:\\s*@[\\w.]+\\s)*${S}*(?:(?:(?:eu${S}+)?quero|(?:me${S}+)?manda)${S}+(?:(?:o|a|um|uma)${S}+)?)?${palavra}${S}*$`, 'iu');
 const PALAVRAS = [
   { nome: 'GYMATES', re: /\bgymates\b/i, ...DM_GYMATES },
   // ATENDIMENTO: Reels "demorou no WhatsApp, o aluno fechou com a concorrente".
-  { nome: 'ATENDIMENTO', re: /\batendimento\b/i, ...DM_MEUZAPI },
+  { nome: 'ATENDIMENTO', re: pedidoCurto('atendimento'), ...DM_MEUZAPI },
   // ZAP (MeuZapi) e XP (Gymates): plano de 30 dias, aprovadas pelo ceo em 22/12; esperam o ok do Davi para ligar.
-  { nome: 'ZAP', re: /\bzap\b/i, ativa: true, ...DM_ZAP },
+  { nome: 'ZAP', re: pedidoCurto('zap'), ativa: true, ...DM_ZAP },
   // SEMANAS (carrossel 6 semanas): pronta, desligada; ligar só com o ok do Davi.
   { nome: 'SEMANAS', re: /\bsemanas\b/i, ativa: false, ...DM_SEMANAS },
   // DUELO (Reels duelo entre alunos): ligada com o ok do Davi em 23/12.
