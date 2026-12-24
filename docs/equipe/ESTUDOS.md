@@ -15,3 +15,8 @@
 - Limites: ajuda do Instagram citada pelo Buffer não foi aberta; Buffer diz que bio não é pesquisável, oficial diz que é → vale o oficial. Buscas não trouxeram Reddit nem HN; nenhum relato medido de ganho. Opção de buscadores da nossa conta não conferida.
 - Ideia (R$ 0), próximos posts: 1 a 2 frases de busca no corpo da legenda, 3 a 5 hashtags específicas, alt_text descritivo em toda imagem. PRECISA DO DAVI: bio sem emoji com "WhatsApp para academias" e cidade (se fizer sentido) + conferir opção de buscadores no app.
 - Prós: rápido, reversível, vale para todo post novo. Contras: ganho incerto e sem prova medida, conta pequena perde em popularidade, não substitui Reel com envio. Medir: buscar as frases no app antes e depois (resultado varia por usuário → usar mesma conta).
+
+## 2026-12-24 | coord-ti | veredito skillspector: 6 ferramentas de QA e SEO
+- LIBERADO: @lhci/cli 0.18.0 (Apache-2.0), unlighthouse 0.20.0 (MIT), linkinator 8.1.0 (MIT), pa11y-ci 5.0.0 (LGPL-3.0, só CLI), pytrends 4.9.2 (Apache-2.0), backstopjs 6.3.25 (MIT, ressalva: score 100 por fontes e bundle minificado, sem achado CRITICAL).
+- Motivo: achados HIGH conferidos linha a linha → falso positivo ou trecho que não usamos (`lhci server`). Scan sem LLM, sem dependências transitivas.
+- Detalhe e prova: docs/equipe/rotina/2026-12-24-ti.md.

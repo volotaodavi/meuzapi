@@ -8,3 +8,6 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - 2026-12-24 403 no portal.css = desafio anti-robô da Vercel em rajada de curl (17/200), 0 em 20 cargas no navegador (rotina/2026-12-24-ti.md).
 
 ## Erros a não repetir
+- 2026-12-24 lhci, unlighthouse, linkinator, pa11y-ci, backstopjs (npm -g) e pytrends (pip --user) instalados; Chromium `/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` via executablePath; `PUPPETEER_SKIP_DOWNLOAD=1` no install (rotina/2026-12-24-ti.md).
+- 2026-12-24 skillspector em pacote grande (backstopjs) estoura tempo → escanear por pasta; fonte e bundle minificado dão SC9/OH1 falso positivo (rotina/2026-12-24-ti.md).
+- 2026-12-24 pytrends com `python3 -I` não acha módulo (ignora site do usuário) → rodar sem `-I` em pasta vazia.
