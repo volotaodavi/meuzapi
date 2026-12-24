@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Reel Qualquer dia (13,8 s, 1080x1920)</title>
+<style>
+@font-face { font-family: 'Onest'; font-weight: 400 800; src: url('../../onest-latin.woff2') format('woff2'); }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #F1F4F3; font-family: 'Onest', sans-serif; -webkit-font-smoothing: antialiased; }
+.bg { position: absolute; inset: 0; }
+.claro { background: radial-gradient(75% 55% at 50% 42%, #FFFFFF 0%, #F1F4F3 45%, #D2DAD7 100%); }
+.escuro { background: radial-gradient(75% 48% at 50% 45%, #0F5145 0%, #0B2E2A 62%, #061D1A 100%); }
+.vivo { background: radial-gradient(75% 50% at 50% 45%, #1DC29D 0%, #00A884 58%, #008A6C 100%); }
+#palco { position: absolute; inset: 0; transform-origin: 540px 840px; }
+.c { position: absolute; left: 0; top: 0; white-space: nowrap; line-height: 1; letter-spacing: -.03em; color: #0B2E2A; font-weight: 800; will-change: transform; }
+.relevo { color: #00A884; text-shadow: 0 3px 0 #00916F, 0 7px 0 #007F61, 0 24px 40px rgba(11,46,42,.22); }
+#qualquer, #dia { line-height: .76; } #aula, #marcada { line-height: .86; }
+.vago { width: 596px; height: 150px; border-radius: 40px; background: rgba(0,168,132,.1); border: 4px dashed rgba(0,168,132,.45); }
+.branco { color: #fff; } .lima { color: #C6F36B; }
+.ex { font-size: 38px; font-weight: 600; letter-spacing: -.01em; }
+.balao { background: #0B2E2A; color: #fff; border-radius: 40px; padding: 24px 38px 26px; text-align: center; box-shadow: 0 18px 36px rgba(6,29,26,.28); }
+.balao svg.rabo { position: absolute; bottom: -24px; width: 44px; height: 40px; fill: #0B2E2A; }
+.balao .ex { display: block; margin-top: 16px; color: #A9CFC4; }
+#msg { font-size: 47px; font-weight: 700; } #quinta { font-size: 104px; padding: 26px 54px 34px; }
+#agenda { width: 596px; height: 524px; background: #fff; border-radius: 40px; box-shadow: 0 26px 60px rgba(6,29,26,.24); }
+#agenda .topo { position: absolute; inset: 0 0 auto; height: 62px; background: #00A884; border-radius: 40px 40px 0 0; }
+#agenda .aro { position: absolute; top: -20px; width: 18px; height: 54px; border-radius: 9px; background: #0B2E2A; }
+.foco { position: absolute; top: 72px; width: 92px; height: 440px; border-radius: 20px; background: #C6F36B; }
+.dia { position: absolute; top: 84px; width: 92px; text-align: center; font-size: 38px; line-height: 44px; font-weight: 800; letter-spacing: -.02em; color: #0B2E2A; }
+.cel { position: absolute; width: 80px; height: 82px; border-radius: 16px; background: #E4ECE9; }
+.cel.cheia { background: #B9D8CF; }
+#agenda svg { position: absolute; width: 56px; height: 56px; fill: none; stroke: #0B2E2A; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.cartao { width: 596px; height: 150px; border-radius: 40px; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 18px 40px rgba(6,29,26,.2); }
+.cartao .fundo { position: absolute; inset: 0; border-radius: 40px; background: #C6F36B; }
+.cartao b { position: relative; font-size: 96px; font-weight: 800; line-height: 1.1; white-space: pre; display: flex; }
+.cartao i { font-style: normal; color: #00A884; overflow: hidden; }
+#pil { width: 596px; height: 150px; border-radius: 75px; background: #0B2E2A; color: #C6F36B; font-size: 74px; letter-spacing: -.015em; display: grid; place-items: center; }
+#mao { width: 130px; height: 130px; filter: drop-shadow(0 10px 14px rgba(6,29,26,.35)); }
+.onda { position: absolute; left: 0; top: 0; border-radius: 50%; border: 5px solid; }
+svg.tela { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div class="bg claro"></div>
+<div class="bg escuro" id="b2"></div><div class="bg claro" id="b3"></div><div class="bg vivo" id="b4"></div><div class="bg escuro" id="b5"></div><div class="bg claro" id="b6"></div>
+<div id="palco">
+<div id="ondas"></div>
+<div class="c" id="agenda"><div class="topo"></div><div class="aro" style="left:150px"></div><div class="aro" style="left:428px"></div></div>
+
+<div class="c" id="qualquer" data-t data-larg="592">QUALQUER</div>
+<div class="c relevo" id="dia" data-t data-larg="584">DIA</div>
+<div class="c balao" id="msg"><span data-t>Passa aqui qualquer dia</span><span class="ex" data-t>exemplo</span><svg class="rabo" viewBox="0 0 44 40" style="left:70px"><path d="M0 0H44C34 22 20 34 0 40C8 26 8 12 0 0Z"/></svg></div>
+
+<div class="c branco" id="esse" data-t data-larg="500">Esse dia</div>
+<div class="c lima" id="nao" data-t data-larg="592">não existe.</div>
+
+<div class="c" id="pergunte" data-t data-larg="560">Pergunte:</div>
+<div class="c vago" id="v2"></div>
+<div class="c cartao" id="ter"><b data-t>Ter 7h</b></div>
+<div class="c cartao" id="qui"><div class="fundo"></div><b data-t><i>ou </i><span id="hora">qui 20h</span><i>?</i></b></div>
+<div class="c ex" id="ex" data-t>exemplo</div>
+<div class="c balao" id="quinta"><span data-t>Quinta!</span><svg class="rabo" viewBox="0 0 44 40" style="right:60px"><path d="M44 0H0C10 22 24 34 44 40C36 26 36 12 44 0Z"/></svg></div>
+<svg class="c" id="mao" viewBox="0 0 24 24" fill="#fff" stroke="#0B2E2A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13.5V4a2 2 0 0 1 4 0v6.2a2 2 0 0 1 3.4.6 2 2 0 0 1 3.3.9 1.9 1.9 0 0 1 2.8 1.7V16a6.5 6.5 0 0 1-6.5 6.5h-1.6a6.5 6.5 0 0 1-4.7-2l-4.4-4.6a1.9 1.9 0 0 1 2.7-2.7L8 14.2M12 10.2V13M15.4 10.8V13M18.7 11.7V13"/></svg>
+
+<div class="c branco" id="aula" data-t data-larg="330">Aula</div>
+<div class="c lima" id="marcada" data-t data-larg="560">marcada</div>
+<img class="c" id="logo" src="../../marca-escura.svg" width="430" alt="">
+
+<img class="c" id="simb" src="../../simbolo.svg" width="170" alt="">
+<div class="c" id="comente" data-t data-larg="540">Comente</div>
+<div class="c" id="pil"><span data-t>ATENDIMENTO</span></div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const lim = (x) => Math.max(0, Math.min(1, x)), mix = (a, b, k) => a + (b - a) * k, p = (t, a, d) => lim((t - a) / d);
+const sai = (k) => 1 - (1 - k) ** 3, ent = (k) => k ** 3, io = (k) => k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
+const mola = (k) => k <= 0 ? 0 : k >= 1 ? 1 : 1 + 2.9 * (k - 1) ** 3 + 1.9 * (k - 1) ** 2;   // passa do ponto e volta
+function poe(el, x, y, s = 1, on = true, r = 0, o = 1) {
+  el.style.visibility = on && s > .004 && o > .004 ? 'visible' : 'hidden'; el.style.opacity = o;
+  el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s}) rotate(${r}deg)`;
+}
+// Cortes (início real de cada frase da voz) e palavras medidas no áudio
+const C = [0, 1.8, 4.8, 9.0, 10.8, 12.6, 15.0], P_NAO = 3.43, P_TER = 5.67, P_OU = 7.15, TOQUE = 9.45, RESP = 9.85, VOO = 10.54;
+const BATE = [.53, 1.03, 1.33];                                       // balão encosta na agenda
+const DIAS = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'], colX = (i) => 298 + (i - 2.5) * 95, linY = (j) => 146 + j * 92 + 41;
+const ag = $('#agenda'), novo = (cls, html = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; ag.append(d); return d; };
+const CHEIAS = ['0,0', '2,0', '4,0', '5,0', '0,2', '1,2', '3,2', '4,2', '2,3', '5,3'];
+const foco = novo('foco');
+DIAS.forEach((d, i) => {
+  const e = novo('dia', d); e.dataset.t = ''; e.style.left = colX(i) - 46 + 'px';
+  for (let j = 0; j < 4; j++) { const c = novo('cel' + (CHEIAS.includes(`${i},${j}`) ? ' cheia' : '')); c.style.left = colX(i) - 40 + 'px'; c.style.top = linY(j) - 41 + 'px'; }
+});
+const icone = (i, j, d) => { ag.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`); const e = ag.lastElementChild; e.style.left = colX(i) - 28 + 'px'; e.style.top = linY(j) - 28 + 'px'; return e; };
+const xis = DIAS.map((_, i) => icone(i, 1, 'M7 7l10 10M17 7L7 17'));
+const vaga = [[1, 0], [3, 3]].map(([i, j]) => { const c = novo('cel'); c.style.background = '#C6F36B'; c.style.left = colX(i) - 40 + 'px'; c.style.top = linY(j) - 41 + 'px'; return c; });
+const certo = icone(3, 3, 'M5 12.5l4.5 4.5L19 7.5');
+// anéis: [início, cor]; raio acima de 620 para nunca cruzar texto
+const ONDAS = [[0, 0], [BATE[0], 0], [BATE[1], 0], [1.8, 1], [P_NAO, 1], [P_TER, 0], [P_OU, 0], [TOQUE, 2], [RESP, 2], [10.8, 1], [11.55, 1], [12.6, 0], [13.2, 0], [13.8, 0], [14.4, 0]];
+const ondas = ONDAS.map(([, c]) => { const d = document.createElement('div'); d.className = 'onda'; d.style.borderColor = ['#00A884', '#C6F36B', '#FFFFFF'][c]; $('#ondas').append(d); return d; });
+
+window.seek = (tt) => {
+  const t = tt + 1e-6, n = C.findLastIndex((c) => t >= c) + 1, na = (i) => n === i;       // cena atual: texto velho some no corte exato
+  const ini = C[n - 1], u = t - ini, dur = C[n] - ini;
+  $('#palco').style.transform = `translateY(${mix(6, -6, u / dur)}px) scale(${mix(1, 1.022, u / dur)}) rotate(${(n % 2 ? 1 : -1) * mix(-.25, .25, u / dur)}deg)`;
+  // fundo novo já cobre a área de texto no 1º quadro
+  [[2, 540, 930], [3, 400, 520], [4, 540, 1090], [5, 590, 700], [6, 540, 890]].forEach(([i, x, y]) => {
+    const e = $('#b' + i), k = p(t, C[i - 1] - .034, .2); e.style.visibility = t >= C[i - 1] && n <= i + 1 ? 'visible' : 'hidden';
+    e.style.clipPath = `circle(${mix(620, 1700, k)}px at ${x}px ${y}px)`;
+  });
+  ONDAS.forEach(([a], i) => { const k = p(t, a, 1.15), R = mix(620, 1000, sai(k)), e = ondas[i]; e.style.width = e.style.height = 2 * R + 'px'; e.style.transform = `translate(${540 - R}px,${760 - R}px)`; e.style.opacity = k > 0 && k < 1 && a >= ini - .001 ? .4 * (1 - k) : 0; });
+
+  // agenda: objeto único das cenas 1 a 5
+  let baque = 0; BATE.forEach((b, i) => { if (t >= b) baque += [26, 13, 6][i] * Math.exp(-(t - b) * 11) * Math.cos((t - b) * 26); });
+  const nega = t > 3.95 && t < 4.43 ? 15 * Math.sin((t - 3.95) * 44) * (1 - p(t, 3.95, .48)) : 0;
+  let ay = 1160; if (n >= 2) ay = mix(1160, 940, io(p(t, 1.8, .3))); if (n >= 3) ay = mix(940, 520, io(p(t, P_TER - .16, .16)));
+  const encaixe = t >= 10.8 ? 14 * Math.exp(-(t - 10.8) * 9) * Math.cos((t - 10.8) * 28) : 0;
+  poe(ag, 540 + nega, ay + baque + encaixe, 1, n <= 5);
+  $('#agenda .topo').style.background = na(4) ? '#0B2E2A' : '#00A884'; $$('#agenda .aro').forEach((e) => e.style.background = na(4) ? '#C6F36B' : n === 2 || n === 5 ? '#8FD9C4' : '#0B2E2A');
+  const passo = Math.floor((t - 1.9) / .27);
+  let col = na(2) && passo >= 0 && passo < 6 ? passo : na(3) && t < P_OU - .12 ? 1 : na(3) || n === 4 || n === 5 ? 3 : -1;
+  const nasce = na(2) ? 1.9 + passo * .27 : col === 1 ? 4.86 : P_OU - .12;
+  foco.style.visibility = n <= 5 && col >= 0 && t >= nasce ? 'visible' : 'hidden'; foco.style.left = colX(Math.max(0, col)) - 46 + 'px';
+  foco.style.transform = `scaleY(${mix(.9, 1, mola(p(t, nasce, .16)))})`;
+  xis.forEach((e, i) => { const k = p(t, 1.9 + i * .27 + .12, .14); e.style.visibility = na(2) && k > 0 ? 'visible' : 'hidden'; e.style.transform = `scale(${mix(1.7, 1, sai(k))}) translateX(${nega * .5}px)`; });
+  vaga.forEach((e, i) => { const a = [4.9, P_OU - .1][i], k = p(t, a, .2); e.style.visibility = (na(3) && k > 0 && (i || t < P_OU - .12)) || (i && (n === 4 || n === 5)) ? 'visible' : 'hidden'; const f = i && n === 5; e.style.background = f ? '#00A884' : '#fff'; e.style.transform = `scale(${f ? mix(1.35, 1, mola(p(t, 10.8, .35))) : mola(k)})`; });
+  certo.style.visibility = na(5) ? 'visible' : 'hidden'; certo.style.stroke = '#fff'; certo.style.transform = `scale(${mix(.6, 1.1, mola(p(t, 10.8, .3)))})`;
+
+  // cena 1: quadro 0 já completo
+  const pulo = 1 + .035 * Math.exp(-Math.max(0, t - .53) * 9) * (t >= .53) + .02 * Math.exp(-Math.max(0, t - 1.03) * 9) * (t >= 1.03);
+  poe($('#qualquer'), 540, 294, 1, na(1)); poe($('#dia'), 540, 498, Math.min(1.02, pulo), na(1), 1.2 * Math.sin(Math.max(0, t - .53) * 30) * Math.exp(-Math.max(0, t - .53) * 8) * (t >= .53));
+  const solo = 801, alto = 758; let by, amassa = 0;                    // parábolas entre as batidas
+  if (t < .25) by = alto - 6 * Math.sin(Math.PI * p(t, 0, .25)); else if (t < .53) by = mix(alto, solo, ent(p(t, .25, .28)));
+  else { const j = t < 1.03 ? 0 : t < 1.33 ? 1 : 2, h = [46, 22, 0][j], a = BATE[j], d = j < 2 ? BATE[j + 1] - a : 1, k = p(t, a, d); by = solo - 4 * h * k * (1 - k); amassa = [.07, .04, .02][j] * Math.exp(-(t - a) * 16); if (j === 2) by = solo + baque - 14 * io(p(t, 1.5, .5)); }
+  poe($('#msg'), 540, by, 1, na(1), t < .53 ? 0 : 1.6 * Math.sin((t - .53) * 9) * Math.exp(-(t - .53) * 3)); $('#msg').style.transform += ` scale(${1 + amassa * .4},${1 - amassa})`;
+
+  // cena 2
+  poe($('#esse'), 540, 350 + 40 * (1 - sai(p(t, 1.766, .16))), 1, na(2));
+  const kn = p(t, P_NAO, .16); poe($('#nao'), 540 + nega * .5, 490, mix(.7, 1, mola(kn)), na(2) && kn > 0);
+
+  // cenas 3 e 4: cada cartão ocupa seu lugar vago na sua palavra
+  const cartao = (el, y, a, on) => { const k = p(t, a - .034, .26); poe(el, 540, y + 24 * (1 - sai(k)), mix(.72, 1, mola(k)), on && t >= a); };
+  poe($('#v2'), 540, 1096, mix(.9, 1, mola(p(t, P_TER, .22))), na(3) && t >= P_TER && t < P_OU);
+  poe($('#pergunte'), 540, 410 + 40 * (1 - sai(p(t, 4.766, .16))), 1, na(3) && ay > 780);   // sai quando a agenda sobe e ocupa o topo
+  if (n <= 3) { cartao($('#ter'), 920, P_TER, na(3)); cartao($('#qui'), 1096, P_OU, na(3)); }
+  const some = ent(p(t, TOQUE + .06, .2)), sobe = io(p(t, TOQUE + .22, .18)), voa = ent(p(t, VOO, .26)), aperta = Math.sin(Math.PI * p(t, TOQUE - .05, .2));
+  if (na(4)) {
+    poe($('#ter'), 540 - 900 * some, 920, 1, some < 1);
+    poe($('#qui'), mix(540, 540 - 298 + colX(3), voa), mix(mix(1096, 920, sobe), ay - 262 + linY(3), voa), mix(1 - .06 * aperta, .16, voa));
+  } else if (n > 4) { poe($('#ter'), 0, 0, 0); poe($('#qui'), 0, 0, 0); }
+  $('#qui b').style.visibility = $('#qui').style.visibility === 'hidden' || voa > .25 ? 'hidden' : 'visible';
+  $('#qui .fundo').style.opacity = na(4) ? p(t, TOQUE, .1) : 0;
+  const enx = na(4) ? sobe : 0; $('#hora').textContent = enx > 0 ? 'Qui 20h' : 'qui 20h'; $$('#qui i').forEach((e, i) => { e.style.width = window.LARG[i] * (1 - enx) + 'px'; e.style.opacity = enx > 0 ? 0 : 1; });
+  const kr = p(t, RESP, .24); poe($('#quinta'), 540 + 70, 1108, Math.min(1.005, mix(.55, 1, mola(kr))), na(4) && kr > 0, mix(-6, 0, sai(kr)));
+  const temEx = (na(3) && t >= P_TER) || na(4); poe($('#ex'), 540, na(4) ? mix(1222, 1254, sobe) : 1222, 1, temEx);
+  const km = sai(p(t, 9.0, .4)), vai = ent(p(t, 9.65, .2)); poe($('#mao'), mix(930, 745, km) + 260 * vai, mix(1420, 1240, km) + 300 * vai - 8 * Math.sin(Math.PI * p(t, 9.32, .13)), 1 - .14 * aperta, na(4) && vai < 1, -8);
+
+  // cena 5
+  poe($('#aula'), 540, 896 + 34 * (1 - sai(p(t, 10.766, .16))), 1, na(5));
+  const kk = p(t, 10.92, .2); poe($('#marcada'), 540, 1030, mix(.7, 1, mola(kk)), na(5) && kk > 0);
+  const kl = p(t, 11.15, .3); poe($('#logo'), 540, 1222 + 60 * (1 - sai(kl)), 1 + .06 * Math.sin(Math.PI * p(t, 11.4, .3)), na(5) && kl > 0, 0, lim(kl * 2));
+
+  // cena 6
+  const ks = p(t, 12.65, .3); poe($('#simb'), 540, 520, mola(ks), na(6), 12 * (1 - sai(ks)));
+  poe($('#comente'), 540, 706 + 34 * (1 - sai(p(t, 12.566, .16))), 1, na(6));
+  const resp = 1 + .022 * Math.sin((t - 13.1) / .6 * Math.PI * 2) * p(t, 13.1, .3);
+  poe($('#pil'), 540, 880, mix(.55, 1, mola(p(t, 12.566, .3))) * resp, na(6));
+};
+
+// textos visíveis: caixa real, corpo real na tela, e quem é
+window.medir = () => $$('[data-t]').filter((e) => { const s = getComputedStyle(e); return s.visibility === 'visible' && s.opacity > .05; }).map((e) => {
+  const r = e.getBoundingClientRect(), larg = e.offsetWidth || r.width; let s = 1, g = e.closest('.c'); s = new DOMMatrix(getComputedStyle(g).transform); s = Math.hypot(s.a, s.b) * Math.hypot(new DOMMatrix(getComputedStyle($('#palco')).transform).a, new DOMMatrix(getComputedStyle($('#palco')).transform).b);
+  return { txt: e.textContent, px: +(parseFloat(getComputedStyle(e).fontSize) * s).toFixed(1), x0: Math.round(r.left), x1: Math.round(r.right), y0: Math.round(r.top), y1: Math.round(r.bottom), pai: g.id };
+});
+window.caixas = () => ['#agenda', '#msg', '#ter', '#qui', '#quinta', '#pil', '#logo', '#simb', '#mao'].map($).filter((e) => e.style.visibility === 'visible').map((e) => { const r = e.getBoundingClientRect(); return { id: e.id, x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }; });
+window.pronto = Promise.all([600, 700, 800].map((w) => document.fonts.load(`${w} 40px Onest`))).then(() => Promise.all([...document.images].map((i) => i.decode()))).then(() => {
+  $$('[data-larg]').forEach((e) => { e.style.fontSize = '100px'; e.style.fontSize = 100 * e.dataset.larg / e.getBoundingClientRect().width + 'px'; });
+  window.LARG = $$('#qui i').map((e) => e.getBoundingClientRect().width); seek(0);
+});
+</script>
+</body>
+</html>
