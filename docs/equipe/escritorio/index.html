@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Escritório MeuZapi</title>
+<meta name="claude:search" content="Planta animada do escritório da equipe de agentes MeuZapi, com os 15 agentes nas mesas por área e o estado de cada um calculado pelo horário de Brasília. Inclui organograma do CEO aos funcionários e a linha do dia com as rotinas R1 a R11 e a DM de hora em hora.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E6EFEB;--floor:#F8FBFA;--tile:rgba(11,46,42,.055);--wall:#0B2E2A;--ink:#0B2E2A;--muted:#3E5A54;
+  --desk:#D3E3DC;--chair:#AFC6BE;--kb:#8FAAA1;--screen:#0B2E2A;--card:#FFFFFF;--line:rgba(11,46,42,.16);
+  --green:#00A884;--green-ink:#00745B;--lime:#C6F36B;--hair1:#1E2B29;--focus:#00745B;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#06201D;--floor:#0B2E2A;--tile:rgba(198,243,107,.045);--wall:#7FB3A8;--ink:#E4F1EC;--muted:#A3BFB8;
+  --desk:#174C45;--chair:#225C54;--kb:#3A7A70;--screen:#041815;--card:#0F3833;--line:rgba(228,241,236,.16);
+  --green-ink:#4FD6B0;--focus:#C6F36B;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Onest,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:20px 14px 40px}
+h1{font-size:clamp(28px,7vw,46px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0}
+h2{font-size:20px;font-weight:700;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:2px 0 0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:8px}
+
+/* topo */
+.topo{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.relogio{font-variant-numeric:tabular-nums;font-weight:600}
+.contagem{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.contagem li{display:flex;align-items:center;gap:6px;font-size:14px}
+
+/* estados */
+.st{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;line-height:1;padding:5px 8px;border-radius:99px;white-space:nowrap}
+.st-trab{background:var(--lime);color:#0B2E2A}
+.st-est{box-shadow:inset 0 0 0 1.5px var(--green-ink);color:var(--green-ink)}
+.st-esp{color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.st svg{width:12px;height:12px}
+
+/* planta */
+.planta{position:relative;display:grid;gap:0;border:4px solid var(--wall);border-radius:6px;background:var(--floor);
+  background-image:linear-gradient(var(--tile) 1px,transparent 1px),linear-gradient(90deg,var(--tile) 1px,transparent 1px);background-size:22px 22px;
+  grid-template-columns:1fr 1fr;grid-template-areas:"ceo ceo" "inst gat" "mkt mkt" "vend ti" "vis jur"}
+.sala{position:relative;padding:30px 6px 10px;border:0 solid var(--wall);border-width:0 2px 2px 0;min-width:0}
+.sala h3{position:absolute;top:7px;left:10px;margin:0;font-size:13px;font-weight:700;letter-spacing:.01em}
+.sala h3 span{font-weight:400;color:var(--muted)}
+.porta{position:absolute;bottom:0;left:16px;width:26px;height:26px;border-left:2px solid var(--wall);border-top:1.5px dashed var(--line);border-top-right-radius:26px;pointer-events:none;opacity:.6}
+.porta::after{content:"";position:absolute;left:-2px;bottom:-2px;width:28px;height:2px;background:var(--floor)}
+.mesas{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.s-ceo{grid-area:ceo}.s-inst{grid-area:inst}.s-gat{grid-area:gat;border-right:0}.s-mkt{grid-area:mkt;border-right:0}
+.s-vend{grid-area:vend}.s-ti{grid-area:ti;border-right:0}.s-vis{grid-area:vis;border-bottom:0}.s-jur{grid-area:jur;border-right:0;border-bottom:0}
+.s-ceo{border-right:0}
+.mesa{display:flex;flex-direction:column;align-items:center;gap:3px;width:104px;min-height:44px;padding:4px 2px 6px;background:none;border:0;border-radius:10px;cursor:pointer;text-align:center}
+.mesa:hover{background:var(--tile)}
+.mesa svg.fig{width:76px;height:76px;display:block;overflow:visible}
+.nome{font-size:13px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+
+/* figura */
+.desk{fill:var(--desk);stroke:var(--wall);stroke-width:1.2;stroke-opacity:.35}
+.chair{fill:var(--chair)}
+.kb{fill:var(--kb)}
+.mon{fill:var(--screen)}
+.tela{fill:var(--lime);opacity:0}
+.livro{display:none}
+.pessoa{transition:transform .5s}
+.trab .tela{opacity:.9;animation:pisca 3.2s steps(2) infinite}
+.trab .bl{animation:digita .32s ease-in-out infinite alternate}
+.trab .br{animation:digita .32s ease-in-out infinite alternate-reverse}
+.est .livro{display:inline}
+.est .bl,.est .br{transform:translateY(5px)}
+.est .cab{animation:le 4s ease-in-out infinite}
+.esp .pessoa{transform:translateY(7px) rotate(-8deg);transform-origin:40px 56px}
+.esp .bl,.esp .br{transform:translateY(9px)}
+.esp .ombro{animation:respira 4.5s ease-in-out infinite;transform-origin:40px 54px}
+.fora .pessoa{opacity:0}
+.bl,.br,.cab{transform-box:fill-box;transform-origin:center}
+@keyframes digita{to{transform:translateY(-2.2px)}}
+@keyframes pisca{50%{opacity:.55}}
+@keyframes le{50%{transform:translateY(-1px) rotate(4deg)}}
+@keyframes respira{50%{transform:scale(1.04)}}
+.andarilho{position:absolute;left:0;top:0;width:52px;height:52px;pointer-events:none;z-index:3;display:none}
+.andarilho .bl{animation:balanca .35s ease-in-out infinite alternate}
+.andarilho .br{animation:balanca .35s ease-in-out infinite alternate-reverse}
+@keyframes balanca{to{transform:translateY(-4px)}}
+
+/* seções */
+section{margin-top:34px}
+.cab-sec{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;margin-bottom:12px}
+
+/* linha do dia */
+.trilho-wrap{overflow-x:auto;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);-webkit-overflow-scrolling:touch}
+.trilho{position:relative;min-width:960px;height:150px;margin:0 14px}
+.hora{position:absolute;bottom:8px;font-size:12px;color:var(--muted);transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.grade{position:absolute;top:10px;bottom:30px;width:1px;background:var(--line)}
+.dm{position:absolute;top:104px;width:2px;height:10px;background:var(--green-ink);border-radius:2px;transform:translateX(-1px);opacity:.7}
+.marco{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
+.marco b{font-size:12.5px;font-weight:700;padding:3px 7px;border-radius:6px;background:var(--bg);white-space:nowrap}
+.marco.prop b{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:600;color:var(--muted)}
+.marco i{display:block;width:2px;background:var(--ink);opacity:.5}
+.marco.ativo b{background:var(--lime);color:#0B2E2A}
+.agora{position:absolute;top:4px;bottom:26px;width:2px;background:#E5484D;transform:translateX(-1px);z-index:2}
+.agora span{position:absolute;top:-2px;left:5px;font-size:12px;font-weight:700;color:#C62F35;background:var(--card);padding:0 3px;white-space:nowrap}
+@media (prefers-color-scheme:dark){.agora span{color:#FF8A8E}}
+.hoje{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.hoje li{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:8px 10px;border-radius:8px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:14px}
+.hoje time{font-weight:700;font-variant-numeric:tabular-nums}
+.hoje small{display:block;color:var(--muted);font-size:13px}
+.hoje li.ativo{box-shadow:inset 4px 0 0 var(--green),inset 0 0 0 1px var(--line)}
+
+/* organograma */
+.arvore,.arvore ul{list-style:none;margin:0;padding:0}
+.arvore ul{margin-left:14px;padding-left:16px;border-left:2px solid var(--line)}
+.arvore li{position:relative;padding-top:8px}
+.arvore ul>li::before{content:"";position:absolute;left:-16px;top:30px;width:14px;border-top:2px solid var(--line)}
+.no{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;max-width:420px;padding:6px 10px;border:0;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;text-align:left}
+.no:hover{box-shadow:inset 0 0 0 2px var(--green)}
+.no .cor{flex:none;width:14px;height:14px;border-radius:50%}
+.no .txt{flex:1;min-width:0}
+.no .txt b{display:block;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.no .txt small{display:block;color:var(--muted);font-size:12.5px;line-height:1.3}
+.davi{font-size:14px;color:var(--muted);margin:0 0 2px}
+
+/* painel */
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(440px,100vw);max-height:88vh;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(6,32,29,.55)}
+@media (max-width:600px){dialog{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:16px 16px 0 0}}
+.pn{padding:18px 18px 22px}
+.pn-top{display:flex;gap:12px;align-items:flex-start}
+.pn-top>svg{flex:none;width:64px;height:64px}
+.pn-top div{flex:1;min-width:0}
+.pn h2{overflow-wrap:anywhere}
+.fechar{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:var(--bg);cursor:pointer;display:grid;place-items:center}
+.pn dl{margin:14px 0 0;display:grid;gap:10px}
+.pn dt{font-size:12.5px;color:var(--muted);font-weight:600}
+.pn dd{margin:0;font-size:14.5px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips span{font-size:12.5px;padding:3px 7px;border-radius:6px;background:var(--bg)}
+.vazio{color:var(--muted);font-style:italic}
+
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+
+@media (min-width:900px){
+  main{padding:32px 28px 56px}
+  .planta{grid-template-columns:repeat(4,1fr);grid-template-areas:"ceo ceo inst gat" "mkt mkt vend ti" "mkt mkt vis jur"}
+  .s-ceo{border-right:2px solid var(--wall)}.s-inst{border-right:2px solid var(--wall)}
+  .s-mkt{border-right:2px solid var(--wall);border-bottom:0}
+  .s-vend{border-right:2px solid var(--wall)}
+  .s-vis{border-right:2px solid var(--wall)}
+  .mesa{width:118px}
+  .mesa svg.fig{width:84px;height:84px}
+  .s-mkt .mesas{padding:22px 20px 0;gap:22px 40px}
+  .arvore>li>ul>li>ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 26px;border-left:0;padding-left:0;margin-left:0}
+  .arvore>li>ul>li>ul>li::before{display:none}
+  .trilho-wrap .trilho{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <div>
+      <h1>Escritório MeuZapi</h1>
+      <p class="sub">Toque numa pessoa para ver cargo, chefe e próxima rotina. <span class="relogio" id="relogio"></span></p>
+    </div>
+    <ul class="contagem" id="contagem" aria-label="Resumo dos estados"></ul>
+  </header>
+
+  <div class="planta" id="planta" aria-label="Planta do escritório com as mesas por área"></div>
+
+  <section aria-labelledby="t-linha">
+    <div class="cab-sec"><h2 id="t-linha">Linha de hoje</h2><p class="sub" id="dia-legenda"></p></div>
+    <div class="trilho-wrap" id="trilho-wrap"><div class="trilho" id="trilho" aria-hidden="true"></div></div>
+    <ul class="hoje" id="hoje" aria-label="Rotinas de hoje"></ul>
+  </section>
+
+  <section aria-labelledby="t-org">
+    <div class="cab-sec"><h2 id="t-org">Organograma</h2><p class="sub">Do CEO aos funcionários, com o mesmo estado da planta.</p></div>
+    <p class="davi">Davi, dono</p>
+    <ul class="arvore" id="arvore"></ul>
+  </section>
+
+  <footer>
+    <p>Estado calculado pelo horário das rotinas, não ao vivo.</p>
+    <p>Fontes: .claude/agents, docs/equipe/REGRAS.md, docs/equipe/ROTINA-24H.md e docs/equipe/memoria, datas do git em 24/12/2026.</p>
+  </footer>
+</main>
+
+<dialog id="painel" aria-labelledby="pn-nome"><div class="pn" id="pn"></div></dialog>
+
+<script>
+const AREAS={
+  ceo:{nome:'CEO',cor:'#C6F36B'},inst:{nome:'Institucional',cor:'#7DD3C0'},mkt:{nome:'Marketing',cor:'#00A884'},
+  vend:{nome:'Vendas',cor:'#F2B84B'},ti:{nome:'TI',cor:'#6C9BF2'},vis:{nome:'Visual',cor:'#EE7FB0'},
+  jur:{nome:'Jurídico',cor:'#A991F7'},gat:{nome:'Gatilhos',cor:'#FF9466'}
+};
+const COORD='ceo-meuzapi, com tarefas pelo coord-institucional';
+// dados lidos de .claude/agents/*.md e docs/equipe/memoria/*.md (git log -1 --format=%cs)
+const AG=[
+ {id:'ceo-meuzapi',a:'ceo',cargo:'Coordenador geral, CEO e juiz',chefe:'Davi, dono',sk:['ecc:verification-loop','verification-quality','design:design-critique','ig-audit'],mem:'Organograma sem dono de vendas por 2 semanas → 0 leads sem ninguém responsável pelo funil. Corrigido com coord-vendas.',dt:'2026-12-24'},
+ {id:'coord-institucional',a:'inst',cargo:'Coordenador institucional',chefe:'ceo-meuzapi',sk:['ig-plan','calendario-reels','github-project-management','verification-quality'],dt:'2026-12-24'},
+ {id:'coord-marketing',a:'mkt',cargo:'Coordenador de marketing',chefe:COORD,sk:['ig-plan','ig-reel','ig-carousel','ig-caption'],mem:'Legenda ATENDIMENTO reprovada 3x → sempre 3 opções ranqueadas.',dt:'2026-12-24'},
+ {id:'editor-video',a:'mkt',cargo:'Editor de vídeo e motion designer',chefe:'coord-marketing',sk:['animation-styles','ecc:remotion-video-creation','ecc:video-editing','ecc:motion-advanced'],mem:'Emoji na tela reprovado pelo Davi → só ícone SVG da marca.',dt:'2026-12-24'},
+ {id:'marketing-copy',a:'mkt',cargo:'Copywriter',chefe:'coord-marketing',sk:['marketing-skills:copywriting','marketing-skills:copy-editing','ig-caption','ig-human'],mem:'Legenda do Bingo tirou 5,8 (3a pessoa, sem cena, sem hashtag). Reescrita com cena com horário, "você" e 1 pedido → 10,0.',dt:'2026-12-24'},
+ {id:'marketing-seo',a:'mkt',cargo:'Funcionário de SEO e Google',chefe:'coord-marketing',sk:['marketing-skills:seo-audit','marketing-skills:ai-seo','marketing-skills:schema','aeo:aeo'],dt:'2026-12-24'},
+ {id:'marketing-radar',a:'mkt',cargo:'Funcionário de radar e pesquisa de referências',chefe:'coord-marketing',sk:['agent-reach','ig-viral','marketing-skills:competitors','injection-defense'],dt:'2026-12-24'},
+ {id:'marketing-metricas',a:'mkt',cargo:'Analista de dados e métricas',chefe:'coord-marketing',sk:['ig-audit','marketing-skills:analytics','data-quality-auditor'],dt:'2026-12-24'},
+ {id:'coord-vendas',a:'vend',cargo:'Coordenador de vendas e prospecção B2B',chefe:COORD,sk:['first-customer-finder','marketing-skills:prospecting','ecc:lead-intelligence','marketing-skills:sales-enablement'],dt:'2026-12-24'},
+ {id:'vendas-prospeccao',a:'vend',cargo:'Funcionário de prospecção',chefe:'coord-vendas',sk:['first-customer-finder','marketing-skills:prospecting','injection-defense'],dt:'2026-12-24'},
+ {id:'coord-ti',a:'ti',cargo:'Coordenador de TI',chefe:COORD,sk:['ecc:security-review','code-review','ecc:verification-loop','browser'],mem:'pytrends com python3 -I não acha módulo (ignora site do usuário) → rodar sem -I em pasta vazia.',dt:'2026-12-24'},
+ {id:'ti-qa',a:'ti',cargo:'Funcionário de QA e testes',chefe:'coord-ti',sk:['ecc:e2e-testing','ecc:browser-qa','ecc:verification-loop','browser'],dt:'2026-12-24'},
+ {id:'coord-visual',a:'vis',cargo:'Coordenador de recursos visuais',chefe:COORD,sk:['frontend-design:frontend-design','design:design-critique','design:accessibility-review','a11y-audit'],dt:'2026-12-24'},
+ {id:'coord-juridico',a:'jur',cargo:'Coordenador jurídico',chefe:COORD,sk:['legal:compliance-check','ecc:deep-research','verification-quality'],dt:'2026-12-24'},
+ {id:'coord-gatilhos',a:'gat',cargo:'Coordenador de gatilhos humanos e pesquisa científica',chefe:COORD,sk:['marketing-skills:marketing-psychology','ecc:deep-research','litreview','injection-defense'],dt:'2026-12-24'}
+];
+const ORG={'ceo-meuzapi':['coord-institucional'],'coord-institucional':['coord-vendas','coord-marketing','coord-gatilhos','coord-ti','coord-visual','coord-juridico'],
+  'coord-vendas':['vendas-prospeccao'],'coord-marketing':['editor-video','marketing-copy','marketing-seo','marketing-radar','marketing-metricas'],'coord-ti':['ti-qa']};
+// ROTINA-24H.md. dias: 0 dom ... 6 sáb
+const TODOS=[0,1,2,3,4,5,6];
+const ROT=[
+ {r:'R7',n:'Radar de ideias',d:TODOS,h:6,m:30,q:['coord-marketing']},
+ {r:'R3',n:'Site e app',d:TODOS,h:7,m:0,q:['coord-ti']},
+ {r:'R5',n:'Estudo em rodízio',d:TODOS,h:8,m:0,q:[],estudo:true},
+ {r:'R1',n:'Métricas e comentários do IG',d:TODOS,h:9,m:0,q:['coord-marketing']},
+ {r:'R9',n:'Aprendizado',d:[6],h:9,m:0,q:['coord-marketing']},
+ {r:'R2',n:'Vídeo orgânico',d:[1,3,5],h:10,m:0,q:['coord-marketing','editor-video','marketing-copy']},
+ {r:'R10',n:'Prospecção e funil',d:[1,2,3,4,5],h:10,m:49,q:['vendas-prospeccao','marketing-metricas','coord-vendas']},
+ {r:'R4',n:'Auditoria visual',d:[2,5],h:14,m:0,q:['coord-visual']},
+ {r:'R11',n:'SEO e busca',d:[3],h:14,m:37,q:['marketing-seo','coord-ti']},
+ {r:'R8',n:'Pauta da semana',d:[0],h:17,m:0,q:['coord-marketing','marketing-copy']},
+ {r:'R1',n:'Métricas e comentários do IG',d:TODOS,h:19,m:0,q:['coord-marketing']},
+ {r:'R6',n:'Veredito do CEO',d:TODOS,h:21,m:0,q:['ceo-meuzapi','coord-institucional']},
+ {r:'R6',n:'Revisão legal de sexta',d:[5],h:21,m:0,q:['coord-juridico']}
+];
+const ESTUDO=[['coord-marketing','marketing-radar'],['coord-gatilhos','vendas-prospeccao'],['coord-ti','ti-qa'],['editor-video','marketing-seo'],
+  ['marketing-copy','marketing-metricas'],['coord-juridico','coord-vendas'],['coord-visual','coord-institucional']];
+const DIAS=['dom','seg','ter','qua','qui','sex','sáb'];
+const DIAS_L=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const SEM=10080, JAN=45;
+
+function quemRoda(r,dia){return r.estudo?ESTUDO[dia]:r.q}
+// rotinas ativas do agente como lista {r, minuto da semana}
+function inst(id){const o=[];for(const r of ROT){if(r.prop)continue;for(const d of r.d)if(quemRoda(r,d).includes(id))o.push({r,d,mw:d*1440+r.h*60+r.m})}return o}
+function estado(id,dia,min){
+  const agora=dia*1440+min;
+  for(const x of inst(id)){if(x.r.estudo)continue;const dif=Math.abs(((agora-x.mw)%SEM+SEM+SEM/2)%SEM-SEM/2);if(dif<=JAN)return{s:'trab',por:x.r}}
+  if(ESTUDO[dia].includes(id))return{s:'est'};
+  return{s:'esp'};
+}
+function proxima(id,dia,min){
+  const agora=dia*1440+min;let best=null,bd=1e9;
+  for(const x of inst(id)){const dlt=((x.mw-agora)%SEM+SEM)%SEM||SEM;if(dlt<bd){bd=dlt;best=x}}
+  return best;
+}
+// self-check: quinta 9h05 → coord-marketing trabalhando (R1), marketing-copy estudando, ti-qa em espera; sex 21h30 jurídico trabalhando; dom 23h50 vs R7 seg 6h30 longe
+console.assert(estado('coord-marketing',4,545).s==='trab'&&estado('marketing-copy',4,545).s==='est'&&estado('ti-qa',4,545).s==='esp'&&estado('coord-juridico',5,1290).s==='trab'&&estado('coord-marketing',0,1430).s!=='trab','estado() falhou');
+console.assert(proxima('coord-visual',4,600).d===5&&proxima('coord-visual',4,600).r.r==='R4','proxima() falhou');
+
+function agoraBR(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',weekday:'short',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return{dia:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),min:(+p.hour%24)*60+ +p.minute};
+}
+const hm=(h,m)=>h+'h'+(m?String(m).padStart(2,'0'):'');
+const LAB={trab:'trabalhando',est:'estudando',esp:'em espera'};
+const ICO={trab:'<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="currentColor"/></svg>',
+  est:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 3c2-1 3.5-1 5 .5C7.5 2 9 2 11 3v6.5c-2-1-3.5-1-5 .5-1.5-1.5-3-1.5-5-.5z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
+  esp:'<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.6V6l1.6 1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'};
+const chip=s=>`<span class="st st-${s}">${ICO[s]}${LAB[s]}</span>`;
+const CAB=['#1E2B29','#5A3B2A','#2E2A36','#7A4B30','#3A2C22'];
+function fig(id,i,mesa=true){
+  const c=AREAS[AG.find(a=>a.id===id).a].cor, h=CAB[i%CAB.length];
+  return `<svg class="fig" viewBox="0 0 80 80" aria-hidden="true">${mesa?`<rect class="desk" x="6" y="4" width="68" height="28" rx="3"/><rect class="mon" x="25" y="7" width="30" height="5" rx="1.5"/><rect class="tela" x="27" y="12.5" width="26" height="1.6" rx=".8"/><rect class="kb" x="29" y="19" width="22" height="7" rx="1.5"/><g class="livro"><rect x="27" y="17" width="12.5" height="12" rx="1" fill="#fff" stroke="#0B2E2A" stroke-width=".8"/><rect x="40.5" y="17" width="12.5" height="12" rx="1" fill="#fff" stroke="#0B2E2A" stroke-width=".8"/><path d="M30 21h7M30 24h6M43 21h7M43 24h6" stroke="#0B2E2A" stroke-width=".7" opacity=".5"/></g><circle class="chair" cx="40" cy="60" r="16"/>`:''}<g class="pessoa"><rect class="bl" x="27" y="${mesa?27:30}" width="6.5" height="22" rx="3.2" fill="${c}" stroke="#0B2E2A" stroke-opacity=".25"/><rect class="br" x="46.5" y="${mesa?27:30}" width="6.5" height="22" rx="3.2" fill="${c}" stroke="#0B2E2A" stroke-opacity=".25"/><g class="ombro"><ellipse cx="40" cy="54" rx="17" ry="8.5" fill="${c}" stroke="#0B2E2A" stroke-opacity=".3"/></g><circle class="cab" cx="40" cy="51" r="8.2" fill="${h}"/></g></svg>`;
+}
+const POS=Object.fromEntries(AG.map((a,i)=>[a.id,i]));
+const $=s=>document.querySelector(s);
+
+// planta
+const ordemSalas=['ceo','inst','gat','mkt','vend','ti','vis','jur'];
+$('#planta').innerHTML=ordemSalas.map(k=>{const ag=AG.filter(a=>a.a===k);
+  return `<div class="sala s-${k}"><h3>${AREAS[k].nome} <span>${ag.length===1?'1 mesa':ag.length+' mesas'}</span></h3><div class="mesas">${ag.map(a=>`<button class="mesa" data-id="${a.id}" id="m-${a.id}">${fig(a.id,POS[a.id])}<span class="nome">${a.id.replace(/-/g,'-<wbr>')}</span><span class="estado"></span></button>`).join('')}</div><span class="porta" aria-hidden="true"></span></div>`}).join('')+'<div class="andarilho" id="andarilho"></div>';
+
+// organograma
+function no(id){const a=AG.find(x=>x.id===id);const f=ORG[id];
+  return `<li><button class="no" data-id="${id}"><span class="cor" style="background:${AREAS[a.a].cor}"></span><span class="txt"><b>${id}</b><small>${a.cargo}</small></span><span class="estado"></span></button>${f?`<ul>${f.map(no).join('')}</ul>`:''}</li>`}
+$('#arvore').innerHTML=no('ceo-meuzapi');
+
+let EST={};
+function render(){
+  const {dia,min}=agoraBR();
+  $('#relogio').textContent=`Agora em Brasília: ${DIAS_L[dia].toLowerCase()}, ${String(Math.floor(min/60)).padStart(2,'0')}:${String(min%60).padStart(2,'0')}.`;
+  const cont={trab:0,est:0,esp:0};
+  for(const a of AG){const e=estado(a.id,dia,min);EST[a.id]=e;cont[e.s]++;
+    const m=$('#m-'+a.id);m.classList.remove('trab','est','esp');m.classList.add(e.s);
+    m.setAttribute('aria-label',`${a.id}, ${a.cargo}, ${LAB[e.s]}`);
+    document.querySelectorAll(`[data-id="${a.id}"] .estado`).forEach(el=>el.innerHTML=chip(e.s));}
+  $('#contagem').innerHTML=['trab','est','esp'].map(s=>`<li>${chip(s)}<span>${cont[s]}</span></li>`).join('');
+  // linha do dia
+  const hoje=ROT.filter(r=>r.d.includes(dia));
+  $('#dia-legenda').textContent=`${DIAS_L[dia]}. Traço verde: DM automática por palavra-chave, de hora em hora (script).`;
+  const X=t=>`calc(${(t/1440*100).toFixed(3)}%)`;
+  let html='';
+  for(let h=0;h<=24;h+=3)html+=`<span class="grade" style="left:${X(h*60)}"></span><span class="hora" style="left:${X(h*60)}">${h}h</span>`;
+  for(let h=0;h<24;h++)html+=`<span class="dm" style="left:${X(h*60)}"></span>`;
+  const grupos={};hoje.forEach(r=>{const t=r.h*60+r.m;(grupos[t]=grupos[t]||[]).push(r)});
+  Object.keys(grupos).map(Number).sort((a,b)=>a-b).forEach((t,i)=>{const rs=grupos[t];const prop=rs.every(r=>r.prop);const ativo=!prop&&Math.abs(min-t)<=JAN;
+    const lane=i%2;html+=`<span class="marco${prop?' prop':''}${ativo?' ativo':''}" style="left:${X(t)};top:${lane?44:12}px"><b>${[...new Set(rs.map(r=>r.r))].join(' ')}</b><i style="height:${lane?52:84}px"></i></span>`});
+  html+=`<span class="agora" style="left:${X(min)}"><span>agora</span></span>`;
+  $('#trilho').innerHTML=html;
+  $('#hoje').innerHTML=hoje.map(r=>{const t=r.h*60+r.m;const ativo=!r.prop&&Math.abs(min-t)<=JAN;
+    return `<li class="${ativo?'ativo':''}"><time>${hm(r.h,r.m)}</time><span>${r.r} ${r.n}${r.prop?', proposta ainda não criada':''}<small>${quemRoda(r,dia).join(', ')}</small></span></li>`}).join('')||'<li>Nenhuma rotina hoje.</li>';
+  return min;
+}
+let minAtual=render();
+const w=$('#trilho-wrap');w.scrollLeft=Math.max(0,minAtual/1440*w.scrollWidth-w.clientWidth/2);
+setInterval(render,30000);
+
+// painel
+const dlg=$('#painel');
+function abrir(id){
+  const a=AG.find(x=>x.id===id);const {dia,min}=agoraBR();const e=estado(id,dia,min);const p=proxima(id,dia,min);
+  const props=ROT.filter(r=>r.prop&&r.q.includes(id));
+  const dd=p?`${p.d===dia&&p.mw>dia*1440+min?'hoje':DIAS[p.d]} ${hm(p.r.h,p.r.m)}, ${p.r.r} ${p.r.n}`:'sem rotina fixa';
+  const [y,mo,d]=a.dt.split('-');
+  $('#pn').innerHTML=`<div class="pn-top">${fig(id,POS[id])}<div><h2 id="pn-nome">${a.id}</h2><p class="sub" style="margin:0 0 6px">${a.cargo}</p>${chip(e.s)}</div><button class="fechar" id="fechar" aria-label="Fechar"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <dl><div><dt>Área</dt><dd>${AREAS[a.a].nome}</dd></div><div><dt>Chefe</dt><dd>${a.chefe}</dd></div>
+  <div><dt>Agora</dt><dd>${e.s==='trab'?`na ${e.por.r} ${e.por.n}, das ${hm(e.por.h,e.por.m)}`:e.s==='est'?'dia de estudo dele na R5':'sem rotina nesta janela'}</dd></div>
+  <div><dt>Próxima rotina</dt><dd>${dd}${props.length?`<br><span class="vazio">Proposta: ${props.map(r=>`${r.r} ${r.n}, ${r.d.length===5?'seg a sex':r.d.map(x=>DIAS[x]).join(', ')} ${hm(r.h,r.m)}`).join('; ')} (ainda não criada)</span>`:''}</dd></div>
+  <div><dt>Skills principais</dt><dd class="chips">${a.sk.map(s=>`<span>${s}</span>`).join('')}</dd></div>
+  <div><dt>Última atualização</dt><dd>${d}/${mo}/${y}, memória no git</dd></div>
+  <div><dt>Último aprendizado</dt><dd>${a.mem||'<span class="vazio">sem registro ainda</span>'}</dd></div></dl>`;
+  dlg.showModal();$('#fechar').onclick=()=>dlg.close();
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-id]');if(b)abrir(b.dataset.id)});
+dlg.addEventListener('click',ev=>{if(ev.target===dlg)dlg.close()});
+
+// passeio até o CEO: só quem está trabalhando
+const reduz=matchMedia('(prefers-reduced-motion: reduce)');
+const andar=$('#andarilho');let andando=false;
+function passeio(){
+  if(reduz.matches||andando||document.hidden)return;
+  const c=AG.filter(a=>a.id!=='ceo-meuzapi'&&EST[a.id]&&EST[a.id].s==='trab');if(!c.length)return;
+  const a=c[Math.floor(Math.random()*c.length)];const de=$('#m-'+a.id),ceo=$('#m-ceo-meuzapi'),pl=$('#planta').getBoundingClientRect();
+  const pt=el=>{const r=el.getBoundingClientRect();return[r.left-pl.left+r.width/2-26,r.top-pl.top+30]};
+  const [x0,y0]=pt(de),[x1,y1]=pt(ceo);const ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI+90;
+  andar.innerHTML=fig(a.id,POS[a.id],false);andar.style.display='block';de.classList.add('fora');andando=true;
+  const T=(x,y,r)=>({transform:`translate(${x}px,${y+12}px) rotate(${r}deg)`});
+  const an=andar.animate([T(x0,y0,ang),{...T(x1,y1+40,ang),offset:.4},{...T(x1,y1+40,ang+180),offset:.55},T(x0,y0,ang+180)],{duration:6400,easing:'ease-in-out'});
+  an.onfinish=()=>{andar.style.display='none';de.classList.remove('fora');andando=false};
+}
+setInterval(passeio,9000);setTimeout(passeio,1500);
+</script>
+</body>
+</html>
