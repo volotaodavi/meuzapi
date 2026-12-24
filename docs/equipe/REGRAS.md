@@ -13,6 +13,7 @@ Repo: /home/user/meuzapi (Express na Vercel, https://meuzapi.vercel.app). Vídeo
 - Disparo em massa de WhatsApp (é manual). Pessoas realistas geradas por IA só se forem fictícias.
 
 ## Sempre
+- Ler docs/equipe/BASE.md (fatos do negócio: produtos, público, oferta, voz, cores, calendário, meta, números) antes de qualquer peça. Fato mudou → atualiza BASE.md + DECISOES.md.
 - Português do Brasil, direto, sem enrolar. Economizar tokens.
 - Push na main só pela R6 (CEO), após APROVADO e `npm test` passando; resto só no branch. Push da R6: `git push -q origin HEAD:claude/ecstatic-ritchie-01wgh6 && git push -q origin HEAD:main`.
 - Status ao vivo (pedido do Davi, 24/12): rotina começa com `node scripts/status-agente.js <agente> trabalhando "<tarefa>" <Rn>` por agente e termina com `feito` ou `erro`; tarefa até 80 caracteres, sem dado pessoal. Grava docs/equipe/status/, lido por /equipe (só o Davi, login admin).
@@ -75,7 +76,7 @@ SÓ COM O DAVI (deixa pronto, marca "PRECISA DO DAVI"):
 - Relatório de até 10 linhas.
 - Tarefa simples vai para funcionário com `model: haiku`.
 - Rotina sem novidade encerra em silêncio (sem relatório, sem commit).
-- Não reprocessar o que já está em DECISOES.md ou marketing/diretor/BASE.md.
+- Não reprocessar o que já está em DECISOES.md , docs/equipe/BASE.md ou marketing/diretor/BASE.md.
 
 ## Tempo ocioso = estudo (pedido do Davi, 22/12)
 Sem tarefa, o agente estuda:

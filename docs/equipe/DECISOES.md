@@ -484,3 +484,7 @@ Horário após aprovação: seg 28/12 19h (ter 29/12 19h é do João). PRECISA D
 Peça: marketing/reel/auto/gymates-lancamento/legenda.txt (marketing-copy), vídeo já aprovado (entrada acima). Crítico separado = CEO, outra chamada.
 Porta 14/14. C2: riscar tela (HTML gymates-lancamento) e voz (roteiro-voz.txt) → linhas 1 e 2 ficam inteiras (Bia, sexta 19h, feed, sábado 8h não aparecem); linha 3 = pedido da tela final, exigido pelo C8. C6 detect 83,6 PASS; C7 hookscore 100. C9: 0 emoji ou travessão (grep), funções reais (ranking, feed, Eu vou em nota: REGRAS.md linha 3 e card Notas do vídeo). Bia = nome de exemplo, sem @. C10: 4 linhas, palavras 10/19/10, 4 hashtags. C13: mesmo molde de legenda-atendimento.txt (cena, dor, 1 pedido). C14: DECISOES 24/12 linha 480.
 Publicação: seg 28/12 19h. PRECISA DO DAVI (publicar post).
+
+## 2026-12-24 | ceo-meuzapi | BASE.md: memória única do negócio ("Cérebro Mestre", Reel @oandrenuneu)
+O quê: docs/equipe/BASE.md (73 linhas, só fato com fonte no repo): 2 produtos e funções reais, público, oferta A+B, voz e proibições, temas vetados, cores e fontes, calendário, meta 1 cliente até 29/01/2027, números reais de 23 e 24/12. Regra "ler BASE.md antes de qualquer peça" em REGRAS.md § Sempre e na linha de memória dos 15 agentes (1 linha cada).
+Por quê: cada agente tinha só memória própria; fato do negócio espalhado em 6 arquivos → peça com função inventada ou regra esquecida. Produto pago do autor segue BLOQUEADO; ideia feita em casa, R$ 0. marketing/diretor/BASE.md fica como diário de métricas.
