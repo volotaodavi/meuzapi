@@ -1,12 +1,12 @@
 // Uso: node render.js <pasta_saida> [t1,t2,... para prévia]
-// Sem tempos: renderiza os 360 quadros em 4 abas e mede a área segura (x 230 a 850, y 230 a 1440) em todos.
+// Sem tempos: renderiza os 702 quadros em 4 abas e mede a área segura (x 230 a 850, y 230 a 1440) em todos.
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
 const [saida, previa] = process.argv.slice(2);
-const FPS = 30, DUR = 12;
+const FPS = 30, DUR = 23.4;
 (async () => {
   fs.mkdirSync(saida, { recursive: true });
-  const tempos = previa ? previa.split(',').map(Number) : Array.from({ length: FPS * DUR }, (_, i) => i / FPS);
+  const tempos = previa ? previa.split(',').map(Number) : Array.from({ length: Math.round(FPS * DUR) }, (_, i) => i / FPS);
   const b = await chromium.launch();
   const medidas = [];
   await Promise.all([0, 1, 2, 3].map(async (w) => {

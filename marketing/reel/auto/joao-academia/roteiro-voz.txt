@@ -1,0 +1,9 @@
+Roteiro falado, Reel João Academia 2. Voz: Ana Alice (ElevenLabs, eleven_multilingual_v2), PT-BR, tom de conversa de recepção.
+Gerar uma faixa só, com pausa natural entre as frases. Janela = cena do vídeo onde a frase entra (depois o vídeo é ressincronizado com a fala, até 15 s).
+
+0,0 a 1,9    Para de salvar aluno como João Academia 2.
+2,0 a 4,3    João Jiu-Jitsu. João amigo do Pedro. João não sei quem.
+4,5 a 6,1    Aí chega: oi, é o João! Qual deles?
+6,3 a 8,7    Salva com nome, objetivo e aula marcada.
+8,9 a 9,8    Cada João no seu lugar.
+10,0 a 12,0  Comente atendimento, que enviaremos o link pra você.

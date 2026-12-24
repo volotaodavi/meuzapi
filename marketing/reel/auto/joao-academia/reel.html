@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Reel João Academia (12 s, 1080x1920)</title>
+<title>Reel João Academia (23,4 s, 1080x1920)</title>
 <style>
 @font-face { font-family: 'Onest'; font-weight: 400 800; src: url('../../onest-latin.woff2') format('woff2'); }
 * { box-sizing: border-box; margin: 0; }
@@ -16,10 +16,10 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #F1F4F
 .av { position: absolute; left: 0; top: 0; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 3px solid; display: grid; place-items: center; }
 .av svg { width: 34px; height: 34px; }
 .c { position: absolute; left: 0; top: 0; white-space: nowrap; line-height: 1.12; letter-spacing: -.03em; color: #0B2E2A; font-weight: 800; will-change: transform; }
-.t36 { font-size: 36px; font-weight: 600; letter-spacing: -.02em; }
+.t36 { font-size: 51px; font-weight: 600; letter-spacing: -.02em; }
 .t56 { font-size: 56px; font-weight: 700; }
 .t80 { font-size: 80px; }
-.t28 { font-size: 28px; font-weight: 500; letter-spacing: 0; color: #A9CFC4; }
+.t28 { font-size: 51px; font-weight: 500; letter-spacing: -.01em; color: #A9CFC4; }
 .verde { color: #00A884; }
 .relevo { color: #00A884; text-shadow: 0 2px 0 #00916F, 0 4px 0 #008263, 0 14px 26px rgba(11,46,42,.18); }
 #num { font-size: 260px; line-height: 1; letter-spacing: -.05em; color: #00A884; text-shadow: 0 3px 0 #00916F, 0 7px 0 #007F61, 0 24px 40px rgba(11,46,42,.22); }
@@ -45,7 +45,7 @@ svg.tela { position: absolute; inset: 0; width: 1080px; height: 1920px; }
 <div id="avs"></div>
 <svg class="tela" id="moldura" fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="cheio" stroke="none"/><path id="esq"/><path id="dir"/></svg>
 
-<div class="mask" id="m1" style="top:492px;height:60px"><div class="c t36" id="para" data-t>Para de salvar aluno como</div></div>
+<div class="mask" id="m1" style="top:480px;height:72px"><div class="c t36" id="para" data-t>Para de salvar aluno como</div></div>
 <div class="mask" id="m2" style="top:552px;height:112px"><div class="c t80" id="acad" data-t>João Academia</div></div>
 <div class="c" id="num" data-t>2</div>
 <div class="mask" id="m3" style="top:1080px;height:90px">
@@ -66,11 +66,10 @@ svg.tela { position: absolute; inset: 0; width: 1080px; height: 1920px; }
 
 <div class="c t80 relevo" id="cada" data-t>Cada João</div>
 <div class="c t80 relevo" id="lugar" data-t>no seu lugar<span id="ponto" style="display:inline-block;transform-origin:50% 78%">.</span></div>
-<svg class="tela" fill="none" stroke="#0B2E2A" stroke-width="6" stroke-linecap="round"><path id="traco" pathLength="1" d="M322 935 C 400 918, 480 916, 560 926 S 700 944, 742 922"/></svg>
 
 <div class="c t56" id="comente" data-t>Comente</div>
 <div class="c" id="cta" data-t>ATENDIMENTO</div>
-<div class="c t36" id="link" data-t>que enviaremos o link pra você</div>
+<div class="c t36" id="link" style="text-align:center" data-t>que enviaremos<br>o link pra você</div>
 </div>
 
 <script>
@@ -99,7 +98,7 @@ const avs = Array.from({ length: N }, () => {
 const PULSOS = [[-.6, 780], [-.3, 780], [0, 780], [.7, 780], [1.4, 780], ...NOMES.map((t) => [t, 730]), [3.93, 730], [8.95, 800], [11.4, 780], [11.7, 780]];
 const aneis = PULSOS.map(() => { const d = document.createElement('div'); d.className = 'anel'; $('#aneis').append(d); return d; });
 
-window.seek = (t) => {
+const cena = (t) => {
   // fundos: preto abre do centro, verde abre dos colchetes, claro abre do ponto final
   const abre = (id, a, d, x, y, fim) => { const k = p(t, a, d); const e = $(id); e.style.visibility = k > 0 && t < fim ? 'visible' : 'hidden'; e.style.clipPath = `circle(${k * k * 1500}px at ${x}px ${y + 60}px)`; };
   const P = window.PONTO;
@@ -118,7 +117,7 @@ window.seek = (t) => {
 
   // cena 1 e 2
   const s1 = ent(p(t, 1.96, .12));
-  poe($('#para'), 0, 30 - 62 * s1, 1, t < 2.09 ? 1 : 0); poe($('#acad'), 0, 56 - 112 * s1, 1, t < 2.09 ? 1 : 0);
+  poe($('#para'), 0, 36 - 74 * s1, 1, t < 2.09 ? 1 : 0); poe($('#acad'), 0, 56 - 112 * s1, 1, t < 2.09 ? 1 : 0);
   let n = 2; for (let i = 3; i <= N; i++) if (t >= T_CONTA(i)) n = i;
   $('#num').textContent = n;
   const cy = mix(780, 730, io(p(t, 2, .3)));
@@ -128,7 +127,7 @@ window.seek = (t) => {
   let tx = 0, ry = 0;
   if (n === N) { const u = t - T_CONTA(N), q = Math.exp(-u * 11); sn = 1 + .2 * q * Math.cos(u * 34); tx = 16 * q * Math.sin(u * 60); ry = 4 * q * Math.sin(u * 48); }
   const g = p(t, 4.4, .22);
-  poe($('#num'), 540 + tx, cy, sn * (1 + 9 * ent(g)), t < 4.62 ? 1 - ent(g) : 0, ry, 10 * g);
+  poe($('#num'), 540 + tx, cy, sn * (1 + 9 * ent(g)), 1 - lim(g / .4), ry, 10 * g);   // apaga até g=0,4 (escala < 1,6), antes de sair do esquadro
   $$('.nome').forEach((e, i) => {
     const k = sai(p(t, NOMES[i], .13)), f = i < 3 ? sai(p(t, NOMES[i + 1], .13)) : 0;
     poe(e, 0, 45 + 90 * (1 - k) - 90 * f, 1, t >= NOMES[i] && f < 1 && t < 4.46 ? 1 : 0);
@@ -160,7 +159,7 @@ window.seek = (t) => {
   poe($('#qual'), 540 + treme, 865, mix(1.25, 1, sai(kq)) + .025 * p(t, 5.3, .9) - .3 * f3, kq * (1 - f3), 0, 8 * (1 - kq) + 8 * f3);
 
   // colchetes, que viram a borda do cartão e somem no ponto final
-  const fecha = mola(p(t, 5.1, .28)), vira = io(p(t, 6.2, .24)), some = ent(p(t, 8.8, .24));
+  const fecha = mola(p(t, 5.1, .28)), vira = io(p(t, 6.2, .24)), some = ent(p(t, 8.6, .24));
   let hw = mix(mix(420, 278, fecha), 300, vira), hh = mix(62, 300, vira), arm = mix(30, 301, vira), y0 = mix(865, 860, vira), x0 = 540 + treme * .6, raio = mix(3, 44, vira);
   hw = mix(hw, 4, some); hh = mix(hh, 4, some); arm = Math.min(mix(arm, 5, some), hw); raio = Math.min(raio, hw, hh); x0 = mix(x0, P.x, some); y0 = mix(y0, P.y, some);
   const lado = (d) => `M${x0 + d * (hw - arm)} ${y0 - hh} H${x0 + d * (hw - raio)} Q${x0 + d * hw} ${y0 - hh} ${x0 + d * hw} ${y0 - hh + raio} V${y0 + hh - raio} Q${x0 + d * hw} ${y0 + hh} ${x0 + d * (hw - raio)} ${y0 + hh} H${x0 + d * (hw - arm)}`;
@@ -181,16 +180,21 @@ window.seek = (t) => {
   const kc = p(t, 8.91, .12), kl = p(t, 8.96, .12);
   poe($('#cada'), 540, 750 + 50 * (1 - sai(kc)) - 60 * f5, d5, kc * (1 - f5)); poe($('#lugar'), 540, 850 + 50 * (1 - sai(kl)) - 60 * f5, d5, kl * (1 - f5));
   const kp = p(t, 9.06, .3); $('#ponto').style.transform = `scale(${kp < 1 ? 1 + 1.6 * Math.sin(Math.PI * kp) * (1 - kp) : 1})`;
-  const tr = $('#traco'); tr.style.strokeDasharray = '1 1'; tr.style.strokeDashoffset = 1 - io(p(t, 9.3, .3)); tr.style.opacity = t > 9.31 ? 1 - f5 : 0;
 
   // cena 6
   const k6 = (a) => p(t, a, .1), y6 = (y, a) => y + 46 * (1 - sai(k6(a)));
   poe($('#comente'), 540, y6(677, 9.92), 1, k6(9.92));
   poe($('#cta'), 540, 780, mix(.6, 1, mola(p(t, 9.96, .26))), lim(p(t, 9.96, .26) * 3));
-  poe($('#link'), 540, y6(880, 10.1), 1, k6(10.1));
+  poe($('#link'), 540, y6(905, 10.1), 1, k6(10.1));
   const br = .5 + .5 * Math.sin((t - 10.4) * Math.PI * 2 - Math.PI / 2);
   $('#cta').style.boxShadow = `0 0 ${26 + 22 * br}px rgba(0,190,148,${.38 + .22 * br}), 0 8px 18px rgba(11,46,42,.16)`;
 };
+
+// tempo da voz (voz-tempos.txt + pausas do silencedetect) → tempo da cena. Pares [voz, cena]
+const MAPA = [[0, 0], [3.47, 2.0], [4.98, 2.6], [5.94, 3.2], [6.90, 3.8], [8.44, 4.4], [8.75, 4.62], [11.62, 5.1], [12.92, 6.2], [13.2, 6.45],
+  [14.19, 6.7], [15.61, 7.2], [16.35, 7.7], [16.95, 8.6], [17.26, 8.91], [19.10, 9.87], [19.16, 9.92], [20.67, 10.1], [23.4, 12.0]];
+window.cenaDe = (T) => { const i = Math.max(1, MAPA.findIndex(([v]) => v >= T)); const [v0, c0] = MAPA[i - 1], [v1, c1] = MAPA[i] || MAPA[MAPA.length - 1]; return v1 > v0 ? mix(c0, c1, lim((T - v0) / (v1 - v0))) : c1; };
+window.seek = (T) => cena(cenaDe(T));
 
 // textos visíveis e a caixa real deles (recortada pela máscara)
 window.medir = () => $$('[data-t]').filter((e) => { const s = getComputedStyle(e); return s.visibility === 'visible' && s.opacity > .05; }).map((e) => {

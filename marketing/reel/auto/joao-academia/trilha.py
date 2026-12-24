@@ -1,9 +1,13 @@
 # Trilha original do reel "João Academia" (síntese pura, sem amostras de terceiros). Uso: python3 trilha.py saida.wav
-# Buffer circular de 12,0 s: a cauda do fim soa no começo, então o loop emenda. Grade: 120 BPM (batida 0,5 s).
+# Buffer circular de 23,4 s: a cauda do fim soa no começo, então o loop emenda. Grade: 120 BPM (batida 0,5 s).
 import sys, wave
 import numpy as np
 
-SR, DUR = 48000, 12.0
+SR, DUR = 48000, 23.4
+# eventos escritos no tempo da cena (12 s); ANC leva para o tempo da voz (mesmo MAPA do reel.html)
+ANC = [(0, 0), (2.0, 3.47), (2.6, 4.98), (3.2, 5.94), (3.8, 6.90), (4.4, 8.44), (4.62, 8.75), (5.1, 11.62), (6.2, 12.92), (6.45, 13.2),
+       (6.7, 14.19), (7.2, 15.61), (7.7, 16.35), (8.6, 16.95), (8.91, 17.26), (9.87, 19.10), (9.92, 19.16), (10.1, 20.67), (12.0, 23.4)]
+def voz(t): return float(np.interp(t, *zip(*ANC)))
 N = int(SR * DUR)
 rng = np.random.default_rng(14)
 musica, efeitos = np.zeros((N, 2)), np.zeros((N, 2))
@@ -19,7 +23,7 @@ def filtro(x, corte, alta=False):   # filtro por FFT com borda suave
     return np.fft.irfft(X * (1 - g if alta else g), len(x))
 def poe(bus, x, t, g=1.0, pan=0.0):
     x = x.copy(); k = min(len(x) // 4, int(.004 * SR)); x[-k:] *= np.linspace(1, 0, k)
-    i = (int(round(t * SR)) + np.arange(len(x))) % N
+    i = (int(round(voz(t) * SR)) + np.arange(len(x))) % N
     np.add.at(bus, (i, 0), x * g * np.cos((pan + 1) * np.pi / 4) * 1.41)
     np.add.at(bus, (i, 1), x * g * np.sin((pan + 1) * np.pi / 4) * 1.41)
 
@@ -52,6 +56,7 @@ def sub():
     t = tempo(1.1); return np.tanh(1.8 * seno(36 + 50 * np.exp(-t * 7)) * np.exp(-t * 3.2))
 
 def acorde(notas, raiz, t, d, g=.16):
+    d = voz(t + d) - voz(t)   # acorde estica junto com a cena
     poe(musica, cama(notas, d), t, g); poe(musica, baixo(raiz, d * .92), t, .26)
 
 # Cena 1: batida em 0; 0,7; 1,4 (mesmos pulsos do número)
@@ -105,7 +110,7 @@ poe(efeitos, vento(.5), 11.5, .16)
 
 # música cala de 4,4 a 4,7
 t = np.arange(N) / SR
-musica *= (1 - np.clip((t - 4.38) / .02, 0, 1) * np.clip((4.72 - t) / .02, 0, 1))[:, None]
+musica *= (1 - np.clip((t - voz(4.38)) / .02, 0, 1) * np.clip((voz(4.72) - t) / .02, 0, 1))[:, None]
 x = np.tanh((musica + efeitos) * .8)
 x = x / np.abs(x).max() * .9
 with wave.open(sys.argv[1], 'wb') as w:

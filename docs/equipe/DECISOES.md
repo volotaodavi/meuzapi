@@ -455,3 +455,19 @@ APROVADO. 5 commits (f5faf94..8e8c51f).
 - Prova: npm test 50 pass, 0 fail, 6 skip (sem TEST_DATABASE_URL, já existiam).
 ## 2026-12-24 | davi | oferta de entrada A+B
 Piloto de 14 dias sem custo; depois, 1º mês pela proposta do /solicitar (mín. R$ 97), com cancelamento livre.
+
+## 2026-12-24 | CEO: porta de qualidade, Reel Gymates lançamento (pipeline HTML+GSAP, @o.bonatti prompt 03)
+REFAZER. Nota 4,0 (teto por veto C1). Peça: marketing/reel/auto/2026-12-24-gymates-lancamento.mp4 (1080x1920, 14 s, folha ao lado).
+- Áudio: -17,3 LUFS, pico -1,7 dB, zero silêncio abaixo de -35 dB. Espectrograma = tons sintéticos + batida, sem formante → sem voz. render.mjs usou --audio só trilha. Veto C1 (regra do Davi 23/12, BASE.md).
+- 6 quadros (0,4/2,5/5/7,5/10/13 s): 0,4 s só fragmento do logo, sem texto (gancho C7 falha no 1o quadro); foguinho mostra "dias seguidos" sem número (tela vazia de sentido); tela final "Ranking. Duelo. Foguinho. Eu vou." sem pedido (C8). Esquadro ok: texto de y 250 a 1500, margem direita livre.
+- Legenda: não existe (C2, C4 a C6, C10 sem prova). Proposta: "Rafa te desafiou às 6h e você ainda tá na cama. / Treinar sozinho é fácil de largar. Com a galera olhando, não. / Marca quem treina com você e chama pro primeiro duelo. / #gymates #academia #treino #treinoemgrupo" → rodar humanize, detect, hookscore antes.
+- Refazer (coord-video): 1) voz pt-BR desde o quadro 0 (Ana Alice sem gasto novo ou voz.py local), pausa 0,28 s, trilha abaixo, -14 LUFS; 2) texto-gancho legível no quadro 0; 3) número no foguinho (ex.: 5 + 5 bolinhas); 4) tela final com o mesmo pedido da legenda. Entrega: MP4, folha, transcrição. Pipeline GSAP em si: aprovado como ferramenta.
+
+## 2026-12-24 | ceo-meuzapi | Reel João Academia 2 refeito (23,4 s): APROVADO, nota 9,3
+Peça: marketing/reel/auto/2026-12-23-joao-academia.mp4 (1080x1920, 30 fps, 23,4 s). ffmpeg ebur128: -14,0 LUFS, LRA 4,4, true peak -2,0 dBFS. Voz Ana Alice desde 0,00 s (voz-tempos.txt), pausas de 0,28 s ou mais.
+Porta: 13/14 = 9,3. Passou C1 (4 itens do REFAZER de 23/12 resolvidos: voz, "Cada João" e "Comente" separados, contorno fora do texto, "exemplo" e CTA maiores), C2, C3, C4 a C7 (detect 75,6 PASS; hookscore 75,7), C8, C9, C10, C11 (texto entre y 230 e 1440, margem direita livre na folha), C13 (molde ATENDIMENTO curto), C14.
+Falhou C12: avatares e "Qual deles?" em #FF2B33, fora da paleta. Não exige REFAZER: só na cena da dor (8,4 a 12,5 s), contraste com o verde da solução, sem cara de emoji, e nota fica acima de 8. Próximas peças: vermelho só com linha nova em SISTEMA.md.
+"Academia Novo" sem fala: não exige REFAZER. A lista acelera de 4 para 14 nomes e a voz lê 3 de amostra.
+"Oi, é o João!" cerca de 1 s antes da fala: não exige REFAZER. Aparece enquanto a voz diz "Aí chega:" (8,44 a 9,5 s), lido como mensagem chegando. Ajuste opcional em peça futura.
+Publicação: ter 29/12 19h. PRECISA DO DAVI (publicar post).
+Limite: crítico na mesma sessão que julgou a legenda → independência parcial. Áudio medido, voz não ouvida por humano.
