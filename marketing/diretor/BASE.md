@@ -144,3 +144,13 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 - Carrossel Gymates (17/12): alcance 5, views 23, envios 0. Parado.
 - 0 comentários nos 5 posts. Nenhum post bateu skip nem envios.
 - Decisão: Duelo v5 (26,9 s, com voz) só sai com o ok do Davi e com o 1º segundo em close na tela do duelo e a fala começando no quadro 0 (skip 100% nos dois últimos Reels mostra que o gancho perde antes de 3 s); pedido de envio na tela e na voz no fim.
+
+## Métricas 24/12 (leitura diária, últimos 7 dias)
+- Reels Duelo (23/12 12:00, id 18035185943869637): alcance 4, views 5, retenção 7,4 s de 26,9 s (28%), skip 75%, envios 0, salvos 0. Não bateu nenhuma das 3 metas. Skip caiu de 100% para 75%, mas com 4 pessoas não é sinal.
+- Carrossel ZAP (22/12 21:13): alcance 3, views 4, envios 0. Parado.
+- Reels ATENDIMENTO (22/12 12:08): alcance 4, views 9, 30% assistido, skip 100%, envios 0. Parado.
+- Carrossel collab (21/12 20:43): alcance 3, views 5, envios 0. Parado.
+- Reels Gymates (17/12 21:19): alcance 7, retenção 11,9 s de 23,5 s (51%), skip 100%, envios 0. Parado. Só bateu % assistido.
+- Carrossel Gymates (17/12): alcance 5, views 23, envios 0. Parado.
+- 0 comentários nos 6 posts, 0 leads. Nenhum post bateu skip nem envios.
+- Decisão: gancho não é revisado (regra do CEO: só depois de post com alcance 100 ou mais; maior alcance da semana foi 7). Gargalo é distribuição: próximo Reels sai com o Davi enviando para 10 donos de academia nas primeiras 2 h e com collab do Enzo aceita antes.
