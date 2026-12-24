@@ -304,7 +304,7 @@
 .rodape-legal .rodape-cta:hover { color: #fff; background: #0E7B6F; }
 .rodape-legal nav { display: flex; flex-direction: column; gap: .7rem; padding-top: .35rem; }
 .rodape-legal nav h3 { font-size: .95rem; font-weight: 700; color: #0B1F1C; margin: 0 0 .3rem; }
-.rodape-base { max-width: 1120px; margin: 0 auto; padding: 22px 20px; display: flex; justify-content: space-between; gap: .6rem 1.5rem; flex-wrap: wrap; border-top: 1px solid #E2EBE7; font-size: .82rem; color: #7D928D; position: relative; z-index: 1; }
+.rodape-base { max-width: 1120px; margin: 0 auto; padding: 22px 20px; display: flex; justify-content: space-between; gap: .6rem 1.5rem; flex-wrap: wrap; border-top: 1px solid #E2EBE7; font-size: .82rem; color: #5B716C; position: relative; z-index: 1; }
 .rodape-base span { color: inherit; }
 .rodape-assinatura { font-weight: 800; letter-spacing: -.06em; line-height: .78; font-size: clamp(5rem, 19vw, 17rem); text-align: center; margin-top: -.08em; color: transparent; background: linear-gradient(180deg, rgba(14, 123, 111, .16), rgba(14, 123, 111, 0) 85%); -webkit-background-clip: text; background-clip: text; user-select: none; pointer-events: none; }
 .documento { max-width: 780px; margin: 0 auto; padding: 48px 20px 72px; line-height: 1.7; }
