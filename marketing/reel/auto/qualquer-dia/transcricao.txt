@@ -1,0 +1,6 @@
+0,00 a 1,88  Qualquer dia não marca aula.
+2,40 a 4,36  Na agenda, esse dia não existe.
+4,80 a 7,37  Pergunte: terça às sete, ou quinta às vinte?
+7,80 a 9,18  A pessoa só escolhe.
+9,60 a 10,85  A MeuZapi marca.
+11,40 a 12,98  Comente atendimento.
