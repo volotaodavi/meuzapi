@@ -365,3 +365,33 @@ Itens:
 2. "Briga pelo ar" é ambíguo. Vira "Ar no 17 ou no 24?".
 Depois disso: APROVADO sem nova rodada, conferindo os quadros 0, 3 e 10,5 s.
 Publicar às 12h ou às 19h e mandar o pacote de distribuição (10 donos e o Enzo): PRECISA DO DAVI.
+
+## 2026-12-24 | ceo-meuzapi | Análise completa da empresa + organograma novo + memória por agente (pedido do Davi)
+Pedido: analisar a MeuZapi, achar déficits, criar cargos, cada agente com autonomia, skill, estudo e memória própria, 100% automatizado.
+Notas (0 a 10, prova):
+- Vendas e funil 1: 0 leads, 0 comentários de palavra-chave em todos os posts, nenhum dono do funil (BASE.md métricas 24/12).
+- SEO e Google 2: site em subdomínio vercel.app, sitemap com 4 URLs, meta da home fala com parceiro e não com dono, sem Search Console nem Business Profile no repo (public/sitemap.xml, public/index.html).
+- Marketing IG 3: 3 seguidores, alcance 3 a 7 por post, 1 outlier (SUMIU 104), nenhum post bateu skip nem envios; produção aprovada, resultado não (BASE.md).
+- Dados 3: métricas IG lidas à mão na R1 e repetidas ("sem mudança"); funil fora do IG não medido; site sem analytics.
+- Atendimento e onboarding 4: OPERACAO.md e MANUAL-PARCEIRO.md existem; 0 cliente → sem fluxo testado. Não é déficit agora.
+- Gymates /xp 5: 200 em 0,30 a 0,38 s; telas logadas não vistas (rotina/2026-12-24-ti.md).
+- Produto MeuZapi 6: site e /solicitar 200 em até 0,52 s; "IA" e preço corrigidos só no branch (04b41a0); assistente sem uso real medido.
+- Equipe e processo 6: regras e vereditos fortes; ESTUDOS.md com 2 entradas; R7 a R9 não ativadas; várias linhas ATRASADA no TAREFAS.md esperando o Davi.
+- Jurídico 6: páginas legais no ar; 2 pareceres em aberto (prazo 02/01).
+- Visual 7: auditorias com prints e sistema visual fixo.
+- TI e infra 7: npm test 46 pass, 0 fail, 6 skip; npm audit 0; conserto do login e 403 em aberto.
+3 maiores déficits: vendas/funil, SEO/Google, dados/distribuição.
+Criados (APROVADO pelo CEO, primeiro uso liberado):
+- coord-vendas (coordenadoria nova) → ceo/institucional: lista de academias com dado público, rascunho de abordagem, pacote de distribuição, funil. Envio = PRECISA DO DAVI.
+- vendas-prospeccao (haiku) → coord-vendas: até 10 academias por rodada em marketing/vendas/LISTA.md.
+- marketing-seo → coord-marketing: site, Google, busca, diretórios; código via coord-ti.
+- marketing-copy → coord-marketing: legenda, texto na tela, DM, abordagem (legenda reprovada 3x em 22/12).
+- marketing-radar (haiku) → coord-marketing: R7, outliers com fonte no BANCO-GANCHOS.md (já previsto em EMPRESA-AUTONOMA.md).
+- marketing-metricas (haiku) → coord-marketing e coord-vendas: Graph API + FUNIL.md.
+- ti-qa (haiku) → coord-ti: Playwright inclusive telas logadas, testes.
+Recusados agora: sucesso do cliente/onboarding (0 cliente; gatilho = 1º contrato → CEO cria cs-onboarding); social/Stories (cabe no pacote de distribuição do coord-vendas); radar separado de marketing (fica marketing-radar).
+Memória: docs/equipe/memoria/<agente>.md para os 15 agentes (Referências, Padrões, Erros); regra em REGRAS.md § Memória própria; linha de memória acrescentada nos 8 agentes antigos.
+Rotinas: R5 passa a 2 agentes por dia (coordenador + funcionário); propostas R10 vendas (seg a sex 11h) e R11 Google (qua 15h) em ROTINA-24H.md. Não criadas: o Davi cria.
+Skills sugeridas (não instaladas; skillspector + veredito do coord-ti antes; PRECISA DO DAVI para aprovar): Lighthouse CI (GoogleChrome/lighthouse-ci, Apache-2.0, marketing-seo e ti-qa); Unlighthouse (harlan-zw/unlighthouse, MIT, marketing-seo); linkinator (JustinBeckwith/linkinator, MIT, marketing-seo); pa11y-ci (pa11y/pa11y-ci, LGPL-3.0, só como CLI, coord-visual e ti-qa); BackstopJS (garris/BackstopJS, MIT, ti-qa); Umami (umami-software/umami, MIT, marketing-metricas; analytics sem cookie, jurídico revisa e produção é PRECISA DO DAVI); pytrends (GeneralMills/pytrends, Apache-2.0, marketing-radar; não oficial, conferir se mantido).
+PRECISA DO DAVI: criar R10 e R11; aprovar a lista de skills; Search Console e Google Business Profile (só se elegível); enviar as abordagens do coord-vendas.
+Por quê: produção de conteúdo está boa, mas ninguém era dono de trazer cliente. O gargalo é distribuição e funil, não gancho. Custo R$ 0.
