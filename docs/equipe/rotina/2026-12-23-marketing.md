@@ -32,3 +32,28 @@ Fonte: Graph API, 10 últimos posts; duração via ffprobe. % assistido = tempo 
 
 ## PRECISA DO DAVI
 - Ok para publicar Reel COBRAR e ligar DM, depois de pronto. Nada publicado, respondido ou enviado nesta rotina.
+
+# 19h (API lida 22:08 UTC)
+
+## MÉTRICAS
+| Reel (UTC) | Duração | Alcance | Plays | Skip | % assistido | Curt./coment./salvos/envios |
+|---|---|---|---|---|---|---|
+| 23/12 15:00 Duelo (novo) | 27,0 s | 3 | 4 | 100% | 29,8% | 0/0/0/0 |
+
+- Duelo, 7 h no ar: 0 de 3 metas. Alcance 3 → ruído, não prova gancho ruim. Reler às 9h.
+- Outros 9 posts: alcance, skip e envios iguais aos das 9h. Conta com 3 seguidores → base própria quase não gera alcance.
+
+## LEADS E RASCUNHOS
+0 comentários nos 10 posts → 0 leads, 0 rascunhos.
+
+## PROPOSTAS
+1. Reel "Aluno sumido voltou" (P2, TELA, 10 s) no lugar do Duelo v4 de qua 30/12.
+- Problema: Duelo saiu hoje; PLANO.md ainda traz Duelo v4 na quarta → mesma história 2x em 7 dias.
+- Roteiro (molde SUMIU): 0 a 3 s cartão "Dono de academia quando o aluno que sumiu em agosto aparece hoje" → 3 a 8 s clipe de reação + "Fala só: bom te ver de volta" → 8 a 10 s "Comente VOLTA", segura até último quadro.
+- Legenda: "O Marcos sumiu em agosto. Hoje, 7h da manhã, ele entrou pela porta como se nada tivesse acontecido. / Você quer perguntar por onde ele andou. Segura. Fala "bom te ver de volta" e mostra onde ficam os halteres, porque mudou tudo de lugar. / Comenta VOLTA que a gente te manda 3 mensagens pra receber quem ficou um tempo fora."
+- Prós: cena curta, tom positivo, material útil no direct. Contras: sexta 01/01 usa mesmo formato; "aluno que some" já saiu 17/12 e 18/12; legenda 50,9 no ig-human (corte 70), gancho final não repontuado → revisar antes do veredito.
+- Custo R$ 0. Esforço médio: 1 clipe, 1 render, 3 mensagens, 1 DM desligada.
+- Prova: SUMIU = maior alcance da conta (104), 42,8% assistido; SWIPE.md cartão + reação. Indício, não garantia.
+
+## PRECISA DO DAVI
+- Ok para trocar Duelo v4 de 30/12 por VOLTA; depois de pronto, publicar e ligar DM. Nada publicado, respondido ou enviado.

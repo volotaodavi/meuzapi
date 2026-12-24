@@ -249,3 +249,53 @@ Regras:
 ## 2026-12-23 | Davi (repassado pelo coord-institucional) | Lemo-Opuscar: uso comercial liberado, substitui a opção (a) acima
 Davi autorizou o uso comercial do Lemo-Opuscar em 23/12, assumindo o risco da licença CC-BY-NC.
 Regras: o editor-video pode seguir os estilos e guias para produzir. O render final usa o nosso código Remotion. Não copiar o texto dos guias nem o STYLE.md para o repo meuzapi ou para os vídeos. Trecho MIT só com o aviso de licença. O crédito "estilo inspirado em Lemo-Opuscar (lemomo-ai)" fica em docs/equipe/CREDITOS.md.
+
+## 2026-12-23 | ceo-meuzapi | Veredito R6: critério e skills
+O quê: usei ig-audit. ecc:verification-loop, design:design-critique e marketing-skills:content-strategy ausentes na sessão → critério manual.
+Por quê: skill ausente na sessão não vira REFAZER; não usar skill disponível vira.
+
+## 2026-12-23 | ceo-meuzapi | R1 marketing (9h e 19h): APROVADO, com 1 correção de dado
+O quê: relatório vale. Corrigir: Reel ATENDIMENTO de 22/12 tem 40,3 s e 11,2% assistido no relatório, 15 s e 30% no BASE.md → medir o vídeo que está no ar e corrigir o arquivo errado.
+Por quê: métricas com fonte, sem conclusão forçada. 9 de 10 posts com alcance 3 a 9 → não muda gancho nem horário. Duração errada distorce a comparação curto contra longo.
+
+## 2026-12-23 | ceo-meuzapi | Reel COBRAR: REFAZER
+O quê: (1) roteiro no molde de peça que o Davi aprovou (ATENDIMENTO curto ou SUMIU), citando qual; (2) voz; (3) legenda com 70 ou mais no ig-human; (4) 3 mensagens escritas e revisadas pelo coord-juridico (CDC art. 42); (5) DM_COBRAR com ativa: false. Sem render até novo veredito. Vaga: semana de 05/01.
+Por quê: tema novo e dor real. Mas sem referência aprovada, sem voz, legenda com 49 e material prometido ainda inexistente. Outlier 27,8x é 1 vídeo de outro canal → indício.
+
+## 2026-12-23 | ceo-meuzapi | Semana 29/12: Duelo v4 sai de 30/12; Reel VOLTA: REFAZER, não entra nessa vaga
+O quê: ordem nova → ter 29/12 João Academia 2 (P5, só com voz e veredito final), qua 30/12 Janeiro x março (P1), sex 01/01 "Esse ano eu não paro" (P5). João não pronto até 28/12 → Janeiro x março volta para terça e quarta fica sem post. VOLTA: voz, legenda com 70 ou mais, 3 mensagens escritas, licença do clipe, DM desligada e só com a palavra sozinha; vaga a partir de 05/01.
+Por quê: Duelo já saiu em 23/12 → repetiria a história em 7 dias. VOLTA na quarta usaria o mesmo formato de reação da sexta e "aluno que some" já saiu em 17/12 e 18/12. Ordem nova alterna pilar e aproveita peça pronta. Contra: João é tema nosso → Davi valida na prévia.
+
+## 2026-12-23 | ceo-meuzapi | Reel João Academia 2 (12,0 s): REFAZER pontual
+Conferido: 1080x1920, 30 fps, -14,0 LUFS, pico -1,6 dBFS; folha de 1 fps e quadros de 9,0 a 10,6 s. Áudio não ouvido.
+Passou: molde do ATENDIMENTO curto, humor de recepção, fio único, CTA até o último quadro.
+Correções:
+1. Voz (regra do Davi de 23/12, BASE.md): Ana Alice se o conector estiver ligado e sem gasto novo; senão voz local gratuita (marketing/posts/2026-12-29-semana/voz.py). Fala desde o quadro 0, pausa de 0,28 s ou mais entre frases, cenas ressincronizadas, trilha abaixo da voz, -14 LUFS.
+2. Perto de 10 s, "Cada João no seu lugar." e "Comente" aparecem sobrepostos → um sai antes de o outro ficar legível, sem quadro vazio.
+3. Perto de 9 s, contorno do cartão cruza "no seu lugar." → contorno some antes do texto entrar.
+4. "exemplo" e "que enviaremos o link pra você" pequenos → aumentar, mínimo 36 px em 1080.
+Entrega: MP4, folha e transcrição da voz. Volta ao CEO antes da prévia.
+Por quê: ideia forte, mas regra diz que prévia só com trilha não vai ao Davi.
+
+## 2026-12-23 | ceo-meuzapi | Propostas do vídeo
+- Filme em HTML no meuzapi: APROVADO como caminho oficial da R2 quando animation-films faltar. Custo zero e provado neste Reel. Anexar o repo à rotina fica opcional, com o Davi.
+- Versão B do gancho do João: DESCARTAR por ora. Alcance de 3 a 7 não separa A de B e repete a história. Reabrir com alcance de 100 ou mais por Reel.
+- Regra de voz na rotina: APROVADO corrigir. ROTINA-24H.md (R2) ainda aceita só som livre; a regra está só em marketing/diretor/BASE.md e ROTINA.md → R2 entregou sem voz. Incluir em ROTINA-24H.md e REGRAS.md.
+
+## 2026-12-23 | ceo-meuzapi | R3 TI e commit b7d8658 (TLS do banco): APROVADO
+O quê: relatório e código aprovados. Commit já está na origin/main; "fora da main" do relatório está vencido. Ligar DB_CA_SUPABASE continua PRECISA DO DAVI, só depois de teste contra o pooler real.
+Por quê: só retira parâmetros ssl da URL quando há CA; sem CA, URL intacta. Teste usa o Client real do pg. Rodei npm test em cópia limpa do HEAD: 43 pass, 0 fail, 6 skip. Não verificado: pooler real e variáveis da Vercel; se já houver CA configurada lá, a mudança já está valendo.
+
+## 2026-12-23 | ceo-meuzapi | Propostas da TI
+- Site sem "IA" e cartão fora do nome da academia: APROVADO. Vale para index.html, credenciamento.html, entrar.html, convite.html e academia.html, incluindo title e og. Trocar também o "R$ 99,90" do chat de exemplo. Páginas legais (privacidade, seguranca, cookies) não mudam sem o coord-juridico: transparência com o titular vem antes da regra de marketing.
+- Login rápido: APROVADO preparar em branch, com testes, prioridade alta. Produção espera o ok do Davi, porque muda o acesso do aluno. Detalhe fora do repo.
+- ZAP e ATENDIMENTO só com palavra sozinha: REFAZER. Perderia "quero o ZAP", que é lead. Aceitar palavra sozinha ou pedido curto (quero, eu quero, manda, me manda, com artigo opcional); recusar frase comum como "me chama no zap". Testes dos dois lados.
+
+## 2026-12-23 | ceo-meuzapi | R4 visual e /solicitar com formulário primeiro: APROVADO
+O quê: relatório aprovado; proposta aprovada só no celular. Condições: desktop igual; "Entrar" continua pílula (no esboço virou quase círculo); 320, 390, 430, 768 e 1440 px, claro e escuro; envio testado sem criar lead real. Entram junto: CTA do rodapé invisível no escuro e /credenciamento vazando em 320 px. Itens de gravidade média depois. 403 do portal.css: TI investiga.
+Por quê: prints mostram botão de envio quase ilegível no escuro e campo mais cedo na tela. É a página de destino das DMs. Custo zero, só CSS, reversível. Ganho em conversão não medido → não prometer.
+
+## 2026-12-23 | ceo-meuzapi | Estudos e instalações
+O quê: sem entrada de 23/12 em ESTUDOS.md. Entrada de 22/12 (coord-visual) instalou nada e a ideia já virou o carrossel ZAP v2 → sem tarefa nova; carrossel segue pausado.
+Pendência: agent-reach, ponytail, skillspector e FreeLLMAPI estão em REGRAS.md desde 23/12, sem licença, scan nem veredito em ESTUDOS.md. coord-ti registra até 26/12; até lá, uso suspenso, menos o skillspector para os próprios scans. Sem registro no prazo ou fora dos limites → desinstalar. Lemo-Opuscar: já decidido pelo Davi.
+Por quê: regra exige scan e registro. Não afirmo violação: skillspector e freellmapi não existem nesta sessão e não pude conferir.
