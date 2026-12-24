@@ -444,5 +444,14 @@ João Academia 2 (marketing/reel/auto/2026-12-23-joao-academia.mp4): REFAZER fic
 - Com o vídeo refeito, a nota prevista é 10 de 10. Volta ao CEO com MP4, folha e transcrição até 28/12 → vaga ter 29/12 19h. Se não ficar pronto, vale a regra de 23/12: Janeiro x março vai para terça.
 Limite: crítico e redator na mesma sessão do CEO → independência parcial. Áudio só medido, voz não ouvida por humano.
 
+## 2026-12-24 — CEO: merge claude/ecstatic-ritchie-01wgh6 → main
+APROVADO. 5 commits (f5faf94..8e8c51f).
+- /equipe e /api/equipe/status: Express, só admin com e-mail = ADMIN_EMAIL; resto 404. HTML fora de public/ → CDN não serve.
+- Segredo: nenhum no diff. GITHUB_STATUS_TOKEN e token IG só por env/proxy.
+- Entrada: ig-publicar-reel valida .mp4, tamanho ≤ 1 GB, legenda 1–2200.
+- XSS: tarefa ao vivo via esc()/textContent; estado só por lista fechada.
+- Login: contraste #54656F e #036A96 (antes #667781 e #53bdeb).
+- status-agente.js: push só no branch; main só pela R6.
+- Prova: npm test 50 pass, 0 fail, 6 skip (sem TEST_DATABASE_URL, já existiam).
 ## 2026-12-24 | davi | oferta de entrada A+B
 Piloto de 14 dias sem custo; depois, 1º mês pela proposta do /solicitar (mín. R$ 97), com cancelamento livre.
