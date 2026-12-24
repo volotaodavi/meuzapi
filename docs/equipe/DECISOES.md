@@ -334,3 +334,22 @@ Próximo Reels, ideia 5 em Reels de 10 a 12 s:
 - Um pedido só: "Comenta quantos você marcou".
 - Sem produto, porque é humor feito para ser enviado e o gargalo é distribuição.
 - Sai com o pacote de distribuição (10 donos e o Enzo). PRECISA DO DAVI para publicar e enviar.
+
+## 2026-12-24 | ceo-meuzapi | Sistema visual fixo (marketing/identidade): REFAZER pontual, 3 itens (o Bingo segue)
+Passou:
+- A tarja é o único gesto forte: 1 palavra, pontuação fora, título com 140 px ou mais.
+- O selo fica à esquerda, em y 290, e a faixa direita fica livre.
+- Nada passa de y 1440.
+- Contraste AA plausível nos tokens.
+- A grade 3x3 dá para reconhecer sem mascote, e não copia cor nem mascote do @useiplug.
+Itens:
+1. A grade de exemplo traz "Toda recepção já ouviu isso / As perguntas que voltam todo santo dia" (5.1), que eu DESCARTEI em 23/12 por repetir a história. Sai e entra a capa do Bingo. Nenhum exemplo do SISTEMA pode usar pauta descartada.
+2. O card "Rafa te desafiou" da capa-2 está borrado e ampliado: o "vale +50 XP" está mole e o fundo do card tem faixas. Recapturar o /xp com deviceScaleFactor 3 e reduzir, sem ampliar. A prova visual tem de ficar nítida em tamanho real.
+3. SISTEMA.md: acrescentar a regra de motion. O quadro 0 e o último quadro do Reels seguem esta grade. O texto entra palavra por palavra, com as curvas do molde do curto aprovado (entrada com blur, bounce), 1 frase por tela, de 3 a 4 s. Assim o Bingo e o Duelo ficam na mesma família.
+O editor-video segue com o Bingo: nenhum item muda a capa dele. Depois disso, APROVADO sem nova rodada, conferindo a grade-3x3 e a capa-2.
+
+## 2026-12-24 | ceo-meuzapi | Empresa autônoma (Reels @oandrenuneu): plano aprovado pelo CEO, ativação PRECISA DO DAVI
+O quê: plano em docs/equipe/EMPRESA-AUTONOMA.md. Mapa das 8 funções nos 8 agentes atuais, sem coordenadoria nova. Cérebro Mestre = BASE.md + voice-template.md + DECISOES.md + BANCO-GANCHOS.md (novo) + lista negra. Rotinas novas propostas: R7 Radar de ideias (diária, 6h30), R8 Pauta da semana (domingo, 17h) e R9 Aprendizado (sábado, 9h). A R2 passa a produzir só o que está na PAUTA aprovada.
+Nova regra de origem (proposta, substitui a de 23/12 depois do ok): a peça parte de fonte rastreável, que pode ser referência do Davi, outlier externo de 3x ou mais, métrica ou comentário real, pesquisa com DOI ou trend com link. Precisa passar pelas 4 portas do CEO: fonte, lista negra, hookscore de 50 ou mais e nota de prioridade. Ideia sem fonte continua proibida. A referência do Davi fura a fila.
+Por quê: o gargalo hoje é a ideia depender do Davi. Com fontes automáticas mais o filtro do CEO, a empresa anda sozinha, e publicar continua com o ok dele. Custo R$ 0.
+PRECISA DO DAVI: ok da regra nova, ok para ativar R7, R8 e R9 e lista de contas de referência. Rotinas não criadas, sem commit.
