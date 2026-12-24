@@ -501,3 +501,11 @@ DESCARTADO:
 - Número ou data na 1ª linha (agências 3) como regra própria: C5 já pede detalhe checável; a data entra pela notícia do setor (item 4).
 PRECISA DO DAVI: ligar PILOTO (apagar `ativa: false`) no dia do 1º post com PILOTO; bio "Assistente que responde o WhatsApp da sua academia | Piloto de 14 dias sem custo | link".
 Limite: amostra de contas 30 a 300 mil vezes maior; múltiplo de engajamento, não de views; correlação, não causa. Script feito pelo CEO (sem Agent tool nesta chamada); coord-ti revisa na R3.
+
+## 2026-12-24 | ceo-meuzapi | Reel Gymates lançamento v5 (Davi: "Revise o outro. Chama bom."): APROVADO, nota 8,7 (13/15)
+Peça: marketing/reel/auto/2026-12-24-gymates-lancamento.mp4 (21,3 s, voz Ana Alice mantida, legenda inalterada). HTML: /home/user/animation-films/html-motion/films/gymates-lancamento.html. Trilha: gymates-lancamento/trilha.py (batidas nos cortes, cama +4 dB; mix música -17 dB, -14,5 LUFS).
+Diagnóstico v2: 17,7 s de 21,3 s sem troca visual, cena 1 parada 5,5 s, título 88 px, glow + iPhone inclinado (template), mock não fiel, tela adiantava a voz, final parado 4,6 s, cama -31 dB.
+v5: opção A do CEO; cortes secos 0/1,5/3,0/4,5/5,5/9,0/11,5/14,5/16,5/18,5, maior parado 1,70 s; títulos 140 px; mock fiel /xp (push xp-jogo.js:155, duelo jogo.js:35-36 e 124, notas social.js:118-157). CTA "chama pro primeiro duelo" mantido em 2 telas.
+Porta: crítico separado marketing-copy 4,0 → 4,0 → 8,7. Falhas: C3 (duelo repete Reel 23/12) e C15 (quadro 0 sem padrão SUMIU), aceita só nesta peça; próximo vídeo cumpre C15 ou propõe padrão Gymates antes. Prova do CEO só pela folha; medições do coord.
+Datas novas (substitui linhas 472, 481 e 486): João Academia 2 seg 28/12 19h; Gymates lançamento ter 29/12 19h (confirmar que João não é P4). Próximo Gymates sem duelo.
+PRECISA DO DAVI: ouvir "Gymates" na voz, ok da troca de datas, publicar.

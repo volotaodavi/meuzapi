@@ -107,10 +107,16 @@ for k in range(16):
 for k, n in enumerate(['C5', 'E5', 'G5', 'A5', 'B5', 'D6']): poe(musica, tecla(n), 10.5 + k * .25, .13, -.3 + .12 * k)
 poe(efeitos, vento(.5), 11.5, .16)
 
+# v3 (24/12): cortes secos novos do vídeo, em segundos reais (grade 0,5 s): batida em cada corte, clique em cada toque
+def real(t): return float(np.interp(t, *zip(*[(v, c) for c, v in ANC])))   # tempo real -> tempo de cena
+for c in (1.5, 3.0, 4.5, 11.5, 14.5, 16.5, 18.5): poe(efeitos, batida_seca(), real(c), .6)
+for c in (4.9, 14.9, 19.3): poe(efeitos, clique(1400), real(c + .15), .45); poe(efeitos, pop(700), real(c + .2), .4)
+for c in (9.2, 9.6, 10.0, 10.4, 10.8): poe(efeitos, pop(600 + 80 * (c - 9.2) / .4), real(c), .35)
+
 # música cala de 4,4 a 4,7
 t = np.arange(N) / SR
 musica *= (1 - np.clip((t - voz(4.38)) / .02, 0, 1) * np.clip((voz(4.72) - t) / .02, 0, 1))[:, None]
-x = np.tanh((musica + efeitos) * .8)
+x = np.tanh((musica * 1.6 + efeitos) * .8)   # v3: cama +4 dB
 x = x / np.abs(x).max() * .9
 with wave.open(sys.argv[1], 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype('<i2').tobytes())
