@@ -5,3 +5,13 @@
 - Instalou: nada.
 - Fonte: Graph API (business_discovery) de 6 contas + blogs listados em docs/equipe/pesquisa/carrossel-estudo.md.
 - Ideia aplicável: carrossel ZAP v2 (marketing/carrossel-zap/v2/) com celular sangrando na borda, noite visível e teaser "próxima" em toda tela.
+
+## 2026-12-24 | coord-marketing | ser achado na busca do Instagram e no Google (conta com 3 seguidores)
+- Aprendeu: busca do Instagram pesa, em ordem: texto digitado (usuário, bio, legenda, hashtag, local) → atividade de quem busca → popularidade. Popularidade joga contra nós → inferência: mirar frase específica ("WhatsApp da academia"), não termo amplo ("academia"). Frase e hashtag na legenda, não em comentário.
+- Google: pode indexar post e Reel público desde 01/01/2020, se conta profissional, maior de 18 e opção de buscadores ligada. Poder indexar ≠ aparecer. alt_text via API: só imagem (única ou em carrossel, até 1000 caracteres), não Reel nem story.
+- Nossa conta (Graph API, lida pelo assistente principal em 24/12): nome já traz "academias"; bio com 3 emojis, contra DECISOES.md linha 41; legenda do Reel Duelo sem "academia" nem hashtag. alt_text vazio nos 4 últimos posts: só é lacuna nos que forem imagem.
+- Instalou: nada. Skill usada: ig-caption (termo em frase natural, até 5 hashtags como rótulo, não como alavanca de alcance).
+- Fontes: https://about.instagram.com/blog/announcements/break-down-how-instagram-search-works (oficial) | https://buffer.com/library/instagram-search/ (secundária, base da parte Google) | https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media (oficial)
+- Limites: ajuda do Instagram citada pelo Buffer não foi aberta; Buffer diz que bio não é pesquisável, oficial diz que é → vale o oficial. Buscas não trouxeram Reddit nem HN; nenhum relato medido de ganho. Opção de buscadores da nossa conta não conferida.
+- Ideia (R$ 0), próximos posts: 1 a 2 frases de busca no corpo da legenda, 3 a 5 hashtags específicas, alt_text descritivo em toda imagem. PRECISA DO DAVI: bio sem emoji com "WhatsApp para academias" e cidade (se fizer sentido) + conferir opção de buscadores no app.
+- Prós: rápido, reversível, vale para todo post novo. Contras: ganho incerto e sem prova medida, conta pequena perde em popularidade, não substitui Reel com envio. Medir: buscar as frases no app antes e depois (resultado varia por usuário → usar mesma conta).
