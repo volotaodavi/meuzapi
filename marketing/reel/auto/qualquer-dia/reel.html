@@ -81,7 +81,7 @@ function poe(el, x, y, s = 1, on = true, r = 0, o = 1) {
   el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s}) rotate(${r}deg)`;
 }
 // Cortes (início real de cada frase da voz) e palavras medidas no áudio
-const C = [0, 2.4, 4.8, 7.8, 9.6, 11.4, 13.8], P_NAO = 3.5, P_TER = 5.48, P_OU = 6.37, TOQUE = 8.25, RESP = 8.65, VOO = 9.34;
+const C = [0, 1.8, 4.8, 9.0, 10.8, 12.6, 15.0], P_NAO = 3.43, P_TER = 5.67, P_OU = 7.15, TOQUE = 9.45, RESP = 9.85, VOO = 10.54;
 const BATE = [.53, 1.03, 1.33];                                       // balão encosta na agenda
 const DIAS = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'], colX = (i) => 298 + (i - 2.5) * 95, linY = (j) => 146 + j * 92 + 41;
 const ag = $('#agenda'), novo = (cls, html = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; ag.append(d); return d; };
@@ -96,7 +96,7 @@ const xis = DIAS.map((_, i) => icone(i, 1, 'M7 7l10 10M17 7L7 17'));
 const vaga = [[1, 0], [3, 3]].map(([i, j]) => { const c = novo('cel'); c.style.background = '#C6F36B'; c.style.left = colX(i) - 40 + 'px'; c.style.top = linY(j) - 41 + 'px'; return c; });
 const certo = icone(3, 3, 'M5 12.5l4.5 4.5L19 7.5');
 // anéis: [início, cor]; raio acima de 620 para nunca cruzar texto
-const ONDAS = [[0, 0], [BATE[0], 0], [BATE[1], 0], [2.4, 1], [3.5, 1], [P_TER, 0], [P_OU, 0], [TOQUE, 2], [RESP, 2], [9.6, 1], [10.35, 1], [11.4, 0], [12.0, 0], [12.6, 0], [13.2, 0]];
+const ONDAS = [[0, 0], [BATE[0], 0], [BATE[1], 0], [1.8, 1], [P_NAO, 1], [P_TER, 0], [P_OU, 0], [TOQUE, 2], [RESP, 2], [10.8, 1], [11.55, 1], [12.6, 0], [13.2, 0], [13.8, 0], [14.4, 0]];
 const ondas = ONDAS.map(([, c]) => { const d = document.createElement('div'); d.className = 'onda'; d.style.borderColor = ['#00A884', '#C6F36B', '#FFFFFF'][c]; $('#ondas').append(d); return d; });
 
 window.seek = (tt) => {
@@ -112,19 +112,19 @@ window.seek = (tt) => {
 
   // agenda: objeto único das cenas 1 a 5
   let baque = 0; BATE.forEach((b, i) => { if (t >= b) baque += [26, 13, 6][i] * Math.exp(-(t - b) * 11) * Math.cos((t - b) * 26); });
-  const nega = t > 4.12 && t < 4.6 ? 15 * Math.sin((t - 4.12) * 44) * (1 - p(t, 4.12, .48)) : 0;
-  let ay = 1160; if (n >= 2) ay = mix(1160, 940, io(p(t, 2.4, .3))); if (n >= 3) ay = mix(940, 520, io(p(t, 5.32, .16)));
-  const encaixe = t >= 9.6 ? 14 * Math.exp(-(t - 9.6) * 9) * Math.cos((t - 9.6) * 28) : 0;
+  const nega = t > 3.95 && t < 4.43 ? 15 * Math.sin((t - 3.95) * 44) * (1 - p(t, 3.95, .48)) : 0;
+  let ay = 1160; if (n >= 2) ay = mix(1160, 940, io(p(t, 1.8, .3))); if (n >= 3) ay = mix(940, 520, io(p(t, P_TER - .16, .16)));
+  const encaixe = t >= 10.8 ? 14 * Math.exp(-(t - 10.8) * 9) * Math.cos((t - 10.8) * 28) : 0;
   poe(ag, 540 + nega, ay + baque + encaixe, 1, n <= 5);
   $('#agenda .topo').style.background = na(4) ? '#0B2E2A' : '#00A884'; $$('#agenda .aro').forEach((e) => e.style.background = na(4) ? '#C6F36B' : n === 2 || n === 5 ? '#8FD9C4' : '#0B2E2A');
-  const passo = Math.floor((t - 2.5) / .27);
+  const passo = Math.floor((t - 1.9) / .27);
   let col = na(2) && passo >= 0 && passo < 6 ? passo : na(3) && t < P_OU - .12 ? 1 : na(3) || n === 4 || n === 5 ? 3 : -1;
-  const nasce = na(2) ? 2.5 + passo * .27 : col === 1 ? 4.86 : P_OU - .12;
+  const nasce = na(2) ? 1.9 + passo * .27 : col === 1 ? 4.86 : P_OU - .12;
   foco.style.visibility = n <= 5 && col >= 0 && t >= nasce ? 'visible' : 'hidden'; foco.style.left = colX(Math.max(0, col)) - 46 + 'px';
   foco.style.transform = `scaleY(${mix(.9, 1, mola(p(t, nasce, .16)))})`;
-  xis.forEach((e, i) => { const k = p(t, 2.5 + i * .27 + .12, .14); e.style.visibility = na(2) && k > 0 ? 'visible' : 'hidden'; e.style.transform = `scale(${mix(1.7, 1, sai(k))}) translateX(${nega * .5}px)`; });
-  vaga.forEach((e, i) => { const a = [4.9, P_OU - .1][i], k = p(t, a, .2); e.style.visibility = (na(3) && k > 0 && (i || t < P_OU - .12)) || (i && (n === 4 || n === 5)) ? 'visible' : 'hidden'; const f = i && n === 5; e.style.background = f ? '#00A884' : '#fff'; e.style.transform = `scale(${f ? mix(1.35, 1, mola(p(t, 9.6, .35))) : mola(k)})`; });
-  certo.style.visibility = na(5) ? 'visible' : 'hidden'; certo.style.stroke = '#fff'; certo.style.transform = `scale(${mix(.6, 1.1, mola(p(t, 9.6, .3)))})`;
+  xis.forEach((e, i) => { const k = p(t, 1.9 + i * .27 + .12, .14); e.style.visibility = na(2) && k > 0 ? 'visible' : 'hidden'; e.style.transform = `scale(${mix(1.7, 1, sai(k))}) translateX(${nega * .5}px)`; });
+  vaga.forEach((e, i) => { const a = [4.9, P_OU - .1][i], k = p(t, a, .2); e.style.visibility = (na(3) && k > 0 && (i || t < P_OU - .12)) || (i && (n === 4 || n === 5)) ? 'visible' : 'hidden'; const f = i && n === 5; e.style.background = f ? '#00A884' : '#fff'; e.style.transform = `scale(${f ? mix(1.35, 1, mola(p(t, 10.8, .35))) : mola(k)})`; });
+  certo.style.visibility = na(5) ? 'visible' : 'hidden'; certo.style.stroke = '#fff'; certo.style.transform = `scale(${mix(.6, 1.1, mola(p(t, 10.8, .3)))})`;
 
   // cena 1: quadro 0 já completo
   const pulo = 1 + .035 * Math.exp(-Math.max(0, t - .53) * 9) * (t >= .53) + .02 * Math.exp(-Math.max(0, t - 1.03) * 9) * (t >= 1.03);
@@ -135,7 +135,7 @@ window.seek = (tt) => {
   poe($('#msg'), 540, by, 1, na(1), t < .53 ? 0 : 1.6 * Math.sin((t - .53) * 9) * Math.exp(-(t - .53) * 3)); $('#msg').style.transform += ` scale(${1 + amassa * .4},${1 - amassa})`;
 
   // cena 2
-  poe($('#esse'), 540, 350 + 40 * (1 - sai(p(t, 2.366, .16))), 1, na(2));
+  poe($('#esse'), 540, 350 + 40 * (1 - sai(p(t, 1.766, .16))), 1, na(2));
   const kn = p(t, P_NAO, .16); poe($('#nao'), 540 + nega * .5, 490, mix(.7, 1, mola(kn)), na(2) && kn > 0);
 
   // cenas 3 e 4: cada cartão ocupa seu lugar vago na sua palavra
@@ -153,18 +153,18 @@ window.seek = (tt) => {
   const enx = na(4) ? sobe : 0; $('#hora').textContent = enx > 0 ? 'Qui 20h' : 'qui 20h'; $$('#qui i').forEach((e, i) => { e.style.width = window.LARG[i] * (1 - enx) + 'px'; e.style.opacity = enx > 0 ? 0 : 1; });
   const kr = p(t, RESP, .24); poe($('#quinta'), 540 + 70, 1108, Math.min(1.005, mix(.55, 1, mola(kr))), na(4) && kr > 0, mix(-6, 0, sai(kr)));
   const temEx = (na(3) && t >= P_TER) || na(4); poe($('#ex'), 540, na(4) ? mix(1222, 1254, sobe) : 1222, 1, temEx);
-  const km = sai(p(t, 7.8, .4)), vai = ent(p(t, 8.45, .2)); poe($('#mao'), mix(930, 745, km) + 260 * vai, mix(1420, 1240, km) + 300 * vai - 8 * Math.sin(Math.PI * p(t, 8.12, .13)), 1 - .14 * aperta, na(4) && vai < 1, -8);
+  const km = sai(p(t, 9.0, .4)), vai = ent(p(t, 9.65, .2)); poe($('#mao'), mix(930, 745, km) + 260 * vai, mix(1420, 1240, km) + 300 * vai - 8 * Math.sin(Math.PI * p(t, 9.32, .13)), 1 - .14 * aperta, na(4) && vai < 1, -8);
 
   // cena 5
-  poe($('#aula'), 540, 896 + 34 * (1 - sai(p(t, 9.566, .16))), 1, na(5));
-  const kk = p(t, 9.72, .2); poe($('#marcada'), 540, 1030, mix(.7, 1, mola(kk)), na(5) && kk > 0);
-  const kl = p(t, 9.95, .3); poe($('#logo'), 540, 1222 + 60 * (1 - sai(kl)), 1 + .06 * Math.sin(Math.PI * p(t, 10.2, .3)), na(5) && kl > 0, 0, lim(kl * 2));
+  poe($('#aula'), 540, 896 + 34 * (1 - sai(p(t, 10.766, .16))), 1, na(5));
+  const kk = p(t, 10.92, .2); poe($('#marcada'), 540, 1030, mix(.7, 1, mola(kk)), na(5) && kk > 0);
+  const kl = p(t, 11.15, .3); poe($('#logo'), 540, 1222 + 60 * (1 - sai(kl)), 1 + .06 * Math.sin(Math.PI * p(t, 11.4, .3)), na(5) && kl > 0, 0, lim(kl * 2));
 
   // cena 6
-  const ks = p(t, 11.45, .3); poe($('#simb'), 540, 520, mola(ks), na(6), 12 * (1 - sai(ks)));
-  poe($('#comente'), 540, 706 + 34 * (1 - sai(p(t, 11.366, .16))), 1, na(6));
-  const resp = 1 + .022 * Math.sin((t - 11.9) / .6 * Math.PI * 2) * p(t, 11.9, .3);
-  poe($('#pil'), 540, 880, mix(.55, 1, mola(p(t, 11.366, .3))) * resp, na(6));
+  const ks = p(t, 12.65, .3); poe($('#simb'), 540, 520, mola(ks), na(6), 12 * (1 - sai(ks)));
+  poe($('#comente'), 540, 706 + 34 * (1 - sai(p(t, 12.566, .16))), 1, na(6));
+  const resp = 1 + .022 * Math.sin((t - 13.1) / .6 * Math.PI * 2) * p(t, 13.1, .3);
+  poe($('#pil'), 540, 880, mix(.55, 1, mola(p(t, 12.566, .3))) * resp, na(6));
 };
 
 // textos visíveis: caixa real, corpo real na tela, e quem é

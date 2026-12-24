@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
 const [saida, previa] = process.argv.slice(2);
-const FPS = 30, QUADROS = 414;
+const FPS = 30, QUADROS = 450;
 (async () => {
   fs.mkdirSync(saida, { recursive: true });
   const tempos = previa ? previa.split(',').map(Number) : Array.from({ length: QUADROS }, (_, i) => i / FPS);
