@@ -47,7 +47,7 @@ Fonte única: Onest (local em /home/user/animation-films/public/duelo/onest-lati
 |---|---|---|
 | Gestão | calendário | P1 gestão da academia |
 | Gymates | troféu | P4 Gymates e comunidade |
-| Recepção | sino de balcão | P5 humor da recepção |
+| Vida de dono | chave | P5 humor da rotina do dono (Bingo do dono) |
 | Opinião | megafone | P6 opinião do setor |
 - Série nova → ícone de linha novo, mesmo traço. No máximo 5 séries ativas.
 
@@ -77,7 +77,7 @@ y 1920 └───────────────────────�
 1. Fundo chapado: #0B2E2A ou #00A884. Sem foto atrás do título.
 2. Ordem fixa: selo → título → apoio OU objeto (opcional) → @meuzapi.
    - Apoio: 1 frase, até 2 linhas.
-   - Objeto (prova visual): print real do produto (card do /xp, tela do painel), recortado em retângulo com raio 28 px, largura até 480 px. Com objeto, o título tem no máximo 3 linhas. Nunca foto de banco, pessoa gerada, colagem nem recorte em círculo.
+   - Objeto (prova visual): print real do produto (card do /xp, tela do painel), capturado com Playwright em deviceScaleFactor 3 e só reduzido (nunca ampliar; gerar.py barra imagem menor que 600 px), retângulo com raio 20 px, largura 600 px. Com objeto, o título tem no máximo 3 linhas. Nunca foto de banco, pessoa gerada, colagem nem recorte em círculo.
 3. Alinhado à esquerda. Nada centralizado.
 4. Capa = quadro 0 do vídeo quando possível (o gancho já aparece no primeiro segundo).
 5. Texto público segue REGRAS.md: sem travessão, sem "IA", sem preço, sem %. Tema proibido de 23/12 continua valendo.
@@ -85,13 +85,9 @@ y 1920 └───────────────────────�
 7. Teste final: miniatura de 360x480 legível de longe (ver grade-3x3.png).
 
 ## Texto animado e ritmo (Reels)
-Base: edição post a post da referência (useiplug.md § Post a post). Os Reels que renderam têm 1 frase por tela, de 3,5 a 5,5 s, texto entrando palavra por palavra e trilha contínua.
-- Quadro 0 = capa completa e parada (título inteiro visível). A animação começa na 2ª tela.
-- 1 frase por tela, de 3 a 4 s. Reels de 15 a 20 s → 5 telas mais a tela final.
-- Entrada: palavra por palavra subindo 24 px com opacidade, 4 quadros por palavra (30 fps). Sem blur-reveal, que é a assinatura deles.
-- Tarja entra por último: varre da esquerda para a direita em 8 quadros, depois a palavra aparece em cima.
-- Troca de tela: corte seco, sem transição de efeito. Movimento contínuo só no objeto (card desliza 40 px).
-- Tela final: fundo invertido (verde se a capa foi escura), 1 frase de pedido único + @meuzapi. Sem botão falso.
+- Quadro 0 e último quadro seguem esta grade (cor, selo, título com tarja, @meuzapi). Assim Bingo, Duelo e os próximos ficam na mesma família.
+- Texto entra palavra por palavra com as curvas do curto aprovado (/home/user/animation-films/src/films/meuzapi-atendimento.tsx, base do ATEND curto): `Enter` (entrada com blur 14 px, sobe 30 px, ease out cubic, 0,25 s) e `bounce` (0,35 s, overshoot 0,18). Reusar essas funções, não criar curva nova.
+- 1 frase por tela, de 3 a 4 s. Troca de tela em corte seco.
 - Legenda na tela o tempo todo, dentro da safe zone. Trilha original sem direitos de terceiros.
 - Render no Remotion (/home/user/animation-films), mesmas cores e fonte.
 
@@ -101,7 +97,7 @@ Base: edição post a post da referência (useiplug.md § Post a post). Os Reels
 - Evitar a tarja na mesma linha em 3 posts seguidos, para não formar uma faixa reta na grade.
 - Carrossel usa a mesma capa (1080x1350: mesmo selo e título, assinatura em y 1200). Slides internos levam o contador de página no canto inferior esquerdo, só quando o conteúdo é sequência.
 - Carrossel não distribui (referência: nenhum passou de 3 interações). A grade se apoia em Reels; carrossel entra no máximo 1 a cada 4 posts.
-- Prévia: grade-3x3.png. Os 6 títulos além das 3 capas são de exemplo e saem do REPERTORIO.md.
+- Prévia: grade-3x3.png. Os 6 títulos além das 3 capas são de exemplo e saem do REPERTORIO.md. Exemplo nunca usa pauta DESCARTADA em DECISOES.md.
 
 ## Fora deste sistema
 - Mascote próprio: proposta ao Davi (muda a marca), não usar até ele decidir.

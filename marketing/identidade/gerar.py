@@ -8,25 +8,26 @@ FONTE = "/home/user/animation-films/public/duelo/onest-latin.woff2"
 ICONES = {  # linha, viewBox 24, stroke 2.2
     "Gestão": '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     "Gymates": '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
-    "Recepção": '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21a2 2 0 0 0 4 0"/>',
+    "Vida de dono": '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M15 12v2"/>',
     "Opinião": '<path d="M4 10v4h3l8 4V6L7 10zM18.5 9a4 4 0 0 1 0 6"/>',
 }
-VIDEO = "/home/user/meuzapi/marketing/reel/gymates-duelo.mp4"
-OBJ = {"duelo": "/tmp/meuzapi-obj-duelo.png"}  # quadro 8 s do Reels do Duelo, recorte do card
+# objeto = print real do /xp em deviceScaleFactor 3 (banco local, alunos fictícios), só reduzido
+OBJ = {"duelo": AQUI / "obj-duelo.png"}
+OBJ_W = 600
 
 def objetos():
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "8", "-i", VIDEO, "-frames:v", "1",
-        "-vf", "crop=660:420:200:580", OBJ["duelo"]], check=True)
+    for f in OBJ.values():
+        assert Image.open(f).width >= OBJ_W, f"{f}: menor que {OBJ_W} px, recapture (nunca ampliar)"
 
 # (série, título com *palavra destacada*, linha de apoio ou "")
 CAPAS = [
     ("Gestão", "Janeiro lota.|*Março*|esvazia.", "O que muda entre um mês e outro na sua academia."),
     ("Gymates", "Treinou|mais?|*Venceu*.", "", "duelo"),  # objeto: print real do /xp
-    ("Recepção", "Toda|*recepção*|já ouviu|isso.", "As perguntas que voltam todo santo dia."),
+    ("Vida de dono", "Bingo do|*dono* de|academia.", "A cartela que todo dono completa."),
     ("Opinião", "Academia|de bairro|não copia|*rede*.", ""),
     ("Gymates", "Ranking|que não|*humilha*|ninguém.", ""),
     ("Gestão", "Cobrar|sem *perder*|o aluno.", ""),
-    ("Recepção", "Dono às|*6h* da|manhã.", ""),
+    ("Vida de dono", "Dono às|*6h* da|manhã.", ""),
     ("Opinião", "Aparelho|novo não|*segura*|aluno.", ""),
     ("Gestão", "Fevereiro|começa|antes do|*carnaval*.", ""),
 ]
@@ -52,7 +53,7 @@ h1 em{{font-style:normal;display:inline-block;line-height:.84;padding:.03em .1em
 .v h1,.v p,.v .ass{{color:#0B2E2A}} .v h1 em{{background:#0B2E2A;color:#C6F36B}}
 .v .selo{{border-color:#0B2E2A;color:#0B2E2A}} .v .selo svg{{stroke:#0B2E2A}}
 p{{margin:64px 0 0 4px;width:680px;font-weight:500;font-size:44px;line-height:1.2;color:#A9C2BC}}
-.obj{{display:block;margin-top:48px;width:480px;border-radius:28px}}
+.obj{{display:block;margin-top:48px;width:{OBJ_W}px;border-radius:20px}}
 .ass{{position:absolute;left:84px;top:1368px;font-weight:600;font-size:36px;color:#A9C2BC}}
 .g{{position:absolute;background:rgba(255,80,80,.28)}}.c{{position:absolute;left:0;right:0;outline:4px dashed #fff}}
 </style><body class="{"v" if verde else ""}"><div class=selo><svg viewBox="0 0 24 24">{ICONES[serie]}</svg>{serie}</div>
