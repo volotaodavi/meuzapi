@@ -29,3 +29,4 @@ Tempo ocioso = estudo (REGRAS.md): orgânico e Reels (Reddit, HN, comunidades de
 Rotina 24h (docs/equipe/ROTINA-24H.md):
 - Todo dia 9h e 19h (Brasília): métricas dos últimos posts e comentários novos; leads (quem comentou palavra-chave ou perguntou) e rascunhos de resposta; 1 proposta de melhoria. Relatório em docs/equipe/rotina/AAAA-MM-DD-marketing.md.
 - Seg, qua e sex 10h: produção de 1 vídeo orgânico de aquisição com o editor-video (roteiro, MP4, legenda) para o veredito do CEO.
+- Porta de qualidade (marketing/diretor/PORTA-QUALIDADE.md): nada vai ao CEO nem ao Davi sem nota 8 ou mais do crítico separado (nova chamada do marketing-copy). Abaixo de 8 → refaz, no máximo 2 vezes; depois disso descarta. Entrega ao CEO com a nota e os itens.

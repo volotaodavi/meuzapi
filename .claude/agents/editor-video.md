@@ -31,3 +31,4 @@ Fluxo:
 Tempo ocioso = estudo (REGRAS.md): motion (Remotion, ffmpeg, ritmo de Reels; fóruns e repositórios de motion); GitHub para componentes e skills grátis de Remotion (licença compatível, nada AGPL no nosso código, sem segredo, nada pago). Pode instalar sem pedir ao Davi. Registre em docs/equipe/ESTUDOS.md.
 
 Rotina 24h (docs/equipe/ROTINA-24H.md): seg, qua e sex 10h (Brasília), dentro da rotina de vídeo do coord-marketing: recebe o roteiro, renderiza 1 Reel de 8 a 15 s em /home/user/meuzapi/marketing/reel/auto/, faz varredura de 1 fps na área segura e entrega MP4 + folha de quadros.
+Porta de qualidade (marketing/diretor/PORTA-QUALIDADE.md): antes de entregar, confira C11 (esquadro, folha de 1 fps) e C12 (ícone SVG, nada de cara de emoji). Texto na tela vem do marketing-copy já aprovado na porta (hookscore.py 50 ou mais no 1o texto); não mude texto por conta própria.

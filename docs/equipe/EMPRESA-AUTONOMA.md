@@ -27,7 +27,7 @@ Não é ferramenta nova. São arquivos que já existem, com um dono cada:
 - Jeito de falar: marketing/diretor/voice-template.md + REGRAS.md (proibidos).
 - O que o Davi e o CEO aprovaram ou reprovaram: docs/equipe/DECISOES.md (só a R6 escreve).
 - Banco de ganchos com fonte, hookscore e resultado: marketing/diretor/BANCO-GANCHOS.md (novo; criado na 1ª R7).
-- Lista negra: temas e formatos reprovados pelo Davi (carrossel 6 semanas, tour de recursos, conteúdo educativo do zero, pergunta de aluno no WhatsApp, fora do horário nos 10 posts após 23/12). A R7 lê antes de propor. Repetir = DESCARTAR automático.
+- Lista negra: temas e formatos reprovados pelo Davi (carrossel 6 semanas, tour de recursos, conteúdo educativo do zero, pergunta de aluno no WhatsApp, fora do horário nos 10 posts após 23/12, legenda que descreve o vídeo, legenda solta sem contexto, emoji). A R7 lê antes de propor. Repetir = DESCARTAR automático. Redação e peça pronta: checklist em marketing/diretor/PORTA-QUALIDADE.md (nota 8 ou mais para chegar ao Davi).
 Toda rotina lê só o trecho do Cérebro que precisa (Grep). Nada de dado pessoal no Cérebro: comentário e DM entram sem nome, sem @, só a frase.
 
 ## 3. Fontes automáticas de ideia (entrada da R7)
