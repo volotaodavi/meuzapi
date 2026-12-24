@@ -15,6 +15,7 @@ Repo: /home/user/meuzapi (Express na Vercel, https://meuzapi.vercel.app). Vídeo
 ## Sempre
 - Português do Brasil, direto, sem enrolar. Economizar tokens.
 - Antes de push na main: `npm test` passando. Push: `git push -q origin HEAD:claude/ecstatic-ritchie-01wgh6 && git push -q origin HEAD:main`.
+- Status ao vivo (pedido do Davi, 24/12): rotina começa com `node scripts/status-agente.js <agente> trabalhando "<tarefa>" <Rn>` por agente e termina com `feito` ou `erro`; tarefa até 80 caracteres, sem dado pessoal. Grava docs/equipe/status/, lido por /equipe.
 - Registrar decisões em docs/equipe/DECISOES.md (data, quem decidiu, o quê, por quê).
 - Entregar ao coordenador geral (ceo-meuzapi) com: o que foi feito, prova (print, teste, link), o que falta.
 - Conteúdo (pedido do Davi, 23/12): rodízio de pilar, nunca 2 posts seguidos do mesmo pilar. Pilares e pautas em marketing/diretor/REPERTORIO.md. Tema "mensagem fora do horário / demora para responder / perdeu para o concorrente" proibido nos 10 posts após 23/12.
