@@ -25,3 +25,10 @@
 - Instalado gsap 3.15.1 (npm, --ignore-scripts) em /home/user/animation-films/html-motion. Licença: Standard "no charge" (gsap.com/standard-license), grátis e comercial ok; proibido só em ferramenta no-code que concorra com Webflow.
 - skillspector scan --no-llm em dist/gsap.min.js + package.json + README: nota 0/100, LOW, 0 achados (cobertura parcial: minificado). Pacote inteiro estourou 300 s. Veredito LIBERADO/BLOQUEADO → pendente coord-ti.
 - Prova: marketing/reel/auto/2026-12-24-gymates-lancamento.mp4 (14 s). Transcrição dos 5 prompts: marketing/referencias/obonatti-prompts-motion.md.
+
+## 2026-12-24 | coord-ti | Reel DhTlawSxrix (@oandrenuneu, "Equipe IA")
+- Vídeo: Claude com 12 agentes de marketing (Diretor, Espião, Estrategista, Copywriter, Editor de vídeo, Motion, Social media, Carrossel, Página, Tráfego, Comercial, TI); "Modo Chefe" = dono fala só com Diretor; "Cérebro Mestre" = memória do negócio; nada vai ao ar sem ok.
+- Produto: "Chip Agents", arquivo de prompt pago (R$ 297, checkout Hubla, equipeiahub.com). Sem repo público (gh search "chip agents", "Modo Chefe": nada). → BLOQUEADO: pago, sem licença, sem código para skillspector.
+- mp4 não baixado: embed devolve httpErrorPage; Graph business_discovery traz o media sem media_url (provável áudio com direito autoral). Sem login → só legenda, capa e site.
+- Ideia aplicável, R$ 0: já temos o mesmo desenho (CEO = Diretor, coordenadorias, APROVADO). Falta só "memória do negócio" única lida por todos antes de peça → candidato: consolidar BASE.md como Cérebro Mestre. Pró: menos texto genérico. Contra: mais um arquivo lido (tokens).
+- Fonte: instagram.com/reel/DhTlawSxrix (og:description), bio.editiapro.com, equipeiahub.com.

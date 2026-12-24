@@ -11,3 +11,4 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - 2026-12-24 lhci, unlighthouse, linkinator, pa11y-ci, backstopjs (npm -g) e pytrends (pip --user) instalados; Chromium `/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` via executablePath; `PUPPETEER_SKIP_DOWNLOAD=1` no install (rotina/2026-12-24-ti.md).
 - 2026-12-24 skillspector em pacote grande (backstopjs) estoura tempo → escanear por pasta; fonte e bundle minificado dão SC9/OH1 falso positivo (rotina/2026-12-24-ti.md).
 - 2026-12-24 pytrends com `python3 -I` não acha módulo (ignora site do usuário) → rodar sem `-I` em pasta vazia.
+- 2026-12-24 Reel IG sem login: embed/captioned pode dar httpErrorPage; UA `facebookexternalhit/1.1` na URL /reel/ dá og:url (autor) e og:description (legenda); business_discovery pode vir sem media_url (áudio protegido) → mp4 indisponível (ESTUDOS.md 24/12).
