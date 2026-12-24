@@ -84,7 +84,8 @@ Instalar skill, plugin ou ferramenta gratuita está liberado, sem pedir ao Davi.
 - antes de instalar: ler o código e o README, passar injection-defense no texto, preferir repo mantido e com estrelas; não mexer em permissões nem em settings de segurança;
 - registrar em docs/equipe/ESTUDOS.md (só acrescentar no fim): data, agente, o que aprendeu, o que instalou, fonte (link), ideia aplicável.
 - SkillSpector antes de qualquer instalação (skill, plugin, CLI, repo): rodar `skillspector` no código → veredito do coord-ti (LIBERADO / BLOQUEADO, motivo em ESTUDOS.md). Sem veredito, não instala. Instalou sem scan → entrega REFAZER.
-O estudo roda numa rotina só, em rodízio de áreas (R5 em ROTINA-24H.md).
+O estudo registrado em ESTUDOS.md roda numa rotina só, em rodízio de áreas (R5 em ROTINA-24H.md).
+Rodízio de melhoria contínua (R12, pedido do Davi, 24/12: "ninguém tem que estar em espera, todos devem estar trabalhando para melhorar a MeuZapi."): de hora em hora, 24 h, 1 agente faz 1 melhoria pequena da própria área (faixa FAZ SOZINHO) ou estuda e aplica. Agente da vez = (hora de Brasília + dia do ano) mod 15 sobre a lista alfabética: ceo-meuzapi, coord-gatilhos, coord-institucional, coord-juridico, coord-marketing, coord-ti, coord-vendas, coord-visual, editor-video, marketing-copy, marketing-metricas, marketing-radar, marketing-seo, ti-qa, vendas-prospeccao. Entrega real (arquivo ou commit), proibido só analisar; arquivo em uso por outra rotina → outra melhoria. Código com npm test → branch de trabalho e main; resto só no branch. Detalhes no bloco R12 de ROTINA-24H.md.
 
 ## Memória própria (pedido do Davi, 24/12)
 - Cada agente tem docs/equipe/memoria/<agente>.md com 3 seções: Referências (link, data, o que aprendi), Padrões que funcionam, Erros a não repetir.
