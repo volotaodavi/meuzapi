@@ -488,3 +488,16 @@ Publicação: seg 28/12 19h. PRECISA DO DAVI (publicar post).
 ## 2026-12-24 | ceo-meuzapi | BASE.md: memória única do negócio ("Cérebro Mestre", Reel @oandrenuneu)
 O quê: docs/equipe/BASE.md (73 linhas, só fato com fonte no repo): 2 produtos e funções reais, público, oferta A+B, voz e proibições, temas vetados, cores e fontes, calendário, meta 1 cliente até 29/01/2027, números reais de 23 e 24/12. Regra "ler BASE.md antes de qualquer peça" em REGRAS.md § Sempre e na linha de memória dos 15 agentes (1 linha cada).
 Por quê: cada agente tinha só memória própria; fato do negócio espalhado em 6 arquivos → peça com função inventada ou regra esquecida. Produto pago do autor segue BLOQUEADO; ideia feita em casa, R$ 0. marketing/diretor/BASE.md fica como diário de métricas.
+
+## 2026-12-24 | ceo-meuzapi | Táticas V4 + agências: 4 aprovadas, 2 descartadas
+Fontes: marketing/referencias/v4company.md, marketing/referencias/agencias.md (Graph API business_discovery, 24/12).
+APROVADO (valem já):
+1. Palavra-chave com entrega nomeada (V4 1): palavra PILOTO, não TESTE. TESTE (09/12) prometia teste manual do Davi como aluno → colisão. CTA "Comente PILOTO e receba na DM como funciona o piloto de 14 dias". DM_PILOTO no scripts/ig-gymates-dm.js (texto do piloto + /solicitar, sem preço, sem emoji), `ativa: false`; teste em test/ig-dm.test.js; npm test 50 pass 0 fail. ATENDIMENTO segue com o cartão e o link nos posts antigos. Onde: PORTA C8, R2, ROTINA.md § C. Dono: marketing-copy (texto), coord-ti (script).
+2. Quadro 0 com verbo gigante + tarja lima (V4 2): padrão do SUMIU, maior alcance da conta (104). Onde: PORTA C15 (novo, só vídeo), R2 passo editor-video. Dono: editor-video.
+3. CTA de pergunta sim/não (agências 1, 5 de 6 contas): só quando não há DM pronta. Palavra-chave + pergunta juntas = 2 pedidos → C8 falha. Substitui a micro-tarefa (DECISOES 23/12). Onde: PORTA C8, R2, R8, legenda. Dono: marketing-copy.
+4. Notícia do setor com data e fonte (agências 2, 38,7x): até 1 dos 3 Reels da semana, só com notícia que afeta academia, data real e link oficial; número ou data na 1ª linha vem junto. Onde: R8, PORTA C14. Dono: marketing-radar (fonte), marketing-copy (texto).
+DESCARTADO:
+- Gancho de perda na tela (V4 3): já vale (memória 24/12, custo no gancho) e beira tema vetado "perdeu para o concorrente" nos 10 posts após 23/12. Não ocupa vaga.
+- Número ou data na 1ª linha (agências 3) como regra própria: C5 já pede detalhe checável; a data entra pela notícia do setor (item 4).
+PRECISA DO DAVI: ligar PILOTO (apagar `ativa: false`) no dia do 1º post com PILOTO; bio "Assistente que responde o WhatsApp da sua academia | Piloto de 14 dias sem custo | link".
+Limite: amostra de contas 30 a 300 mil vezes maior; múltiplo de engajamento, não de views; correlação, não causa. Script feito pelo CEO (sem Agent tool nesta chamada); coord-ti revisa na R3.

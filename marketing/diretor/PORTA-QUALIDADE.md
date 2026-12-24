@@ -15,7 +15,7 @@ Nenhuma legenda, texto na tela, Reels ou arte chega ao Davi sem passar aqui. Só
 6. Ao Davi vai: peça + nota + itens que passaram + comparação com a peça aprovada citada no C13.
 
 ## Nota
-Nota = 10 x itens aprovados / itens aplicáveis (1 casa). C11 e C12 só valem para vídeo e arte.
+Nota = 10 x itens aprovados / itens aplicáveis (1 casa). C11 e C12 só valem para vídeo e arte; C15 só para vídeo.
 Veto: C1, C2 ou C9 falhou → nota máxima 4, seja qual for a conta.
 
 ## Checklist (passa ou falha)
@@ -28,13 +28,14 @@ Veto: C1, C2 ou C9 falhou → nota máxima 4, seja qual for a conta.
 | C5 | Cena concreta | 1 detalhe checável ou mais (horário, número, objeto ou lugar da academia); nada abstrato ("gestão", "rotina", "resultados") | "muito solto, sem contexto" |
 | C6 | Voz de dono | 2a pessoa ("você") ou 1a do Davi, frase que se fala em voz alta, tom de bastidor, nada de empresa ou vendedor; detect.py PASS | "cadê a voz" |
 | C7 | Gancho | hookscore.py de 50 ou mais na 1a linha e no 1o texto na tela | "tá horrível" |
-| C8 | Um pedido só | 1 pedido, no fim, igual ao da tela final | (reprovado 2x, DECISOES 23/12) |
+| C8 | Um pedido só | 1 pedido, no fim, igual ao da tela final. Com DM pronta no scripts/ig-gymates-dm.js: palavra-chave com entrega nomeada ("Comente PILOTO e receba na DM como funciona o piloto de 14 dias"). Sem DM pronta: pergunta de sim ou não sobre a rotina do dono, nunca de aluno no WhatsApp (DECISOES 24/12, agências) | (reprovado 2x, DECISOES 23/12) |
 | C9 | Proibidos (veto) | zero emoji, travessão, "IA" ou "Gemini", preço, %, promessa falsa (matrícula automática), função que não existe | "emojis feios" |
 | C10 | Formato | legenda de até 5 linhas, cada linha com até 20 palavras, 3 a 5 hashtags no fim | (regra R2) |
 | C11 | Esquadro (vídeo e arte) | todo texto entre y 230 e 1440, 230 px livres à direita, nenhuma letra coberta por tarja, alinhado à grade de marketing/identidade/SISTEMA.md; prova = folha de 1 fps | "fora do esquadro" |
 | C12 | Ícones (vídeo e arte) | só ícone SVG de linha na paleta #0B2E2A, #00A884, #C6F36B; nada com cara de emoji | "emojis feios" |
 | C13 | Lado a lado com o aprovado | crítico cita a peça aprovada pelo Davi usada na comparação (legenda-atendimento.txt, meuzapi-atendimento-curto, SUMIU) e a peça se sustenta ao lado dela; cara de template ou de IA = falha | "tá horrível" |
-| C14 | Fonte | linha no BANCO-GANCHOS.md ou decisão em DECISOES.md | (regra 23/12) |
+| C14 | Fonte | linha no BANCO-GANCHOS.md ou decisão em DECISOES.md. Notícia do setor: data real na 1ª linha + link oficial na linha do banco; sem link oficial = falha | (regra 23/12) |
+| C15 | Quadro 0 (vídeo) | 1 verbo em caixa alta, Onest, mín. 140 px, ocupando cerca de 1/3 da tela + 1 linha curta em tarja lima #C6F36B (padrão SUMIU, V4 24/12); voz desde o quadro 0; prova = quadro 0 na folha de 1 fps | "tá horrível" |
 
 ## Reprovação nova do Davi (mesmo dia)
 R6 (ceo-meuzapi): a fala vira item novo aqui (ou reforça um item, citando a fala) + entrada na lista negra quando for tema ou formato. Manda o marketing-copy gravar em docs/equipe/memoria/marketing-copy.md § Erros a não repetir (fala literal, peça, data).

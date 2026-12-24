@@ -13,3 +13,4 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - 2026-12-24 legenda proposta pelo CEO copiou texto da tela → vídeo seguiu a legenda → C2 veto. Antes de propor legenda: rodar teste de riscar contra roteiro da tela. Fonte: DECISOES.md 24/12 Gymates lançamento.
 - 24/12 Gymates legenda refeita: APROVADO 10,0. C2 x C8: linha do pedido repete tela por exigência do C8, não conta como veto. Contar palavras com awk NF, não confiar no número do pedido (vieram 19, não 20).
 - 2026-12-24 fatos do negócio espalhados (REGRAS, README, MANUAL, SISTEMA, MISSAO, DECISOES) → docs/equipe/BASE.md único, 80 linhas máx., cada fato com fonte. Número real muda → atualizar BASE.md na leitura de métricas.
+- 2026-12-24 palavra-chave nova → grep histórico (ROTINA.md § C) antes: TESTE já existia (09/12, teste manual do Davi) → trocada por PILOTO. Palavra-chave + pergunta sim/não juntas = 2 pedidos (C8). Fonte: DECISOES.md 24/12 táticas V4.

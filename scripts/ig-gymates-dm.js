@@ -53,6 +53,13 @@ const DM_MEUZAPI = { // cartão do ATENDIMENTO para /solicitar.
     + 'agendando aula e chamando quem sumiu. Conta um pouco de vocês aqui que a gente te chama: https://meuzapi.vercel.app/solicitar' },
   publica: 'Te mandei no direct 📩',
 };
+const DM_PILOTO = { // CTA "Comente PILOTO e receba na DM como funciona o piloto de 14 dias" (V4, DECISOES 24/12). Sem preço nem emoji.
+  mensagem: { text: 'Oi! O piloto funciona assim: por 14 dias, sem custo, o assistente responde o WhatsApp da sua academia 24h '
+    + 'só com o que você cadastrar no painel (horários, planos, perguntas frequentes), agenda aula experimental e chama alguém '
+    + 'da equipe quando precisa. Você conecta lendo um QR Code, nada para instalar.\n\n'
+    + 'Conta um pouco da academia aqui que a gente te chama para começar: https://meuzapi.vercel.app/solicitar' },
+  publica: 'Te mandei no direct!',
+};
 const DM_ZAP = { // carrossel ZAP "O que seu WhatsApp perde depois das 21h" (marketing/carrossel-zap/dm-zap.txt, 897 caracteres).
   mensagem: { text: 'Oi! Aqui estão as 5 respostas da noite. Troque os horários pelos seus.\n\n'
     + '1. Aula experimental: "Tem sim! Amanhã às 7h ou às 19h. Qual fica melhor pra você?"\n'
@@ -95,6 +102,9 @@ const PALAVRAS = [
   { nome: 'GYMATES', re: /\bgymates\b/i, ...DM_GYMATES },
   // ATENDIMENTO: Reels "demorou no WhatsApp, o aluno fechou com a concorrente".
   { nome: 'ATENDIMENTO', re: pedidoCurto('atendimento'), ...DM_MEUZAPI },
+  // PILOTO: explica o piloto de 14 dias + /solicitar. Pronta e desligada; ligar no dia em que o Davi publicar o 1º post com PILOTO.
+  // Não é TESTE: TESTE (09/12) prometia teste manual do Davi como aluno (marketing/diretor/ROTINA.md § C).
+  { nome: 'PILOTO', re: pedidoCurto('piloto'), ativa: false, ...DM_PILOTO },
   // ZAP (MeuZapi) e XP (Gymates): plano de 30 dias, aprovadas pelo ceo em 22/12; esperam o ok do Davi para ligar.
   { nome: 'ZAP', re: pedidoCurto('zap'), ativa: true, ...DM_ZAP },
   // SEMANAS (carrossel 6 semanas): pronta, desligada; ligar só com o ok do Davi.

@@ -51,7 +51,7 @@ test('ig-gymates-dm: estado corrompido para o script em vez de reenviar', async 
 });
 
 test('ig-gymates-dm: ZAP e ATENDIMENTO só com palavra sozinha ou pedido curto', () => {
-  for (const nome of ['ZAP', 'ATENDIMENTO']) {
+  for (const nome of ['ZAP', 'ATENDIMENTO', 'PILOTO']) {
     const { re } = PALAVRAS.find((p) => p.nome === nome);
     const w = nome.toLowerCase();
     for (const t of [nome, w, `${nome}!!! 😊`, `"${nome}"`, `#${w}`, `Quero o ${nome}`, `quero ${w}`, `eu quero ${w} 🙌`,
