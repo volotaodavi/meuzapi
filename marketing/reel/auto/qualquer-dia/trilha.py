@@ -1,9 +1,9 @@
 # Trilha original do reel "Qualquer dia" (síntese pura, sem amostras de terceiros). Uso: python3 trilha.py saida.wav
-# 100 BPM (batida 0,6 s): os cortes 2,4; 4,8; 7,8; 9,6 e 11,4 caem na batida. Buffer circular de 13,8 s (loop emenda).
+# 100 BPM (batida 0,6 s): os cortes 1,8; 4,8; 9,0; 10,8 e 12,6 caem na batida. Buffer circular de 15 s (loop emenda).
 import sys, wave
 import numpy as np
 
-SR, DUR = 48000, 13.8
+SR, DUR = 48000, 15.0
 N = int(round(SR * DUR))
 rng = np.random.default_rng(24)
 musica, efeitos = np.zeros((N, 2)), np.zeros((N, 2))
@@ -56,38 +56,38 @@ def acorde(notas, raiz, t, d, g=.16):
 
 B = .6
 # harmonia: um acorde por trecho
-for t, d, r, ns in ((0, 1.2, 'C2', 'C4 E4 G4'), (1.2, 1.2, 'A1', 'A3 C4 E4'), (2.4, 2.4, 'F1', 'Ab3 C4 F4'),
-                    (4.8, 1.2, 'C2', 'C4 E4 G4'), (6.0, 1.8, 'G1', 'B3 D4 G4'), (7.8, 1.8, 'A1', 'A3 C4 E4'),
-                    (9.6, 1.8, 'F1', 'F3 A3 C4 E4'), (11.4, 1.2, 'C2', 'C4 E4 G4'), (12.6, 1.2, 'G1', 'B3 D4 G4')):
+for t, d, r, ns in ((0, 1.2, 'C2', 'C4 E4 G4'), (1.2, .6, 'A1', 'A3 C4 E4'), (1.8, 3.0, 'F1', 'Ab3 C4 F4'),
+                    (4.8, 2.4, 'C2', 'C4 E4 G4'), (7.2, 1.8, 'G1', 'B3 D4 G4'), (9.0, 1.8, 'A1', 'A3 C4 E4'),
+                    (10.8, 1.8, 'F1', 'F3 A3 C4 E4'), (12.6, 1.2, 'C2', 'C4 E4 G4'), (13.8, 1.2, 'G1', 'B3 D4 G4')):
     acorde(ns.split(), r, t, d - .03)
-for b in range(23):
+for b in range(25):
     t = b * B
-    if 2.4 < t < 4.7: poe(musica, chimbal(), t, .2, .3); continue      # cena 2 esvazia
+    if 1.7 < t < 4.7: poe(musica, chimbal(), t, .2, .3); continue      # cena 2 esvazia
     poe(musica, bumbo(), t, .6)
     if b % 2: poe(musica, palma(), t, .34)
     poe(musica, chimbal(.08), t + .3, .24, .3)
-for k, n in enumerate(['G5', 'E5', 'C5', 'E5'] * 2 + ['G5', 'A5', 'G5', 'E5']): poe(musica, tecla(n), 4.8 + k * .6 + .3, .1, -.3 + .05 * k)
+for k, n in enumerate(['G5', 'E5', 'C5', 'E5'] * 2 + ['C5', 'E5', 'G5', 'A5', 'G5', 'E5']): poe(musica, tecla(n), 4.8 + k * .6 + .3, .1, -.3 + .05 * k)
 # cena 1: balão bate na agenda e quica
 for t, g in ((.53, .8), (1.03, .45), (1.33, .22)): poe(efeitos, batida_seca(), t, g); poe(efeitos, pop(420), t, g * .5)
-poe(efeitos, vento(.3), 2.1, .3)
+poe(efeitos, vento(.3), 1.5, .3)
 # cena 2: um tique por dia, depois a negativa
-poe(efeitos, sub(), 2.4, .6)
-for i in range(6): poe(efeitos, clique(900 + 90 * i), 2.5 + i * .27, .34, -.4 + .16 * i)
-for t in (4.12, 4.26): poe(efeitos, tecla('Eb3', .25), t, .45)
+poe(efeitos, sub(), 1.8, .6)
+for i in range(6): poe(efeitos, clique(900 + 90 * i), 1.9 + i * .27, .34, -.4 + .16 * i)
+for t in (3.95, 4.09): poe(efeitos, tecla('Eb3', .25), t, .45)
 poe(efeitos, vento(.3), 4.5, .3)
 # cena 3: um pop por cartão
 poe(efeitos, clique(1300), 4.86, .3)
-for t, f, n in ((5.48, 520, 'C5'), (6.37, 680, 'G5')): poe(efeitos, pop(f), t, .75); poe(efeitos, tecla(n, .7), t + .02, .24)
+for t, f, n in ((5.67, 520, 'C5'), (7.15, 680, 'G5')): poe(efeitos, pop(f), t, .75); poe(efeitos, tecla(n, .7), t + .02, .24)
 # cena 4: toque, saída, resposta
-poe(efeitos, batida_seca(), 7.8, .4); poe(efeitos, clique(1500), 8.25, .7, .2); poe(efeitos, vento(.25, False), 8.28, .4, -.4); poe(efeitos, pop(860), 8.65, .7)
-poe(efeitos, vento(.28), 9.32, .4)
+poe(efeitos, batida_seca(), 9.0, .4); poe(efeitos, clique(1500), 9.45, .7, .2); poe(efeitos, vento(.25, False), 9.48, .4, -.4); poe(efeitos, pop(860), 9.85, .7)
+poe(efeitos, vento(.28), 10.52, .4)
 # cena 5: encaixe
-poe(efeitos, batida_seca(), 9.6, .9)
-for k, n in enumerate(('C5', 'E5', 'G5', 'C6')): poe(efeitos, tecla(n, .9), 9.62 + k * .07, .22, -.2 + .13 * k)
-poe(efeitos, vento(.25), 11.15, .3)
+poe(efeitos, batida_seca(), 10.8, .9)
+for k, n in enumerate(('C5', 'E5', 'G5', 'C6')): poe(efeitos, tecla(n, .9), 10.82 + k * .07, .22, -.2 + .13 * k)
+poe(efeitos, vento(.25), 12.35, .3)
 # cena 6: pílula
-poe(efeitos, batida_seca(), 11.4, .8); poe(efeitos, pop(760), 11.45, .6)
-for k, n in enumerate(['C5', 'E5', 'G5', 'A5', 'B5', 'D6', 'G5']): poe(musica, tecla(n), 11.7 + k * .3, .1, -.3 + .1 * k)
+poe(efeitos, batida_seca(), 12.6, .8); poe(efeitos, pop(760), 12.65, .6)
+for k, n in enumerate(['C5', 'E5', 'G5', 'A5', 'B5', 'D6', 'G5']): poe(musica, tecla(n), 12.9 + k * .3, .1, -.3 + .1 * k)
 
 x = np.tanh((musica + efeitos) * .8)
 x = x / np.abs(x).max() * .9
