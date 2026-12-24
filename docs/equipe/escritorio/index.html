@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Escritório MeuZapi</title>
-<meta name="claude:search" content="Planta animada do escritório da equipe de agentes MeuZapi, com os 15 agentes nas mesas por área e o estado de cada um calculado pelo horário de Brasília. Inclui organograma do CEO aos funcionários e a linha do dia com as rotinas R1 a R11 e a DM de hora em hora.">
+<meta name="claude:search" content="Planta animada do escritório da equipe de agentes MeuZapi: 15 agentes trabalhando nas mesas por área, cada um em rotina, estudando ou melhorando a MeuZapi pela R12, com a tarefa atual de cada um. Inclui organograma com fluxo animado e a linha do dia com as rotinas R1 a R12.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,12 +13,12 @@
 :root{
   --bg:#E6EFEB;--floor:#F8FBFA;--tile:rgba(11,46,42,.055);--wall:#0B2E2A;--ink:#0B2E2A;--muted:#3E5A54;
   --desk:#D3E3DC;--chair:#AFC6BE;--kb:#8FAAA1;--screen:#0B2E2A;--card:#FFFFFF;--line:rgba(11,46,42,.16);
-  --green:#00A884;--green-ink:#00745B;--lime:#C6F36B;--hair1:#1E2B29;--focus:#00745B;
+  --green:#00A884;--green-ink:#00745B;--lime:#C6F36B;--focus:#00745B;--on-ink:#FFFFFF;
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#06201D;--floor:#0B2E2A;--tile:rgba(198,243,107,.045);--wall:#7FB3A8;--ink:#E4F1EC;--muted:#A3BFB8;
   --desk:#174C45;--chair:#225C54;--kb:#3A7A70;--screen:#041815;--card:#0F3833;--line:rgba(228,241,236,.16);
-  --green-ink:#4FD6B0;--focus:#C6F36B;
+  --green-ink:#4FD6B0;--focus:#C6F36B;--on-ink:#06201D;
 }}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -38,13 +38,15 @@ button{font:inherit;color:inherit}
 
 /* estados */
 .st{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;line-height:1;padding:5px 8px;border-radius:99px;white-space:nowrap}
-.st-trab{background:var(--lime);color:#0B2E2A}
+.st-rot{background:var(--lime);color:#0B2E2A}
 .st-est{box-shadow:inset 0 0 0 1.5px var(--green-ink);color:var(--green-ink)}
-.st-esp{color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.st-mel{background:var(--green-ink);color:var(--on-ink)}
 .st svg{width:12px;height:12px}
+.vez-tag{font-size:11.5px;font-weight:700;line-height:1;padding:4px 7px;border-radius:6px;background:var(--ink);color:var(--lime);display:none}
+@media (prefers-color-scheme:dark){.vez-tag{background:var(--lime);color:#0B2E2A}}
 
 /* planta */
-.planta{position:relative;display:grid;gap:0;border:4px solid var(--wall);border-radius:6px;background:var(--floor);
+.planta{position:relative;display:grid;border:4px solid var(--wall);border-radius:6px;background:var(--floor);overflow:hidden;
   background-image:linear-gradient(var(--tile) 1px,transparent 1px),linear-gradient(90deg,var(--tile) 1px,transparent 1px);background-size:22px 22px;
   grid-template-columns:1fr 1fr;grid-template-areas:"ceo ceo" "inst gat" "mkt mkt" "vend ti" "vis jur"}
 .sala{position:relative;padding:30px 6px 10px;border:0 solid var(--wall);border-width:0 2px 2px 0;min-width:0}
@@ -53,41 +55,70 @@ button{font:inherit;color:inherit}
 .porta{position:absolute;bottom:0;left:16px;width:26px;height:26px;border-left:2px solid var(--wall);border-top:1.5px dashed var(--line);border-top-right-radius:26px;pointer-events:none;opacity:.6}
 .porta::after{content:"";position:absolute;left:-2px;bottom:-2px;width:28px;height:2px;background:var(--floor)}
 .mesas{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
-.s-ceo{grid-area:ceo}.s-inst{grid-area:inst}.s-gat{grid-area:gat;border-right:0}.s-mkt{grid-area:mkt;border-right:0}
+.s-ceo{grid-area:ceo;border-right:0}.s-inst{grid-area:inst}.s-gat{grid-area:gat;border-right:0}.s-mkt{grid-area:mkt;border-right:0}
 .s-vend{grid-area:vend}.s-ti{grid-area:ti;border-right:0}.s-vis{grid-area:vis;border-bottom:0}.s-jur{grid-area:jur;border-right:0;border-bottom:0}
-.s-ceo{border-right:0}
-.mesa{display:flex;flex-direction:column;align-items:center;gap:3px;width:104px;min-height:44px;padding:4px 2px 6px;background:none;border:0;border-radius:10px;cursor:pointer;text-align:center}
+.mesa{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:140px;min-height:44px;padding:4px 3px 8px;background:none;border:0;border-radius:10px;cursor:pointer;text-align:center}
 .mesa:hover{background:var(--tile)}
-.mesa svg.fig{width:76px;height:76px;display:block;overflow:visible}
+.mesa svg.fig{width:80px;height:80px;display:block;overflow:visible}
 .nome{font-size:13px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.tarefa{font-size:12px;line-height:1.3;color:var(--muted);max-width:118px}
+.mesa .st{font-size:11.5px;padding:4px 7px}
+.mesa .st svg{display:none}
+.mesa.vez{box-shadow:inset 0 0 0 2px var(--green-ink)}
+.mesa.vez .vez-tag{display:inline-block}
+.mesa.vez::after{content:"";position:absolute;inset:-3px;border-radius:13px;box-shadow:0 0 0 3px var(--lime);opacity:0;animation:aura 2.2s ease-in-out infinite;pointer-events:none}
+@keyframes aura{50%{opacity:.9}}
+.deco{position:absolute;pointer-events:none}
+.relogio-parede{top:5px;right:10px;width:34px;height:34px}
+.planta-vaso{width:30px;height:38px}
+.ponteiro{transform-box:view-box;transform-origin:20px 20px;animation:gira linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.folhagem{transform-box:fill-box;transform-origin:50% 100%;animation:balanca-planta var(--t,5s) ease-in-out infinite alternate}
+@keyframes balanca-planta{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
 
-/* figura */
+/* figura: ciclo próprio por pessoa (--t período, --d atraso, --k digitação) */
 .desk{fill:var(--desk);stroke:var(--wall);stroke-width:1.2;stroke-opacity:.35}
 .chair{fill:var(--chair)}
 .kb{fill:var(--kb)}
 .mon{fill:var(--screen)}
-.tela{fill:var(--lime);opacity:0}
+.fig *{transform-box:fill-box}
+.ln,.bar{fill:var(--lime);transform-origin:0 50%;animation:escreve var(--t) var(--d) steps(6) infinite}
+.bar{transform-origin:50% 100%;animation-name:sobe;animation-timing-function:ease-in-out}
+.ln:nth-child(2),.bar:nth-child(2){animation-delay:calc(var(--d) - .9s)}
+.ln:nth-child(3),.bar:nth-child(3){animation-delay:calc(var(--d) - 1.8s)}
+.ln:nth-child(4),.bar:nth-child(4){animation-delay:calc(var(--d) - 2.7s)}
+.bar:nth-child(5){animation-delay:calc(var(--d) - 3.6s)}
+@keyframes escreve{0%{transform:scaleX(.1)}60%,100%{transform:scaleX(1)}}
+@keyframes sobe{0%{transform:scaleY(.15)}55%,80%{transform:scaleY(1)}100%{transform:scaleY(.15)}}
+.brilho{fill:#fff;opacity:0;animation:pisca 2.6s var(--d) steps(2) infinite}
+@keyframes pisca{50%{opacity:.12}}
+.cursor{fill:var(--lime);animation:cursor .9s steps(2) infinite}
+@keyframes cursor{50%{opacity:0}}
+.mao{animation:digita var(--k) ease-in-out infinite alternate}
+.be .mao{animation-direction:alternate-reverse}
+@keyframes digita{to{transform:translateY(-2.4px)}}
+.cab{transform-origin:50% 50%;animation:olha var(--t) var(--d) ease-in-out infinite}
+@keyframes olha{0%,18%{transform:none}26%,42%{transform:translateY(-2.5px)}50%{transform:rotate(-14deg)}58%,70%{transform:translate(1px,-1px) rotate(18deg)}78%,88%{transform:rotate(-28deg)}96%{transform:none}}
+.bd{animation:cafe-braco var(--t) var(--d) ease-in-out infinite}
+@keyframes cafe-braco{0%,52%{transform:none}56%{transform:translate(10px,-11px)}61%,68%{transform:translate(-3px,5px)}73%{transform:translate(10px,-11px)}77%,100%{transform:none}}
+.xic{animation:cafe var(--t) var(--d) ease-in-out infinite}
+@keyframes cafe{0%,56%{transform:none}61%,68%{transform:translate(-19px,26px)}73%,100%{transform:none}}
+.be{animation:pagina-braco var(--t) var(--d) ease-in-out infinite}
+@keyframes pagina-braco{0%,76%{transform:none}80%,88%{transform:translate(-13px,-13px)}92%,100%{transform:none}}
+.folha{transform-origin:0 50%;animation:vira var(--t) var(--d) ease-in-out infinite}
+@keyframes vira{0%,80%{transform:none;opacity:1}86%{transform:scaleX(-1);opacity:1}87%{opacity:0}90%{transform:none;opacity:0}93%,100%{opacity:1}}
 .livro{display:none}
-.pessoa{transition:transform .5s}
-.trab .tela{opacity:.9;animation:pisca 3.2s steps(2) infinite}
-.trab .bl{animation:digita .32s ease-in-out infinite alternate}
-.trab .br{animation:digita .32s ease-in-out infinite alternate-reverse}
 .est .livro{display:inline}
-.est .bl,.est .br{transform:translateY(5px)}
-.est .cab{animation:le 4s ease-in-out infinite}
-.esp .pessoa{transform:translateY(7px) rotate(-8deg);transform-origin:40px 56px}
-.esp .bl,.esp .br{transform:translateY(9px)}
-.esp .ombro{animation:respira 4.5s ease-in-out infinite;transform-origin:40px 54px}
-.fora .pessoa{opacity:0}
-.bl,.br,.cab{transform-box:fill-box;transform-origin:center}
-@keyframes digita{to{transform:translateY(-2.2px)}}
-@keyframes pisca{50%{opacity:.55}}
-@keyframes le{50%{transform:translateY(-1px) rotate(4deg)}}
-@keyframes respira{50%{transform:scale(1.04)}}
-.andarilho{position:absolute;left:0;top:0;width:52px;height:52px;pointer-events:none;z-index:3;display:none}
-.andarilho .bl{animation:balanca .35s ease-in-out infinite alternate}
-.andarilho .br{animation:balanca .35s ease-in-out infinite alternate-reverse}
-@keyframes balanca{to{transform:translateY(-4px)}}
+.est .kb{display:none}
+.pag{transform-origin:0 50%;animation:vira var(--t) calc(var(--d) - 3s) ease-in-out infinite}
+.est .be,.est .bd{animation-name:le-braco}
+@keyframes le-braco{0%,100%{transform:translateY(3px)}50%{transform:translateY(5px)}}
+.rot .mon{fill:#00523F}
+.fora .pessoa,.fora .xic{opacity:0}
+.andarilho,.papel-voa{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
+.andarilho{width:52px;height:52px}
+.andarilho .mao{animation-duration:.33s}
+.papel-voa{width:14px;height:17px}
 
 /* seções */
 section{margin-top:34px}
@@ -98,10 +129,12 @@ section{margin-top:34px}
 .trilho{position:relative;min-width:960px;height:150px;margin:0 14px}
 .hora{position:absolute;bottom:8px;font-size:12px;color:var(--muted);transform:translateX(-50%);font-variant-numeric:tabular-nums}
 .grade{position:absolute;top:10px;bottom:30px;width:1px;background:var(--line)}
-.dm{position:absolute;top:104px;width:2px;height:10px;background:var(--green-ink);border-radius:2px;transform:translateX(-1px);opacity:.7}
+.dm{position:absolute;top:104px;width:2px;height:10px;background:var(--muted);border-radius:2px;transform:translateX(-1px);opacity:.5}
+.r12{position:absolute;top:96px;width:6px;height:18px;background:var(--green-ink);border-radius:3px;transform:translateX(-3px);opacity:.75}
+.r12.ja{opacity:.3}
+.r12.vez{background:var(--lime);box-shadow:0 0 0 1.5px var(--green-ink);opacity:1;animation:aura 1.6s ease-in-out infinite}
 .marco{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
 .marco b{font-size:12.5px;font-weight:700;padding:3px 7px;border-radius:6px;background:var(--bg);white-space:nowrap}
-.marco.prop b{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:600;color:var(--muted)}
 .marco i{display:block;width:2px;background:var(--ink);opacity:.5}
 .marco.ativo b{background:var(--lime);color:#0B2E2A}
 .agora{position:absolute;top:4px;bottom:26px;width:2px;background:#E5484D;transform:translateX(-1px);z-index:2}
@@ -113,15 +146,25 @@ section{margin-top:34px}
 .hoje small{display:block;color:var(--muted);font-size:13px}
 .hoje li.ativo{box-shadow:inset 4px 0 0 var(--green),inset 0 0 0 1px var(--line)}
 
-/* organograma */
+/* organograma com fluxo */
 .arvore,.arvore ul{list-style:none;margin:0;padding:0}
-.arvore ul{margin-left:14px;padding-left:16px;border-left:2px solid var(--line)}
+.arvore ul{position:relative;margin-left:14px;padding-left:16px;border-left:2px solid var(--line)}
+.fluxo{position:absolute;left:-4px;top:0;bottom:0;width:6px;overflow:hidden;pointer-events:none}
+.fluxo i{position:absolute;left:0;top:0;width:6px;height:100%;animation:desce var(--t,3s) var(--d,0s) linear infinite}
+.fluxo i::before{content:"";position:absolute;top:0;left:0;width:6px;height:6px;border-radius:50%;background:var(--green-ink)}
+.fluxo i.volta{animation-direction:reverse}
+.fluxo i.volta::before{background:var(--lime);box-shadow:0 0 0 1px var(--green-ink)}
+@keyframes desce{from{transform:translateY(-6px)}to{transform:translateY(100%)}}
 .arvore li{position:relative;padding-top:8px}
 .arvore ul>li::before{content:"";position:absolute;left:-16px;top:30px;width:14px;border-top:2px solid var(--line)}
+.arvore ul>li::after{content:"";position:absolute;left:-16px;top:28px;width:6px;height:6px;border-radius:50%;background:var(--green-ink);opacity:0;animation:ramo 2.6s var(--d,0s) linear infinite}
+@keyframes ramo{0%{transform:translateX(0);opacity:0}15%,80%{opacity:1}100%{transform:translateX(12px);opacity:0}}
 .no{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;max-width:420px;padding:6px 10px;border:0;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;text-align:left}
 .no:hover{box-shadow:inset 0 0 0 2px var(--green)}
+.no.vez{box-shadow:inset 0 0 0 2px var(--green-ink)}
 .no .cor{flex:none;width:14px;height:14px;border-radius:50%}
-.no .txt{flex:1;min-width:0}
+.no{flex-wrap:wrap}
+.no .txt{flex:1 1 150px;min-width:0}
 .no .txt b{display:block;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
 .no .txt small{display:block;color:var(--muted);font-size:12.5px;line-height:1.3}
 .davi{font-size:14px;color:var(--muted);margin:0 0 2px}
@@ -148,19 +191,22 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:v
 @media (min-width:900px){
   main{padding:32px 28px 56px}
   .planta{grid-template-columns:repeat(4,1fr);grid-template-areas:"ceo ceo inst gat" "mkt mkt vend ti" "mkt mkt vis jur"}
-  .s-ceo{border-right:2px solid var(--wall)}.s-inst{border-right:2px solid var(--wall)}
+  .s-ceo,.s-inst,.s-vend,.s-vis{border-right:2px solid var(--wall)}
   .s-mkt{border-right:2px solid var(--wall);border-bottom:0}
-  .s-vend{border-right:2px solid var(--wall)}
-  .s-vis{border-right:2px solid var(--wall)}
-  .mesa{width:118px}
-  .mesa svg.fig{width:84px;height:84px}
-  .s-mkt .mesas{padding:22px 20px 0;gap:22px 40px}
-  .arvore>li>ul>li>ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 26px;border-left:0;padding-left:0;margin-left:0}
-  .arvore>li>ul>li>ul>li::before{display:none}
+  .mesa svg.fig{width:86px;height:86px}
+  .s-mkt .mesas{padding:22px 20px 0;gap:22px 34px}
+  .arvore>li>ul>li>ul>li>ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 26px;border-left:0;padding-left:0;margin-left:0}
+  .arvore>li>ul>li>ul>li>ul>.fluxo,.arvore>li>ul>li>ul>li>ul>li::before,.arvore>li>ul>li>ul>li>ul>li::after{display:none}
   .trilho-wrap .trilho{min-width:0}
 }
+/* menos movimento: tudo mais lento e sem gente andando, mas nunca parado */
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
+  .mao{animation-duration:1.8s}
+  .cab,.bd,.xic,.be,.folha,.pag,.ln,.bar{animation-duration:calc(var(--t) * 2.5)}
+  .fluxo i{animation-duration:9s}
+  .arvore ul>li::after{animation-duration:7s}
+  .folhagem{animation-duration:12s}
+  .mesa.vez::after,.r12.vez{animation-duration:5s}
 }
 </style>
 </head>
@@ -169,7 +215,7 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:v
   <header class="topo">
     <div>
       <h1>Escritório MeuZapi</h1>
-      <p class="sub">Toque numa pessoa para ver cargo, chefe e próxima rotina. <span class="relogio" id="relogio"></span></p>
+      <p class="sub">Toque numa pessoa para ver a tarefa, o chefe e a próxima rotina. <span class="relogio" id="relogio"></span></p>
     </div>
     <ul class="contagem" id="contagem" aria-label="Resumo dos estados"></ul>
   </header>
@@ -183,14 +229,14 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:v
   </section>
 
   <section aria-labelledby="t-org">
-    <div class="cab-sec"><h2 id="t-org">Organograma</h2><p class="sub">Do CEO aos funcionários, com o mesmo estado da planta.</p></div>
+    <div class="cab-sec"><h2 id="t-org">Organograma</h2><p class="sub">Pedidos descem do CEO, entregas sobem de volta.</p></div>
     <p class="davi">Davi, dono</p>
     <ul class="arvore" id="arvore"></ul>
   </section>
 
   <footer>
-    <p>Estado calculado pelo horário das rotinas, não ao vivo.</p>
-    <p>Fontes: .claude/agents, docs/equipe/REGRAS.md, docs/equipe/ROTINA-24H.md e docs/equipe/memoria, datas do git em 24/12/2026.</p>
+    <p>Estado calculado pelo horário das rotinas, não ao vivo. Ninguém fica parado: fora da rotina e do estudo, todos tocam a própria tarefa, e a R12 chama 1 por hora.</p>
+    <p>Fontes: .claude/agents, docs/equipe/TAREFAS.md, docs/equipe/ROTINA-24H.md e docs/equipe/memoria, em 24/12/2026.</p>
   </footer>
 </main>
 
@@ -203,27 +249,30 @@ const AREAS={
   jur:{nome:'Jurídico',cor:'#A991F7'},gat:{nome:'Gatilhos',cor:'#FF9466'}
 };
 const COORD='ceo-meuzapi, com tarefas pelo coord-institucional';
-// dados lidos de .claude/agents/*.md e docs/equipe/memoria/*.md (git log -1 --format=%cs)
+// tf: tarefa atual (TAREFAS.md "a fazer"; sem tarefa → memória ou missão do arquivo do agente)
 const AG=[
- {id:'ceo-meuzapi',a:'ceo',cargo:'Coordenador geral, CEO e juiz',chefe:'Davi, dono',sk:['ecc:verification-loop','verification-quality','design:design-critique','ig-audit'],mem:'Organograma sem dono de vendas por 2 semanas → 0 leads sem ninguém responsável pelo funil. Corrigido com coord-vendas.',dt:'2026-12-24'},
- {id:'coord-institucional',a:'inst',cargo:'Coordenador institucional',chefe:'ceo-meuzapi',sk:['ig-plan','calendario-reels','github-project-management','verification-quality'],dt:'2026-12-24'},
- {id:'coord-marketing',a:'mkt',cargo:'Coordenador de marketing',chefe:COORD,sk:['ig-plan','ig-reel','ig-carousel','ig-caption'],mem:'Legenda ATENDIMENTO reprovada 3x → sempre 3 opções ranqueadas.',dt:'2026-12-24'},
- {id:'editor-video',a:'mkt',cargo:'Editor de vídeo e motion designer',chefe:'coord-marketing',sk:['animation-styles','ecc:remotion-video-creation','ecc:video-editing','ecc:motion-advanced'],mem:'Emoji na tela reprovado pelo Davi → só ícone SVG da marca.',dt:'2026-12-24'},
- {id:'marketing-copy',a:'mkt',cargo:'Copywriter',chefe:'coord-marketing',sk:['marketing-skills:copywriting','marketing-skills:copy-editing','ig-caption','ig-human'],mem:'Legenda do Bingo tirou 5,8 (3a pessoa, sem cena, sem hashtag). Reescrita com cena com horário, "você" e 1 pedido → 10,0.',dt:'2026-12-24'},
- {id:'marketing-seo',a:'mkt',cargo:'Funcionário de SEO e Google',chefe:'coord-marketing',sk:['marketing-skills:seo-audit','marketing-skills:ai-seo','marketing-skills:schema','aeo:aeo'],dt:'2026-12-24'},
- {id:'marketing-radar',a:'mkt',cargo:'Funcionário de radar e pesquisa de referências',chefe:'coord-marketing',sk:['agent-reach','ig-viral','marketing-skills:competitors','injection-defense'],dt:'2026-12-24'},
- {id:'marketing-metricas',a:'mkt',cargo:'Analista de dados e métricas',chefe:'coord-marketing',sk:['ig-audit','marketing-skills:analytics','data-quality-auditor'],dt:'2026-12-24'},
- {id:'coord-vendas',a:'vend',cargo:'Coordenador de vendas e prospecção B2B',chefe:COORD,sk:['first-customer-finder','marketing-skills:prospecting','ecc:lead-intelligence','marketing-skills:sales-enablement'],dt:'2026-12-24'},
- {id:'vendas-prospeccao',a:'vend',cargo:'Funcionário de prospecção',chefe:'coord-vendas',sk:['first-customer-finder','marketing-skills:prospecting','injection-defense'],dt:'2026-12-24'},
- {id:'coord-ti',a:'ti',cargo:'Coordenador de TI',chefe:COORD,sk:['ecc:security-review','code-review','ecc:verification-loop','browser'],mem:'pytrends com python3 -I não acha módulo (ignora site do usuário) → rodar sem -I em pasta vazia.',dt:'2026-12-24'},
- {id:'ti-qa',a:'ti',cargo:'Funcionário de QA e testes',chefe:'coord-ti',sk:['ecc:e2e-testing','ecc:browser-qa','ecc:verification-loop','browser'],dt:'2026-12-24'},
- {id:'coord-visual',a:'vis',cargo:'Coordenador de recursos visuais',chefe:COORD,sk:['frontend-design:frontend-design','design:design-critique','design:accessibility-review','a11y-audit'],dt:'2026-12-24'},
- {id:'coord-juridico',a:'jur',cargo:'Coordenador jurídico',chefe:COORD,sk:['legal:compliance-check','ecc:deep-research','verification-quality'],dt:'2026-12-24'},
- {id:'coord-gatilhos',a:'gat',cargo:'Coordenador de gatilhos humanos e pesquisa científica',chefe:COORD,sk:['marketing-skills:marketing-psychology','ecc:deep-research','litreview','injection-defense'],dt:'2026-12-24'}
+ {id:'ceo-meuzapi',a:'ceo',cargo:'Coordenador geral, CEO e juiz',chefe:'Davi, dono',tf:'Destravar a distribuição dos Reels',sk:['ecc:verification-loop','verification-quality','design:design-critique','ig-audit'],mem:'Organograma sem dono de vendas por 2 semanas → 0 leads sem ninguém responsável pelo funil. Corrigido com coord-vendas.',dt:'2026-12-24'},
+ {id:'coord-institucional',a:'inst',cargo:'Coordenador institucional',chefe:'ceo-meuzapi',tf:'Regra "todo Reels tem voz" na R2',sk:['ig-plan','calendario-reels','github-project-management','verification-quality'],dt:'2026-12-24'},
+ {id:'coord-marketing',a:'mkt',cargo:'Coordenador de marketing',chefe:COORD,tf:'Plano da semana de 29/12',sk:['ig-plan','ig-reel','ig-carousel','ig-caption'],mem:'Legenda ATENDIMENTO reprovada 3x → sempre 3 opções ranqueadas.',dt:'2026-12-24'},
+ {id:'editor-video',a:'mkt',cargo:'Editor de vídeo e motion designer',chefe:'coord-marketing',tf:'Reel João Academia 2: 4 correções',sk:['animation-styles','ecc:remotion-video-creation','ecc:video-editing','ecc:motion-advanced'],mem:'Emoji na tela reprovado pelo Davi → só ícone SVG da marca.',dt:'2026-12-24'},
+ {id:'marketing-copy',a:'mkt',cargo:'Copywriter',chefe:'coord-marketing',tf:'Legendas com cena, horário e 1 pedido',sk:['marketing-skills:copywriting','marketing-skills:copy-editing','ig-caption','ig-human'],mem:'Legenda do Bingo tirou 5,8 (3a pessoa, sem cena, sem hashtag). Reescrita com cena com horário, "você" e 1 pedido → 10,0.',dt:'2026-12-24'},
+ {id:'marketing-seo',a:'mkt',cargo:'Funcionário de SEO e Google',chefe:'coord-marketing',tf:'Auditar sitemap, schema e meta do site',sk:['marketing-skills:seo-audit','marketing-skills:ai-seo','marketing-skills:schema','aeo:aeo'],dt:'2026-12-24'},
+ {id:'marketing-radar',a:'mkt',cargo:'Funcionário de radar e pesquisa de referências',chefe:'coord-marketing',tf:'Caçar posts 3x acima da média',sk:['agent-reach','ig-viral','marketing-skills:competitors','injection-defense'],dt:'2026-12-24'},
+ {id:'marketing-metricas',a:'mkt',cargo:'Analista de dados e métricas',chefe:'coord-marketing',tf:'Funil com números reais do Instagram',sk:['ig-audit','marketing-skills:analytics','data-quality-auditor'],dt:'2026-12-24'},
+ {id:'coord-vendas',a:'vend',cargo:'Coordenador de vendas e prospecção B2B',chefe:COORD,tf:'Abordagens prontas para o Davi enviar',sk:['first-customer-finder','marketing-skills:prospecting','ecc:lead-intelligence','marketing-skills:sales-enablement'],dt:'2026-12-24'},
+ {id:'vendas-prospeccao',a:'vend',cargo:'Funcionário de prospecção',chefe:'coord-vendas',tf:'Achar academias com dado público',sk:['first-customer-finder','marketing-skills:prospecting','injection-defense'],dt:'2026-12-24'},
+ {id:'coord-ti',a:'ti',cargo:'Coordenador de TI',chefe:COORD,tf:'Login rápido em branch, com testes',sk:['ecc:security-review','code-review','ecc:verification-loop','browser'],mem:'pytrends com python3 -I não acha módulo (ignora site do usuário) → rodar sem -I em pasta vazia.',dt:'2026-12-24'},
+ {id:'ti-qa',a:'ti',cargo:'Funcionário de QA e testes',chefe:'coord-ti',tf:'Testar telas de 320 a 1440 px',sk:['ecc:e2e-testing','ecc:browser-qa','ecc:verification-loop','browser'],dt:'2026-12-24'},
+ {id:'coord-visual',a:'vis',cargo:'Coordenador de recursos visuais',chefe:COORD,tf:'/solicitar no celular, formulário primeiro',sk:['frontend-design:frontend-design','design:design-critique','design:accessibility-review','a11y-audit'],dt:'2026-12-24'},
+ {id:'coord-juridico',a:'jur',cargo:'Coordenador jurídico',chefe:COORD,tf:'Parecer sobre "IA" nas páginas legais',sk:['legal:compliance-check','ecc:deep-research','verification-quality'],dt:'2026-12-24'},
+ {id:'coord-gatilhos',a:'gat',cargo:'Coordenador de gatilhos humanos e pesquisa científica',chefe:COORD,tf:'Estudos sobre retenção em academias',sk:['marketing-skills:marketing-psychology','ecc:deep-research','litreview','injection-defense'],dt:'2026-12-24'}
 ];
 const ORG={'ceo-meuzapi':['coord-institucional'],'coord-institucional':['coord-vendas','coord-marketing','coord-gatilhos','coord-ti','coord-visual','coord-juridico'],
   'coord-vendas':['vendas-prospeccao'],'coord-marketing':['editor-video','marketing-copy','marketing-seo','marketing-radar','marketing-metricas'],'coord-ti':['ti-qa']};
-// ROTINA-24H.md. dias: 0 dom ... 6 sáb
+const PAI={};for(const p in ORG)for(const f of ORG[p])PAI[f]=p;
+const ARESTAS=Object.entries(PAI);
+// R12: lista fixa em ordem alfabética (ROTINA-24H.md)
+const ALFA=AG.map(a=>a.id).sort();
 const TODOS=[0,1,2,3,4,5,6];
 const ROT=[
  {r:'R7',n:'Radar de ideias',d:TODOS,h:6,m:30,q:['coord-marketing']},
@@ -247,75 +296,102 @@ const DIAS_L=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const SEM=10080, JAN=45;
 
 function quemRoda(r,dia){return r.estudo?ESTUDO[dia]:r.q}
-// rotinas ativas do agente como lista {r, minuto da semana}
-function inst(id){const o=[];for(const r of ROT){if(r.prop)continue;for(const d of r.d)if(quemRoda(r,d).includes(id))o.push({r,d,mw:d*1440+r.h*60+r.m})}return o}
+function inst(id){const o=[];for(const r of ROT)for(const d of r.d)if(quemRoda(r,d).includes(id))o.push({r,d,mw:d*1440+r.h*60+r.m});return o}
+// 3 estados, sem espera: em rotina > estudando (dia da R5) > melhorando a MeuZapi
 function estado(id,dia,min){
   const agora=dia*1440+min;
-  for(const x of inst(id)){if(x.r.estudo)continue;const dif=Math.abs(((agora-x.mw)%SEM+SEM+SEM/2)%SEM-SEM/2);if(dif<=JAN)return{s:'trab',por:x.r}}
+  for(const x of inst(id)){if(x.r.estudo)continue;const dif=Math.abs(((agora-x.mw)%SEM+SEM+SEM/2)%SEM-SEM/2);if(dif<=JAN)return{s:'rot',por:x.r}}
   if(ESTUDO[dia].includes(id))return{s:'est'};
-  return{s:'esp'};
+  return{s:'mel'};
 }
 function proxima(id,dia,min){
   const agora=dia*1440+min;let best=null,bd=1e9;
   for(const x of inst(id)){const dlt=((x.mw-agora)%SEM+SEM)%SEM||SEM;if(dlt<bd){bd=dlt;best=x}}
   return best;
 }
-// self-check: quinta 9h05 → coord-marketing trabalhando (R1), marketing-copy estudando, ti-qa em espera; sex 21h30 jurídico trabalhando; dom 23h50 vs R7 seg 6h30 longe
-console.assert(estado('coord-marketing',4,545).s==='trab'&&estado('marketing-copy',4,545).s==='est'&&estado('ti-qa',4,545).s==='esp'&&estado('coord-juridico',5,1290).s==='trab'&&estado('coord-marketing',0,1430).s!=='trab','estado() falhou');
+const vezR12=(hora,doy)=>ALFA[(hora+doy)%15];
+// self-check: qui 9h05 → coord-marketing em rotina (R1), marketing-copy estudando, ti-qa melhorando; sex 21h30 jurídico em rotina; 24/12 (dia 358) 10h → (10+358)%15=8 editor-video
+console.assert(estado('coord-marketing',4,545).s==='rot'&&estado('marketing-copy',4,545).s==='est'&&estado('ti-qa',4,545).s==='mel'&&estado('coord-juridico',5,1290).s==='rot'&&estado('coord-marketing',0,1430).s!=='rot','estado() falhou');
 console.assert(proxima('coord-visual',4,600).d===5&&proxima('coord-visual',4,600).r.r==='R4','proxima() falhou');
+console.assert(ALFA.length===15&&ALFA[0]==='ceo-meuzapi'&&ALFA[14]==='vendas-prospeccao'&&vezR12(10,358)==='editor-video','vezR12() falhou');
 
 function agoraBR(){
-  const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',weekday:'short',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
-  return{dia:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),min:(+p.hour%24)*60+ +p.minute};
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',weekday:'short',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  const h=+p.hour%24;
+  return{dia:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),min:h*60+ +p.minute,h,seg:+p.second,
+    doy:(Date.UTC(+p.year,+p.month-1,+p.day)-Date.UTC(+p.year,0,1))/864e5+1};
 }
 const hm=(h,m)=>h+'h'+(m?String(m).padStart(2,'0'):'');
-const LAB={trab:'trabalhando',est:'estudando',esp:'em espera'};
-const ICO={trab:'<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="currentColor"/></svg>',
+const LAB={rot:'em rotina',est:'estudando',mel:'melhorando a MeuZapi'};
+const ICO={rot:'<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.6V6l1.6 1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
   est:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 3c2-1 3.5-1 5 .5C7.5 2 9 2 11 3v6.5c-2-1-3.5-1-5 .5-1.5-1.5-3-1.5-5-.5z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
-  esp:'<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.6V6l1.6 1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'};
+  mel:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 9.5l3-3 2 2 4-4.5M7.5 4h3v3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 const chip=s=>`<span class="st st-${s}">${ICO[s]}${LAB[s]}</span>`;
 const CAB=['#1E2B29','#5A3B2A','#2E2A36','#7A4B30','#3A2C22'];
+// aleatório determinístico pelo índice
+const rnd=(i,k)=>{const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)};
+const tela=i=>i%2
+  ?`<g>${[[25,8,14],[27,11,20],[27,14,11],[25,17,17]].map(([x,y,w])=>`<rect class="ln" x="${x}" y="${y}" width="${w}" height="1.7" rx=".8"/>`).join('')}</g><rect class="cursor" x="43" y="16.6" width="1.4" height="2.5"/>`
+  :`<g>${[5,7,6,9,11].map((h,j)=>`<rect class="bar" x="${26+j*5.6}" y="${19-h}" width="3.4" height="${h}" rx=".6"/>`).join('')}</g>`;
 function fig(id,i,mesa=true){
   const c=AREAS[AG.find(a=>a.id===id).a].cor, h=CAB[i%CAB.length];
-  return `<svg class="fig" viewBox="0 0 80 80" aria-hidden="true">${mesa?`<rect class="desk" x="6" y="4" width="68" height="28" rx="3"/><rect class="mon" x="25" y="7" width="30" height="5" rx="1.5"/><rect class="tela" x="27" y="12.5" width="26" height="1.6" rx=".8"/><rect class="kb" x="29" y="19" width="22" height="7" rx="1.5"/><g class="livro"><rect x="27" y="17" width="12.5" height="12" rx="1" fill="#fff" stroke="#0B2E2A" stroke-width=".8"/><rect x="40.5" y="17" width="12.5" height="12" rx="1" fill="#fff" stroke="#0B2E2A" stroke-width=".8"/><path d="M30 21h7M30 24h6M43 21h7M43 24h6" stroke="#0B2E2A" stroke-width=".7" opacity=".5"/></g><circle class="chair" cx="40" cy="60" r="16"/>`:''}<g class="pessoa"><rect class="bl" x="27" y="${mesa?27:30}" width="6.5" height="22" rx="3.2" fill="${c}" stroke="#0B2E2A" stroke-opacity=".25"/><rect class="br" x="46.5" y="${mesa?27:30}" width="6.5" height="22" rx="3.2" fill="${c}" stroke="#0B2E2A" stroke-opacity=".25"/><g class="ombro"><ellipse cx="40" cy="54" rx="17" ry="8.5" fill="${c}" stroke="#0B2E2A" stroke-opacity=".3"/></g><circle class="cab" cx="40" cy="51" r="8.2" fill="${h}"/></g></svg>`;
+  const st=`--t:${(13+rnd(i,1)*8).toFixed(2)}s;--d:${(-rnd(i,2)*20).toFixed(2)}s;--k:${(.24+rnd(i,3)*.16).toFixed(2)}s`;
+  const braco=(cls,x)=>`<g class="${cls}"><rect class="mao" x="${x}" y="${mesa?28:30}" width="6.5" height="21" rx="3.2" fill="${c}" stroke="#0B2E2A" stroke-opacity=".25"/></g>`;
+  return `<svg class="fig" viewBox="0 0 80 80" aria-hidden="true" style="${st}">${mesa?`<rect class="desk" x="4" y="3" width="72" height="31" rx="3"/>
+<rect class="mon" x="22" y="5" width="36" height="16" rx="2"/>${tela(i)}<rect class="brilho" x="22" y="5" width="36" height="16" rx="2"/>
+<rect class="kb" x="28" y="23" width="24" height="6" rx="1.5"/>
+<g class="livro"><rect x="25" y="22" width="14.5" height="11" rx="1" fill="#fff" stroke="#0B2E2A" stroke-width=".8"/><rect x="40.5" y="22" width="14.5" height="11" rx="1" fill="#fff" stroke="#0B2E2A" stroke-width=".8"/><path d="M28 25.5h8M28 28.5h6M43.5 25.5h8M43.5 28.5h6" stroke="#0B2E2A" stroke-width=".7" opacity=".5"/><rect class="pag" x="40.5" y="22" width="14.5" height="11" rx="1" fill="#F1F7F4" stroke="#0B2E2A" stroke-width=".8"/></g>
+<g><rect x="7" y="9" width="11" height="14" rx="1" fill="#E9F1EE" stroke="#0B2E2A" stroke-width=".6" stroke-opacity=".5"/><rect class="folha" x="7" y="8" width="11" height="14" rx="1" fill="#fff" stroke="#0B2E2A" stroke-width=".6" stroke-opacity=".5"/><path d="M9 12h7M9 15h5" stroke="#0B2E2A" stroke-width=".6" opacity=".45"/></g>
+<g class="xic"><circle cx="67" cy="14" r="3.6" fill="#fff" stroke="#0B2E2A" stroke-width=".7" stroke-opacity=".6"/><circle cx="67" cy="14" r="2.3" fill="#6B4A2F"/><rect x="70" y="13" width="2.4" height="2" rx=".8" fill="#fff" stroke="#0B2E2A" stroke-width=".5" stroke-opacity=".6"/></g>
+<circle class="chair" cx="40" cy="62" r="15"/>`:`<g class="papel-mao"><rect x="33" y="12" width="14" height="17" rx="1.2" fill="#fff" stroke="#0B2E2A" stroke-width=".8"/><path d="M36 17h8M36 20h6M36 23h7" stroke="#0B2E2A" stroke-width=".7" opacity=".5"/></g>`}
+<g class="pessoa">${braco('be',27)}${braco('bd',46.5)}<ellipse cx="40" cy="55" rx="17" ry="8.5" fill="${c}" stroke="#0B2E2A" stroke-opacity=".3"/><g class="cab"><circle cx="31.6" cy="51" r="2.4" fill="#C98E64"/><circle cx="48.4" cy="51" r="2.4" fill="#C98E64"/><circle cx="40" cy="51" r="8.2" fill="${h}"/><path d="M35 47q5-3 10 0" stroke="#fff" stroke-opacity=".25" stroke-width="1.2" fill="none"/></g></g></svg>`;
 }
 const POS=Object.fromEntries(AG.map((a,i)=>[a.id,i]));
 const $=s=>document.querySelector(s);
+const RELOGIO=`<svg class="deco relogio-parede" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.5" fill="var(--card)" stroke="var(--wall)" stroke-width="2.5"/>${[0,90,180,270].map(a=>`<rect x="19.2" y="5" width="1.6" height="4" fill="var(--ink)" transform="rotate(${a} 20 20)"/>`).join('')}<rect class="ponteiro" id="ph" x="18.8" y="10" width="2.4" height="11" rx="1.2" fill="var(--ink)"/><rect class="ponteiro" id="pm" x="19.2" y="6.5" width="1.6" height="14.5" rx=".8" fill="var(--ink)"/><rect class="ponteiro" id="ps" x="19.6" y="5" width=".8" height="17" fill="#E5484D"/><circle cx="20" cy="20" r="1.8" fill="var(--ink)"/></svg>`;
+const VASO=(pos,t)=>`<svg class="deco planta-vaso" style="${pos};--t:${t}s" viewBox="0 0 30 38" aria-hidden="true"><g class="folhagem"><path d="M15 26C9 22 4 15 6 6c5 4 8 11 9 20z" fill="#00A884"/><path d="M15 26c6-4 11-11 9-20-5 4-8 11-9 20z" fill="#2FBF8F"/><path d="M15 27c-1-8 0-15 0-24 2 8 2 16 0 24z" fill="#00745B"/></g><path d="M8 25h14l-2 12H10z" fill="#C98E64" stroke="#0B2E2A" stroke-opacity=".35"/></svg>`;
 
 // planta
 const ordemSalas=['ceo','inst','gat','mkt','vend','ti','vis','jur'];
+const DECO={ceo:RELOGIO+VASO('left:8px;bottom:6px',4.3),mkt:VASO('right:10px;top:6px',5.6),ti:VASO('right:8px;top:4px',4.9),jur:VASO('right:8px;top:4px',6.2)};
 $('#planta').innerHTML=ordemSalas.map(k=>{const ag=AG.filter(a=>a.a===k);
-  return `<div class="sala s-${k}"><h3>${AREAS[k].nome} <span>${ag.length===1?'1 mesa':ag.length+' mesas'}</span></h3><div class="mesas">${ag.map(a=>`<button class="mesa" data-id="${a.id}" id="m-${a.id}">${fig(a.id,POS[a.id])}<span class="nome">${a.id.replace(/-/g,'-<wbr>')}</span><span class="estado"></span></button>`).join('')}</div><span class="porta" aria-hidden="true"></span></div>`}).join('')+'<div class="andarilho" id="andarilho"></div>';
+  return `<div class="sala s-${k}"><h3>${AREAS[k].nome} <span>${ag.length===1?'1 mesa':ag.length+' mesas'}</span></h3>${DECO[k]||''}<div class="mesas">${ag.map(a=>`<button class="mesa" data-id="${a.id}" id="m-${a.id}"><span class="vez-tag">na vez agora</span>${fig(a.id,POS[a.id])}<span class="nome">${a.id.replace(/-/g,'-<wbr>')}</span><span class="estado"></span><span class="tarefa">${a.tf}</span></button>`).join('')}</div><span class="porta" aria-hidden="true"></span></div>`}).join('');
+{const t=agoraBR(),s=t.seg,m=(t.min%60)*60+s,h=(t.h%12)*3600+m;
+ [['#ps',60,s],['#pm',3600,m],['#ph',43200,h]].forEach(([q,d,x])=>{const e=$(q);e.style.animationDuration=d+'s';e.style.animationDelay=-x+'s'})}
 
-// organograma
-function no(id){const a=AG.find(x=>x.id===id);const f=ORG[id];
-  return `<li><button class="no" data-id="${id}"><span class="cor" style="background:${AREAS[a.a].cor}"></span><span class="txt"><b>${id}</b><small>${a.cargo}</small></span><span class="estado"></span></button>${f?`<ul>${f.map(no).join('')}</ul>`:''}</li>`}
+// organograma: fluxo do CEO aos coordenadores e de volta
+let ni=0;
+function no(id){const a=AG.find(x=>x.id===id);const f=ORG[id];const i=ni++;
+  return `<li style="--d:${(-rnd(i,4)*2.6).toFixed(2)}s"><button class="no" data-id="${id}"><span class="cor" style="background:${AREAS[a.a].cor}"></span><span class="txt"><b>${id}</b><small>${a.tf}</small></span><span class="estado"></span></button>${f?`<ul><span class="fluxo" aria-hidden="true" style="--t:${(2.6+rnd(i,5)*1.6).toFixed(2)}s"><i></i><i class="volta" style="--d:-${(rnd(i,6)*2).toFixed(2)}s"></i></span>${f.map(no).join('')}</ul>`:''}</li>`}
 $('#arvore').innerHTML=no('ceo-meuzapi');
 
-let EST={};
+let EST={},VEZ='';
 function render(){
-  const {dia,min}=agoraBR();
-  $('#relogio').textContent=`Agora em Brasília: ${DIAS_L[dia].toLowerCase()}, ${String(Math.floor(min/60)).padStart(2,'0')}:${String(min%60).padStart(2,'0')}.`;
-  const cont={trab:0,est:0,esp:0};
-  for(const a of AG){const e=estado(a.id,dia,min);EST[a.id]=e;cont[e.s]++;
-    const m=$('#m-'+a.id);m.classList.remove('trab','est','esp');m.classList.add(e.s);
-    m.setAttribute('aria-label',`${a.id}, ${a.cargo}, ${LAB[e.s]}`);
+  const {dia,min,h,doy}=agoraBR();VEZ=vezR12(h,doy);
+  $('#relogio').textContent=`Agora em Brasília: ${DIAS_L[dia].toLowerCase()}, ${String(h).padStart(2,'0')}:${String(min%60).padStart(2,'0')}.`;
+  const cont={rot:0,est:0,mel:0};
+  for(const a of AG){const e=estado(a.id,dia,min);EST[a.id]=e;cont[e.s]++;const v=a.id===VEZ;
+    const m=$('#m-'+a.id);m.classList.remove('rot','est','mel');m.classList.add(e.s);m.classList.toggle('vez',v);
+    m.setAttribute('aria-label',`${a.id}, ${a.cargo}, ${LAB[e.s]}${v?', na vez da R12 agora':''}. Tarefa: ${a.tf}`);
+    document.querySelectorAll(`.no[data-id="${a.id}"]`).forEach(el=>el.classList.toggle('vez',v));
     document.querySelectorAll(`[data-id="${a.id}"] .estado`).forEach(el=>el.innerHTML=chip(e.s));}
-  $('#contagem').innerHTML=['trab','est','esp'].map(s=>`<li>${chip(s)}<span>${cont[s]}</span></li>`).join('');
+  $('#contagem').innerHTML=['mel','rot','est'].map(s=>`<li>${chip(s)}<span>${cont[s]}</span></li>`).join('')+`<li><span class="vez-tag" style="display:inline-block">na vez agora</span><span>${VEZ}</span></li>`;
   // linha do dia
   const hoje=ROT.filter(r=>r.d.includes(dia));
-  $('#dia-legenda').textContent=`${DIAS_L[dia]}. Traço verde: DM automática por palavra-chave, de hora em hora (script).`;
+  $('#dia-legenda').textContent=`${DIAS_L[dia]}. Barras verdes: R12 a cada hora no minuto 17, a clara é a vez de agora. Traços finos: DM automática.`;
   const X=t=>`calc(${(t/1440*100).toFixed(3)}%)`;
   let html='';
-  for(let h=0;h<=24;h+=3)html+=`<span class="grade" style="left:${X(h*60)}"></span><span class="hora" style="left:${X(h*60)}">${h}h</span>`;
-  for(let h=0;h<24;h++)html+=`<span class="dm" style="left:${X(h*60)}"></span>`;
+  for(let k=0;k<=24;k+=3)html+=`<span class="grade" style="left:${X(k*60)}"></span><span class="hora" style="left:${X(k*60)}">${k}h</span>`;
+  for(let k=0;k<24;k++){const t=k*60+17;html+=`<span class="dm" style="left:${X(k*60)}"></span><span class="r12${k===h?' vez':t<min?' ja':''}" style="left:${X(t)}" title="R12 ${hm(k,17)}: ${vezR12(k,doy)}"></span>`}
   const grupos={};hoje.forEach(r=>{const t=r.h*60+r.m;(grupos[t]=grupos[t]||[]).push(r)});
-  Object.keys(grupos).map(Number).sort((a,b)=>a-b).forEach((t,i)=>{const rs=grupos[t];const prop=rs.every(r=>r.prop);const ativo=!prop&&Math.abs(min-t)<=JAN;
-    const lane=i%2;html+=`<span class="marco${prop?' prop':''}${ativo?' ativo':''}" style="left:${X(t)};top:${lane?44:12}px"><b>${[...new Set(rs.map(r=>r.r))].join(' ')}</b><i style="height:${lane?52:84}px"></i></span>`});
+  Object.keys(grupos).map(Number).sort((a,b)=>a-b).forEach((t,i)=>{const rs=grupos[t];const ativo=Math.abs(min-t)<=JAN;
+    const lane=i%2;html+=`<span class="marco${ativo?' ativo':''}" style="left:${X(t)};top:${lane?40:8}px"><b>${[...new Set(rs.map(r=>r.r))].join(' ')}</b><i style="height:${lane?46:78}px"></i></span>`});
   html+=`<span class="agora" style="left:${X(min)}"><span>agora</span></span>`;
   $('#trilho').innerHTML=html;
-  $('#hoje').innerHTML=hoje.map(r=>{const t=r.h*60+r.m;const ativo=!r.prop&&Math.abs(min-t)<=JAN;
-    return `<li class="${ativo?'ativo':''}"><time>${hm(r.h,r.m)}</time><span>${r.r} ${r.n}${r.prop?', proposta ainda não criada':''}<small>${quemRoda(r,dia).join(', ')}</small></span></li>`}).join('')||'<li>Nenhuma rotina hoje.</li>';
+  const prox=vezR12((h+1)%24,h===23?doy+1:doy);
+  $('#hoje').innerHTML=hoje.map(r=>{const t=r.h*60+r.m;const ativo=Math.abs(min-t)<=JAN;
+    return `<li class="${ativo?'ativo':''}"><time>${hm(r.h,r.m)}</time><span>${r.r} ${r.n}<small>${quemRoda(r,dia).join(', ')}</small></span></li>`}).join('')
+    +`<li class="ativo"><time>:17</time><span>R12 Melhorar a MeuZapi, de hora em hora<small>na vez: ${VEZ}; próxima hora: ${prox}</small></span></li>`;
   return min;
 }
 let minAtual=render();
@@ -326,13 +402,13 @@ setInterval(render,30000);
 const dlg=$('#painel');
 function abrir(id){
   const a=AG.find(x=>x.id===id);const {dia,min}=agoraBR();const e=estado(id,dia,min);const p=proxima(id,dia,min);
-  const props=ROT.filter(r=>r.prop&&r.q.includes(id));
   const dd=p?`${p.d===dia&&p.mw>dia*1440+min?'hoje':DIAS[p.d]} ${hm(p.r.h,p.r.m)}, ${p.r.r} ${p.r.n}`:'sem rotina fixa';
+  const r12=ALFA.indexOf(id);
   const [y,mo,d]=a.dt.split('-');
   $('#pn').innerHTML=`<div class="pn-top">${fig(id,POS[id])}<div><h2 id="pn-nome">${a.id}</h2><p class="sub" style="margin:0 0 6px">${a.cargo}</p>${chip(e.s)}</div><button class="fechar" id="fechar" aria-label="Fechar"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
-  <dl><div><dt>Área</dt><dd>${AREAS[a.a].nome}</dd></div><div><dt>Chefe</dt><dd>${a.chefe}</dd></div>
-  <div><dt>Agora</dt><dd>${e.s==='trab'?`na ${e.por.r} ${e.por.n}, das ${hm(e.por.h,e.por.m)}`:e.s==='est'?'dia de estudo dele na R5':'sem rotina nesta janela'}</dd></div>
-  <div><dt>Próxima rotina</dt><dd>${dd}${props.length?`<br><span class="vazio">Proposta: ${props.map(r=>`${r.r} ${r.n}, ${r.d.length===5?'seg a sex':r.d.map(x=>DIAS[x]).join(', ')} ${hm(r.h,r.m)}`).join('; ')} (ainda não criada)</span>`:''}</dd></div>
+  <dl><div><dt>Tarefa atual</dt><dd>${a.tf}</dd></div><div><dt>Área</dt><dd>${AREAS[a.a].nome}</dd></div><div><dt>Chefe</dt><dd>${a.chefe}</dd></div>
+  <div><dt>Agora</dt><dd>${e.s==='rot'?`na ${e.por.r} ${e.por.n}, das ${hm(e.por.h,e.por.m)}`:e.s==='est'?'dia de estudo dele na R5':'tocando a própria tarefa'}${id===VEZ?', e na vez da R12':''}</dd></div>
+  <div><dt>Próxima rotina</dt><dd>${dd}<br>R12: posição ${r12} no rodízio alfabético</dd></div>
   <div><dt>Skills principais</dt><dd class="chips">${a.sk.map(s=>`<span>${s}</span>`).join('')}</dd></div>
   <div><dt>Última atualização</dt><dd>${d}/${mo}/${y}, memória no git</dd></div>
   <div><dt>Último aprendizado</dt><dd>${a.mem||'<span class="vazio">sem registro ainda</span>'}</dd></div></dl>`;
@@ -341,21 +417,41 @@ function abrir(id){
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-id]');if(b)abrir(b.dataset.id)});
 dlg.addEventListener('click',ev=>{if(ev.target===dlg)dlg.close()});
 
-// passeio até o CEO: só quem está trabalhando
+// movimento entre mesas (só transform e opacity; posição lida 1 vez por viagem)
 const reduz=matchMedia('(prefers-reduced-motion: reduce)');
-const andar=$('#andarilho');let andando=false;
+const planta=$('#planta');
+const centro=(el,pl)=>{const r=el.getBoundingClientRect();return[r.left-pl.left+r.width/2,r.top-pl.top+44]};
+const andando=new Set();
 function passeio(){
-  if(reduz.matches||andando||document.hidden)return;
-  const c=AG.filter(a=>a.id!=='ceo-meuzapi'&&EST[a.id]&&EST[a.id].s==='trab');if(!c.length)return;
-  const a=c[Math.floor(Math.random()*c.length)];const de=$('#m-'+a.id),ceo=$('#m-ceo-meuzapi'),pl=$('#planta').getBoundingClientRect();
-  const pt=el=>{const r=el.getBoundingClientRect();return[r.left-pl.left+r.width/2-26,r.top-pl.top+30]};
-  const [x0,y0]=pt(de),[x1,y1]=pt(ceo);const ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI+90;
-  andar.innerHTML=fig(a.id,POS[a.id],false);andar.style.display='block';de.classList.add('fora');andando=true;
-  const T=(x,y,r)=>({transform:`translate(${x}px,${y+12}px) rotate(${r}deg)`});
-  const an=andar.animate([T(x0,y0,ang),{...T(x1,y1+40,ang),offset:.4},{...T(x1,y1+40,ang+180),offset:.55},T(x0,y0,ang+180)],{duration:6400,easing:'ease-in-out'});
-  an.onfinish=()=>{andar.style.display='none';de.classList.remove('fora');andando=false};
+  if(reduz.matches||document.hidden||andando.size>=2)return;
+  const livres=AG.filter(a=>a.id!=='ceo-meuzapi'&&!andando.has(a.id)&&EST[a.id]?.s!=='est');if(!livres.length)return;
+  const a=livres[Math.floor(Math.random()*livres.length)];
+  const alvo=Math.random()<.5||!PAI[a.id]?'ceo-meuzapi':PAI[a.id];
+  const pl=planta.getBoundingClientRect(),de=$('#m-'+a.id);
+  const [x0,y0]=centro(de,pl),[x1,y1]=centro($('#m-'+alvo),pl);
+  const ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI+90;
+  const el=document.createElement('div');el.className='andarilho';el.innerHTML=fig(a.id,POS[a.id],false);
+  planta.append(el);de.classList.add('fora');andando.add(a.id);
+  const T=(x,y,r)=>({transform:`translate(${x-26}px,${y-26}px) rotate(${r}deg)`});
+  const dur=5200+Math.hypot(x1-x0,y1-y0)*6;
+  el.animate([T(x0,y0,ang),{...T(x1,y1+34,ang),offset:.42},{...T(x1,y1+34,ang+180),offset:.56},T(x0,y0,ang+180)],{duration:dur,easing:'ease-in-out'})
+    .onfinish=()=>{el.remove();de.classList.remove('fora');andando.delete(a.id)};
+  el.querySelector('.papel-mao').animate([{opacity:1},{opacity:1,offset:.44},{opacity:0,offset:.48},{opacity:0}],{duration:dur,fill:'forwards'});
 }
-setInterval(passeio,9000);setTimeout(passeio,1500);
+function voo(){
+  if(reduz.matches||document.hidden)return;
+  let [f,p]=ARESTAS[Math.floor(Math.random()*ARESTAS.length)];if(Math.random()<.5)[f,p]=[p,f];
+  const pl=planta.getBoundingClientRect();const [x0,y0]=centro($('#m-'+f),pl),[x1,y1]=centro($('#m-'+p),pl);
+  const el=document.createElement('div');el.className='papel-voa';
+  el.innerHTML='<svg viewBox="0 0 14 17" width="14" height="17" aria-hidden="true"><path d="M1 1h8l4 4v11H1z" fill="#fff" stroke="#0B2E2A" stroke-width="1"/><path d="M3.5 7h7M3.5 10h7M3.5 13h4" stroke="#00A884" stroke-width="1"/></svg>';
+  planta.append(el);
+  const arco=Math.min(80,30+Math.hypot(x1-x0,y1-y0)/6),rot=(Math.random()<.5?-1:1)*(180+Math.random()*180);
+  const T=(x,y,r,s,o)=>({transform:`translate(${x-7}px,${y-30}px) rotate(${r}deg) scale(${s})`,opacity:o});
+  el.animate([T(x0,y0,0,.6,0),{...T(x0,y0,0,1,1),offset:.1},{...T((x0+x1)/2,(y0+y1)/2-arco,rot/2,1.3,1),offset:.5},{...T(x1,y1,rot,1,1),offset:.9},T(x1,y1,rot,.6,0)],
+    {duration:1500+Math.random()*1200,easing:'ease-in-out'}).onfinish=()=>el.remove();
+}
+setInterval(passeio,2600);setTimeout(passeio,400);
+setInterval(voo,650);
 </script>
 </body>
 </html>
