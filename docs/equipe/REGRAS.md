@@ -25,6 +25,10 @@ ceo-meuzapi (juiz, aprova ou reprova, cria novos agentes) → coord-instituciona
 - Todo pedido do Davi passa primeiro pelo coord-institucional, que delega. O assistente principal só roteia e entrega.
 - O ceo-meuzapi decide e aprova sem pedir permissão ao Davi, sempre priorizando a forma 100% gratuita. Limite: faixas abaixo.
 
+## Escala 5x2 (pedido do Davi, 24/12: "Final de semana vcs podem descansar, só se eu pedir.")
+- Rotinas e agentes trabalham só de segunda a sexta. Sábado e domingo de folga; só trabalha com pedido do Davi. Crons em docs/equipe/ROTINA-24H.md.
+- Comentários e DM por palavra-chave seguem 24h, 7 dias: automação de resposta a lead, não é trabalho de agente.
+
 ## Autonomia 24h (pedido do Davi, 22/12)
 "Quero todos funcionando 24hrs, sem eu precisar mandar." Ninguém espera ordem do Davi.
 - Cada coordenador propõe soluções por conta própria: problema, proposta, prós, contras, custo (tem de ser R$ 0), esforço, prova ou fonte.
@@ -86,7 +90,7 @@ Instalar skill, plugin ou ferramenta gratuita está liberado, sem pedir ao Davi.
 - registrar em docs/equipe/ESTUDOS.md (só acrescentar no fim): data, agente, o que aprendeu, o que instalou, fonte (link), ideia aplicável.
 - SkillSpector antes de qualquer instalação (skill, plugin, CLI, repo): rodar `skillspector` no código → veredito do coord-ti (LIBERADO / BLOQUEADO, motivo em ESTUDOS.md). Sem veredito, não instala. Instalou sem scan → entrega REFAZER.
 O estudo registrado em ESTUDOS.md roda numa rotina só, em rodízio de áreas (R5 em ROTINA-24H.md).
-Rodízio de melhoria contínua (R12, pedido do Davi, 24/12: "ninguém tem que estar em espera, todos devem estar trabalhando para melhorar a MeuZapi."): de hora em hora, 24 h, 1 agente faz 1 melhoria pequena da própria área (faixa FAZ SOZINHO) ou estuda e aplica. Agente da vez = (hora de Brasília + dia do ano) mod 15 sobre a lista alfabética: ceo-meuzapi, coord-gatilhos, coord-institucional, coord-juridico, coord-marketing, coord-ti, coord-vendas, coord-visual, editor-video, marketing-copy, marketing-metricas, marketing-radar, marketing-seo, ti-qa, vendas-prospeccao. Entrega real (arquivo ou commit), proibido só analisar; arquivo em uso por outra rotina → outra melhoria. Tudo só no branch de trabalho (código com npm test); main só pela R6 após APROVADO. Detalhes no bloco R12 de ROTINA-24H.md.
+Rodízio de melhoria contínua (R12, pedido do Davi, 24/12: "ninguém tem que estar em espera, todos devem estar trabalhando para melhorar a MeuZapi."): de hora em hora, 24 h, seg a sex (escala 5x2), 1 agente faz 1 melhoria pequena da própria área (faixa FAZ SOZINHO) ou estuda e aplica. Agente da vez = (hora de Brasília + dia do ano) mod 15 sobre a lista alfabética: ceo-meuzapi, coord-gatilhos, coord-institucional, coord-juridico, coord-marketing, coord-ti, coord-vendas, coord-visual, editor-video, marketing-copy, marketing-metricas, marketing-radar, marketing-seo, ti-qa, vendas-prospeccao. Entrega real (arquivo ou commit), proibido só analisar; arquivo em uso por outra rotina → outra melhoria. Tudo só no branch de trabalho (código com npm test); main só pela R6 após APROVADO. Detalhes no bloco R12 de ROTINA-24H.md.
 
 ## Memória própria (pedido do Davi, 24/12)
 - Cada agente tem docs/equipe/memoria/<agente>.md com 3 seções: Referências (link, data, o que aprendi), Padrões que funcionam, Erros a não repetir.

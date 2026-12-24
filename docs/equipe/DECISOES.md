@@ -415,3 +415,17 @@ O quê: rotina R12 em ROTINA-24H.md (tabela + bloco), cron `CRON_TZ=America/Sao_
 Limites: código com npm test → fetch+merge → push no branch claude/ecstatic-ritchie-01wgh6 e na main; resto só no branch. Nada SÓ COM O DAVI; sem dependência nova; 1 agente, 1 melhoria, relatório até 5 linhas. Arquivo em uso por outra rotina (git status, commit nos últimos 15 min, rotina da mesma hora) → outra melhoria. Não toca DECISOES.md, TAREFAS.md, ESTUDOS.md nem memória alheia.
 Ajustes: REGRAS.md § Tempo ocioso (rodízio R12); regra de convivência de ROTINA-24H.md (R5 segue dona do ESTUDOS.md).
 Por quê: agentes paravam entre rotinas. Custo: 24 execuções/dia de 1 agente, teto de tokens fixo; 13 dos 15 agentes rodam em haiku. R$ 0.
+
+## 2026-12-24 | ceo-meuzapi | Missão 1 cliente: sem cargo novo, coord-vendas dono único; PACOTE DO DIA; alarme de constância
+Pedido do Davi: "constância e o nosso primeiro cliente. Tem algum agent para isso ou coordenador? Caso não, crie."
+Decisão: NÃO criar cargo. coord-vendas + vendas-prospeccao já cobrem funil; coord-marketing já cobre Reels (R2, R8). Lacuna real = meta, cadência e alarme, não pessoa. Gerente de constância = rodízio R12 maior e dono duplicado do funil → descartado.
+O quê: marketing/vendas/MISSAO-1-CLIENTE.md (meta 1 academia fechada até 29/01/2027; fechado = proposta aceita por escrito + WhatsApp conectado com aluno real + 1º pagamento; funil 185 → 160 → 23 → 9 → 1 em 5 semanas, hipótese recalibrada na R6 de 08/01). R10 vira PACOTE DO DIA (seg a sex 10h49, 8 academias, link wa.me com texto pronto ou ig.me, mensagem até 3 linhas, Davi envia em 10 min, nada automático). LISTA.md criada como registro anti-duplicata. Agentes coord-vendas e vendas-prospeccao ajustados.
+Alarme: R6 confere pacote do dia (seg a sex) e MP4 da R2 (seg, qua, sex); faltou → "FALHA | Rn | data | dono" aqui + refazer amanhã; 2 seguidas → PARA O DAVI.
+Calendário: Reels seg 19h, ter 12h, qui 19h (Davi publica a prévia aprovada); pauta R8 sex 16h47 para a semana seguinte.
+Pacote 26/12 (sáb, exceção pedida pelo Davi; 25/12 Natal sem abordagem): 8 academias de duelo.md, conferidas em business_discovery em 24/12; 4 descartadas (paradas ou sem sinal), 2 reserva.
+PRECISA DO DAVI: oferta de entrada (A piloto 14 dias sem custo; B 1º mês pela proposta do /solicitar, mín. R$ 97 já regra dele, cancelamento livre; CEO recomenda A); enviar o pacote de 26/12.
+Por quê: 0 clientes, 0 leads; o gargalo é distribuição e constância de envio. Custo R$ 0.
+
+## 2026-12-24 | ceo-meuzapi | Escala 5x2 (ordem do Davi)
+O quê: "Final de semana vcs podem descansar, só se eu pedir." Rotinas só seg a sex; sáb e dom de folga. ROTINA-24H.md: crons R1, R3, R5, R6, R7, R10, R12 em 1-5; R8 sex 16h47 (pauta da semana seguinte, R6 de sexta julga); R9 sex 8h41; R5 redistribuiu dom e sáb (coord-marketing seg, marketing-radar ter, coord-visual qua, coord-institucional qui). REGRAS.md § Escala 5x2. Comentários e DM por palavra-chave seguem 24h (automação de lead, não trabalho de agente).
+Por quê: ordem direta do Davi. Agendadores já trocados pelo coordenador.

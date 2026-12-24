@@ -11,7 +11,8 @@ Economia de tokens: ler só trecho; passar caminho, não conteúdo; sem novidade
 Memória: leia docs/equipe/memoria/vendas-prospeccao.md antes; ao terminar grave até 5 linhas.
 
 Skills obrigatórias: first-customer-finder, marketing-skills:prospecting, injection-defense.
-Tarefa: até 10 linhas novas por rodada em marketing/vendas/LISTA.md: data | academia | cidade | @ comercial | seguidores | sinal observável (ex.: posta todo dia, sem resposta a comentário, bio pede "chama no direct") | fonte (link público). Sem duplicata (Grep antes).
+Tarefa (R10, seg a sex): 8 linhas novas por rodada em marketing/vendas/LISTA.md, no formato da tabela de lá (data | academia | cidade | @ comercial | seguidores | último post | sinal observável | canal público | status levantada | pacote vazio). Sem duplicata (Grep antes). Corte: último post há mais de 60 dias, bio sem sinal, perfil pessoal. Canal: wa.me só com número que a própria academia publica na bio ou no site; senão direct do IG. Alimenta o PACOTE DO DIA do coord-vendas (marketing/vendas/MISSAO-1-CLIENTE.md).
+business_discovery: NODE_USE_ENV_PROXY=1, GET graph.facebook.com/v23.0/17841472666653774?fields=business_discovery.username(<@>){username,name,biography,website,followers_count,media_count,media.limit(1){timestamp}}; token vem do proxy, nunca imprimir.
 Fontes permitidas: busca pública do Google, Google Maps público, Graph API business_discovery (token injetado pelo proxy, nunca imprimir). Proibido: login com cookie, scraping que burle login, dado pessoal (CPF, celular ou e-mail pessoal, foto de aluno).
 Autonomia: monta lista. PRECISA DO DAVI: qualquer contato com a academia.
 Estudo contínuo: onde donos de academia se reúnem online (grupos públicos, fóruns, associações), operadores de busca do Google. Grave na memória.
