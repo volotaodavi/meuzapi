@@ -429,3 +429,17 @@ Por quê: 0 clientes, 0 leads; o gargalo é distribuição e constância de envi
 ## 2026-12-24 | ceo-meuzapi | Escala 5x2 (ordem do Davi)
 O quê: "Final de semana vcs podem descansar, só se eu pedir." Rotinas só seg a sex; sáb e dom de folga. ROTINA-24H.md: crons R1, R3, R5, R6, R7, R10, R12 em 1-5; R8 sex 16h47 (pauta da semana seguinte, R6 de sexta julga); R9 sex 8h41; R5 redistribuiu dom e sáb (coord-marketing seg, marketing-radar ter, coord-visual qua, coord-institucional qui). REGRAS.md § Escala 5x2. Comentários e DM por palavra-chave seguem 24h (automação de lead, não trabalho de agente).
 Por quê: ordem direta do Davi. Agendadores já trocados pelo coordenador.
+
+## 2026-12-24 | ceo-meuzapi | Porta de qualidade nos Reels da R2 (pedido do Davi: pendências agora, sem esperar 21h)
+Qualquer dia (marketing/reel/auto/2026-12-24-qualquer-dia.mp4): DESCARTAR. Nota 4,0 (8/14 = 5,7, veto C2).
+- C2 veto: linha 2 da legenda repete a tela ("Ter 7h ou qui 20h"), linha 4 repete "A MeuZapi marca".
+- C3: lista negra (EMPRESA-AUTONOMA.md seção 2). Dica P7 criada do zero, fora da tabela P7 do REPERTORIO (DECISOES linha 165). Balão de mensagem de aluno no WhatsApp ("Passa aqui qualquer dia"): mesmo motivo das ideias 2 e 4 do @useiplug. Lista negra repetida = DESCARTAR automático → refazer a legenda não salva.
+- C7: hookscore 43,4 na legenda e 44,4 na tela. C10: linha 3 tem 25 palavras. C13: pílula ATENDIMENTO com degrau no contorno de 12,6 a 15 s. C14: sem linha no BANCO-GANCHOS.md (arquivo nem existe) nem em DECISOES.
+- Passou: C1, C4, C5, C6 (detect 79,2 PASS), C8, C9, C11, C12. Áudio: -18,2 dB de média, pico -4,0 dB; voz Ana Alice nos 6 trechos de transcricao.txt.
+- Gasto de 166 créditos da voz: perdido. Molde e trilha ficam para reuso.
+João Academia 2 (marketing/reel/auto/2026-12-23-joao-academia.mp4): REFAZER fica de pé, com os mesmos 4 itens de 23/12. MP4 não mudou desde 23/12 12:35. Nota 4,0 (9/14 = 6,4, veto C1).
+- C1 veto: vídeo sem voz, e regra do Davi de 23/12 exige voz. Sem silêncio abaixo de -35 dB, média -14,2 dB, pico -1,7 dB: só trilha.
+- C11: traço do contorno ainda embaixo de "no seu lugar." aos 9,4 s. C13: "que enviaremos o link pra você" e "Para de salvar aluno como" com menos de 36 px.
+- Legenda refeita (1 rodada, só a legenda): marketing/reel/auto/joao-academia/legenda.txt. detect 53,7 REVIEW → 75,6 PASS (menor check 61,2). hookscore 36,4 → 75,7. Linhas com 14, 18, 12 e 11 palavras, 4 hashtags, 1 pedido igual ao da tela. Agora C6 e C7 passam.
+- Com o vídeo refeito, a nota prevista é 10 de 10. Volta ao CEO com MP4, folha e transcrição até 28/12 → vaga ter 29/12 19h. Se não ficar pronto, vale a regra de 23/12: Janeiro x março vai para terça.
+Limite: crítico e redator na mesma sessão do CEO → independência parcial. Áudio só medido, voz não ouvida por humano.
