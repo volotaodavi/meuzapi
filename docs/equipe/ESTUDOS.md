@@ -20,3 +20,8 @@
 - LIBERADO: @lhci/cli 0.18.0 (Apache-2.0), unlighthouse 0.20.0 (MIT), linkinator 8.1.0 (MIT), pa11y-ci 5.0.0 (LGPL-3.0, só CLI), pytrends 4.9.2 (Apache-2.0), backstopjs 6.3.25 (MIT, ressalva: score 100 por fontes e bundle minificado, sem achado CRITICAL).
 - Motivo: achados HIGH conferidos linha a linha → falso positivo ou trecho que não usamos (`lhci server`). Scan sem LLM, sem dependências transitivas.
 - Detalhe e prova: docs/equipe/rotina/2026-12-24-ti.md.
+
+## 2026-12-24 | editor-video | pipeline HTML + GSAP → MP4 (método @o.bonatti)
+- Instalado gsap 3.15.1 (npm, --ignore-scripts) em /home/user/animation-films/html-motion. Licença: Standard "no charge" (gsap.com/standard-license), grátis e comercial ok; proibido só em ferramenta no-code que concorra com Webflow.
+- skillspector scan --no-llm em dist/gsap.min.js + package.json + README: nota 0/100, LOW, 0 achados (cobertura parcial: minificado). Pacote inteiro estourou 300 s. Veredito LIBERADO/BLOQUEADO → pendente coord-ti.
+- Prova: marketing/reel/auto/2026-12-24-gymates-lancamento.mp4 (14 s). Transcrição dos 5 prompts: marketing/referencias/obonatti-prompts-motion.md.

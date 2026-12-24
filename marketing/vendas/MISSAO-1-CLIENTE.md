@@ -28,10 +28,9 @@ Leitura semanal (R6 de sexta): etapa com conversão abaixo da metade da meta →
 
 ## Oferta de entrada
 Existe hoje: /solicitar (formulário "sem compromisso") → proposta montada por src/proposta.js, regra do Davi: mínimo R$ 97/mês, sem teto. Preço nunca vai na mensagem fria (REGRAS.md).
-Não existe: teste, piloto ou condição de primeiro cliente. PRECISA DO DAVI, escolher 1:
-- A) Piloto de 14 dias sem custo e sem cartão, no WhatsApp real da academia; no fim, proposta normal do /solicitar. Prós: tira o risco do dono, fecha mais rápido. Contras: custo de mensagens e do assistente por 14 dias sai do nosso bolso; pode virar teste sem compra.
-- B) Sem piloto: primeiro mês pela proposta do /solicitar, cancelamento livre a qualquer momento no primeiro mês. Prós: já é receita, filtra curioso. Contras: mais atrito para quem nunca ouviu falar da MeuZapi.
-Recomendação do CEO: A, com prazo fixo e a data da conversa de proposta marcada no dia 1.
+Oferta de entrada (decisão do Davi, 24/12, mistura de A + B):
+- Piloto de 14 dias sem custo, no WhatsApp real da academia.
+- Depois do piloto, 1º mês pela proposta do /solicitar (mínimo R$ 97), com cancelamento livre.
 
 ## Demo (o que mandar quando responderem "sim")
 Vídeo de 1 min, tela real do assistente respondendo e marcando aula experimental, dados fictícios com aviso. Dono: coord-marketing + editor-video, prazo 28/12. Até lá: link https://meuzapi.vercel.app e conversa ao vivo com o Davi.

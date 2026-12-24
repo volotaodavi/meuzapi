@@ -443,3 +443,6 @@ João Academia 2 (marketing/reel/auto/2026-12-23-joao-academia.mp4): REFAZER fic
 - Legenda refeita (1 rodada, só a legenda): marketing/reel/auto/joao-academia/legenda.txt. detect 53,7 REVIEW → 75,6 PASS (menor check 61,2). hookscore 36,4 → 75,7. Linhas com 14, 18, 12 e 11 palavras, 4 hashtags, 1 pedido igual ao da tela. Agora C6 e C7 passam.
 - Com o vídeo refeito, a nota prevista é 10 de 10. Volta ao CEO com MP4, folha e transcrição até 28/12 → vaga ter 29/12 19h. Se não ficar pronto, vale a regra de 23/12: Janeiro x março vai para terça.
 Limite: crítico e redator na mesma sessão do CEO → independência parcial. Áudio só medido, voz não ouvida por humano.
+
+## 2026-12-24 | davi | oferta de entrada A+B
+Piloto de 14 dias sem custo; depois, 1º mês pela proposta do /solicitar (mín. R$ 97), com cancelamento livre.
