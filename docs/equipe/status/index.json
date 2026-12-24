@@ -1,0 +1,13 @@
+{
+  "atualizado": "2026-12-24T22:08:09.550Z",
+  "agentes": {
+    "coord-marketing": {
+      "agente": "coord-marketing",
+      "estado": "trabalhando",
+      "tarefa": "métricas e comentários do Instagram, relatório 19h",
+      "rotina": "R1",
+      "ts": "2026-12-24T22:08:09.550Z",
+      "commit": "e244a8f"
+    }
+  }
+}
