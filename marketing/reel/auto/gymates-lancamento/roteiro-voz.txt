@@ -1,0 +1,9 @@
+Roteiro falado, Reel Gymates lançamento (refazer 24/12). Voz: Ana Alice (ElevenLabs, eleven_multilingual_v2), PT-BR, feminina, tom de amiga de treino, animado sem gritar.
+Gerar uma faixa só. Pausa de 0,28 s entre frases (maior que pausa entre palavras). Voz desde o quadro 0. Total alvo 15,5 s (faixa 12 a 18 s).
+Texto vem da legenda proposta pelo CEO (DECISOES.md 24/12). "6h" falado "seis da manhã". Janela = cena onde a frase entra; depois o vídeo ressincroniza (const T no HTML).
+
+0,0 a 2,6    O Rafa te desafiou às seis da manhã. E você ainda tá na cama.
+2,8 a 5,0    No Gymates, sua academia vira ranking.
+5,3 a 7,7    Cada dia de treino acende o foguinho.
+8,0 a 10,9   Treinar sozinho é fácil de largar. Com a galera olhando, não.
+11,2 a 14,6  Marca quem treina com você e chama pro primeiro duelo.

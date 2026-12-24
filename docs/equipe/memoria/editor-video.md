@@ -16,3 +16,11 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - 2026-12-24 page.evaluate devolvendo Timeline do gsap → serialização circular trava o render. Sempre `{ seek(); }` sem retorno.
 - 2026-12-24 gsap.set fora do timeline reaplica a cada seek → texto aparece antes da hora. Estado inicial via tl.set(...,0) ou CSS.
 - 2026-12-24 background-clip:text em span com várias .w transformadas some → cor por palavra (span.v em cada palavra).
+- 2026-12-24 Gymates lançamento REFAZER (sem voz, gancho fora do quadro 0, foguinho sem número, fim sem pedido) → v2: gancho da legenda visível em t=0 (opacity 1 no CSS, só pulso), número de exemplo + "exemplo" em toda tela de app, pedido da legenda na tela final, tempos em const T para ressincronizar com a voz. Logo de abertura só gasta o quadro 0.
+- 2026-12-24 ressincronizar reel html pela voz: MAPA [voz, cena] + seek(T)=cena(interp) → sem reescrever tempos; trilha.py usa mesmo mapa (np.interp nos eventos, acorde estica). Pausas internas da frase via silencedetect -38dB d=0,12.
+- 2026-12-24 loudnorm 2 passadas linear encurta áudio ~0,09 s → encode com -af apad -t DUR, nunca -shortest (perdeu 3 quadros). loudnorm TP mínimo -9.
+
+## 2026-12-24 gymates-lancamento ressincronia voz
+- T = início de cada frase (voz-tempos.txt); fim = última fala + 0,6 s (render.mjs faz fade 0,6 s no fim → não cortar a cauda).
+- Trilha: cópia de joao-academia/trilha.py com ANC remapeado para o T novo; -17 dB sob a voz.
+- -14 LUFS sem estourar TP: volume + alimiter a 192 kHz (limit 0,74) → MP4 final -13,9 LUFS, TP -2,6 (ebur128 peak=true).

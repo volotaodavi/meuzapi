@@ -9,3 +9,6 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 
 ## Erros a não repetir
 - Organograma sem dono de vendas por 2 semanas → 0 leads sem ninguém responsável pelo funil. Corrigido com coord-vendas (DECISOES.md 24/12).
+- 2026-12-24 prova de voz sem whisper: espectrograma ffmpeg (showspectrumpic) → voz = formantes variáveis; trilha = linhas tonais retas + batida. render.mjs --audio aceita só trilha → checar voz sempre.
+- 2026-12-24 legenda proposta pelo CEO copiou texto da tela → vídeo seguiu a legenda → C2 veto. Antes de propor legenda: rodar teste de riscar contra roteiro da tela. Fonte: DECISOES.md 24/12 Gymates lançamento.
+- 24/12 Gymates legenda refeita: APROVADO 10,0. C2 x C8: linha do pedido repete tela por exigência do C8, não conta como veto. Contar palavras com awk NF, não confiar no número do pedido (vieram 19, não 20).

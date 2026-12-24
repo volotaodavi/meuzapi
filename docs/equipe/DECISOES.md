@@ -471,3 +471,16 @@ Falhou C12: avatares e "Qual deles?" em #FF2B33, fora da paleta. Não exige REFA
 "Oi, é o João!" cerca de 1 s antes da fala: não exige REFAZER. Aparece enquanto a voz diz "Aí chega:" (8,44 a 9,5 s), lido como mensagem chegando. Ajuste opcional em peça futura.
 Publicação: ter 29/12 19h. PRECISA DO DAVI (publicar post).
 Limite: crítico na mesma sessão que julgou a legenda → independência parcial. Áudio medido, voz não ouvida por humano.
+
+## 2026-12-24 | ceo-meuzapi | Reel Gymates lançamento refeito (21,3 s): REFAZER só legenda, nota 4,0 (veto C2)
+Vídeo: 4 itens do REFAZER anterior resolvidos (voz Ana Alice desde 0,00 s, gancho legível no quadro 0, foguinho 0→4→5 com bolinhas, tela final = pedido da legenda). -13,9 LUFS, TP -2,6. C11 ok na folha. Vídeo aprovado como está.
+Legenda (proposta do próprio CEO, 24/12, erro do CEO): falha C2 (veto) → linha 1 = texto da tela 0 s e voz; linha 2 = texto da tela 12 s e voz; teste de riscar apaga tudo menos o pedido. Falha C6: detect.py 59,1 REVIEW (burstiness 34,8, specificity 41,4). hookscore linha 1: 77,8.
+Cena 1 parada 5,5 s: não exige REFAZER. Voz ocupa 0 a 4,97 s; toast "Duelo valendo!" entra em 2 s (mudança dentro de 3 s); cortar dessincroniza a voz. Ajuste opcional em peça futura: 2o evento em 3,5 s.
+C12 nota: chama preenchida e coroa âmbar fora da paleta MeuZapi; aceito como identidade Gymates (logo âmbar+verde), sem cara de emoji.
+Refazer (marketing-copy, refação 1 de 2): 2 linhas novas sem repetir tela nem voz, cena concreta de aluno (hora, lugar), só função que existe (duelo, ranking, foguinho, Eu vou); linha 3 e hashtags mantidas. detect PASS, hookscore 50+ na linha 1. Volta ao crítico.
+Horário após aprovação: seg 28/12 19h (ter 29/12 19h é do João). PRECISA DO DAVI (publicar post).
+
+## 2026-12-24 | ceo-meuzapi | Reel Gymates lançamento, legenda refeita (refação 1 de 2): APROVADO, nota 10,0
+Peça: marketing/reel/auto/gymates-lancamento/legenda.txt (marketing-copy), vídeo já aprovado (entrada acima). Crítico separado = CEO, outra chamada.
+Porta 14/14. C2: riscar tela (HTML gymates-lancamento) e voz (roteiro-voz.txt) → linhas 1 e 2 ficam inteiras (Bia, sexta 19h, feed, sábado 8h não aparecem); linha 3 = pedido da tela final, exigido pelo C8. C6 detect 83,6 PASS; C7 hookscore 100. C9: 0 emoji ou travessão (grep), funções reais (ranking, feed, Eu vou em nota: REGRAS.md linha 3 e card Notas do vídeo). Bia = nome de exemplo, sem @. C10: 4 linhas, palavras 10/19/10, 4 hashtags. C13: mesmo molde de legenda-atendimento.txt (cena, dor, 1 pedido). C14: DECISOES 24/12 linha 480.
+Publicação: seg 28/12 19h. PRECISA DO DAVI (publicar post).
