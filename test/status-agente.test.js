@@ -25,11 +25,3 @@ test('status-agente grava arquivo do agente e index.json', () => {
   assert.deepEqual(JSON.parse(fs.readFileSync(arq, 'utf8')), st);
   assert.deepEqual(JSON.parse(fs.readFileSync(idx, 'utf8')).agentes['coord-ti'], st);
 });
-
-test('vercel.json libera GitHub no CSP só em /equipe', () => {
-  const v = require('../vercel.json');
-  const csp = r => r.headers.find(h => h.key === 'Content-Security-Policy')?.value || '';
-  const eq = v.headers.find(r => r.source === '/equipe(/.*)?');
-  assert.match(csp(eq), /connect-src 'self' https:\/\/raw\.githubusercontent\.com https:\/\/api\.github\.com/);
-  assert.doesNotMatch(csp(v.headers.find(r => r.source === '/(.*)')), /github/);
-});

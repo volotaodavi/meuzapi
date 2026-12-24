@@ -1084,6 +1084,7 @@ app.get('/xp/app.webmanifest', (_req, res) => {
 app.get('/favicon.ico', (_req, res) => res.redirect(301, '/logo.svg'));
 app.get(/^\/@[A-Za-z0-9._-]+\/?$/, (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'academia.html')));
 app.get('/convite/:token', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'convite.html')));
+app.use(require('./equipe')(logado, Erro));
 app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
 
 // Erros

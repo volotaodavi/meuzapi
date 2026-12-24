@@ -14,8 +14,8 @@ Repo: /home/user/meuzapi (Express na Vercel, https://meuzapi.vercel.app). Vídeo
 
 ## Sempre
 - Português do Brasil, direto, sem enrolar. Economizar tokens.
-- Antes de push na main: `npm test` passando. Push: `git push -q origin HEAD:claude/ecstatic-ritchie-01wgh6 && git push -q origin HEAD:main`.
-- Status ao vivo (pedido do Davi, 24/12): rotina começa com `node scripts/status-agente.js <agente> trabalhando "<tarefa>" <Rn>` por agente e termina com `feito` ou `erro`; tarefa até 80 caracteres, sem dado pessoal. Grava docs/equipe/status/, lido por /equipe.
+- Push na main só pela R6 (CEO), após APROVADO e `npm test` passando; resto só no branch. Push da R6: `git push -q origin HEAD:claude/ecstatic-ritchie-01wgh6 && git push -q origin HEAD:main`.
+- Status ao vivo (pedido do Davi, 24/12): rotina começa com `node scripts/status-agente.js <agente> trabalhando "<tarefa>" <Rn>` por agente e termina com `feito` ou `erro`; tarefa até 80 caracteres, sem dado pessoal. Grava docs/equipe/status/, lido por /equipe (só o Davi, login admin).
 - Registrar decisões em docs/equipe/DECISOES.md (data, quem decidiu, o quê, por quê).
 - Entregar ao coordenador geral (ceo-meuzapi) com: o que foi feito, prova (print, teste, link), o que falta.
 - Conteúdo (pedido do Davi, 23/12): rodízio de pilar, nunca 2 posts seguidos do mesmo pilar. Pilares e pautas em marketing/diretor/REPERTORIO.md. Tema "mensagem fora do horário / demora para responder / perdeu para o concorrente" proibido nos 10 posts após 23/12.
@@ -39,7 +39,7 @@ FAZ SOZINHO (interno ou reversível; registra em DECISOES.md quando for decisão
 - instalar ferramenta grátis (skillspector antes, veredito do coord-ti, limites de § Ferramentas);
 - criar e ajustar agente, rotina e cargo;
 - decidir pauta, roteiro e design;
-- corrigir bug e subir na main com `npm test` passando (sem migração, sem apagar dado);
+- corrigir bug e subir no branch com `npm test` passando; CEO leva à main (sem migração, sem apagar dado);
 - montar listas e rascunhos;
 - estudar.
 
@@ -86,7 +86,7 @@ Instalar skill, plugin ou ferramenta gratuita está liberado, sem pedir ao Davi.
 - registrar em docs/equipe/ESTUDOS.md (só acrescentar no fim): data, agente, o que aprendeu, o que instalou, fonte (link), ideia aplicável.
 - SkillSpector antes de qualquer instalação (skill, plugin, CLI, repo): rodar `skillspector` no código → veredito do coord-ti (LIBERADO / BLOQUEADO, motivo em ESTUDOS.md). Sem veredito, não instala. Instalou sem scan → entrega REFAZER.
 O estudo registrado em ESTUDOS.md roda numa rotina só, em rodízio de áreas (R5 em ROTINA-24H.md).
-Rodízio de melhoria contínua (R12, pedido do Davi, 24/12: "ninguém tem que estar em espera, todos devem estar trabalhando para melhorar a MeuZapi."): de hora em hora, 24 h, 1 agente faz 1 melhoria pequena da própria área (faixa FAZ SOZINHO) ou estuda e aplica. Agente da vez = (hora de Brasília + dia do ano) mod 15 sobre a lista alfabética: ceo-meuzapi, coord-gatilhos, coord-institucional, coord-juridico, coord-marketing, coord-ti, coord-vendas, coord-visual, editor-video, marketing-copy, marketing-metricas, marketing-radar, marketing-seo, ti-qa, vendas-prospeccao. Entrega real (arquivo ou commit), proibido só analisar; arquivo em uso por outra rotina → outra melhoria. Código com npm test → branch de trabalho e main; resto só no branch. Detalhes no bloco R12 de ROTINA-24H.md.
+Rodízio de melhoria contínua (R12, pedido do Davi, 24/12: "ninguém tem que estar em espera, todos devem estar trabalhando para melhorar a MeuZapi."): de hora em hora, 24 h, 1 agente faz 1 melhoria pequena da própria área (faixa FAZ SOZINHO) ou estuda e aplica. Agente da vez = (hora de Brasília + dia do ano) mod 15 sobre a lista alfabética: ceo-meuzapi, coord-gatilhos, coord-institucional, coord-juridico, coord-marketing, coord-ti, coord-vendas, coord-visual, editor-video, marketing-copy, marketing-metricas, marketing-radar, marketing-seo, ti-qa, vendas-prospeccao. Entrega real (arquivo ou commit), proibido só analisar; arquivo em uso por outra rotina → outra melhoria. Tudo só no branch de trabalho (código com npm test); main só pela R6 após APROVADO. Detalhes no bloco R12 de ROTINA-24H.md.
 
 ## Memória própria (pedido do Davi, 24/12)
 - Cada agente tem docs/equipe/memoria/<agente>.md com 3 seções: Referências (link, data, o que aprendi), Padrões que funcionam, Erros a não repetir.

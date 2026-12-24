@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Status ao vivo do agente → docs/equipe/status/<agente>.json + index.json → commit + push.
+// Status ao vivo do agente → docs/equipe/status/<agente>.json + index.json → commit + push só no branch (main só pela R6).
 // Uso: node scripts/status-agente.js <agente> <trabalhando|feito|erro> "<tarefa curta>" <rotina>
 'use strict';
 const fs = require('fs');
@@ -48,7 +48,7 @@ function publicar(st, arqs, raiz = RAIZ) {
   git(['commit', '-q', '-m', `status: ${st.agente} ${st.estado} (${st.rotina})`, '--', ...rel]);
   for (let i = 1; i <= 3; i++) {
     try {
-      sh(`for b in ${BRANCH} main; do git fetch -q origin $b && git merge --no-edit -q FETCH_HEAD || { git merge --abort; exit 1; }; done; git push -q origin HEAD:${BRANCH} && git push -q origin HEAD:main`);
+      sh(`for b in ${BRANCH}; do git fetch -q origin $b && git merge --no-edit -q FETCH_HEAD || { git merge --abort; exit 1; }; done; git push -q origin HEAD:${BRANCH}`);
       return;
     } catch (e) {
       if (i === 3) throw e;
