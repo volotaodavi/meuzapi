@@ -299,3 +299,21 @@ Por quê: prints mostram botão de envio quase ilegível no escuro e campo mais 
 O quê: sem entrada de 23/12 em ESTUDOS.md. Entrada de 22/12 (coord-visual) instalou nada e a ideia já virou o carrossel ZAP v2 → sem tarefa nova; carrossel segue pausado.
 Pendência: agent-reach, ponytail, skillspector e FreeLLMAPI estão em REGRAS.md desde 23/12, sem licença, scan nem veredito em ESTUDOS.md. coord-ti registra até 26/12; até lá, uso suspenso, menos o skillspector para os próprios scans. Sem registro no prazo ou fora dos limites → desinstalar. Lemo-Opuscar: já decidido pelo Davi.
 Por quê: regra exige scan e registro. Não afirmo violação: skillspector e freellmapi não existem nesta sessão e não pude conferir.
+
+## 2026-12-24 | ceo-meuzapi | Referência @useiplug (marketing/referencias/useiplug.md): veredito item a item
+Correções no estudo antes de decidir:
+- O skip não é 48%. Nos 3 Reels mais recentes ficou entre 75% e 100% (BASE.md:149-153).
+- O REPERTORIO.md está suspenso, então a "primeira ação pelo rodízio" não vale.
+- O gargalo é distribuição (BASE.md:156). O gancho só é revisto depois de um post com alcance de 100 ou mais.
+- A referência vem do Davi, então a regra de partir de referência dele está cumprida.
+Itens:
+1. Reels de 15 a 20 s com balão de WhatsApp no quadro 0: REFAZER. Balão de aluno com pergunta cai no tema proibido nos 10 posts depois de 23/12. Fica só o padrão: prova visual no quadro 0, 1 frase por tela, texto entrando palavra por palavra, sem WhatsApp. O gancho não muda antes do teste de distribuição.
+2. Grade fixa: APROVADO, sem mascote. Leva 1 cor MeuZapi, título gigante com 1 palavra destacada e selo de série no canto (coord-visual). O mascote próprio vira proposta ao Davi, porque muda a marca.
+3. Legenda em 3 blocos: REFAZER. Micro-tarefa mais palavra-chave dá 2 pedidos. O bloco 3 tem um pedido só: palavra-chave quando houver DM pronta, micro-tarefa quando não houver. A cena com nome fictício ocupa 1 linha, sem história longa (já reprovada). Passa por ig-human.
+4. Série "Copia e cola" (mensagens prontas): DESCARTAR. Repete o Kit Janeiro, o carrossel de respostas e o ZAP ("sempre a mesma história"). O carrossel está pausado, e o post equivalente deles ("3 mensagens prontas") teve 0 interações.
+5. Agenda 12h/19h: APROVADO, é grátis e reversível. Bio no modelo dor, credencial e CTA: fica pronta, PRECISA DO DAVI.
+Primeira ação da semana: pacote de distribuição do Duelo (já no ar, alcance 4), feito pelo coord-marketing com first-customer-finder. Inclui:
+- 10 donos de academia de fonte pública, com o motivo de cada um.
+- Mensagem curta de envio, sem pedido de compra.
+- Convite de collab para o Enzo.
+Envio manual pelo Davi nas primeiras 2 h do próximo Reels das 12h: PRECISA DO DAVI. Métrica: alcance de 100 ou mais destrava a revisão do gancho.
