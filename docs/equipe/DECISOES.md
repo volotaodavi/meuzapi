@@ -353,3 +353,15 @@ O quê: plano em docs/equipe/EMPRESA-AUTONOMA.md. Mapa das 8 funções nos 8 age
 Nova regra de origem (proposta, substitui a de 23/12 depois do ok): a peça parte de fonte rastreável, que pode ser referência do Davi, outlier externo de 3x ou mais, métrica ou comentário real, pesquisa com DOI ou trend com link. Precisa passar pelas 4 portas do CEO: fonte, lista negra, hookscore de 50 ou mais e nota de prioridade. Ideia sem fonte continua proibida. A referência do Davi fura a fila.
 Por quê: o gargalo hoje é a ideia depender do Davi. Com fontes automáticas mais o filtro do CEO, a empresa anda sozinha, e publicar continua com o ok dele. Custo R$ 0.
 PRECISA DO DAVI: ok da regra nova, ok para ativar R7, R8 e R9 e lista de contas de referência. Rotinas não criadas, sem commit.
+
+## 2026-12-24 | ceo-meuzapi | Reels "Bingo do dono" (11 s, -14 LUFS, pico -2,4 dBTP): REFAZER, 2 itens. Os conflitos do editor estão decididos
+Conflitos:
+- Selo de 36 px: aceito. O SISTEMA.md passa a 36, que é o mínimo de 36 px pedido pelo Davi.
+- Casa a cada 0,8 s: aceito. A regra de 3 a 4 s vale para frase. Casa de 2 ou 3 palavras não é frase, e as 6 casas ficaram legíveis.
+- Cartela com 49% na capa: aceito. Na capa o herói é o título, e a cartela é a prova.
+Passou: legenda ("não tem rotina. Tem cartela.") sem descrição e com 1 pedido. Nenhum item de aluno perguntando, de WhatsApp ou de mensagem. A cartela e o selo ficam fora da faixa direita.
+Itens:
+1. A tarja come a letra vizinha. Na capa (0 s) e no cabeçalho (3 a 6 s), a tarja de "dono" corta o "g" de "Bingo", que fica lendo "Binao". No CTA (10,5 s), a tarja de "quantos" corta o acento de "você". Correção: a tarja vai para trás do texto (z-index), e a linha com tarja ganha +0,06em de entrelinha. Nenhuma letra pode ser coberta, e isso vale também para o SISTEMA.md.
+2. "Briga pelo ar" é ambíguo. Vira "Ar no 17 ou no 24?".
+Depois disso: APROVADO sem nova rodada, conferindo os quadros 0, 3 e 10,5 s.
+Publicar às 12h ou às 19h e mandar o pacote de distribuição (10 donos e o Enzo): PRECISA DO DAVI.

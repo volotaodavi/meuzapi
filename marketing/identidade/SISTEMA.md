@@ -26,7 +26,7 @@ Fonte única: Onest (local em /home/user/animation-films/public/duelo/onest-lati
 |---|---|---|---|---|
 | título | 800 | 168 px (mín. 140) | 0,97 | -0,045em |
 | apoio | 500 | 44 px | 1,2 | 0 |
-| selo | 600 | 34 px | 1 | -0,01em |
+| selo | 600 | 36 px (mínimo) | 1 | -0,01em |
 | assinatura | 600 | 36 px | 1 | 0 |
 - Título em frase (sentence case), nunca caixa alta. 3 a 4 linhas, 2 a 3 palavras por linha, quebra manual.
 - Título com no máximo 6 palavras. Não cabe → corta a frase, não diminui a fonte abaixo de 140 px.
@@ -37,6 +37,8 @@ Fonte única: Onest (local em /home/user/animation-films/public/duelo/onest-lati
 - Fundo escuro: tarja lima #C6F36B, texto #0B2E2A. Fundo verde: tarja #0B2E2A, texto lima.
 - Tarja: padding 0,03em em cima, 0,07em embaixo, 0,1em nos lados; raio 0,06em; recuo de -0,1em para alinhar a letra com a margem.
 - Pontuação fica fora da tarja.
+- A tarja fica atrás do texto (z-index abaixo das letras, num contexto isolado). Nenhuma letra pode ficar coberta: nem descendente da linha de cima ("g" de "Bingo"), nem acento da linha de baixo ("ê" de "você").
+- A linha com tarja ganha +0,06em de entrelinha (0,97 → 1,03 no título).
 
 ## Selo de série
 - Pílula com contorno de 3 px, altura 76 px, raio 38 px, ícone de linha SVG 38 px (traço 2,2, ponta redonda) + nome da série.
