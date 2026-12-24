@@ -317,3 +317,20 @@ Primeira ação da semana: pacote de distribuição do Duelo (já no ar, alcance
 - Mensagem curta de envio, sem pedido de compra.
 - Convite de collab para o Enzo.
 Envio manual pelo Davi nas primeiras 2 h do próximo Reels das 12h: PRECISA DO DAVI. Métrica: alcance de 100 ou mais destrava a revisão do gancho.
+
+## 2026-12-24 | ceo-meuzapi | @useiplug, 8 ideias adaptáveis: veredito e próximo Reels
+1. Carrossel "aluno sumiu? manda uma dessas": DESCARTAR. É o "Copia e cola", que já foi descartado. Repete o SUMIU, e o carrossel está pausado.
+2. Balão "Que horas abre amanhã?": DESCARTAR. Pergunta de aluno no WhatsApp é tema proibido. Mantenho a decisão anterior.
+3. Lançamento do Gymates com os recursos como personagens: DESCARTAR. É um tour de recursos, ou seja, descreve o app, coisa que o Davi já reprovou. O lançamento já saiu em 17/12.
+4. "Só um deles quer voltar": DESCARTAR. O carrossel está pausado, e os balões de aluno chegam perto do tema proibido.
+5. "Bingo do dono de academia": APROVADO, e vira o próximo Reels (detalhes abaixo).
+6. "Não passa pro lado": DESCARTAR. O carrossel está pausado, e o fim com mensagem pronta é o mesmo "Copia e cola".
+7. Personagem próprio em 1a pessoa: fila, PRECISA DO DAVI. Mascote muda a marca.
+8. Carrossel panorâmico: DESCARTAR por enquanto. O carrossel está pausado e o fim é mensagem pronta. A técnica fica guardada para quando o carrossel voltar.
+Próximo Reels, ideia 5 em Reels de 10 a 12 s:
+- Grade aprovada: 1 cor, título gigante, 1 palavra destacada, selo de série.
+- Uma cartela 3x3 que se marca palavra por palavra, só com a vida do dono: esteira quebrada, aluno que só treina braço, briga pelo ar-condicionado, reclamação da playlist, halter fora do lugar, aluno de janeiro etc.
+- Proibido item de pergunta de aluno, mensagem, áudio ou WhatsApp.
+- Um pedido só: "Comenta quantos você marcou".
+- Sem produto, porque é humor feito para ser enviado e o gargalo é distribuição.
+- Sai com o pacote de distribuição (10 donos e o Enzo). PRECISA DO DAVI para publicar e enviar.
