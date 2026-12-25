@@ -29,3 +29,8 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - T = início de cada frase (voz-tempos.txt); fim = última fala + 0,6 s (render.mjs faz fade 0,6 s no fim → não cortar a cauda).
 - Trilha: cópia de joao-academia/trilha.py com ANC remapeado para o T novo; -17 dB sob a voz.
 - -14 LUFS sem estourar TP: volume + alimiter a 192 kHz (limit 0,74) → MP4 final -13,9 LUFS, TP -2,6 (ebur128 peak=true).
+
+## 2026-12-25 gymates-lancamento v4 voz Celina
+- Troca de voz sem reescrever tl: arrays T (voz nova) e VELHO (voz antiga) por onset de silencedetect; tl.pause(0) + gsap.to({}, {duration, onUpdate: tl.seek(cena(time))}) no globalTimeline → render.mjs intacto.
+- trilha.py: voz(t)=interp(interp(t, ANC), VELHO, T); DUR=18,3. Mix: trilha -17 dB, +9,7 dB, alimiter 0,74 a 192 kHz → MP4 -13,9 LUFS, TP -2,4.
+- Conferência: freezedetect n=-60dB d=1.7 (0 trechos) + pixel máx. do título ≤ 850 (839 em "primeiro").
