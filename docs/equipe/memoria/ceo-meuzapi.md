@@ -25,3 +25,5 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - 2026-12-25 mesa por arquivo (proponente → crítico → réplica → CEO) em R2, R8, R12. Crítico de outra área com prova > crítico da mesma área. R12 hora a hora → Fecho em lote na R6 para não gastar CEO 24x/dia. Fonte: DECISOES.md 25/12 Mesa.
 - 2026-12-25 subagente não chama outro subagente → orquestrador encadeia. Agente sem Bash não afirma nota de ferramenta (detect, hookscore) sem rodar. Chip Agents pago e conectores pagos bloqueados → não comprar, não criar conta. Fonte: DECISOES.md 25/12.
 - 2026-12-25 site: medir scrollWidth - innerWidth em 320 px e comparar com commit anterior (worktree em scratchpad, porta 3998) → regressão vira prova objetiva. Botão novo no header quebrou 320. Playwright global: import de $(npm root -g)/playwright/index.mjs. Fonte: DECISOES.md 25/12 redesign.
+
+- 2026-12-25: rejulgamento redesign → Playwright via /opt/node-tools/node_modules/playwright + executablePath /usr/bin/google-chrome. Não mudar critério entre REFAZER e rejulgamento; melhoria nova vira backlog.
