@@ -1,6 +1,14 @@
 {
-  "atualizado": "2026-12-24T23:23:26.421Z",
+  "atualizado": "2026-12-25T00:02:06.569Z",
   "agentes": {
+    "ceo-meuzapi": {
+      "agente": "ceo-meuzapi",
+      "estado": "trabalhando",
+      "tarefa": "veredito diario das entregas",
+      "rotina": "R6",
+      "ts": "2026-12-25T00:02:06.569Z",
+      "commit": "a9d10dc"
+    },
     "coord-marketing": {
       "agente": "coord-marketing",
       "estado": "feito",
