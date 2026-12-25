@@ -154,3 +154,8 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 - Carrossel Gymates (17/12): alcance 5, views 23, envios 0. Parado.
 - 0 comentários nos 6 posts, 0 leads. Nenhum post bateu skip nem envios.
 - Decisão: gancho não é revisado (regra do CEO: só depois de post com alcance 100 ou mais; maior alcance da semana foi 7). Gargalo é distribuição: próximo Reels sai com o Davi enviando para 10 donos de academia nas primeiras 2 h e com collab do Enzo aceita antes.
+- 25/12 Reels Bingo (24/12 19h, id 18141753718654756, 11,0 s): alcance 9, views 11, envios 0, salvos 0, comentários 0; skip 66,7% (meta <40%: não bateu); assistido 19,2% (2,1 s de 11,0 s; meta ≥40%: não bateu); envios/alcance 0 (meta ≥1/100: não bateu). Amostra pequena.
+- 25/12 Reels Duelo (23/12 12h, id 18035185943869637, 26,9 s): alcance 4, views 5, envios 0, salvos 0, comentários 0; skip 75% (não bateu); assistido 27,6% (7,4 s de 26,9 s; não bateu); envios 0 (não bateu). Amostra pequena.
+- 25/12 Reels ATENDIMENTO curto (22/12 12h, id 18666485368017802, 15,0 s): alcance 4, views 9, envios 0, salvos 0, comentários 0; skip 100% (não bateu); assistido 30,1% (4,5 s de 15,0 s; não bateu); envios 0 (não bateu). Amostra pequena.
+- 25/12 Carrossel ZAP (22/12 21:13, id 17941773429409388): alcance 3, views 6, envios 0, salvos 0, comentários 0, curtidas 1; skip e assistido N/A (não é Reels); envios 0 (não bateu). Amostra pequena.
+- 25/12 Carrossel collab (21/12 20:43, id 17930704251445896): alcance 3, views 5, envios 0, salvos 0, comentários 0, curtidas 2; skip e assistido N/A; envios 0 (não bateu). Amostra pequena.

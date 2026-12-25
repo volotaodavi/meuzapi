@@ -71,4 +71,5 @@ Diário de marketing (métricas por post, concorrência, aprendizados): marketin
 - 30 dias até 22/12: alcance 123 (121 não seguidores), views 299, 2 envios, 0 salvos.
 - Maior alcance da conta: Reels SUMIU 11/12, 10 s, alcance 104. Demais posts: alcance 2 a 9.
 - Último Reels (Duelo, 23/12): alcance 4, 28% assistido, skip 75%, 0 envios (métricas 24/12).
+- 25/12/2026, 7 dias (18 a 24/12, 5 posts, Graph API v23): alcance 23, views 36, envios 0, salvos 0, comentários 0; skip 67% a 100%; assistido 19% a 30%; 0 de 3 metas. Amostra pequena. João não publicado (25/12 11h não saiu; REFAZER, fila 28/12).
 - Gargalo atual: distribuição, não gancho (DECISOES.md 24/12).
