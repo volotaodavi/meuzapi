@@ -1,0 +1,8 @@
+{
+  "agente": "coord-ti",
+  "estado": "trabalhando",
+  "tarefa": "checagem do site, testes e diffs 24h",
+  "rotina": "R3",
+  "ts": "2026-12-25T10:05:03.191Z",
+  "commit": "439ec07"
+}
