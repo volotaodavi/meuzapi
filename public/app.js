@@ -18,7 +18,7 @@ const digitando = () => { const a = document.activeElement; return a && (/^(INPU
 
 const ETAPAS = [['novo', 'Novos'], ['em_atendimento', 'Em atendimento'], ['agendado', 'Agendados'], ['humano', 'Precisa de humano'], ['ganho', 'Matriculados'], ['perdido', 'Perdidos']];
 const NOME_ETAPA = Object.fromEntries(ETAPAS);
-const STATUS = { ativa: 'Robô ligado', suspensa: 'Suspensa', configurando: 'Configurando' };
+const STATUS = { ativa: 'Assistente ligado', suspensa: 'Suspensa', configurando: 'Configurando' };
 const TIPOS = { aula_experimental: 'Aula experimental', avaliacao_fisica: 'Avaliação física' };
 const ACOES = { nenhuma: 'Respondeu', agendar: 'Agendou', transbordo: 'Chamou atendente', consultar: 'Pediu confirmação à equipe' };
 
@@ -43,7 +43,7 @@ function ligarConsultas(raiz, a, depois) {
   }))));
 }
 const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-const TODAS_ABAS = [['geral', 'Visão geral'], ['atendimentos', 'Atendimentos'], ['agenda', 'Agenda'], ['xp', 'App dos alunos'], ['testar', 'Testar robô'], ['whatsapp', 'WhatsApp'], ['configurar', 'Configurar'], ['equipe', 'Equipe']];
+const TODAS_ABAS = [['geral', 'Visão geral'], ['atendimentos', 'Atendimentos'], ['agenda', 'Agenda'], ['xp', 'App dos alunos'], ['testar', 'Testar assistente'], ['whatsapp', 'WhatsApp'], ['configurar', 'Configurar'], ['equipe', 'Equipe']];
 // Parceiro gerencia, mas não vê conversas nem agenda (são da academia)
 const veConversas = () => EU && EU.papel !== 'parceiro';
 const abas = () => TODAS_ABAS.filter(([k]) => veConversas() || !['atendimentos', 'agenda', 'xp'].includes(k));
@@ -299,7 +299,7 @@ function novaAcademia() {
       <h2>Cadastrar academia</h2>
       <label class="campo"><span>Nome da academia</span><input type="text" name="nome" required maxlength="80" autofocus placeholder="Ex.: Academia Força Total"></label>
       <label class="campo"><span>@ da academia</span><div class="campo-prefixo"><span>${esc(location.host)}/@</span><input type="text" name="handle" required minlength="3" maxlength="30" pattern="[a-z0-9._-]{3,30}" placeholder="forcatotal"></div><small>É o endereço próprio da academia. Use letras minúsculas e números.</small></label>
-      <p class="suave">Depois é só seguir os passos da visão geral: dados, preços, perguntas, WhatsApp e ligar o robô.</p>
+      <p class="suave">Depois é só seguir os passos da visão geral: dados, preços, perguntas, WhatsApp e ligar o assistente.</p>
       <div class="acoes"><button type="button" class="btn neutro" data-fechar>Cancelar</button><button class="btn">Cadastrar</button></div>
     </form>`, (d) => {
     let mexeu = false;
@@ -334,7 +334,7 @@ const ATALHOS_ATENDIMENTO = [
   ['/', 'No campo de mensagem: respostas rápidas'],
   ['Enter', 'Enviar mensagem'],
   ['Shift Enter', 'Pular linha sem enviar'],
-  ['P', 'Pausar robô / devolver ao robô'],
+  ['P', 'Pausar assistente / devolver ao assistente'],
   ['M', 'Marcar como matriculado'],
   ['X', 'Marcar como perdido'],
   ['N', 'Escrever nota do contato'],
@@ -503,9 +503,9 @@ function blocoAtendimento(a, m) {
   const lento = (d) => Date.now() - new Date(d) > 15 * 60e3;
   return `<div class="folha atendimento" style="max-width:none">
     <div class="tempos">
-      <div><span class="suave peq-txt">Robô responde em</span><b>${m.robo ? duracao(m.robo.mediana_s) : 'sem dados'}</b><small class="suave">${m.robo ? `metade das vezes, ou menos · ${m.robo.n} respostas em 7 dias` : 'nos últimos 7 dias'}</small></div>
+      <div><span class="suave peq-txt">Assistente responde em</span><b>${m.robo ? duracao(m.robo.mediana_s) : 'sem dados'}</b><small class="suave">${m.robo ? `metade das vezes, ou menos · ${m.robo.n} respostas em 7 dias` : 'nos últimos 7 dias'}</small></div>
       <div><span class="suave peq-txt">Equipe responde em</span><b>${m.equipe ? duracao(m.equipe.mediana_s) : 'sem dados'}</b><small class="suave">${m.equipe ? `metade das vezes, ou menos · ${m.equipe.n} respostas em 7 dias` : 'nos últimos 7 dias'}</small></div>
-      <div><span class="suave peq-txt">Sem resposta da equipe</span><b class="${m.esperando_total ? 'alerta-txt' : ''}">${m.esperando_total}</b><small class="suave">${m.esperando_total ? 'robô pausado e ninguém respondeu ainda' : 'ninguém esperando'}</small></div>
+      <div><span class="suave peq-txt">Sem resposta da equipe</span><b class="${m.esperando_total ? 'alerta-txt' : ''}">${m.esperando_total}</b><small class="suave">${m.esperando_total ? 'assistente pausado e ninguém respondeu ainda' : 'ninguém esperando'}</small></div>
     </div>
     ${m.esperando.length ? `<ul class="esperando">${m.esperando.map((x) => `<li><a href="#/a/${a.id}/atendimentos/${x.id}"><b>${esc(x.nome || telefone(x.telefone))}</b><span class="${lento(x.desde) ? 'alerta-txt' : 'suave'}">esperando há ${desde(x.desde)}</span></a></li>`).join('')}</ul>` : ''}
   </div>`;
@@ -518,9 +518,9 @@ async function telaGeral(a, C) {
     [p.dados, 'Endereço e horário de funcionamento', `#/a/${a.id}/configurar/0`],
     [p.precos, 'Planos e preços', `#/a/${a.id}/configurar/1`],
     [p.perguntas, 'Pelo menos 3 perguntas frequentes', `#/a/${a.id}/configurar/2`],
-    [null, 'Testar o robô (preço, agendamento e desconto)', `#/a/${a.id}/testar`],
+    [null, 'Testar o assistente (preço, agendamento e desconto)', `#/a/${a.id}/testar`],
     [p.whatsapp, 'Conectar o WhatsApp da academia', `#/a/${a.id}/whatsapp`],
-    [p.robo, 'Ligar o robô', `#/a/${a.id}/whatsapp`],
+    [p.robo, 'Ligar o assistente', `#/a/${a.id}/whatsapp`],
   ];
   itens.push([r.passos.equipe, 'Dar acesso à equipe da academia (link de convite)', `#/a/${a.id}/equipe`]);
   const feitos = itens.filter(([ok]) => ok).length;
@@ -534,7 +534,7 @@ async function telaGeral(a, C) {
       <div class="numero"><b>${n.contatos_7d}</b><span>contatos novos em 7 dias</span></div>
       <${tag} class="numero" ${lk('agenda')}><b>${n.agendados}</b><span>agendamentos marcados</span></${tag}>
       <div class="numero"><b>${n.matriculas_30d}</b><span>matrículas em 30 dias</span></div>
-      <div class="numero"><b>${n.respostas_ia_7d}</b><span>respostas do robô em 7 dias</span></div>
+      <div class="numero"><b>${n.respostas_ia_7d}</b><span>respostas do assistente em 7 dias</span></div>
     </div>
     ${blocoAtendimento(a, r.atendimento)}
     <div id="consultas-geral"></div>
@@ -543,7 +543,7 @@ async function telaGeral(a, C) {
       <span class="botoes"><button class="btn neutro peq" id="bt-copiar-link">Copiar link</button>${EU.papel !== 'academia' ? '<button class="btn neutro peq" id="bt-trocar-arroba">Trocar @</button>' : ''}</span>
     </div>
     <div class="folha" style="max-width:none">
-      <h2>${feitos === total ? 'Tudo pronto! O robô está atendendo.' : 'Deixe a academia pronta'}</h2>
+      <h2>${feitos === total ? 'Tudo pronto! O assistente está atendendo.' : 'Deixe a academia pronta'}</h2>
       <div class="barra" aria-label="${feitos} de ${total} passos"><i style="width:${Math.round((feitos / total) * 100)}%"></i></div>
       <ul class="prontidao">${itens.map(([ok, txt, link]) => `<li class="${ok ? 'feito' : ''}"><span class="marca-ok">${ok ? '✓' : ok === null ? '•' : ''}</span><span class="txt">${txt}</span>${ok ? '' : `<a class="btn peq ${ok === null ? 'neutro' : ''}" href="${link}">${ok === null ? 'Abrir' : 'Fazer agora'}</a>`}</li>`).join('')}</ul>
     </div>
@@ -604,10 +604,10 @@ async function telaConfigurar(a, C, passoInicial) {
       <div class="passos" role="tablist">${PASSOS.map(([t], i) => `<button type="button" role="tab" class="${i === passo ? 'sel' : ''}" data-p="${i}"><b>${i + 1}</b>${t}</button>`).join('')}</div>
       <form class="folha" id="f-config" autocomplete="off">${PASSOS[passo][1](c)}</form>
       <div class="barra-salvar">
-        <span class="suave peq-txt" id="aviso-salvar">${mudou ? 'Alterações ainda não salvas' : 'O robô usa o que estiver salvo a partir da próxima mensagem.'}</span>
+        <span class="suave peq-txt" id="aviso-salvar">${mudou ? 'Alterações ainda não salvas' : 'O assistente usa o que estiver salvo a partir da próxima mensagem.'}</span>
         <span class="botoes">
           ${passo > 0 ? '<button class="btn neutro" id="bt-ant">Voltar</button>' : ''}
-          <button class="btn" id="bt-salvar">${passo < PASSOS.length - 1 ? 'Salvar e continuar' : 'Salvar e testar o robô'}</button>
+          <button class="btn" id="bt-salvar">${passo < PASSOS.length - 1 ? 'Salvar e continuar' : 'Salvar e testar o assistente'}</button>
         </span>
       </div>`;
     $$('.passos button', C).forEach((b) => (b.onclick = () => { ler(); passo = +b.dataset.p; desenhar(); }));
@@ -665,7 +665,7 @@ const escolha = (rotulo, k, atual, opcoes) => `<div class="campo"><span>${rotulo
 const remover = (lista, i, rot) => `<button type="button" class="icone" style="color:var(--alerta)" data-del="${lista}:${i}" aria-label="Remover ${rot}">✕</button>`;
 
 function passoDados(c) {
-  return `<h2>Dados da academia</h2><p class="suave">O robô usa estas informações para responder os clientes.</p>
+  return `<h2>Dados da academia</h2><p class="suave">O assistente usa estas informações para responder os clientes.</p>
     ${campo('Nome da academia', 'dados.nome', c.dados.nome, 'required maxlength="80"')}
     ${campo('Endereço', 'dados.endereco', c.dados.endereco, 'placeholder="Rua das Flores, 10, Centro"', 'Com ponto de referência, se ajudar.')}
     ${campo('Horário de funcionamento', 'dados.funcionamento', c.dados.funcionamento, 'placeholder="seg a sex 6h às 22h, sáb 8h às 14h"')}
@@ -674,7 +674,7 @@ function passoDados(c) {
 
 function passoPlanos(c) {
   return `<h2>Planos e modalidades</h2>
-    <p class="suave">O robô nunca inventa preços: só fala o que estiver aqui.</p>
+    <p class="suave">O assistente nunca inventa preços: só fala o que estiver aqui.</p>
     ${c.planos.map((p, i) => `<div class="par plano">
         <input type="text" data-k="planos.${i}.nome" value="${esc(p.nome)}" placeholder="Plano (ex.: Mensal)" aria-label="Nome do plano">
         <input type="text" data-k="planos.${i}.preco" value="${esc(p.preco)}" placeholder="Preço (ex.: 99,90)" aria-label="Preço">
@@ -690,7 +690,7 @@ function passoPlanos(c) {
 
 function passoPerguntas(c) {
   return `<h2>Perguntas frequentes</h2>
-    <p class="suave">As dúvidas que os clientes mais mandam e a resposta certa. O robô usa essas respostas com as palavras dele.</p>
+    <p class="suave">As dúvidas que os clientes mais mandam e a resposta certa. O assistente usa essas respostas com as palavras dele.</p>
     ${c.faq.map((f, i) => `<div class="par">
         <textarea data-k="faq.${i}.pergunta" rows="2" placeholder="Pergunta (ex.: Tem estacionamento?)" aria-label="Pergunta">${esc(f.pergunta)}</textarea>
         <textarea data-k="faq.${i}.resposta" rows="2" placeholder="Resposta (ex.: Sim, gratuito para alunos)" aria-label="Resposta">${esc(f.resposta)}</textarea>
@@ -702,7 +702,7 @@ function passoPerguntas(c) {
 // Material da IA: textos da academia que o robô consulta (salvos na hora, fora do formulário)
 function passoMaterial() {
   return `<h2>Material da IA</h2>
-    <p class="suave">Cole aqui regulamento, grade de aulas, regras de trancamento, o que levar no primeiro dia… O robô consulta esse material para responder. Cada material é salvo na hora.</p>
+    <p class="suave">Cole aqui regulamento, grade de aulas, regras de trancamento, o que levar no primeiro dia… O assistente consulta esse material para responder. Cada material é salvo na hora.</p>
     <div data-proprio id="material"><p class="suave">Carregando…</p></div>`;
 }
 async function ligarMaterial(a, f) {
@@ -716,17 +716,17 @@ async function ligarMaterial(a, f) {
       <div class="botoes"><button type="button" class="btn peq" data-salvar-doc>Salvar material</button>${d.id ? '<button type="button" class="btn neutro peq" data-apagar-doc>Remover</button>' : ''}</div>
     </div>`;
   const desenhar = (lista) => {
-    box.innerHTML = (lista.length ? lista.map(cartao).join('') : '<p class="suave">Nenhum material ainda. Sem material, o robô usa só Dados, Planos e Perguntas.</p>')
+    box.innerHTML = (lista.length ? lista.map(cartao).join('') : '<p class="suave">Nenhum material ainda. Sem material, o assistente usa só Dados, Planos e Perguntas.</p>')
       + (lista.length < 20 ? '<button type="button" class="btn claro peq" id="bt-novo-doc">+ Adicionar material</button>' : '');
     $('#bt-novo-doc', box)?.addEventListener('click', () => { lista.push({ titulo: '', conteudo: '' }); desenhar(lista); $$('[data-t]', box).pop()?.focus(); });
     $$('[data-doc]', box).forEach((el, i) => {
       $('[data-salvar-doc]', el).onclick = (e) => comBotao(e.currentTarget, async () => {
         const corpo = { titulo: $('[data-t]', el).value, conteudo: $('[data-c]', el).value };
         const salvo = el.dataset.doc ? await api('PUT', `/api/academias/${a.id}/conhecimento/${el.dataset.doc}`, corpo) : await api('POST', `/api/academias/${a.id}/conhecimento`, corpo);
-        lista[i] = salvo; desenhar(lista); toast('Material salvo. O robô já usa na próxima mensagem.');
+        lista[i] = salvo; desenhar(lista); toast('Material salvo. O assistente já usa na próxima mensagem.');
       });
       $('[data-apagar-doc]', el)?.addEventListener('click', (e) => comBotao(e.currentTarget, async () => {
-        if (!confirm('Remover este material? O robô deixa de usá-lo.')) return;
+        if (!confirm('Remover este material? O assistente deixa de usá-lo.')) return;
         await api('DELETE', `/api/academias/${a.id}/conhecimento/${el.dataset.doc}`);
         lista.splice(i, 1); desenhar(lista); toast('Material removido');
       }));
@@ -738,11 +738,11 @@ async function ligarMaterial(a, f) {
 function passoPersonalidade(c) {
   const p = c.persona || {};
   return `<h2>Personalidade do atendimento</h2>
-    <p class="suave">Como o robô se apresenta e conversa. Quanto mais parecido com a recepção da academia, melhor.</p>
+    <p class="suave">Como o assistente se apresenta e conversa. Quanto mais parecido com a recepção da academia, melhor.</p>
     ${campo('Nome da atendente virtual', 'persona.nome', p.nome, 'maxlength="30" placeholder="Ex.: Bia, Lu, Rafa, Duda"', 'É assim que ela se apresenta e assina no WhatsApp. Deixa a conversa mais natural.')}
-    ${area('Mensagem de boas-vindas (opcional)', 'persona.boas_vindas', p.boas_vindas, 'A ideia que o robô usa no primeiro contato.', 2, 'Bem-vindo à família Força Total! Aqui a gente treina junto 💪')}
+    ${area('Mensagem de boas-vindas (opcional)', 'persona.boas_vindas', p.boas_vindas, 'A ideia que o assistente usa no primeiro contato.', 2, 'Bem-vindo à família Força Total! Aqui a gente treina junto 💪')}
     ${escolha('Tom de voz', 'tom', c.tom, [['simpatico', 'Simpático e animado'], ['descontraido', 'Descontraído'], ['formal', 'Profissional']])}
-    ${area('Regras da IA (uma por linha, opcional)', 'regras', c.regras || '', 'O robô obedece sempre. Ex.: não falar valor de personal; não prometer vaga no horário de pico.', 3, 'Não falar valor de personal')}
+    ${area('Regras da IA (uma por linha, opcional)', 'regras', c.regras || '', 'O assistente obedece sempre. Ex.: não falar valor de personal; não prometer vaga no horário de pico.', 3, 'Não falar valor de personal')}
     ${escolha('Emojis', 'persona.emojis', p.emojis || 'poucos', [['nenhum', 'Nenhum'], ['poucos', 'Poucos'], ['bastante', 'Bastante']])}
     ${escolha('Tamanho das respostas', 'persona.tamanho', p.tamanho || 'curtas', [['curtas', 'Curtas, estilo WhatsApp'], ['medias', 'Mais explicadas']])}
     ${area('Frases e expressões da academia', 'frases', c.frases, 'Ex.: terminar com "Bora treinar? 💪", chamar os alunos de "atleta".', 3)}`;
@@ -752,7 +752,7 @@ function passoHumano(c) {
   const t = c.transbordo;
   const ck = (k, txt) => `<label class="check"><input type="checkbox" data-k="transbordo.${k}" ${t[k] ? 'checked' : ''}><span>${txt}</span></label>`;
   return `<h2>Quando chamar um atendente</h2>
-    <p class="suave">Nesses casos o robô avisa o cliente, para de responder naquela conversa e ela vai para "Precisa de humano". Cumprimentos como "oi" e "boa tarde" nunca chamam atendente.</p>
+    <p class="suave">Nesses casos o assistente avisa o cliente, para de responder naquela conversa e ela vai para "Precisa de humano". Cumprimentos como "oi" e "boa tarde" nunca chamam atendente.</p>
     ${ck('desconto', 'Pediu desconto ou quer negociar preço')}
     ${ck('reclamacao', 'Fez uma reclamação')}
     ${ck('cancelamento', 'Falou de cancelamento, cobrança ou boleto')}
@@ -760,7 +760,7 @@ function passoHumano(c) {
     ${ck('desconhecido', 'Perguntou algo específico que não está cadastrado')}
     <label class="campo" style="margin-top:1rem"><span>Outros casos (um por linha)</span>
       <textarea data-extras rows="2" placeholder="Ex.: tem lesão ou problema de saúde">${esc((t.extras || []).join('\n'))}</textarea></label>
-    ${escolha('Devolver a conversa ao robô sozinho depois de', 'devolver_robo_horas', Number(c.devolver_robo_horas) || 0, [[0, 'Nunca'], [2, '2 horas'], [12, '12 horas'], [24, '24 horas']])}
+    ${escolha('Devolver a conversa ao assistente sozinho depois de', 'devolver_robo_horas', Number(c.devolver_robo_horas) || 0, [[0, 'Nunca'], [2, '2 horas'], [12, '12 horas'], [24, '24 horas']])}
     <hr class="separador">
     <h2>Respostas rápidas</h2>
     <p class="suave">Mensagens prontas para o atendente. Na conversa, digite <kbd>/</kbd> e o nome do atalho (ex.: <b>/preco</b>) e aperte Enter.</p>
@@ -774,8 +774,8 @@ function passoHumano(c) {
 
 function passoAgenda(c) {
   const g = c.agenda;
-  return `<h2>Agenda</h2><p class="suave">Horários em que o robô pode marcar. Cada horário recebe 1 pessoa: o sistema nunca marca duas no mesmo horário.</p>
-    <div class="campo"><span>O robô pode agendar</span><div data-tipos>
+  return `<h2>Agenda</h2><p class="suave">Horários em que o assistente pode marcar. Cada horário recebe 1 pessoa: o sistema nunca marca duas no mesmo horário.</p>
+    <div class="campo"><span>O assistente pode agendar</span><div data-tipos>
       ${Object.entries(TIPOS).map(([v, n]) => `<label class="check"><input type="checkbox" value="${v}" ${(g.tipos || []).includes(v) ? 'checked' : ''}><span>${n}</span></label>`).join('')}
     </div></div>
     <div class="campo"><span>Dias da semana</span><div class="opcoes" data-dias>
@@ -787,18 +787,18 @@ function passoAgenda(c) {
       <label class="campo"><span>Duração (min)</span><input type="number" min="15" max="240" step="5" data-k="agenda.duracao" value="${esc(g.duracao)}"></label>
       <label class="campo"><span>Antecedência mínima (min)</span><input type="number" min="0" max="1440" step="15" data-k="agenda.antecedencia_min" value="${esc(g.antecedencia_min)}"></label>
     </div>
-    <label class="check" style="margin-top:.75rem"><input type="checkbox" data-k="agenda.confirmar_equipe" ${g.confirmar_equipe ? 'checked' : ''}><span><b>Confirmar cada horário com a equipe antes de marcar</b><br><small class="suave">O robô responde "só um minutinho, vou conferir na agenda" e o pedido aparece no painel com os botões: tem vaga com personal, tem vaga sem personal ou não tem vaga. O cliente recebe a resposta na hora.</small></span></label>
+    <label class="check" style="margin-top:.75rem"><input type="checkbox" data-k="agenda.confirmar_equipe" ${g.confirmar_equipe ? 'checked' : ''}><span><b>Confirmar cada horário com a equipe antes de marcar</b><br><small class="suave">O assistente responde "só um minutinho, vou conferir na agenda" e o pedido aparece no painel com os botões: tem vaga com personal, tem vaga sem personal ou não tem vaga. O cliente recebe a resposta na hora.</small></span></label>
     <label class="check"><input type="checkbox" data-k="agenda.remarcar" ${g.remarcar ? 'checked' : ''}><span><b>Remarcar em vez de acumular</b><br><small class="suave">Se o cliente marcar de novo o mesmo tipo de aula, o horário anterior é liberado automaticamente. Desligado: o cliente pode ficar com mais de um horário.</small></span></label>
     <hr class="separador">
     <h2>Lembretes automáticos</h2>
-    <p class="suave">O robô manda sozinho, pelo WhatsApp da academia. Reduz falta na aula experimental.</p>
+    <p class="suave">O assistente manda sozinho, pelo WhatsApp da academia. Reduz falta na aula experimental.</p>
     <label class="check"><input type="checkbox" data-k="lembretes.ativo" ${c.lembretes?.ativo ? 'checked' : ''}><span><b>Ligar lembretes</b></span></label>
     <div style="padding-left:1.7rem">
       <label class="check"><input type="checkbox" data-k="lembretes.h24" ${c.lembretes?.h24 !== false ? 'checked' : ''}><span>1 dia antes <small class="suave">(só para quem marcou com mais de 1 dia de antecedência)</small></span></label>
       <label class="check"><input type="checkbox" data-k="lembretes.h2" ${c.lembretes?.h2 !== false ? 'checked' : ''}><span>2 horas antes</span></label>
       <label class="check"><input type="checkbox" data-k="lembretes.pos" ${c.lembretes?.pos !== false ? 'checked' : ''}><span>Depois da aula: "Como foi?" e convite para os planos</span></label>
     </div>
-    <label class="check" style="margin-top:.75rem"><input type="checkbox" data-k="followup.ativo" ${c.followup?.ativo ? 'checked' : ''}><span><b>Chamar de volta quem parou de responder</b><br><small class="suave">Se o aluno some depois da resposta da academia, o robô manda 3 mensagens curtas: 1 dia, 3 dias e 7 dias depois. Para na hora em que ele responde, marca aula ou pede SAIR. Só das 9h às 20h.</small></span></label>`;
+    <label class="check" style="margin-top:.75rem"><input type="checkbox" data-k="followup.ativo" ${c.followup?.ativo ? 'checked' : ''}><span><b>Chamar de volta quem parou de responder</b><br><small class="suave">Se o aluno some depois da resposta da academia, o assistente manda 3 mensagens curtas: 1 dia, 3 dias e 7 dias depois. Para na hora em que ele responde, marca aula ou pede SAIR. Só das 9h às 20h.</small></span></label>`;
 }
 
 function passoIntegracoes(c) {
@@ -852,14 +852,14 @@ async function telaWhatsApp(a, C) {
       <div id="area-qr"></div>
       <div class="botoes" id="botoes-zap"></div>
     </div>
-    <div class="folha"><h2>Robô</h2>
-      <p>${a.status === 'ativa' ? 'O robô está <b>ligado</b> e responde as mensagens que chegam.' : a.status === 'suspensa' ? 'A academia está <b>suspensa</b>: as mensagens chegam no painel, mas o robô não responde.' : 'O robô ainda está <b>desligado</b>. Configure, teste e ligue quando estiver pronto.'}</p>
-      ${a.status === 'ativa' ? '<button class="btn perigo" data-status="suspensa">Desligar robô</button>' : '<button class="btn" data-status="ativa">Ligar robô</button>'}
+    <div class="folha"><h2>Assistente</h2>
+      <p>${a.status === 'ativa' ? 'O assistente está <b>ligado</b> e responde as mensagens que chegam.' : a.status === 'suspensa' ? 'A academia está <b>suspensa</b>: as mensagens chegam no painel, mas o assistente não responde.' : 'O assistente ainda está <b>desligado</b>. Configure, teste e ligue quando estiver pronto.'}</p>
+      ${a.status === 'ativa' ? '<button class="btn perigo" data-status="suspensa">Desligar assistente</button>' : '<button class="btn" data-status="ativa">Ligar assistente</button>'}
     </div>`;
   $$('[data-status]', C).forEach((b) => (b.onclick = () => comBotao(b, async () => {
-    if (b.dataset.status === 'suspensa' && !confirm('Desligar o robô desta academia? As conversas ficam guardadas e dá para religar depois.')) return;
+    if (b.dataset.status === 'suspensa' && !confirm('Desligar o assistente desta academia? As conversas ficam guardadas e dá para religar depois.')) return;
     await api('POST', `/api/academias/${a.id}/status`, { status: b.dataset.status });
-    toast(b.dataset.status === 'ativa' ? 'Robô ligado' : 'Robô desligado');
+    toast(b.dataset.status === 'ativa' ? 'Assistente ligado' : 'Assistente desligado');
     await carregarAcademias();
     rotear();
   })));
@@ -873,7 +873,7 @@ async function telaWhatsApp(a, C) {
       $('#area-qr', C).innerHTML = '<div class="aviso-caixa ok">WhatsApp conectado. As mensagens deste número aparecem em Atendimentos.</div>';
       bt.innerHTML = EU.papel === 'admin' ? '<button class="btn neutro" id="bt-desc">Desconectar este número</button>' : '<p class="suave peq-txt">Para trocar ou desconectar o número, fale com o suporte da MeuZapi.</p>';
       $('#bt-desc', C)?.addEventListener('click', (e) => comBotao(e.currentTarget, async () => {
-        if (!confirm('Desconectar o WhatsApp? O robô para de receber mensagens até ler o QR Code de novo.')) return;
+        if (!confirm('Desconectar o WhatsApp? O assistente para de receber mensagens até ler o QR Code de novo.')) return;
         await api('POST', `/api/academias/${a.id}/whatsapp/desconectar`);
         verificar();
       }));
@@ -883,7 +883,7 @@ async function telaWhatsApp(a, C) {
       $('#bt-tentar', C).onclick = verificar;
     } else if (!['qrcode', 'gerando'].includes(estado)) {
       $('#area-qr', C).innerHTML = `<ol class="instrucoes">
-          <li>Use um <b>chip só da academia</b>. O WhatsApp pode bloquear números que usam robô.</li>
+          <li>Use um <b>chip só da academia</b>. O WhatsApp pode bloquear números com atendimento automático.</li>
           <li>Clique em <b>Conectar WhatsApp</b> e aguarde o QR Code.</li>
           <li>No celular da academia: WhatsApp → <b>Aparelhos conectados</b> → <b>Conectar um aparelho</b> → aponte para o QR Code.</li>
         </ol>`;
@@ -926,7 +926,7 @@ async function telaWhatsApp(a, C) {
 async function telaTestar(a, C) {
   const conversa = [];
   C.innerHTML = `<div style="max-width:880px;margin:0 auto">
-    <p class="suave">Converse como se fosse um cliente. Nada é gravado e nada vai para o WhatsApp. Embaixo de cada resposta aparece o que o robô decidiu e por quê.</p>
+    <p class="suave">Converse como se fosse um cliente. Nada é gravado e nada vai para o WhatsApp. Embaixo de cada resposta aparece o que o assistente decidiu e por quê.</p>
     <div class="chat" style="border-radius:var(--raio);overflow:hidden;border:1px solid var(--linha);height:min(640px,calc(100vh - 230px))">
       <div class="cab"><div class="avatar peq">${iniciais(a.nome)}</div><div><b>${esc(a.config?.persona?.nome || a.nome)}</b><div class="suave peq-txt">conversa de teste</div></div>
         <div class="acoes"><button class="btn neutro peq" id="bt-limpar">Recomeçar</button></div></div>
@@ -964,7 +964,7 @@ async function telaAtendimentos(a, C, leadInicial) {
   const rapidas = a.config?.respostas_rapidas || [];
   let vivo = true;
   const st = { leads: [], filtro: 'todos', busca: '', modo: 'fila', sel: leadInicial ? Number(leadInicial) : null, lead: null };
-  const FILTROS = [['todos', 'Todas'], ['humano', 'Precisa de humano'], ['minhas', 'Minhas'], ['robo', 'Com o robô'], ['agendado', 'Agendados'], ['ganho', 'Matriculados']];
+  const FILTROS = [['todos', 'Todas'], ['humano', 'Precisa de humano'], ['minhas', 'Minhas'], ['robo', 'Com o assistente'], ['agendado', 'Agendados'], ['ganho', 'Matriculados']];
   const passa = (l) => {
     if (st.filtro === 'humano' && l.etapa !== 'humano') return false;
     if (st.filtro === 'minhas' && l.atendente_id !== EU.id) return false;
@@ -1006,9 +1006,9 @@ async function telaAtendimentos(a, C, leadInicial) {
         <div class="avatar peq" ${l.etapa === 'humano' ? 'style="background:var(--alerta)"' : ''}>${iniciais(l.nome || '?')}</div>
         <div class="meio"><div class="titulo"><span>${esc(l.nome || telefone(l.telefone))}</span><time>${quando(l.atualizado_em)}</time></div>
           <div class="sub">${esc(l.ultima_mensagem || '')}</div>
-          <div class="robo suave">${l.etapa === 'humano' ? '<span class="pilula humano">precisa de humano</span>' : l.bot_ativo ? '🤖 robô' : '🙋 atendente'}${l.proximo_agendamento ? ` · 📅 ${dataHora(l.proximo_agendamento)}` : ''}${l.atendente_nome ? ` · 👤 ${esc(l.atendente_nome.split(' ')[0])}` : ''}</div>
+          <div class="robo suave">${l.etapa === 'humano' ? '<span class="pilula humano">precisa de humano</span>' : l.bot_ativo ? '🤖 assistente' : '🙋 atendente'}${l.proximo_agendamento ? ` · 📅 ${dataHora(l.proximo_agendamento)}` : ''}${l.atendente_nome ? ` · 👤 ${esc(l.atendente_nome.split(' ')[0])}` : ''}</div>
           ${(l.etiquetas || []).length ? `<div class="etqs">${l.etiquetas.map((e) => `<span class="etq">${esc(e)}</span>`).join('')}</div>` : ''}</div>
-      </div>`).join('') : `<div class="vazio"><p>${st.leads.length ? 'Nenhuma conversa neste filtro.' : a.status !== 'ativa' ? 'Conecte o WhatsApp e ligue o robô para começar a receber mensagens.' : 'Quando alguém mandar mensagem, a conversa aparece aqui.'}</p></div>`;
+      </div>`).join('') : `<div class="vazio"><p>${st.leads.length ? 'Nenhuma conversa neste filtro.' : a.status !== 'ativa' ? 'Conecte o WhatsApp e ligue o assistente para começar a receber mensagens.' : 'Quando alguém mandar mensagem, a conversa aparece aqui.'}</p></div>`;
     $$('[data-lead]', C).forEach((el) => (el.onclick = () => abrir(Number(el.dataset.lead))));
   };
 
@@ -1056,7 +1056,7 @@ async function telaAtendimentos(a, C, leadInicial) {
           <div class="avatar peq">${iniciais(l.nome || '?')}</div>
           <div class="quem-cab"><b>${esc(l.nome || 'Sem nome')}</b><div class="suave peq-txt">${esc(telefone(l.telefone))} · ${esc(NOME_ETAPA[l.etapa] || l.etapa)}</div></div>
           <div class="acoes">
-            ${l.bot_ativo ? '<button class="btn neutro peq" data-robo="false" title="Pausar robô (P)">⏸<span class="rot"> Pausar robô</span></button>' : '<button class="btn peq" data-robo="true" title="Devolver ao robô (P)">🤖<span class="rot"> Devolver ao robô</span></button>'}
+            ${l.bot_ativo ? '<button class="btn neutro peq" data-robo="false" title="Pausar assistente (P)">⏸<span class="rot"> Pausar assistente</span></button>' : '<button class="btn peq" data-robo="true" title="Devolver ao assistente (P)">🤖<span class="rot"> Devolver ao assistente</span></button>'}
             <button class="icone" id="bt-ficha" title="Ficha do contato" aria-label="Ficha do contato"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg></button>
           </div>
         </div>
@@ -1099,7 +1099,7 @@ async function telaAtendimentos(a, C, leadInicial) {
     msgs.scrollTop = msgs.scrollHeight;
     ligarConsultas(area, a, async () => { await carregarLead(true); recarregar(); });
     comp = compositor($('#comp', area), {
-      placeholder: rapidas.length ? 'Mensagem  ·  "/" respostas rápidas' : 'Mensagem (o robô pausa nesta conversa)',
+      placeholder: rapidas.length ? 'Mensagem  ·  "/" respostas rápidas' : 'Mensagem (o assistente pausa nesta conversa)',
       rapidas,
       chave: `mz-rasc-${a.id}-${l.id}`,
       aoEnviar: async (texto) => {
@@ -1173,7 +1173,7 @@ async function telaAtendimentos(a, C, leadInicial) {
   const alternarRobo = async (b) => comBotao(b, async () => {
     const ligar = !st.lead.bot_ativo;
     const r = await api('PATCH', `/api/academias/${a.id}/leads/${st.lead.id}`, { bot_ativo: ligar });
-    toast(!ligar ? 'Robô pausado nesta conversa' : r.respondeu ? 'Robô de volta: já respondeu o que o cliente mandou' : 'Conversa devolvida ao robô');
+    toast(!ligar ? 'Assistente pausado nesta conversa' : r.respondeu ? 'Assistente de volta: já respondeu o que o cliente mandou' : 'Conversa devolvida ao assistente');
     await carregarLead(true); recarregar();
   });
   const mudarEtapa = async (etapa, b) => comBotao(b, async () => {
@@ -1237,7 +1237,7 @@ async function telaAtendimentos(a, C, leadInicial) {
 async function telaAgenda(a, C) {
   const lista = await api('GET', `/api/academias/${a.id}/agendamentos`);
   if (!lista.length) {
-    C.innerHTML = '<div class="vazio"><h2>Nenhum agendamento</h2><p>Quando o robô marcar uma aula experimental ou avaliação, ela aparece aqui.</p></div>';
+    C.innerHTML = '<div class="vazio"><h2>Nenhum agendamento</h2><p>Quando o assistente marcar uma aula experimental ou avaliação, ela aparece aqui.</p></div>';
     aoPulsar = () => telaAgenda(a, C);
     return;
   }
@@ -1440,7 +1440,7 @@ async function telaRelatorio(P) {
         <td>${a.problemas.length ? a.problemas.map((p) => `<span class="problema ${p.nivel}">${esc(p.texto)}</span>`).join('') : '<span class="suave">Nada pendente</span>'}</td>
         <td class="num">${a.mensagens_7d}</td><td class="num">${a.agendamentos_30d}</td><td class="num">${a.equipe}</td>
       </tr>`).join('')}</tbody></table></div>`
-    : `<div class="vazio"><h2>Nenhuma academia ainda</h2><p>Cadastre a primeira para colocar o robô para atender no WhatsApp.</p><button class="btn" data-nova>Cadastrar academia</button></div>`}
+    : `<div class="vazio"><h2>Nenhuma academia ainda</h2><p>Cadastre a primeira para colocar o assistente para atender no WhatsApp.</p><button class="btn" data-nova>Cadastrar academia</button></div>`}
   </div></div>`;
   $$('[data-nova]', P).forEach((b) => (b.onclick = novaAcademia));
   $$('[data-ir]', P).forEach((tr) => {
