@@ -34,3 +34,8 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - Troca de voz sem reescrever tl: arrays T (voz nova) e VELHO (voz antiga) por onset de silencedetect; tl.pause(0) + gsap.to({}, {duration, onUpdate: tl.seek(cena(time))}) no globalTimeline → render.mjs intacto.
 - trilha.py: voz(t)=interp(interp(t, ANC), VELHO, T); DUR=18,3. Mix: trilha -17 dB, +9,7 dB, alimiter 0,74 a 192 kHz → MP4 -13,9 LUFS, TP -2,4.
 - Conferência: freezedetect n=-60dB d=1.7 (0 trechos) + pixel máx. do título ≤ 850 (839 em "primeiro").
+
+## 2026-12-25 joao-academia refeito (R6 7,3)
+- Quadro 0 = gancho "PARA." 160 px em tarja lima girada -3deg + linha 54 px; sai em 0,9 s cena, fala entra por máscara. 180 px estoura 620 px com pulso de escala.
+- Vermelho trocado: fundo preto→#0B2E2A, "Qual deles?" lima, foco avatar #00A884.
+- Refazer só vídeo: áudio copiado do MP4 antigo (-c:a copy) → LUFS intacto, sem remixar.
