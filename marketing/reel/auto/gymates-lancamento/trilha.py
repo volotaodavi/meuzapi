@@ -1,12 +1,14 @@
 # Trilha original do reel "Gymates lançamento" (base: trilha do João Academia) (síntese pura, sem amostras de terceiros). Uso: python3 trilha.py saida.wav
-# Buffer circular de 21,3 s: a cauda do fim soa no começo, então o loop emenda. Grade: 120 BPM (batida 0,5 s).
+# Buffer circular de 18,3 s: a cauda do fim soa no começo, então o loop emenda. Grade: 120 BPM (batida 0,5 s).
 import sys, wave
 import numpy as np
 
-SR, DUR = 48000, 21.3
+SR, DUR = 48000, 18.3
 # eventos escritos no tempo da cena (12 s); ANC leva para o tempo da voz (T do gymates-lancamento.html)
 ANC = [(0, 0), (2.0, 5.48), (4.4, 8.95), (6.2, 11.58), (8.8, 16.70), (10.0, 19.2), (12.0, 21.3)]
-def voz(t): return float(np.interp(t, *zip(*ANC)))
+# v4 (25/12) voz Celina: tempo da voz antiga -> voz nova (mesmos T/VELHO do gymates-lancamento.html)
+T = [0, 2.65, 4.83, 7.74, 10.31, 12.71, 14.38, 17.46, 18.3]; VELHO = [0, 3.36, 5.51, 9.01, 11.63, 14.74, 16.70, 20.38, 21.3]
+def voz(t): return float(np.interp(np.interp(t, *zip(*ANC)), VELHO, T))
 N = int(SR * DUR)
 rng = np.random.default_rng(14)
 musica, efeitos = np.zeros((N, 2)), np.zeros((N, 2))
