@@ -4,14 +4,21 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 
 ## Referências (link, data, o que aprendi)
 - https://about.instagram.com/blog/announcements/break-down-how-instagram-search-works | 2026-12-24 | busca do IG pesa texto digitado (usuário, bio, legenda) → frase específica na legenda.
+- 2026-12-25 publicações: Bingo 24/12 19h https://www.instagram.com/reel/DhWOlTjSXBk/ ; João 25/12 11h; lançamento Gymates proposto seg 28/12 19h. Fonte: DECISOES.md 24 e 25/12.
+- 2026-12-25 voz: Celina escolhida pelo Davi para lançamento Gymates; Ana Alice reprovada pelo Davi ("voz tá ruim"); Kokoro reprovada antes. TTS: grafia fonética "Djim-mêits". Fonte: DECISOES.md 25/12.
 
 ## Padrões que funcionam
 - 2026-12-24 @v4company (business_discovery, 50 posts): "Comente PALAVRA e receba X na DM" → comentários mediana 66,5 x 17 sem; capa = verbo gigante + tarja. Fonte: marketing/referencias/v4company.md.
 - 2026-12-11 Reels SUMIU 10 s, gancho de identificação → alcance 104 (único fora de seguidores). Fonte: marketing/diretor/BASE.md.
 - 2026-12-24 gancho "Dono de academia quando a turma das 15h tem 1 aluno" deu hookscore 43,4; número + custo ("Turma das 15h: 1 aluno. E você paga o professor.") deu 58,4 → pôr o que se perde no gancho. Fonte: hookscore.py, docs/equipe/rotina/2026-12-24-marketing.md.
+- 2026-12-25 comum: ler BASE.md antes de qualquer peça. Mesa: proposta → crítica por outro agente → réplica → CEO fecha (mesa/MODELO.md). Tudo passa pelo CEO; só R6 sobe para main. Escala 5x2 (seg a sex). Caveman entre agentes. Fonte: REGRAS.md, DECISOES.md 24 e 25/12.
+- 2026-12-25 vídeo: corte a cada 1,5 a 3,5 s; nada parado > 1,7 s; títulos 140 px; telas reais do /xp; sem vermelho fora da paleta; quadro 0 = verbo gigante + tarja lima (C15). HyperFrames instalado; pipeline GSAP em animation-films/html-motion. Fonte: marketing/diretor/PORTA-QUALIDADE.md.
+- 2026-12-25 legenda: não repetir tela nem fala (C2); detect ≥ 70; hookscore ≥ 50; nome de exemplo marcado. Fonte: marketing/diretor/PORTA-QUALIDADE.md.
+- 2026-12-25 táticas V4/agências: palavra-chave PILOTO (desligada até 1º post); pergunta sim/não sem DM; notícia do setor com data, até 1 por semana. Fonte: marketing/referencias/v4company.md, agencias.md.
 
 ## Erros a não repetir
 - 2026-12-22/24 skip 75 a 100% em ATENDIMENTO, Gymates, Duelo → gancho perde antes de 3 s. Fonte: BASE.md métricas 23 e 24/12.
 - Legenda ATENDIMENTO reprovada 3x → sempre 3 opções ranqueadas (TAREFAS.md pedido 22/12 (4)).
 - 2026-12-24 Reel Gymates v2 reprovado pelo Davi: cara de template (glow + iPhone inclinado), 17,7 s sem troca, título 88 px. v5 aprovado 8,7: corte seco a cada <= 1,7 s, título 140 px, mock copiado do código real /xp (texto e fluxo: toque fecha folha → toast). Fonte: DECISOES 24/12.
 - 2026-12-24 `claude -p --agent` serve de crítico/CEO (leitura), mas não escreve nem lê scratchpad → passar texto por stdin; editor-video sem Write em -p → coord edita. Medir layout com Playwright (seek GSAP) antes de render.
+- 2026-12-25 subagente não chama outro subagente → orquestrador encadeia. Agente sem Bash não afirma nota de ferramenta (detect, hookscore) sem rodar. Chip Agents pago e conectores pagos bloqueados → não comprar, não criar conta. Fonte: DECISOES.md 25/12.

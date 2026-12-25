@@ -5,10 +5,14 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 ## Referências (link, data, o que aprendi)
 
 - 2026-12-24 https://www.instagram.com/p/DggKEnImMQl/ (@o.bonatti): prompt = formato+GSAP → duração → estilo 1 linha → marca → cenas em setas → logo+tagline. Transcrição em marketing/referencias/obonatti-prompts-motion.md.
+- 2026-12-25 voz: Celina escolhida pelo Davi para lançamento Gymates; Ana Alice reprovada pelo Davi ("voz tá ruim"); Kokoro reprovada antes. TTS: grafia fonética "Djim-mêits". Fonte: DECISOES.md 25/12.
+- 2026-12-25 publicações: Bingo 24/12 19h https://www.instagram.com/reel/DhWOlTjSXBk/ ; João 25/12 11h; lançamento Gymates proposto seg 28/12 19h. Fonte: DECISOES.md 24 e 25/12.
 
 ## Padrões que funcionam
 - 2026-12-24 html-motion (animation-films/html-motion): globalTimeline.pause(0) no addInitScript + seek(t) por quadro → determinístico (teste: x=150 em t=0,5 de tween 0→300/1 s). 14 s 1080x1920 ≈ 4 min de render.
 - preview.mjs para quadro-chave antes do render completo; mini celular sem texto (esqueleto) → respeita fonte mínima 36 px.
+- 2026-12-25 comum: ler BASE.md antes de qualquer peça. Mesa: proposta → crítica por outro agente → réplica → CEO fecha (mesa/MODELO.md). Tudo passa pelo CEO; só R6 sobe para main. Escala 5x2 (seg a sex). Caveman entre agentes. Fonte: REGRAS.md, DECISOES.md 24 e 25/12.
+- 2026-12-25 vídeo: corte a cada 1,5 a 3,5 s; nada parado > 1,7 s; títulos 140 px; telas reais do /xp; sem vermelho fora da paleta; quadro 0 = verbo gigante + tarja lima (C15). HyperFrames instalado; pipeline GSAP em animation-films/html-motion. Fonte: marketing/diretor/PORTA-QUALIDADE.md.
 
 ## Erros a não repetir
 - 2026-12-24 tarja cobre letra vizinha ("Binao") → tarja atrás do texto + 0,06em de entrelinha (DECISOES.md Bingo).
@@ -19,6 +23,7 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - 2026-12-24 Gymates lançamento REFAZER (sem voz, gancho fora do quadro 0, foguinho sem número, fim sem pedido) → v2: gancho da legenda visível em t=0 (opacity 1 no CSS, só pulso), número de exemplo + "exemplo" em toda tela de app, pedido da legenda na tela final, tempos em const T para ressincronizar com a voz. Logo de abertura só gasta o quadro 0.
 - 2026-12-24 ressincronizar reel html pela voz: MAPA [voz, cena] + seek(T)=cena(interp) → sem reescrever tempos; trilha.py usa mesmo mapa (np.interp nos eventos, acorde estica). Pausas internas da frase via silencedetect -38dB d=0,12.
 - 2026-12-24 loudnorm 2 passadas linear encurta áudio ~0,09 s → encode com -af apad -t DUR, nunca -shortest (perdeu 3 quadros). loudnorm TP mínimo -9.
+- 2026-12-25 subagente não chama outro subagente → orquestrador encadeia. Agente sem Bash não afirma nota de ferramenta sem rodar. Chip Agents pago e conectores pagos bloqueados → não comprar, não criar conta. Fonte: DECISOES.md 25/12.
 
 ## 2026-12-24 gymates-lancamento ressincronia voz
 - T = início de cada frase (voz-tempos.txt); fim = última fala + 0,6 s (render.mjs faz fade 0,6 s no fim → não cortar a cauda).

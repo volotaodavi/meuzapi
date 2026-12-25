@@ -3,8 +3,11 @@
 Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 5 linhas por entrada; só acrescentar; sem dado pessoal nem segredo; sem fonte não entra.
 
 ## Referências (link, data, o que aprendi)
+- 2026-12-25 HyperFrames instalado; pipeline GSAP em animation-films/html-motion. Fonte: ESTUDOS.md 25/12.
+- 2026-12-25 TTS: voz Celina escolhida pelo Davi (lançamento Gymates); Ana Alice e Kokoro reprovadas; grafia fonética "Djim-mêits". Fonte: DECISOES.md 25/12.
 
 ## Padrões que funcionam
+- 2026-12-25 comum: ler BASE.md antes de qualquer peça. Mesa: proposta → crítica por outro agente → réplica → CEO fecha (mesa/MODELO.md). Tudo passa pelo CEO; só R6 sobe para main. Escala 5x2 (seg a sex). Caveman entre agentes. Fonte: REGRAS.md, DECISOES.md 24 e 25/12.
 - 2026-12-24 403 no portal.css = desafio anti-robô da Vercel em rajada de curl (17/200), 0 em 20 cargas no navegador (rotina/2026-12-24-ti.md).
 
 ## Erros a não repetir
@@ -16,3 +19,4 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - 2026-12-25 skillspector sem chave LLM → usar `--no-llm`; CRITICAL agregado só com HIGH falso positivo (texto sobre .npmrc) → revisar linha a linha. HyperFrames: `HYPERFRAMES_NO_TELEMETRY=1` sempre (ESTUDOS.md 25/12).
 - 2026-12-25 yt-dlp IG 429 na URL /reel/ → trocar para /p/<id>/ após pausa baixou (ESTUDOS.md 25/12 DhWKvqnTaUg).
 - 2026-12-25 Reel "agentes conversando" = esquete, sem ferramenta; debate real R$ 0 = mesa em arquivo (proponente → crítico → réplica → CEO) ou time SendMessage (flag já ligada, só sessão principal) (ESTUDOS.md 25/12).
+- 2026-12-25 subagente não chama outro subagente → orquestrador encadeia. Agente sem Bash não afirma nota de ferramenta sem rodar. Chip Agents pago e conectores pagos bloqueados → não comprar, não criar conta. Fonte: DECISOES.md 25/12.

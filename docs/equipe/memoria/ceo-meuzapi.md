@@ -3,9 +3,16 @@
 Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 5 linhas por entrada; só acrescentar; sem dado pessoal nem segredo; sem fonte não entra.
 
 ## Referências (link, data, o que aprendi)
+- 2026-12-25 publicações: Bingo 24/12 19h https://www.instagram.com/reel/DhWOlTjSXBk/ ; João 25/12 11h; lançamento Gymates proposto seg 28/12 19h. Fonte: DECISOES.md 24 e 25/12.
+- 2026-12-25 voz: Celina escolhida pelo Davi para lançamento Gymates; Ana Alice reprovada pelo Davi ("voz tá ruim"); Kokoro reprovada antes. TTS: grafia fonética "Djim-mêits". Fonte: DECISOES.md 25/12.
+- 2026-12-25 oferta A+B: 14 dias sem custo → 1º mês no valor do /solicitar, mín. R$ 97. Meta: 1 cliente até 29/01/2027. Fonte: marketing/vendas/MISSAO-1-CLIENTE.md.
 
 ## Padrões que funcionam
 - 2026-12-24 gargalo = distribuição, não gancho: maior alcance da semana 7 → revisar gancho só após post com alcance 100+ (BASE.md).
+- 2026-12-25 comum: ler BASE.md antes de qualquer peça. Mesa: proposta → crítica por outro agente → réplica → CEO fecha (mesa/MODELO.md). Tudo passa pelo CEO; só R6 sobe para main. Escala 5x2 (seg a sex). Caveman entre agentes. Fonte: REGRAS.md, DECISOES.md 24 e 25/12.
+- 2026-12-25 vídeo: corte a cada 1,5 a 3,5 s; nada parado > 1,7 s; títulos 140 px; telas reais do /xp; sem vermelho fora da paleta; quadro 0 = verbo gigante + tarja lima (C15). Fonte: marketing/diretor/PORTA-QUALIDADE.md.
+- 2026-12-25 legenda: não repetir tela nem fala (C2); detect ≥ 70; hookscore ≥ 50; nome de exemplo marcado. Fonte: marketing/diretor/PORTA-QUALIDADE.md.
+- 2026-12-25 táticas V4/agências: palavra-chave PILOTO (desligada até 1º post); pergunta sim/não sem DM; notícia do setor com data, até 1 por semana. Fonte: marketing/referencias/v4company.md, agencias.md.
 
 ## Erros a não repetir
 - Organograma sem dono de vendas por 2 semanas → 0 leads sem ninguém responsável pelo funil. Corrigido com coord-vendas (DECISOES.md 24/12).
@@ -16,3 +23,4 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - 2026-12-24 palavra-chave nova → grep histórico (ROTINA.md § C) antes: TESTE já existia (09/12, teste manual do Davi) → trocada por PILOTO. Palavra-chave + pergunta sim/não juntas = 2 pedidos (C8). Fonte: DECISOES.md 24/12 táticas V4.
 - 2026-12-24 R6: C7 pede hookscore na legenda E no 1º texto da tela; medi só a legenda do João → 9,3 virou 7,3. Rodar os dois sempre. Trocar data de post → conferir pilar do post anterior. Mensagem de venda → material prometido já existe? CTA "marca amigo" → testar regex das DMs ativas. Fonte: DECISOES.md 24/12 R6.
 - 2026-12-25 mesa por arquivo (proponente → crítico → réplica → CEO) em R2, R8, R12. Crítico de outra área com prova > crítico da mesma área. R12 hora a hora → Fecho em lote na R6 para não gastar CEO 24x/dia. Fonte: DECISOES.md 25/12 Mesa.
+- 2026-12-25 subagente não chama outro subagente → orquestrador encadeia. Agente sem Bash não afirma nota de ferramenta (detect, hookscore) sem rodar. Chip Agents pago e conectores pagos bloqueados → não comprar, não criar conta. Fonte: DECISOES.md 25/12.
