@@ -572,3 +572,11 @@ O quê: docs/equipe/mesa/MODELO.md (cabeçalho, Proposta, Crítica com nota + 3 
 Por quê: crítico único hoje (marketing-copy na porta) só vê texto; mesa põe 2ª área com prova, custo R$ 0, por arquivo → sem dois escritores ao mesmo tempo.
 Experimento: R6 seg 28/12 tenta time real com SendMessage (proponente ↔ crítico); registrar funcionou/falhou. Falhou → segue por arquivo.
 /equipe: última mesa na página NÃO é simples (página estática + /api/equipe/status; precisa endpoint novo lendo docs/equipe/mesa/) → tarefa coord-ti, R3, até 30/12, com teste.
+
+## 2026-12-25 | ceo-meuzapi | Redesign do site (coord-visual, commit 29f7933): REFAZER
+Prova: Playwright /, /solicitar, /entrar, /termos em 320/390/1440, claro e escuro (24 prints). npm test 50 pass, 0 fail, 6 skip.
+Falha 1: home 320 px → scrollWidth 66 px além da tela; botão "Entrar" novo (44 px) empurra "Quero na minha academia" para fora do header (cortado). 9c078b5 tinha 1 px → regressão do commit.
+Falha 2: /entrar botão submit 41 px de altura → promessa "alvos de 44 px" não cumprida.
+Ok: contraste escuro em /solicitar, chat sem emoji nem verde WhatsApp, selo "Assistente" cabe em 390.
+Refazer: header 320 sem overflow (CTA encolhe, quebra ou some < 360 px) + submit /entrar ≥ 44 px → reenviar com print 320 claro/escuro e scrollWidth = innerWidth. Não subiu para main.
+CEO fez (FAZ SOZINHO): "robô" → "assistente" no texto visível de public/index.html (11) e public/termos.html (1); classes mantidas. Pendente: public/app.js (painel logado) ainda diz "robô" em ~40 textos → tarefa coord-visual junto do refazer.
