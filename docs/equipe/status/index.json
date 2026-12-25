@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-25T11:12:10.175Z",
+  "atualizado": "2026-12-25T11:12:12.488Z",
   "agentes": {
     "ceo-meuzapi": {
       "agente": "ceo-meuzapi",
@@ -40,6 +40,14 @@
       "rotina": "R3",
       "ts": "2026-12-25T10:09:04.352Z",
       "commit": "3b63fbd"
+    },
+    "coord-vendas": {
+      "agente": "coord-vendas",
+      "estado": "trabalhando",
+      "tarefa": "estudo primeiros clientes SaaS B2B",
+      "rotina": "R5",
+      "ts": "2026-12-25T11:12:12.488Z",
+      "commit": "2259675"
     },
     "marketing-radar": {
       "agente": "marketing-radar",
