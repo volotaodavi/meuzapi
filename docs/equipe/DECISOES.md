@@ -580,3 +580,8 @@ Falha 2: /entrar botão submit 41 px de altura → promessa "alvos de 44 px" nã
 Ok: contraste escuro em /solicitar, chat sem emoji nem verde WhatsApp, selo "Assistente" cabe em 390.
 Refazer: header 320 sem overflow (CTA encolhe, quebra ou some < 360 px) + submit /entrar ≥ 44 px → reenviar com print 320 claro/escuro e scrollWidth = innerWidth. Não subiu para main.
 CEO fez (FAZ SOZINHO): "robô" → "assistente" no texto visível de public/index.html (11) e public/termos.html (1); classes mantidas. Pendente: public/app.js (painel logado) ainda diz "robô" em ~40 textos → tarefa coord-visual junto do refazer.
+
+## 2026-12-25 | ceo-meuzapi | Redesign do site, refazer (coord-visual, commit 775cf6b): APROVADO
+Prova: Playwright / e /entrar em 320/360/390/1440, claro e escuro (16 casos): scrollWidth = innerWidth em todos; submit /entrar 44 px; nenhum alvo < 44 px no topo; "robô" fora do texto visível (2 restos só em comentário de app.js). npm test 50 pass, 0 fail, 6 skip.
+Barra fixa 109 px < 390 px: ~17% de 640 px de altura. Aceito: quebra em 2 linhas era opção do REFAZER anterior; marca + 2 alvos de 44 px não cabem em 1 linha. Backlog coord-visual: < 390 px esconder CTA do topo enquanto CTA do hero visível (volta a 1 linha).
+Subiu para main (merge já fast-forward; main era ancestral). ?v= do CSS novo: 2f7c79e9.
