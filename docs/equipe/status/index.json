@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-25T11:12:12.488Z",
+  "atualizado": "2026-12-25T11:16:53.388Z",
   "agentes": {
     "ceo-meuzapi": {
       "agente": "ceo-meuzapi",
@@ -19,11 +19,11 @@
     },
     "coord-juridico": {
       "agente": "coord-juridico",
-      "estado": "trabalhando",
+      "estado": "feito",
       "tarefa": "estudo LGPD e CDC",
       "rotina": "R5",
-      "ts": "2026-12-25T11:12:10.175Z",
-      "commit": "0260ad2"
+      "ts": "2026-12-25T11:16:53.388Z",
+      "commit": "e793fa4"
     },
     "coord-marketing": {
       "agente": "coord-marketing",
