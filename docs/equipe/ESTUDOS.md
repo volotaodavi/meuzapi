@@ -39,3 +39,11 @@
 - Teste: `hyperframes render -q draft` → out.mp4 1080x1920 3,0 s, texto renderizado ok (~10 s). Chrome headless-shell ausente → captura por screenshot (mais lenta).
 - Conector: BLOQUEADO, não identificado (busca web sem resultado), SaaS com conta. Ideia aplicável R$ 0: Graph API já publica e lê métricas; loop "refazer o melhor" = R7 Radar + SWIPE.md.
 - Fonte: instagram.com/reel/DhVcEochwp2 (og:description, mp4), github.com/heygen-com/hyperframes.
+
+## 2026-12-25 | coord-ti | Reel DhWKvqnTaUg (@oandrenuneu, "funcionários de IA brigando")
+- Vídeo 59 s (yt-dlp --no-cookies; /reel/ deu 429, /p/ baixou). Esquete encenada: Meet falso "Reunião diária · Equipe IA", mascotes pixel com cargo (Espião, Copywriter, Editor, Gestor de Tráfego, Diretor, +7 = 12), vozes dubladas.
+- Mecanismo mostrado: handoff em cadeia Espião → Copywriter → Tráfego → Editor; "debate" é briga de crédito, sem crítica de conteúdo; Diretor modera ("Chega de conversa, tá tudo pronto, só falta seu OK"); 1 rodada; humano dá OK geral. Sem votação.
+- Ferramenta/repo/comando: nenhum na tela nem na fala. CTA = "aula gratuita" na bio (funil de curso). → nada instalável; curso/funil BLOQUEADO (sem conta).
+- Nosso estado: CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1 já em .claude/settings.json (time + SendMessage só na sessão principal; subagente não cria time). Rotinas = sessões principais → time viável, não testado em cron.
+- Proposta R$ 0: "mesa" por peça em docs/equipe/mesa/<data>-<peca>.md: R1 proponente, R2 crítico (nota + 3 falhas com prova), R3 réplica, CEO fecha (APROVADO/REFAZER), máx 3 rodadas. Liga hoje na R2/R6: orquestrador chama subagentes em sequência no mesmo arquivo. Fase 2: teste de time com SendMessage numa R6.
+- Fonte: instagram.com/p/DhWKvqnTaUg (og:title, mp4, transcrição faster-whisper small).
