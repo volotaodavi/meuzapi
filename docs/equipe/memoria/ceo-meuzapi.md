@@ -27,3 +27,4 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - 2026-12-25 site: medir scrollWidth - innerWidth em 320 px e comparar com commit anterior (worktree em scratchpad, porta 3998) → regressão vira prova objetiva. Botão novo no header quebrou 320. Playwright global: import de $(npm root -g)/playwright/index.mjs. Fonte: DECISOES.md 25/12 redesign.
 
 - 2026-12-25: rejulgamento redesign → Playwright via /opt/node-tools/node_modules/playwright + executablePath /usr/bin/google-chrome. Não mudar critério entre REFAZER e rejulgamento; melhoria nova vira backlog.
+- 2026-12-25 rejulgamento João: fala do Davi relatada por agente e sem registro no repo ≠ ok; vale só a fala dele registrada. Story não conta no rodízio de pilar. ig-publicar-reel.js sobe bytes (sem video_url) → wrapper trava no blob do commit aprovado (git hash-object). Fonte: DECISOES.md 25/12.
