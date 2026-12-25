@@ -47,3 +47,10 @@
 - Nosso estado: CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1 já em .claude/settings.json (time + SendMessage só na sessão principal; subagente não cria time). Rotinas = sessões principais → time viável, não testado em cron.
 - Proposta R$ 0: "mesa" por peça em docs/equipe/mesa/<data>-<peca>.md: R1 proponente, R2 crítico (nota + 3 falhas com prova), R3 réplica, CEO fecha (APROVADO/REFAZER), máx 3 rodadas. Liga hoje na R2/R6: orquestrador chama subagentes em sequência no mesmo arquivo. Fase 2: teste de time com SendMessage numa R6.
 - Fonte: instagram.com/p/DhWKvqnTaUg (og:title, mp4, transcrição faster-whisper small).
+
+## 2026-12-25 | coord-visual | Carrossel DhV55xYkT5_ (@socialmediadeelite, "design do Claude sem referência sai genérico")
+- 7 slides (yt-dlp /p/ deu só metadado; imagens via Graph API business_discovery children{media_url}). Técnica: prints de referência → comando de identidade → 3 paletas, par de fontes, regra por tipo de slide, 3 "nunca" → escolher → salvar bloco ESTILO VISUAL no Projeto.
+- Ferramenta: nenhuma (usa skill de design do Claude, que já temos). CTA = curso pago "Destrava Social Media" → BLOQUEADO, sem conta. Nada instalado.
+- Aplicado: bloco ESTILO VISUAL do site em marketing/identidade/SISTEMA.md + public/portal.css (tema escuro na cor da marca, 1 destaque, 44 px, sem emoji, sem verde WhatsApp). Comparação: marketing/design/2026-12-25-antes-depois.png.
+- Ideia aplicável: todo pedido de tela ou arte cita o bloco ESTILO VISUAL em vez de descrever cor de novo. Próximo: mesmo bloco para /xp (Gymates).
+- Fonte: instagram.com/p/DhV55xYkT5_ (legenda + slides 2 a 4).

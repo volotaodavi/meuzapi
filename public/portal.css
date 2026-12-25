@@ -350,3 +350,54 @@
 @media (max-width: 560px) {
   .vitrine .chip.agenda, .vitrine .chip.humano { position: relative; inset: auto; margin: .6rem auto 0; max-width: 420px; }
 }
+
+/* ============ ESTILO VISUAL (marketing/identidade/SISTEMA.md § ESTILO VISUAL do site) ============
+   Regras: 1 destaque por bloco; contraste 4,5:1; alvo de toque 44 px; só cores da marca (nada de verde do WhatsApp). */
+.landing .capa h1 em { background: linear-gradient(transparent 62%, #C6F36B 62% 92%, transparent 92%); }
+.landing .etiqueta i { background: #00A884; box-shadow: 0 0 0 3px rgba(0, 168, 132, .22); }
+.portal .barra-topo .btn.peq, .rodape-insta, .rodape-legal .rodape-cta, .solic .btn.grande { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.landing .barra-topo nav a.link { min-height: 44px; line-height: 2.1; }
+.rodape-legal nav a, .rodape-portal nav a { min-height: 44px; display: flex; align-items: center; }
+.rodape-legal nav { gap: 0; }
+.barra-topo a.marca, .rodape-marca .marca { min-height: 44px; display: flex; align-items: center; }
+.simulador .resultado, .cta-parceiro .bloco { background: var(--verde-escuro); }
+.faixa li { color: var(--ink); }
+.portal .campo input:not([type=checkbox]):not([type=radio]), .portal .campo select { min-height: 44px; }
+
+/* Tema escuro: fundo da marca #0B2E2A, texto #F1F6EE, apoio #A9C2BC, lima só no destaque */
+@media (prefers-color-scheme: dark) {
+  .portal, .landing { --fundo: #0B2E2A; --painel: #10372F; --painel-2: #14433C; --tinta: #F1F6EE; --suave: #A9C2BC; --linha: rgba(241, 246, 238, .14); --verde-claro: #16463F; --verde: #00A884; }
+  .portal .barra-topo { background: #072320; }
+  .portal .btn:not(.claro):not(.neutro):not(.perigo):not(.vivo) { color: #0B2E2A; }
+  .landing { --ink: #F1F6EE; --ink-2: #A9C2BC; --fundo-lp: #0B2E2A; --menta: #16463F; --borda: rgba(241, 246, 238, .12); }
+  .landing .barra-topo { background: rgba(11, 46, 42, .88); border-bottom-color: rgba(241, 246, 238, .08); }
+  .landing .barra-topo nav a.link:hover { background: rgba(241, 246, 238, .06); }
+  .landing .barra-topo .btn.claro { box-shadow: inset 0 0 0 1.5px rgba(241, 246, 238, .35); }
+  .landing .barra-topo .btn.claro:hover { box-shadow: inset 0 0 0 1.5px #F1F6EE; }
+  .landing :focus-visible, .landing .barra-topo :focus-visible { outline-color: #C6F36B; }
+  .landing .capa::after { background-image: linear-gradient(rgba(241, 246, 238, .04) 1px, transparent 1px), linear-gradient(90deg, rgba(241, 246, 238, .04) 1px, transparent 1px); }
+  .landing .capa h1 em { color: #C6F36B; background: linear-gradient(transparent 72%, rgba(198, 243, 107, .28) 72% 94%, transparent 94%); }
+  .landing .capa .acao small a, .rodape-portal a { color: #C6F36B; }
+  .landing .etiqueta { color: #C6F36B; background: rgba(198, 243, 107, .08); border-color: rgba(198, 243, 107, .25); }
+  .faixa, .beneficio, .tarde li, .simulador .caixa-sim, .rodape-portal, .vitrine .chip { background: var(--painel); }
+  .tarde li::before, .simulador .rot output { color: #C6F36B; }
+  .painel-sec ul.lista-ok svg { color: #00A884; }
+  .faq summary::after { border-color: #C6F36B; }
+  .simulador input[type=range] { background: linear-gradient(90deg, #00A884 var(--p, 50%), rgba(241, 246, 238, .16) var(--p, 50%)); }
+  .ao-vivo, .simulador .resultado, .cta-parceiro .bloco { background: #072320; }
+  .cta-parceiro .bloco { box-shadow: inset 0 0 0 1px rgba(241, 246, 238, .08); }
+  /* Mocks do produto ficam claros, como a tela real */
+  .crm-mock, .vitrine .janela { --ink: #0B2E2A; --ink-2: #41545A; --borda: #DDE6D6; --menta: #EEF8DC; color: #0B2E2A; }
+  .beneficio .ic { color: #C6F36B; }
+  .vitrine .chip .ic { background: rgba(241, 246, 238, .08); color: #C6F36B; }
+  .rodape-legal { background: #072320; border-top-color: rgba(241, 246, 238, .1); color: #A9C2BC; }
+  .rodape-legal a, .rodape-marca p, .rodape-base { color: #A9C2BC; }
+  .rodape-legal a:hover { color: #C6F36B; }
+  .rodape-marca .marca, .rodape-legal nav h3 { color: #F1F6EE; }
+  .rodape-legal .rodape-cta { background: #C6F36B; color: #0B2E2A; }
+  .rodape-legal .rodape-cta:hover { background: #F1F6EE; color: #0B2E2A; }
+  .rodape-base { border-top-color: rgba(241, 246, 238, .1); }
+  .rodape-assinatura { background-image: linear-gradient(180deg, rgba(198, 243, 107, .12), rgba(198, 243, 107, 0) 85%); }
+  .cartao-central { background: linear-gradient(#072320 0 200px, var(--fundo) 200px); }
+  .cartao-central .caixa { box-shadow: inset 0 0 0 1px var(--linha), var(--sombra-alta); }
+}

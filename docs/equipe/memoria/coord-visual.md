@@ -8,8 +8,11 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - 2026-12-24 prompts motion @o.bonatti: formato+GSAP → duração → estilo → marca → cenas → logo. Fonte: marketing/referencias/obonatti-prompts-motion.md.
 
 ## Padrões que funcionam
+- 25/12: bloco ESTILO VISUAL (paleta, fonte, regra por seção, 3 "nunca") em SISTEMA.md → citar em toda tela/arte. Fonte: instagram.com/p/DhV55xYkT5_.
+- 25/12: carrossel IG → yt-dlp /p/ só dá metadado; imagens via Graph API business_discovery children{media_url}.
 - 2026-12-25 comum: ler BASE.md antes de qualquer peça. Mesa: proposta → crítica por outro agente → réplica → CEO fecha (mesa/MODELO.md). Tudo passa pelo CEO; só R6 sobe para main. Escala 5x2 (seg a sex). Caveman entre agentes. Fonte: REGRAS.md, DECISOES.md 24 e 25/12.
 - 2026-12-25 vídeo: corte a cada 1,5 a 3,5 s; nada parado > 1,7 s; títulos 140 px; telas reais do /xp; sem vermelho fora da paleta; quadro 0 = verbo gigante + tarja lima (C15). HyperFrames instalado; pipeline GSAP em animation-films/html-motion. Fonte: marketing/diretor/PORTA-QUALIDADE.md.
 
 ## Erros a não repetir
+- 25/12: regra nova com display depois de media query anula display:none do celular (nav vazou em 390). Usar min-height sem display. Tema escuro: --verde #00A884 com texto branco = 2,9:1 → texto #0B2E2A.
 - 2026-12-25 subagente não chama outro subagente → orquestrador encadeia. Agente sem Bash não afirma nota de ferramenta sem rodar. Chip Agents pago e conectores pagos bloqueados → não comprar, não criar conta. Fonte: DECISOES.md 25/12.

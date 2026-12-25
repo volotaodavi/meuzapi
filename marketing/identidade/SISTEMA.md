@@ -101,6 +101,13 @@ y 1920 └───────────────────────�
 - Carrossel não distribui (referência: nenhum passou de 3 interações). A grade se apoia em Reels; carrossel entra no máximo 1 a cada 4 posts.
 - Prévia: grade-3x3.png. Os 6 títulos além das 3 capas são de exemplo e saem do REPERTORIO.md. Exemplo nunca usa pauta DESCARTADA em DECISOES.md.
 
+## ESTILO VISUAL do site (bloco único; colar no briefing de qualquer tela pública)
+- Paleta claro: fundo #F6F9F2, texto #0B2E2A, apoio #41545A, destaque lima #C6F36B. Escuro: fundo #0B2E2A, cartão #10372F, texto #F1F6EE, apoio #A9C2BC, destaque lima; #00A884 só em ícone, foco e link.
+- Fonte única Onest. Título 800, -0,04em. Corpo 16 px, linha até 70 caracteres.
+- Seção: capa = 1 destaque lima no título; prova (mock do produto) = sempre clara, como a tela real; CTA = botão lima com texto #0B2E2A; rodapé = fundo mais escuro que a página.
+- Nunca: texto abaixo de 4,5:1; mais de um destaque por bloco; verde do WhatsApp (#25D366, #075E54) ou emoji. Alvo de toque mínimo 44 px.
+- Código: public/portal.css § ESTILO VISUAL. Fonte da técnica: instagram.com/p/DhV55xYkT5_ (ESTUDOS.md 25/12).
+
 ## Fora deste sistema
 - Mascote próprio: proposta ao Davi (muda a marca), não usar até ele decidir.
 - Gymates usa a própria marca (#22C55E, #A3E635, Oxanium) dentro do app. Nas capas do @meuzapi vale este sistema.
