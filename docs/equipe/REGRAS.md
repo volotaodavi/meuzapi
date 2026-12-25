@@ -93,6 +93,11 @@ Instalar skill, plugin ou ferramenta gratuita está liberado, sem pedir ao Davi.
 O estudo registrado em ESTUDOS.md roda numa rotina só, em rodízio de áreas (R5 em ROTINA-24H.md).
 Rodízio de melhoria contínua (R12, pedido do Davi, 24/12: "ninguém tem que estar em espera, todos devem estar trabalhando para melhorar a MeuZapi."): de hora em hora, 24 h, seg a sex (escala 5x2), 1 agente faz 1 melhoria pequena da própria área (faixa FAZ SOZINHO) ou estuda e aplica. Agente da vez = (hora de Brasília + dia do ano) mod 15 sobre a lista alfabética: ceo-meuzapi, coord-gatilhos, coord-institucional, coord-juridico, coord-marketing, coord-ti, coord-vendas, coord-visual, editor-video, marketing-copy, marketing-metricas, marketing-radar, marketing-seo, ti-qa, vendas-prospeccao. Entrega real (arquivo ou commit), proibido só analisar; arquivo em uso por outra rotina → outra melhoria. Tudo só no branch de trabalho (código com npm test); main só pela R6 após APROVADO. Detalhes no bloco R12 de ROTINA-24H.md.
 
+## Mesa (pedido do Davi, 25/12: agentes "conversando entre si para trazer o melhor resultado")
+- Peça da R2, item da PAUTA da R8 e melhoria da R12 passam pela mesa antes do veredito: docs/equipe/mesa/AAAA-MM-DD-<peca>.md, formato de docs/equipe/mesa/MODELO.md.
+- Sequência: proponente (Proposta) → crítico (nota + 3 falhas com prova) → proponente (Réplica) → ceo-meuzapi (Fecho). Máximo 3 rodadas. Cada um lê o arquivo inteiro antes de escrever e só acrescenta a própria fala ("**<agente>:**").
+- Crítico = outro agente, nunca o proponente. Falha sem prova não conta. Peça sem mesa = REFAZER. Passo a passo em ROTINA-24H.md.
+
 ## Memória própria (pedido do Davi, 24/12)
 - Cada agente tem docs/equipe/memoria/<agente>.md com 3 seções: Referências (link, data, o que aprendi), Padrões que funcionam, Erros a não repetir.
 - Lê a própria memória antes de trabalhar. Ao terminar, grava o que aprendeu: até 5 linhas por entrada, só acrescentar, com fonte (link, arquivo ou número). Sem fonte não entra.

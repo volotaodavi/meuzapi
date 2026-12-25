@@ -565,3 +565,10 @@ Vídeo demo de 1 min: coord-marketing + editor-video, 28/12, prioridade 1 depois
 HyperFrames 0.10.69: APROVADO para teste. Apache-2.0, grátis, scan e veredito registrados, telemetria desligada, nuvem e login proibidos. Não troca pipeline das peças de 28 e 29/12; editor-video compara com GSAP em 1 peça até 04/01 e fica um só.
 Conector social: BLOQUEADO mantido (conta em SaaS, não identificado).
 yt-dlp: REFAZER. Usado para baixar Reel público, sem linha em § Ferramentas, sem scan registrado, e a fonte permitida para Instagram é a Graph API → suspenso; coord-ti registra licença, scan e parecer do coord-juridico até 30/12, senão desinstala.
+
+## 2026-12-25 | ceo-meuzapi | Mesa: agentes debatem cada peça (proposta coord-ti, ESTUDOS.md 25/12)
+APROVADO, faixa FAZ SOZINHO. Pedido do Davi: agentes "conversando entre si para trazer o melhor resultado".
+O quê: docs/equipe/mesa/MODELO.md (cabeçalho, Proposta, Crítica com nota + 3 falhas com prova, Réplica, Fecho do CEO). R2 (crítico coord-visual), R8 (crítico marketing-metricas, 1 mesa por item) e R12 (crítico = próximo da lista) passam pela mesa; orquestrador chama em sequência proponente → crítico → proponente → CEO, cada um lê o arquivo inteiro antes. R12 deixa o Fecho para a R6 (custo: 24 chamadas/dia a menos). R6 fecha mesas abertas; peça sem mesa = REFAZER. Regra em REGRAS.md § Mesa; passos em ROTINA-24H.md.
+Por quê: crítico único hoje (marketing-copy na porta) só vê texto; mesa põe 2ª área com prova, custo R$ 0, por arquivo → sem dois escritores ao mesmo tempo.
+Experimento: R6 seg 28/12 tenta time real com SendMessage (proponente ↔ crítico); registrar funcionou/falhou. Falhou → segue por arquivo.
+/equipe: última mesa na página NÃO é simples (página estática + /api/equipe/status; precisa endpoint novo lendo docs/equipe/mesa/) → tarefa coord-ti, R3, até 30/12, com teste.
