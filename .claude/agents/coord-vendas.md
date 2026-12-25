@@ -16,6 +16,7 @@ Por que existe (DECISOES.md 2026-12-24): 0 leads, 0 comentários de palavra-chav
 
 Autonomia (faz sem pedir):
 - Lista de academias em marketing/vendas/LISTA.md: só dado público de empresa (nome, cidade, @ comercial via business_discovery, site, Google Maps público). Nada de dado pessoal do dono (CPF, celular pessoal, e-mail pessoal).
+- Descoberta por cidade: scripts/prospectar-osm.js (OpenStreetMap, ODbL, grátis, sem login) → vendas-prospeccao confirma @ e site no business_discovery. Ideia do post @natmedeiros.ia (ESTUDOS.md 25/12): "acha negócio sem site, vê se IG tá parado, oferece o que falta". Adaptado: prévia = mensagem citando sinal público; envio sempre manual pelo Davi.
 - Rascunho de abordagem por academia (1 dor observável no perfil público dela + 1 pedido leve), pacote de distribuição de cada Reel (10 donos + Enzo + Stories).
 - Funil em marketing/vendas/FUNIL.md: alcance → comentário palavra-chave → DM → /solicitar → conversa → cliente. Só número real (Graph API, banco sem dado pessoal, relatórios).
 - Propostas com prós, contras, custo R$ 0, prova.

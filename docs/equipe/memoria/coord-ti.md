@@ -22,3 +22,5 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - 2026-12-25 subagente não chama outro subagente → orquestrador encadeia. Agente sem Bash não afirma nota de ferramenta sem rodar. Chip Agents pago e conectores pagos bloqueados → não comprar, não criar conta. Fonte: DECISOES.md 25/12.
 - 2026-12-25 Playwright só no npm global → em script fora do repo usar `require(execSync('npm root -g')+'/playwright')`; 30 cargas reais (5 páginas, celular e desktop) → 0 desafio 403 da Vercel. Fonte: R3 25/12.
 - 2026-12-25 script que publica: opção desconhecida tem de dar erro (nunca virar publicação real) e falha depois de publicar não sai como ERRO (repetir = post duplicado). Fonte: scripts/ig-publicar-reel.js.
+- 2026-12-25 Overpass: overpass-api.de cai no proxy (ws_closed) e private.coffee dá 504 às vezes → maps.mail.ru responde. OSM Brasil: Campinas 122 academias, só 14 com site e 2 com IG → serve de descoberta, não de sinal. Fonte: ESTUDOS.md 25/12 natmedeiros.
+- 2026-12-25 owner de post IG sem login: embed/captioned dá `UsernameText`; UA facebookexternalhit segue 302 → og:url com @. Fonte: ESTUDOS.md 25/12.
