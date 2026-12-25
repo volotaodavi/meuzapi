@@ -32,3 +32,10 @@
 - mp4 não baixado: embed devolve httpErrorPage; Graph business_discovery traz o media sem media_url (provável áudio com direito autoral). Sem login → só legenda, capa e site.
 - Ideia aplicável, R$ 0: já temos o mesmo desenho (CEO = Diretor, coordenadorias, APROVADO). Falta só "memória do negócio" única lida por todos antes de peça → candidato: consolidar BASE.md como Cérebro Mestre. Pró: menos texto genérico. Contra: mais um arquivo lido (tokens).
 - Fonte: instagram.com/reel/DhTlawSxrix (og:description), bio.editiapro.com, equipeiahub.com.
+
+## 2026-12-25 | coord-ti | Reel DhVcEochwp2 (@jeandrigue, "Claude divulga a loja")
+- Vídeo (64 s, baixado sem login via yt-dlp público; business_discovery sem media_url de novo): passo 1 instalar skill de vídeo (tela do GitHub = heygen-com/hyperframes), passo 2 ligar conector social (nome borrado), passo 3 prompt "o que vendo" → 7 roteiros/semana, agenda 1 por dia, refaz os melhores.
+- HyperFrames 0.10.69, Apache-2.0, 113k estrelas, commit 207bc8d de 24/12. skillspector --no-llm (sem chave LLM): CRITICAL agregado (100 e 93), só achados HIGH; revisados → falso positivo (PE3 = texto defensivo sobre .npmrc, P2 = comentário HTML de doc, TM1 = `cloud delete`). → LIBERADO com ressalva: telemetria desligada, sem `cloud/share/publish/login`.
+- Teste: `hyperframes render -q draft` → out.mp4 1080x1920 3,0 s, texto renderizado ok (~10 s). Chrome headless-shell ausente → captura por screenshot (mais lenta).
+- Conector: BLOQUEADO, não identificado (busca web sem resultado), SaaS com conta. Ideia aplicável R$ 0: Graph API já publica e lê métricas; loop "refazer o melhor" = R7 Radar + SWIPE.md.
+- Fonte: instagram.com/reel/DhVcEochwp2 (og:description, mp4), github.com/heygen-com/hyperframes.

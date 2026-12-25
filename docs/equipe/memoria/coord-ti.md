@@ -12,3 +12,5 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - 2026-12-24 skillspector em pacote grande (backstopjs) estoura tempo → escanear por pasta; fonte e bundle minificado dão SC9/OH1 falso positivo (rotina/2026-12-24-ti.md).
 - 2026-12-24 pytrends com `python3 -I` não acha módulo (ignora site do usuário) → rodar sem `-I` em pasta vazia.
 - 2026-12-24 Reel IG sem login: embed/captioned pode dar httpErrorPage; UA `facebookexternalhit/1.1` na URL /reel/ dá og:url (autor) e og:description (legenda); business_discovery pode vir sem media_url (áudio protegido) → mp4 indisponível (ESTUDOS.md 24/12).
+- 2026-12-25 Reel sem media_url no business_discovery → `yt-dlp --no-cookies URL` baixa público sem login. faster-whisper com PyAV quebrado (`metadata_errors`) → ffmpeg s16le 16k + numpy array.
+- 2026-12-25 skillspector sem chave LLM → usar `--no-llm`; CRITICAL agregado só com HIGH falso positivo (texto sobre .npmrc) → revisar linha a linha. HyperFrames: `HYPERFRAMES_NO_TELEMETRY=1` sempre (ESTUDOS.md 25/12).
