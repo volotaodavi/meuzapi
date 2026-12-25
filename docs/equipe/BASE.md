@@ -55,7 +55,8 @@ Diário de marketing (métricas por post, concorrência, aprendizados): marketin
 - Reels: seg 19h, ter 12h, qui 19h. Davi publica a prévia aprovada.
 - Pauta da semana seguinte: R8 sex 16h47. Pacote do dia (vendas): seg a sex 10h49, 8 academias.
 - Escala 5x2: agentes seg a sex. Comentário e DM por palavra-chave: 24h, 7 dias.
-- Fila: Gymates lançamento seg 28/12 19h; João Academia 2 ter 29/12 19h (PRECISA DO DAVI).
+- Fila: Gymates lançamento seg 28/12 19h; ter 29/12 João Academia 2 só se passar na porta até
+  28/12 (hoje REFAZER), senão Janeiro x março.
 
 ## Meta (marketing/vendas/MISSAO-1-CLIENTE.md)
 - 1 academia fechada até sex 29/01/2027.

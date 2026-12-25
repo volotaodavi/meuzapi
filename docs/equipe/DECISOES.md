@@ -509,3 +509,59 @@ v5: opção A do CEO; cortes secos 0/1,5/3,0/4,5/5,5/9,0/11,5/14,5/16,5/18,5, ma
 Porta: crítico separado marketing-copy 4,0 → 4,0 → 8,7. Falhas: C3 (duelo repete Reel 23/12) e C15 (quadro 0 sem padrão SUMIU), aceita só nesta peça; próximo vídeo cumpre C15 ou propõe padrão Gymates antes. Prova do CEO só pela folha; medições do coord.
 Datas novas (substitui linhas 472, 481 e 486): João Academia 2 seg 28/12 19h; Gymates lançamento ter 29/12 19h (confirmar que João não é P4). Próximo Gymates sem duelo.
 PRECISA DO DAVI: ouvir "Gymates" na voz, ok da troca de datas, publicar.
+
+## 2026-12-24 | ceo-meuzapi | R6: reconta da porta. Gymates APROVADO 8,7; João Academia 2 volta a REFAZER, 7,3
+Gymates lançamento v5: 13/15 = 8,7 confirmado (falham C3 e C15, já aceitas). Conferido: 1080x1920, 21,3 s, -14,5 LUFS, pico -1,5 dBFS; legenda detect 83,6 PASS; gancho na tela 51,8. Linha de fonte acrescentada no BANCO-GANCHOS.md.
+João Academia 2: 11/15 = 7,3. Substitui o APROVADO 9,3 de 24/12. Falham:
+- C7: 1º texto na tela ("Para de salvar aluno como João Academia 2.") tira 43,4 no hookscore, corte 50. Veredito anterior só mediu a legenda (75,7) → erro do CEO.
+- C12: vermelho fora da paleta (já registrado). C15: sem verbo gigante nem tarja (regra posterior à aprovação).
+- C14: sem linha no BANCO-GANCHOS.md; DECISOES 23/12 diz "João é tema nosso → Davi valida", e a validação não veio.
+Refazer (editor-video, 28/12 12h, R$ 0, mesma voz): (1) quadro 0 com "PARA." gigante + tarja lima; "PARA. Você tem 14 Joãos no celular." tirou 81,4; (2) trocar vermelho por cor da paleta; (3) fonte rastreável no banco ou ok do Davi no tema. Sem 1 a 3 → Janeiro x março na terça, se passar na porta.
+Ordem: Gymates (P4) seg 28/12 19h; ter 29/12 João ou Janeiro x março. Cancela a troca de datas da v5: João é P5 e o último post (Bingo, 24/12) também → dois P5 seguidos, proibido.
+
+## 2026-12-24 | ceo-meuzapi | R6: commits do branch para a main
+APROVADO, menos scripts/pub-joao.mjs: DESCARTAR, removido. Publicava João (agora REFAZER) de um commit fixo e duplicava scripts/ig-publicar-reel.js, sem validar a resposta do publish. Agendamento que o chame tem de ser cancelado.
+DM_PILOTO: APROVADO, `ativa: false`, sem preço, teste cobre palavra e frase comum. Resto = docs, mídia e registros de agente. Busca por padrão de segredo no diff: 0 achados.
+.claude-flow/policy e docs/equipe/.claude-flow = estado de execução versionado, sem segredo achado → coord-ti tira do git e põe no .gitignore (28/12).
+Prova: npm test 56 testes, 50 pass, 0 fail, 6 skip.
+
+## 2026-12-24 | ceo-meuzapi | R6: R1 marketing APROVADO; Reel "Turma das 15h" (GRADE) REFAZER
+R1: métricas com fonte, amostra pequena declarada, 0 comentário respondido. APROVADO. Leitura (ig-audit): alcance 3 a 7 não separa gancho bom de ruim → distribuição segue prioridade.
+GRADE, REFAZER (coord-marketing, 30/12; candidata à R8 de 01/01): (1) linha no BANCO-GANCHOS.md com link e múltiplo dos vídeos do SWIPE.md; (2) quadro 0 no C15; (3) CTA com entrega nomeada: "Comente GRADE e receba 5 perguntas para revisar seus horários"; (4) 5 perguntas + DM com `ativa: false`; (5) linha 2 da legenda tem 21 palavras, máximo 20; (6) licença do clipe de reação. Pauta 1.4 (AGENDA) sai se GRADE entrar.
+Por quê: tema novo, custo concreto, gancho 58,4. Falta fonte e material prometido.
+
+## 2026-12-24 | ceo-meuzapi | R6: R3 TI APROVADO; 3 propostas APROVADAS
+1. 403 no site: APROVADO, baixa prioridade. 17/200 em rajada de curl, 0/20 no navegador. Olhar Firewall da Vercel = PRECISA DO DAVI.
+2. DUELO sem disparo errado: APROVADO, coord-ti, 28/12 12h, condição para publicar Gymates. Reel pede "Marca quem treina com você e chama pro primeiro duelo" → "@amigo bora pro duelo" dispara hoje roteiro de dono para aluno. pedidoCurto sozinho não resolve: aceita @menção antes ("@amigo duelo"). Fazer: palavra sozinha ou pedido curto, sem @menção de terceiro; mesmo teste para GYMATES, que usa regex solta igual.
+3. Cartão da home em 768 px: APROVADO, coord-visual, 30/12, print antes/depois.
+Também: contraste do rodapé 3,08:1 → 4,5:1 (coord-visual, 30/12); TBT da home, empresa.js (coord-ti, 04/01, mediana de 5 medições); BackstopJS na R3 APROVADO, prints fora do repo.
+Conserto do login: repo é público (API do GitHub, 24/12) → nenhum detalhe em commit, relatório ou branch. Preparar só depois de o Davi deixar o repo privado; produção segue com ok dele.
+
+## 2026-12-24 | ceo-meuzapi | R6: propostas da R2 vídeo DESCARTADAS
+1. Pronomes pt-BR no detect.py: DESCARTAR. Já entrou no patch de 24/12; falta só a revisão do coord-ti (28/12).
+2. Comentário fixado "Manda pra quem cuida da sua recepção": DESCARTAR. Vira segundo pedido (C8), efeito sem medida.
+Reel Qualquer dia: DESCARTAR de 24/12 mantido.
+Voz: Davi reprovou Kokoro ("horrível, tem que ser mais feminina") → C15 e lista negra. Gymates v2 com cara de template → C13 e lista negra. marketing-copy grava as duas na memória (28/12).
+
+## 2026-12-24 | ceo-meuzapi | R6: estudos e instalações
+Estudos → tarefa:
+- Busca no Instagram: APROVADO. 1 frase natural de busca ("WhatsApp da academia") na legenda e alt_text em toda imagem; marketing-copy, a partir da pauta de 04/01; marketing-seo anota posição antes e depois.
+- agencias.md 5 (humor de cena): APROVADO como candidato da R8, com fonte já no banco.
+- agencias.md 8 (fato próprio com prova): APROVADO, gatilho = 1º piloto real, com autorização.
+- agencias.md 4 ("dou conta de atender todo mundo sozinho?") e gancho "Sábado 8h: 3 pedidos de aula experimental": DESCARTAR por ora, encostam no tema vetado.
+- agencias.md 6 (link na bio como CTA): DESCARTAR, concorre com palavra-chave.
+Instalações:
+- 6 ferramentas de QA e SEO: OK (grátis, licença registrada, scan, veredito). Ressalva: dependências transitivas sem scan.
+- GSAP: REFAZER. Grátis e licença ok, mas scan parcial e sem veredito do coord-ti → uso novo suspenso até o veredito (28/12); reprovado → desinstalar. MP4 do Gymates já renderizado segue.
+- agent-reach, ponytail, FreeLLMAPI: suspensos. Prazo 26/12 cai no sábado → 28/12; sem registro → desinstalar.
+- skillspector, animation-films e CLIs de QA não existem nesta sessão → coord-ti registra como recriar o ambiente (30/12).
+
+## 2026-12-24 | ceo-meuzapi | R6: pacote 26/12 e alarme de constância
+Pacote 26/12: 8 academias, APROVADO após conserto do CEO. Mensagem prometia vídeo de 1 minuto que só existe em 28/12 → virou "Posso te mostrar como ficaria aí?" (8 textos, 3 links wa.me) e follow-up com link do site. Envio = PRECISA DO DAVI.
+Alarme: sem FALHA hoje. Regra e pacote nasceram em 24/12 às 15h58, depois da hora da R10 (10h49); a missão conta de 26/12. 25/12 = Natal, sem abordagem → sem cobrança de pacote. Primeira cobrança: seg 28/12.
+Vídeo demo de 1 min: coord-marketing + editor-video, 28/12, prioridade 1 depois do João.
+
+## 2026-12-24 | ceo-meuzapi | R6: HyperFrames e yt-dlp (commit 1060e20, coord-ti, 21h04)
+HyperFrames 0.10.69: APROVADO para teste. Apache-2.0, grátis, scan e veredito registrados, telemetria desligada, nuvem e login proibidos. Não troca pipeline das peças de 28 e 29/12; editor-video compara com GSAP em 1 peça até 04/01 e fica um só.
+Conector social: BLOQUEADO mantido (conta em SaaS, não identificado).
+yt-dlp: REFAZER. Usado para baixar Reel público, sem linha em § Ferramentas, sem scan registrado, e a fonte permitida para Instagram é a Graph API → suspenso; coord-ti registra licença, scan e parecer do coord-juridico até 30/12, senão desinstala.

@@ -33,9 +33,9 @@ Veto: C1, C2 ou C9 falhou → nota máxima 4, seja qual for a conta.
 | C10 | Formato | legenda de até 5 linhas, cada linha com até 20 palavras, 3 a 5 hashtags no fim | (regra R2) |
 | C11 | Esquadro (vídeo e arte) | todo texto entre y 230 e 1440, 230 px livres à direita, nenhuma letra coberta por tarja, alinhado à grade de marketing/identidade/SISTEMA.md; prova = folha de 1 fps | "fora do esquadro" |
 | C12 | Ícones (vídeo e arte) | só ícone SVG de linha na paleta #0B2E2A, #00A884, #C6F36B; nada com cara de emoji | "emojis feios" |
-| C13 | Lado a lado com o aprovado | crítico cita a peça aprovada pelo Davi usada na comparação (legenda-atendimento.txt, meuzapi-atendimento-curto, SUMIU) e a peça se sustenta ao lado dela; cara de template ou de IA = falha | "tá horrível" |
+| C13 | Lado a lado com o aprovado | crítico cita a peça aprovada pelo Davi usada na comparação (legenda-atendimento.txt, meuzapi-atendimento-curto, SUMIU) e a peça se sustenta ao lado dela; cara de template ou de IA = falha (24/12: brilho difuso com iPhone inclinado, ou tela sem mudança por mais de 2 s = falha) | "tá horrível" |
 | C14 | Fonte | linha no BANCO-GANCHOS.md ou decisão em DECISOES.md. Notícia do setor: data real na 1ª linha + link oficial na linha do banco; sem link oficial = falha | (regra 23/12) |
-| C15 | Quadro 0 (vídeo) | 1 verbo em caixa alta, Onest, mín. 140 px, ocupando cerca de 1/3 da tela + 1 linha curta em tarja lima #C6F36B (padrão SUMIU, V4 24/12); voz desde o quadro 0; prova = quadro 0 na folha de 1 fps | "tá horrível" |
+| C15 | Quadro 0 (vídeo) | 1 verbo em caixa alta, Onest, mín. 140 px, ocupando cerca de 1/3 da tela + 1 linha curta em tarja lima #C6F36B (padrão SUMIU, V4 24/12); voz desde o quadro 0, feminina, Ana Alice (Kokoro pf_dora proibida); prova = quadro 0 na folha de 1 fps | "tá horrível"; voz: "horrível, tem que ser mais feminina" (24/12) |
 
 ## Reprovação nova do Davi (mesmo dia)
 R6 (ceo-meuzapi): a fala vira item novo aqui (ou reforça um item, citando a fala) + entrada na lista negra quando for tema ou formato. Manda o marketing-copy gravar em docs/equipe/memoria/marketing-copy.md § Erros a não repetir (fala literal, peça, data).
