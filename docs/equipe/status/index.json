@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-25T00:02:06.569Z",
+  "atualizado": "2026-12-25T00:02:08.524Z",
   "agentes": {
     "ceo-meuzapi": {
       "agente": "ceo-meuzapi",
@@ -8,6 +8,14 @@
       "rotina": "R6",
       "ts": "2026-12-25T00:02:06.569Z",
       "commit": "a9d10dc"
+    },
+    "coord-institucional": {
+      "agente": "coord-institucional",
+      "estado": "trabalhando",
+      "tarefa": "decisoes viram tarefas",
+      "rotina": "R6",
+      "ts": "2026-12-25T00:02:08.524Z",
+      "commit": "86a6b53"
     },
     "coord-marketing": {
       "agente": "coord-marketing",
