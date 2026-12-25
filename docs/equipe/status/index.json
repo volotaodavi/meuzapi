@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-25T12:45:33.629Z",
+  "atualizado": "2026-12-25T11:16:55.427Z",
   "agentes": {
     "ceo-meuzapi": {
       "agente": "ceo-meuzapi",
@@ -17,6 +17,14 @@
       "ts": "2026-12-25T00:08:43.556Z",
       "commit": "9b7c40b"
     },
+    "coord-juridico": {
+      "agente": "coord-juridico",
+      "estado": "feito",
+      "tarefa": "estudo LGPD e CDC",
+      "rotina": "R5",
+      "ts": "2026-12-25T11:16:53.388Z",
+      "commit": "e793fa4"
+    },
     "coord-marketing": {
       "agente": "coord-marketing",
       "estado": "feito",
@@ -25,13 +33,21 @@
       "ts": "2026-12-24T22:09:28.437Z",
       "commit": "2b1a739"
     },
-    "marketing-metricas": {
-      "agente": "marketing-metricas",
-      "estado": "trabalhando",
-      "tarefa": "leitura metricas 7 dias, 5 posts",
-      "rotina": "R1",
-      "ts": "2026-12-25T12:45:33.629Z",
-      "commit": "439ec07"
+    "coord-ti": {
+      "agente": "coord-ti",
+      "estado": "feito",
+      "tarefa": "checagem do site, testes e diffs 24h",
+      "rotina": "R3",
+      "ts": "2026-12-25T10:09:04.352Z",
+      "commit": "3b63fbd"
+    },
+    "coord-vendas": {
+      "agente": "coord-vendas",
+      "estado": "feito",
+      "tarefa": "estudo primeiros clientes SaaS B2B",
+      "rotina": "R5",
+      "ts": "2026-12-25T11:16:55.427Z",
+      "commit": "dd8ba1f"
     },
     "marketing-radar": {
       "agente": "marketing-radar",

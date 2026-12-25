@@ -20,3 +20,5 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - 2026-12-25 yt-dlp IG 429 na URL /reel/ → trocar para /p/<id>/ após pausa baixou (ESTUDOS.md 25/12 DhWKvqnTaUg).
 - 2026-12-25 Reel "agentes conversando" = esquete, sem ferramenta; debate real R$ 0 = mesa em arquivo (proponente → crítico → réplica → CEO) ou time SendMessage (flag já ligada, só sessão principal) (ESTUDOS.md 25/12).
 - 2026-12-25 subagente não chama outro subagente → orquestrador encadeia. Agente sem Bash não afirma nota de ferramenta sem rodar. Chip Agents pago e conectores pagos bloqueados → não comprar, não criar conta. Fonte: DECISOES.md 25/12.
+- 2026-12-25 Playwright só no npm global → em script fora do repo usar `require(execSync('npm root -g')+'/playwright')`; 30 cargas reais (5 páginas, celular e desktop) → 0 desafio 403 da Vercel. Fonte: R3 25/12.
+- 2026-12-25 script que publica: opção desconhecida tem de dar erro (nunca virar publicação real) e falha depois de publicar não sai como ERRO (repetir = post duplicado). Fonte: scripts/ig-publicar-reel.js.
