@@ -22,6 +22,9 @@ const post = (p, corpo, passo) => fetch(G + p, { method: 'POST', headers: { 'con
 
 function entrada(argv) {
   const [mp4, leg] = argv.filter((a) => !a.startsWith('--'));
+  // opção errada ("--valida") nunca pode virar publicação real
+  const ruim = argv.find((a) => a.startsWith('--') && a !== '--validar');
+  if (ruim) throw new Error('opção desconhecida: ' + ruim);
   if (!mp4 || !leg) throw new Error('uso: ig-publicar-reel.js <mp4> <legenda.txt> [--validar]');
   if (!/\.mp4$/i.test(mp4)) throw new Error('vídeo precisa ser .mp4');
   const tam = fs.statSync(mp4).size;
@@ -59,8 +62,10 @@ async function main(argv = process.argv.slice(2)) {
     if (st.status_code !== 'FINISHED') throw new Error('processamento não terminou em 5 min');
 
     const p = await post(`/${IG}/media_publish`, { creation_id: c.id }, 'publish');
-    const m = await json(await fetch(`${G}/${p.id}?fields=permalink`), 'permalink');
-    console.log('PUBLICADO', m.permalink);
+    if (!p.id) throw new Error('publish sem id: conferir o perfil antes de repetir');
+    // já está no ar: falha no permalink não pode sair como ERRO (repetir publicaria 2x)
+    const m = await fetch(`${G}/${p.id}?fields=permalink`).then((r) => json(r, 'permalink')).catch(() => ({}));
+    console.log('PUBLICADO', m.permalink || `id ${p.id} (permalink indisponível, não repetir)`);
   } finally {
     if (validar) {
       // container não publicado: tenta apagar; se a Graph recusar, expira sozinho em 24 h
@@ -70,5 +75,5 @@ async function main(argv = process.argv.slice(2)) {
   }
 }
 
-module.exports = { entrada };
+module.exports = { entrada, main };
 if (require.main === module) main().catch((e) => { console.error('ERRO', e.message); process.exit(1); });
