@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-28T10:06:39.902Z",
+  "atualizado": "2026-12-28T10:09:49.622Z",
   "agentes": {
     "ceo-meuzapi": {
       "agente": "ceo-meuzapi",
@@ -35,11 +35,11 @@
     },
     "coord-ti": {
       "agente": "coord-ti",
-      "estado": "trabalhando",
+      "estado": "feito",
       "tarefa": "Checar site, app, testes e commits 24h",
       "rotina": "R3",
-      "ts": "2026-12-28T10:06:39.902Z",
-      "commit": "639dd08"
+      "ts": "2026-12-28T10:09:49.622Z",
+      "commit": "2f536a9"
     },
     "coord-vendas": {
       "agente": "coord-vendas",
