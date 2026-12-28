@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-28T10:09:49.622Z",
+  "atualizado": "2026-12-28T11:12:12.522Z",
   "agentes": {
     "ceo-meuzapi": {
       "agente": "ceo-meuzapi",
@@ -8,6 +8,14 @@
       "rotina": "R6",
       "ts": "2026-12-25T00:08:41.121Z",
       "commit": "af1a675"
+    },
+    "coord-gatilhos": {
+      "agente": "coord-gatilhos",
+      "estado": "trabalhando",
+      "tarefa": "pesquisa citada para aquisição orgânica",
+      "rotina": "R5",
+      "ts": "2026-12-28T11:12:12.522Z",
+      "commit": "a93e105"
     },
     "coord-institucional": {
       "agente": "coord-institucional",
