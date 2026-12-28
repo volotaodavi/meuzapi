@@ -15,6 +15,8 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - 2026-12-25 vídeo: corte a cada 1,5 a 3,5 s; nada parado > 1,7 s; títulos 140 px; telas reais do /xp; sem vermelho fora da paleta; quadro 0 = verbo gigante + tarja lima (C15). HyperFrames instalado; pipeline GSAP em animation-films/html-motion. Fonte: marketing/diretor/PORTA-QUALIDADE.md.
 - 2026-12-25 legenda: não repetir tela nem fala (C2); detect ≥ 70; hookscore ≥ 50; nome de exemplo marcado. Fonte: marketing/diretor/PORTA-QUALIDADE.md.
 - 2026-12-25 táticas V4/agências: palavra-chave PILOTO (desligada até 1º post); pergunta sim/não sem DM; notícia do setor com data, até 1 por semana. Fonte: marketing/referencias/v4company.md, agencias.md.
+- 2026-12-28 quadro 0: dos 8 Reels, só 23h47 (skip 42,9%) e SUMIU (48,1%) abrem com pessoa em cena; os 6 com texto ou gráfico têm 55,6 a 100%. Amostra pequena → hipótese. Fonte: Graph API 28/12, ESTUDOS.md 28/12.
+- 2026-12-28 oficial: Reel maioria texto, mudo, com borda, marca d'água ou repostado fica menos visível → verbo do C15 em até 1/3 da tela, cena no resto. Fonte (2023): https://about.instagram.com/blog/announcements/instagram-ranking-explained
 
 ## Erros a não repetir
 - 2026-12-22/24 skip 75 a 100% em ATENDIMENTO, Gymates, Duelo → gancho perde antes de 3 s. Fonte: BASE.md métricas 23 e 24/12.
