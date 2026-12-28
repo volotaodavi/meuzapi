@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-28T11:12:14.499Z",
+  "atualizado": "2026-12-28T11:12:16.288Z",
   "agentes": {
     "ceo-meuzapi": {
       "agente": "ceo-meuzapi",
@@ -35,11 +35,11 @@
     },
     "coord-marketing": {
       "agente": "coord-marketing",
-      "estado": "feito",
-      "tarefa": "métricas e comentários do Instagram, relatório 19h",
-      "rotina": "R1",
-      "ts": "2026-12-24T22:09:28.437Z",
-      "commit": "2b1a739"
+      "estado": "trabalhando",
+      "tarefa": "estudo de orgânico e Reels",
+      "rotina": "R5",
+      "ts": "2026-12-28T11:12:16.288Z",
+      "commit": "7703088"
     },
     "coord-ti": {
       "agente": "coord-ti",
