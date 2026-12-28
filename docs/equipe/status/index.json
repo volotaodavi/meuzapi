@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-28T11:18:37.820Z",
+  "atualizado": "2026-12-28T11:20:50.133Z",
   "agentes": {
     "ceo-meuzapi": {
       "agente": "ceo-meuzapi",
@@ -11,11 +11,11 @@
     },
     "coord-gatilhos": {
       "agente": "coord-gatilhos",
-      "estado": "trabalhando",
-      "tarefa": "pesquisa citada para aquisição orgânica",
+      "estado": "feito",
+      "tarefa": "pesquisa: indicação, aluno traz aluno",
       "rotina": "R5",
-      "ts": "2026-12-28T11:12:12.522Z",
-      "commit": "a93e105"
+      "ts": "2026-12-28T11:20:50.133Z",
+      "commit": "1dc26d2"
     },
     "coord-institucional": {
       "agente": "coord-institucional",
