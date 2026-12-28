@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-28T11:12:12.522Z",
+  "atualizado": "2026-12-28T11:12:14.499Z",
   "agentes": {
     "ceo-meuzapi": {
       "agente": "ceo-meuzapi",
@@ -72,6 +72,14 @@
       "rotina": "R7",
       "ts": "2026-12-24T23:23:26.421Z",
       "commit": "28f6ad4"
+    },
+    "vendas-prospeccao": {
+      "agente": "vendas-prospeccao",
+      "estado": "trabalhando",
+      "tarefa": "onde donos de academia se reúnem online",
+      "rotina": "R5",
+      "ts": "2026-12-28T11:12:14.499Z",
+      "commit": "15c57f2"
     }
   }
 }
