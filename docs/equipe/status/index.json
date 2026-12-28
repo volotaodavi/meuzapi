@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-25T11:16:55.427Z",
+  "atualizado": "2026-12-28T10:06:39.902Z",
   "agentes": {
     "ceo-meuzapi": {
       "agente": "ceo-meuzapi",
@@ -35,11 +35,11 @@
     },
     "coord-ti": {
       "agente": "coord-ti",
-      "estado": "feito",
-      "tarefa": "checagem do site, testes e diffs 24h",
+      "estado": "trabalhando",
+      "tarefa": "Checar site, app, testes e commits 24h",
       "rotina": "R3",
-      "ts": "2026-12-25T10:09:04.352Z",
-      "commit": "3b63fbd"
+      "ts": "2026-12-28T10:06:39.902Z",
+      "commit": "639dd08"
     },
     "coord-vendas": {
       "agente": "coord-vendas",
@@ -48,6 +48,14 @@
       "rotina": "R5",
       "ts": "2026-12-25T11:16:55.427Z",
       "commit": "dd8ba1f"
+    },
+    "marketing-metricas": {
+      "agente": "marketing-metricas",
+      "estado": "trabalhando",
+      "tarefa": "leitura metricas 7 dias, 5 posts",
+      "rotina": "R1",
+      "ts": "2026-12-25T12:45:33.629Z",
+      "commit": "439ec07"
     },
     "marketing-radar": {
       "agente": "marketing-radar",
