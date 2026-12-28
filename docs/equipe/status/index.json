@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-28T11:17:56.960Z",
+  "atualizado": "2026-12-28T11:18:37.820Z",
   "agentes": {
     "ceo-meuzapi": {
       "agente": "ceo-meuzapi",
@@ -75,11 +75,11 @@
     },
     "vendas-prospeccao": {
       "agente": "vendas-prospeccao",
-      "estado": "trabalhando",
-      "tarefa": "estudo: onde donos de academia se reúnem (R5)",
+      "estado": "feito",
+      "tarefa": "estudo R5: lugares de donos de academia",
       "rotina": "R5",
-      "ts": "2026-12-28T11:17:56.960Z",
-      "commit": "611ee9d"
+      "ts": "2026-12-28T11:18:37.820Z",
+      "commit": "d8aa9ae"
     }
   }
 }
