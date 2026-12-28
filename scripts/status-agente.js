@@ -30,25 +30,43 @@ function gravar(st, raiz = RAIZ) {
   fs.mkdirSync(dir, { recursive: true });
   const arq = path.join(dir, st.agente + '.json');
   fs.writeFileSync(arq, JSON.stringify(st, null, 2) + '\n');
-  // índice único → página faz 1 fetch só
+  return [arq, indexar(dir, st.ts)];
+}
+
+// índice único → página faz 1 fetch só. Derivado dos arquivos por agente: pode ser refeito a qualquer hora.
+function indexar(dir, atualizado) {
   const agentes = {};
   for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'index.json').sort()) {
     try { agentes[f.slice(0, -5)] = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch {}
   }
   const idx = path.join(dir, 'index.json');
-  fs.writeFileSync(idx, JSON.stringify({ atualizado: st.ts, agentes }, null, 2) + '\n');
-  return [arq, idx];
+  atualizado ||= Object.values(agentes).map(a => a.ts).sort().pop();
+  fs.writeFileSync(idx, JSON.stringify({ atualizado, agentes }, null, 2) + '\n');
+  return idx;
+}
+
+// todo agente reescreve index.json → conflito esperado nele: refaz e conclui o merge. Outro conflito → aborta.
+function juntar(raiz) {
+  const git = a => execFileSync('git', a, { cwd: raiz, stdio: 'inherit' });
+  git(['fetch', '-q', 'origin', BRANCH]);
+  try { git(['merge', '--no-edit', '-q', 'FETCH_HEAD']); } catch (e) {
+    const conflitos = execFileSync('git', ['diff', '--name-only', '--diff-filter=U'], { cwd: raiz }).toString().trim();
+    if (conflitos !== 'docs/equipe/status/index.json') { git(['merge', '--abort']); throw e; }
+    indexar(path.join(raiz, 'docs/equipe/status'));
+    git(['add', '--', conflitos]);
+    git(['commit', '-q', '--no-edit']);
+  }
 }
 
 function publicar(st, arqs, raiz = RAIZ) {
-  const sh = c => execSync(c, { cwd: raiz, stdio: 'inherit', shell: '/bin/bash' });
   const git = a => execFileSync('git', a, { cwd: raiz, stdio: 'inherit' });
   const rel = arqs.map(a => path.relative(raiz, a));
   git(['add', '--', ...rel]);
   git(['commit', '-q', '-m', `status: ${st.agente} ${st.estado} (${st.rotina})`, '--', ...rel]);
   for (let i = 1; i <= 3; i++) {
     try {
-      sh(`for b in ${BRANCH}; do git fetch -q origin $b && git merge --no-edit -q FETCH_HEAD || { git merge --abort; exit 1; }; done; git push -q origin HEAD:${BRANCH}`);
+      juntar(raiz);
+      git(['push', '-q', 'origin', `HEAD:${BRANCH}`]);
       return;
     } catch (e) {
       if (i === 3) throw e;
@@ -67,4 +85,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { montar, gravar, ESTADOS };
+module.exports = { montar, gravar, publicar, ESTADOS };

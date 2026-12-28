@@ -3,7 +3,32 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { montar, gravar } = require('../scripts/status-agente');
+const { execFileSync } = require('child_process');
+const { montar, gravar, publicar } = require('../scripts/status-agente');
+
+test('status-agente: 2 clones publicam sem conflito e index.json tem os dois', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'st-git-'));
+  const git = (cwd, ...a) => execFileSync('git', a, { cwd, stdio: 'pipe' }).toString();
+  const branch = 'claude/ecstatic-ritchie-01wgh6';
+  const clonar = (nome) => {
+    git(base, 'clone', '-q', 'origem.git', nome);
+    const d = path.join(base, nome);
+    for (const [k, v] of [['user.name', 't'], ['user.email', 't@t.test'], ['commit.gpgsign', 'false']]) git(d, 'config', k, v);
+    return d;
+  };
+  git(base, 'init', '-q', '--bare', '-b', branch, 'origem.git');
+  const a = clonar('a');
+  git(a, 'checkout', '-q', '-b', branch);
+  git(a, 'commit', '-q', '--allow-empty', '-m', 'ini');
+  git(a, 'push', '-q', 'origin', branch);
+  const b = clonar('b');
+  const st = (agente, ts) => ({ agente, estado: 'feito', tarefa: 't', rotina: 'R3', ts, commit: null });
+  for (const [raiz, s] of [[a, st('coord-ti', '2026-01-01T00:00:01.000Z')], [b, st('coord-vendas', '2026-01-01T00:00:02.000Z')]])
+    publicar(s, gravar(s, raiz), raiz);
+  const idx = JSON.parse(git(path.join(base, 'origem.git'), 'show', `${branch}:docs/equipe/status/index.json`));
+  assert.deepEqual(Object.keys(idx.agentes), ['coord-ti', 'coord-vendas']);
+  assert.equal(idx.atualizado, '2026-01-01T00:00:02.000Z');
+});
 
 test('status-agente valida entrada na borda', () => {
   assert.throws(() => montar(['nao-existe', 'feito', 'x', 'R3']), /agente/);

@@ -19,3 +19,5 @@ outputs/
 marketing/posts/*/trilha.wav
 marketing/posts/*/quadros/
 .claude/worktrees/
+.claude-flow/policy/
+docs/equipe/.claude-flow/
