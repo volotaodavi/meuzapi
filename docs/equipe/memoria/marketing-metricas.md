@@ -11,6 +11,9 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - 2026-12-25 % assistido = avg_watch_time ÷ duração. Feed e carrossel não têm skip nem assistido: N/A, não zero. Fonte: leitura 25/12.
 - 2026-12-25 comum: ler BASE.md antes de qualquer peça. Mesa: proposta → crítica por outro agente → réplica → CEO fecha (mesa/MODELO.md). Tudo passa pelo CEO; só R6 sobe para main. Escala 5x2 (seg a sex). Caveman entre agentes. Fonte: REGRAS.md, DECISOES.md 24 e 25/12.
 - 2026-12-25 limiares: detect ≥ 70; hookscore ≥ 50 (legenda e 1º texto da tela). Número real muda → atualizar BASE.md. Fonte: marketing/diretor/PORTA-QUALIDADE.md, DECISOES.md 24/12.
+- 2026-12-28 duração p/ % assistido (ffprobe, 28/12): Bingo bingo-dono.mp4 11,0 s; Duelo gymates-duelo.mp4 26,9 s; ATENDIMENTO curto meuzapi-atendimento-curto.mp4 15,0 s. Fonte: marketing/reel/, leitura 28/12.
+- 2026-12-28 mesmo id muda entre leituras (Bingo alcance 9→10 em 3 dias). Comparar só com leitura do mesmo dia. Fonte: marketing/diretor/BASE.md 28/12.
+- 2026-12-28 janela 7 dias em BRT: post de 21/12 20:43 BRT (21/12 23:43 UTC) entra; 18/12 não. Fonte: leitura 28/12.
 
 ## Erros a não repetir
 - 2026-12-25 `scripts/status-agente.js` faz fetch, merge e push no branch: merge falhou (conflito), abortou sozinho, árvore limpa. Não rodar em leitura sem o coord-ti. Fonte: saída do script 25/12.

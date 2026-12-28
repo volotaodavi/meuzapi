@@ -159,3 +159,13 @@ Próximo passo: achar os @ do Instagram desses e de referências de conteúdo fi
 - 25/12 Reels ATENDIMENTO curto (22/12 12h, id 18666485368017802, 15,0 s): alcance 4, views 9, envios 0, salvos 0, comentários 0; skip 100% (não bateu); assistido 30,1% (4,5 s de 15,0 s; não bateu); envios 0 (não bateu). Amostra pequena.
 - 25/12 Carrossel ZAP (22/12 21:13, id 17941773429409388): alcance 3, views 6, envios 0, salvos 0, comentários 0, curtidas 1; skip e assistido N/A (não é Reels); envios 0 (não bateu). Amostra pequena.
 - 25/12 Carrossel collab (21/12 20:43, id 17930704251445896): alcance 3, views 5, envios 0, salvos 0, comentários 0, curtidas 2; skip e assistido N/A; envios 0 (não bateu). Amostra pequena.
+## Métricas 28/12 (leitura diária, 21 a 28/12 BRT, Graph API v23)
+- 28/12 total 5 posts: alcance 26 (soma por post, não único), views 44, envios 0, salvos 0. Metas: 0 de 3 (skip, assistido, envios). Amostra pequena (alcance 26, menor que 100).
+- 28/12 Reels Bingo (24/12 19h, id 18141753718654756, 11,0 s): alcance 10, views 12, envios 0, salvos 0; skip 70% (meta <40%: não bateu); assistido 18,0% (2,0 s de 11,0 s; meta ≥40%: não bateu); envios/alcance 0 (não bateu). Amostra pequena.
+- 28/12 Reels Duelo (23/12 12h, id 18035185943869637, 26,9 s): alcance 4, views 5, envios 0, salvos 0; skip 75% (não bateu); assistido 27,6% (7,4 s de 26,9 s; não bateu); envios 0 (não bateu). Amostra pequena.
+- 28/12 Reels ATENDIMENTO curto (22/12 12h, id 18666485368017802, 15,0 s): alcance 5, views 10, envios 0, salvos 0; skip 100% (não bateu); assistido 28,1% (4,2 s de 15,0 s; não bateu); envios 0 (não bateu). Amostra pequena.
+- 28/12 Carrossel ZAP (22/12 21:13, id 17941773429409388): alcance 3, views 6, envios 0, salvos 0; skip e assistido N/A; envios 0 (não bateu). Amostra pequena.
+- 28/12 Carrossel collab (21/12 20:43, id 17930704251445896): alcance 4, views 11, envios 0, salvos 0; skip e assistido N/A; envios 0 (não bateu). Amostra pequena.
+- 28/12 divergência: ids de 25/12 agora têm números maiores (Bingo alcance 9→10, views 11→12, assistido 19,2%→18,0%; ATENDIMENTO alcance 4→5, views 9→10, assistido 30,1%→28,1%). Causa provável: leitura mais recente e métrica que muda até estabilizar. Confirmar na próxima leitura antes de comparar.
+- 28/12 sem post novo desde o Bingo (24/12). Gymates segurado pelo Davi, João descartado. Medida do próximo post só após publicação.
+- 28/12 leitura: 3 de 3 Reels com skip 70% a 100% (sinal consistente de gancho fraco, n=3, confiança baixa). Próximo P1 "Confira 3 coisas antes de janeiro": revisar os 3 s de abertura antes do ok do Davi; após publicar, enviar a 10 donos nas primeiras 2 h (envio é o único sinal forte para não seguidor).
