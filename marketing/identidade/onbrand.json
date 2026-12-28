@@ -1,0 +1,210 @@
+{
+  "$schema": "https://raw.githubusercontent.com/aijacob/onbrand/main/schema.json",
+  "version": 1,
+  "brand": "MeuZapi",
+  "description": "",
+  "audience": "",
+  "traits": [],
+  "tolerance": 1.5,
+  "tone": {
+    "formality": 87,
+    "energy": 40,
+    "warmth": 25,
+    "directness": 81
+  },
+  "metrics": {
+    "sentenceLength": {
+      "mean": 6.9,
+      "sd": 3
+    },
+    "sentenceVariety": {
+      "mean": 4.9,
+      "sd": 2.5
+    },
+    "paragraphLength": {
+      "mean": 1.8,
+      "sd": 1
+    },
+    "readingGrade": {
+      "mean": 9,
+      "sd": 1.5
+    },
+    "longWords": {
+      "mean": 25.8,
+      "sd": 3
+    },
+    "contractions": {
+      "mean": 0,
+      "sd": 0.7
+    },
+    "youRate": {
+      "mean": 0,
+      "sd": 0.8
+    },
+    "weRate": {
+      "mean": 0,
+      "sd": 0.8
+    },
+    "iRate": {
+      "mean": 0,
+      "sd": 0.5
+    },
+    "exclamations": {
+      "mean": 3.6,
+      "sd": 4.05
+    },
+    "questions": {
+      "mean": 13.4,
+      "sd": 8.36
+    },
+    "imperatives": {
+      "mean": 0.9,
+      "sd": 6
+    },
+    "adverbs": {
+      "mean": 0,
+      "sd": 0.8
+    },
+    "hedges": {
+      "mean": 0,
+      "sd": 0.5
+    },
+    "passive": {
+      "mean": 0,
+      "sd": 6
+    },
+    "emoji": {
+      "mean": 0,
+      "sd": 0.3
+    }
+  },
+  "conventions": {
+    "headingCase": "sentence",
+    "dashes": "avoid",
+    "exclamations": "allow",
+    "emoji": "avoid"
+  },
+  "lexicon": {
+    "terms": [
+      "WhatsApp",
+      "QR Code",
+      "MeuZapi",
+      "WhatsApp Web",
+      "QR",
+      "CRM"
+    ],
+    "extraTerms": [],
+    "notTerms": [],
+    "signatureWords": [
+      "academia",
+      "assistente",
+      "gente",
+      "equipe",
+      "horário",
+      "para",
+      "quando",
+      "tudo",
+      "celular",
+      "conversa",
+      "desconto",
+      "painel",
+      "parceiro",
+      "recepção",
+      "academias",
+      "aula",
+      "chama",
+      "dados",
+      "experimental",
+      "motivo",
+      "pelo",
+      "proposta",
+      "responde",
+      "aluno",
+      "analisa"
+    ],
+    "signaturePhrases": [
+      "da academia",
+      "aula experimental",
+      "gente analisa",
+      "academia só",
+      "tudo pelo",
+      "os dados",
+      "da sua",
+      "celular da academia",
+      "tudo pelo navegador",
+      "pessoa por horário",
+      "assistente pausa",
+      "academias da sua",
+      "da sua carteira",
+      "pediu desconto",
+      "acompanha tudo"
+    ],
+    "avoid": [
+      "IA",
+      "Gemini",
+      "inteligência artificial",
+      "robô"
+    ],
+    "prefer": {},
+    "allow": []
+  },
+  "channels": {},
+  "paths": {},
+  "examples": {
+    "do": [],
+    "dont": []
+  },
+  "learnedFrom": {
+    "sources": [
+      {
+        "source": "/home/user/meuzapi/public/index.html",
+        "words": 704
+      },
+      {
+        "source": "/home/user/meuzapi/public/solicitar.html",
+        "words": 64
+      }
+    ],
+    "words": 768,
+    "sentences": 112,
+    "date": "2026-12-25",
+    "confidence": "low"
+  },
+  "notes": [],
+  "evidence": {
+    "spelling": {
+      "uk": 0,
+      "us": 0,
+      "ise": 0,
+      "ize": 0
+    },
+    "oxfordComma": {
+      "with": 0,
+      "without": 0
+    },
+    "headingCase": {
+      "title": 0,
+      "sentence": 15
+    },
+    "dashes": {
+      "count": 0,
+      "per1000": 0
+    },
+    "exclamations": {
+      "count": 4
+    },
+    "emoji": {
+      "count": 0
+    },
+    "numerals": {
+      "digits": 3,
+      "spelled": 0,
+      "digitList": [
+        "2",
+        "5",
+        "2"
+      ],
+      "spelledList": []
+    }
+  }
+}

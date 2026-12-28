@@ -1,0 +1,59 @@
+{
+  "name": "onbrand",
+  "version": "1.1.1",
+  "mcpName": "io.github.aijacob/onbrand",
+  "description": "Brand voice kit. Learn how your brand writes from your best copy, then score every draft against it: rhythm, tone, house style, brand terms and cliches. Zero dependencies. CLI, GitHub Action and Claude skill.",
+  "type": "module",
+  "bin": {
+    "onbrand": "bin/onbrand.js"
+  },
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "SKILL.md",
+    "references",
+    "schema.json",
+    ".pre-commit-hooks.yaml"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "brand-voice",
+    "tone-of-voice",
+    "style-guide",
+    "copywriting",
+    "marketing",
+    "content",
+    "lint",
+    "prose",
+    "claude-skill",
+    "agent-skill",
+    "github-action",
+    "ai-writing",
+    "mcp",
+    "sarif",
+    "pre-commit"
+  ],
+  "author": "Athul Iyju Jacob (https://athuliyjujacob.com)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aijacob/onbrand.git"
+  },
+  "homepage": "https://github.com/aijacob/onbrand#readme",
+  "bugs": {
+    "url": "https://github.com/aijacob/onbrand/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
