@@ -55,8 +55,9 @@ Diário de marketing (métricas por post, concorrência, aprendizados): marketin
 - Reels: seg 19h, ter 12h, qui 19h. Davi publica a prévia aprovada.
 - Pauta da semana seguinte: R8 sex 16h47. Pacote do dia (vendas): seg a sex 10h49, 8 academias.
 - Escala 5x2: agentes seg a sex. Comentário e DM por palavra-chave: 24h, 7 dias.
-- Fila: Gymates lançamento (P4) seg 28/12 19h; ter 29/12 12h João Academia 2 (P5, APROVADO 25/12,
-  falta ok do Davi no tema). Gymates não sai → João espera post de outro pilar (Bingo 24/12 = P5).
+- Fila (28/12): Gymates lançamento (P4) segurado pelo Davi ("Não, segura"), sem data.
+  João Academia 2 (P5): DESCARTADO pelo Davi 28/12 ("Não publicar o João"), agendamentos cancelados.
+  Próximo: "Confira 3 coisas antes de janeiro" (P1), só pauta; espera ok do Davi no tema (mesa 2026-12-28-proximo).
 
 ## Meta (marketing/vendas/MISSAO-1-CLIENTE.md)
 - 1 academia fechada até sex 29/01/2027.

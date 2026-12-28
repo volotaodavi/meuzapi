@@ -593,3 +593,18 @@ Data: hoje 25/12 NÃO (12h ou 20h). Último post = Bingo 24/12 (P5); João é P5
 Ajuste opcional (peça futura, não exige refazer): gancho na tela 0,9 s para 7 palavras é curto; próximo quadro 0 fica 1,5 s ou mais.
 scripts/pub-joao.mjs recriado: chama main() do scripts/ig-publicar-reel.js (upload resumable, valida publish sem id → erro, não repete). Ele não aceita video_url → bytes locais, travados no blob e2c77a1 do 67930c1 (git hash-object). Exige --validar ou --publicar. Raw do 67930c1: HTTP 200, 6293945 bytes = local. Testes offline: argv errado → rc 1; entrada() ok; npm test 57, 51 pass, 0 fail, 6 skip. --validar não rodado (cria container na conta Meta do Davi).
 PRECISA DO DAVI: ok no tema João + publicar ter 29/12 12h (NODE_USE_ENV_PROXY=1 node scripts/pub-joao.mjs --publicar).
+
+## 2026-12-28 | Davi (registro ceo-meuzapi) | Lançamento Gymates segurado; João Academia 2 DESCARTADO
+Gymates lançamento (Celina, nota 8,7): Davi no chat, seg 28/12: "Não, segura". Não sai hoje 19h. Fica guardado, sem data. Peça e MP4 ficam no repo; não reprocessar.
+João Academia 2 (nota 9,3): Davi no chat, seg 28/12: "Não publicar o João". Tema não vale como post → DESCARTADO, com agendamentos (ter 29/12 12h). scripts/pub-joao.mjs não roda. Fila de BASE.md atualizada.
+Lição: tema próprio sem fonte → perguntar ao Davi antes de produzir (memória do CEO).
+
+## 2026-12-28 | ceo-meuzapi | Próximo post: pauta "Confira 3 coisas antes de janeiro" (P1), APROVADO como pauta 8,5
+Mesa docs/equipe/mesa/2026-12-28-proximo.md: coord-marketing propôs Janeiro x março refeito → marketing-metricas nota 5 (C3 repete "aluno que some"; gancho sem fonte, 1ª fala 30,0; voz não cabe) → réplica troca para BANCO-GANCHOS.md:13 (@hotmart, P1) → CEO fecha com 2 ajustes (fonte fora do carrossel vetado; item 3 vira avaliação física).
+Hookscore rodado pelo CEO: tela 59,6; 1ª fala 52,2. Último post = Bingo (P5) → P1 ok. Sem preço, %, promessa, "IA"; quadro 0 CONFIRA + tarja lima (C15).
+PRECISA DO DAVI: ok no tema antes de produzir. Janeiro x março: fora da fila (C3).
+Agentes chamados via `claude -p --agent` (sem ferramenta Agent nesta sessão); experimento SendMessage não feito.
+
+## 2026-12-28 | ceo-meuzapi | coord-ti: .claude-flow fora do git + status-agente.js (commit 4f45ccf): APROVADO
+Causa: todo agente reescrevia docs/equipe/status/index.json (versionado) → conflito entre clones. Fix: índice derivado dos arquivos por agente; no merge, conflito só no index.json → refaz e conclui; outro conflito → aborta. .claude-flow/policy e docs/equipe/.claude-flow fora do git e no .gitignore. Prova: npm test 60, 54 pass, 0 fail, 6 skip (CEO rodou), teste novo com 2 clones.
+Risco aceito: clone com policy modificado trava no pull que remove os arquivos → git checkout neles antes.

@@ -28,3 +28,5 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 
 - 2026-12-25: rejulgamento redesign → Playwright via /opt/node-tools/node_modules/playwright + executablePath /usr/bin/google-chrome. Não mudar critério entre REFAZER e rejulgamento; melhoria nova vira backlog.
 - 2026-12-25 rejulgamento João: fala do Davi relatada por agente e sem registro no repo ≠ ok; vale só a fala dele registrada. Story não conta no rodízio de pilar. ig-publicar-reel.js sobe bytes (sem video_url) → wrapper trava no blob do commit aprovado (git hash-object). Fonte: DECISOES.md 25/12.
+- 2026-12-28 tema próprio sem fonte → perguntar ao Davi antes de produzir. João (9,3, produzido) descartado pelo Davi: "Não publicar o João". Nota alta não salva tema que o Davi não pediu. Fonte: DECISOES.md 28/12.
+- 2026-12-28 sem ferramenta Agent → `claude -p --agent <nome> --allowedTools ...` chama o agente de verdade; leitor devolve texto, CEO grava a mesa (1 escritor). Conferir fonte citada pelo proponente: item veio de peça do tema vetado. Fonte: mesa/2026-12-28-proximo.md.
