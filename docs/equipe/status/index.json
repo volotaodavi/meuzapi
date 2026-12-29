@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-28T11:20:54.081Z",
+  "atualizado": "2026-12-29T01:09:53.153Z",
   "agentes": {
     "ceo-meuzapi": {
       "agente": "ceo-meuzapi",
@@ -43,11 +43,11 @@
     },
     "coord-ti": {
       "agente": "coord-ti",
-      "estado": "feito",
-      "tarefa": "Checar site, app, testes e commits 24h",
-      "rotina": "R3",
-      "ts": "2026-12-28T10:09:49.622Z",
-      "commit": "2f536a9"
+      "estado": "trabalhando",
+      "tarefa": "Reel DhegG7cuEdF: skills citadas, scan e teste",
+      "rotina": "R0",
+      "ts": "2026-12-29T01:09:53.153Z",
+      "commit": "59f9af5"
     },
     "coord-vendas": {
       "agente": "coord-vendas",
