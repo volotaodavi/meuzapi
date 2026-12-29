@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-29T12:52:06.106Z",
+  "atualizado": "2026-12-29T12:56:57.545Z",
   "agentes": {
     "ceo-meuzapi": {
       "agente": "ceo-meuzapi",
@@ -43,11 +43,11 @@
     },
     "coord-ti": {
       "agente": "coord-ti",
-      "estado": "trabalhando",
-      "tarefa": "Reel DhgnWqSsdqw: baixar, transcrever, aplicar",
+      "estado": "feito",
+      "tarefa": "Reel DhgnWqSsdqw aplicado no /solicitar",
       "rotina": "R0",
-      "ts": "2026-12-29T12:52:06.106Z",
-      "commit": "cbf0eab"
+      "ts": "2026-12-29T12:56:57.545Z",
+      "commit": "cca983f"
     },
     "coord-vendas": {
       "agente": "coord-vendas",
