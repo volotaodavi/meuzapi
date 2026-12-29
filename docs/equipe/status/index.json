@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-29T01:14:39.618Z",
+  "atualizado": "2026-12-29T11:11:57.366Z",
   "agentes": {
     "ceo-meuzapi": {
       "agente": "ceo-meuzapi",
@@ -72,6 +72,14 @@
       "rotina": "R7",
       "ts": "2026-12-24T23:23:26.421Z",
       "commit": "28f6ad4"
+    },
+    "ti-qa": {
+      "agente": "ti-qa",
+      "estado": "trabalhando",
+      "tarefa": "estudo da semana",
+      "rotina": "R5",
+      "ts": "2026-12-29T11:11:57.366Z",
+      "commit": "eb24e87"
     },
     "vendas-prospeccao": {
       "agente": "vendas-prospeccao",
