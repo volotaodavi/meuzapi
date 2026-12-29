@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-29T11:15:05.031Z",
+  "atualizado": "2026-12-29T12:52:06.106Z",
   "agentes": {
     "ceo-meuzapi": {
       "agente": "ceo-meuzapi",
@@ -43,11 +43,11 @@
     },
     "coord-ti": {
       "agente": "coord-ti",
-      "estado": "feito",
-      "tarefa": "Reel DhegG7cuEdF: gaphunter LIBERADO e testado",
+      "estado": "trabalhando",
+      "tarefa": "Reel DhgnWqSsdqw: baixar, transcrever, aplicar",
       "rotina": "R0",
-      "ts": "2026-12-29T01:14:39.618Z",
-      "commit": "3b699f0"
+      "ts": "2026-12-29T12:52:06.106Z",
+      "commit": "cbf0eab"
     },
     "coord-vendas": {
       "agente": "coord-vendas",
