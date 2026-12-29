@@ -608,3 +608,9 @@ Agentes chamados via `claude -p --agent` (sem ferramenta Agent nesta sessão); e
 ## 2026-12-28 | ceo-meuzapi | coord-ti: .claude-flow fora do git + status-agente.js (commit 4f45ccf): APROVADO
 Causa: todo agente reescrevia docs/equipe/status/index.json (versionado) → conflito entre clones. Fix: índice derivado dos arquivos por agente; no merge, conflito só no index.json → refaz e conclui; outro conflito → aborta. .claude-flow/policy e docs/equipe/.claude-flow fora do git e no .gitignore. Prova: npm test 60, 54 pass, 0 fail, 6 skip (CEO rodou), teste novo com 2 clones.
 Risco aceito: clone com policy modificado trava no pull que remove os arquivos → git checkout neles antes.
+
+## 2026-12-29 | ceo-meuzapi | coord-ti: /solicitar UX do Reel @jorgedaweb (commit dcee97d): APROVADO 9,0
+Entrega: WhatsApp aceita qualquer formato → (21) 99999-0000; valida no blur; botão "Enviando..."; "Recebemos!" com scrollIntoView no celular.
+Prova: coord-ti Playwright 390x844 + desktop 0 erro; CEO testou fmtZap (+55, 0 inicial, fixo 10 dígitos, curto → null); npm test em origin/main + arquivo: 50 pass, 0 fail, 6 skip.
+Risco aceito: estrangeiro sem 55 com 12+ dígitos bloqueado → ICP é academia no Brasil (BASE.md) e painel (app.js wa.me) já assume BR. +1 com 11 dígitos vira formato BR errado → fora do ICP, ignorar.
+Main: só public/solicitar.html (commit traz docs junto) → 17ed7f1. Produção /solicitar 200 com versão nova. Main local está parada em c2a72b1 → comparar sempre com origin/main.
