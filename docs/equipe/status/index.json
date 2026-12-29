@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-29T12:56:57.545Z",
+  "atualizado": "2026-12-29T17:21:24.729Z",
   "agentes": {
     "ceo-meuzapi": {
       "agente": "ceo-meuzapi",
@@ -56,6 +56,14 @@
       "rotina": "R5",
       "ts": "2026-12-25T11:16:55.427Z",
       "commit": "dd8ba1f"
+    },
+    "coord-visual": {
+      "agente": "coord-visual",
+      "estado": "trabalhando",
+      "tarefa": "auditoria visual do painel do dono e artes da semana",
+      "rotina": "R4",
+      "ts": "2026-12-29T17:21:24.729Z",
+      "commit": "da371e4"
     },
     "marketing-metricas": {
       "agente": "marketing-metricas",
