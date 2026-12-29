@@ -614,3 +614,9 @@ Entrega: WhatsApp aceita qualquer formato → (21) 99999-0000; valida no blur; b
 Prova: coord-ti Playwright 390x844 + desktop 0 erro; CEO testou fmtZap (+55, 0 inicial, fixo 10 dígitos, curto → null); npm test em origin/main + arquivo: 50 pass, 0 fail, 6 skip.
 Risco aceito: estrangeiro sem 55 com 12+ dígitos bloqueado → ICP é academia no Brasil (BASE.md) e painel (app.js wa.me) já assume BR. +1 com 11 dígitos vira formato BR errado → fora do ICP, ignorar.
 Main: só public/solicitar.html (commit traz docs junto) → 17ed7f1. Produção /solicitar 200 com versão nova. Main local está parada em c2a72b1 → comparar sempre com origin/main.
+
+## 2026-12-29 | ceo-meuzapi | Reel "Confira 3 coisas antes de janeiro" (P1): APROVADO 8,6 para prévia ao Davi
+Origem: SIM do Davi ao tema, recebido pelo coord-marketing via ordem do orquestrador 29/12 (fala literal não veio por escrito; registrar quando o Davi confirmar).
+MP4 marketing/reel/auto/2026-12-29-confira-janeiro.mp4: 19,2 s, -14,1 LUFS, TP -2,6, 0 texto fora da área segura, freezedetect 1,7 s = 0. Porta: crítico R1 4,0 → R2 9,3. Hookscore tela 59,6, 1ª fala 59,6, legenda 55,8; detect 71,6.
+Voz provisória gTTS pt-BR feminina: ElevenLabs sem acesso na sessão (API 401, conector não carregado), edge-tts bloqueado (WebSocket no proxy). PRECISA DO DAVI: ouvir, decidir voz, ok de publicação. Sem voz aprovada → não sai 19h.
+Publicação pronta em scripts/pub-confira.mjs (trava de blob), sem agendamento. Não publicado.

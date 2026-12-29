@@ -36,7 +36,7 @@ Diário de marketing (métricas por post, concorrência, aprendizados): marketin
 - Proibido: travessão (— ou –), preço em post, emoji, prometer % de retenção.
 - Proibido: notificação falsa, punição, enganação, disparo em massa, dado inventado.
 - Só função que existe (listas acima). Legenda não repete texto da tela nem a voz (C2).
-- Reels com voz pt-BR desde o quadro 0 (regra do Davi 23/12). Voz: Ana Alice, -14 LUFS.
+- Reels com voz pt-BR desde o quadro 0 (regra do Davi 23/12). Voz: Celina (Ana Alice e Kokoro reprovadas pelo Davi), -14 LUFS.
 - Peça só chega ao Davi com nota 8+ na porta (marketing/diretor/PORTA-QUALIDADE.md).
 
 ## Temas vetados
@@ -57,7 +57,7 @@ Diário de marketing (métricas por post, concorrência, aprendizados): marketin
 - Escala 5x2: agentes seg a sex. Comentário e DM por palavra-chave: 24h, 7 dias.
 - Fila (28/12): Gymates lançamento (P4) segurado pelo Davi ("Não, segura"), sem data.
   João Academia 2 (P5): DESCARTADO pelo Davi 28/12 ("Não publicar o João"), agendamentos cancelados.
-  Próximo: "Confira 3 coisas antes de janeiro" (P1), só pauta; espera ok do Davi no tema (mesa 2026-12-28-proximo).
+  Próximo: "Confira 3 coisas antes de janeiro" (P1): MP4 pronto 29/12, CEO 8,6, espera Davi ouvir a voz (gTTS provisória) e dar ok (DECISOES 29/12).
 
 ## Meta (marketing/vendas/MISSAO-1-CLIENTE.md)
 - 1 academia fechada até sex 29/01/2027.
