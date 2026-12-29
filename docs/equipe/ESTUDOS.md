@@ -142,3 +142,12 @@
 - Instalou: nada.
 - Legenda do Reel 4,2x (API devolve com o campo `caption`): dor do dono = instrutor cresce, sai e leva alunos junto; CTA = comentar palavra e receber replay por DM (24 comentários, parte pode vir do CTA).
 - Ideia (R$ 0, esforço baixo, PRECISA DO DAVI se virar peça): pauta "professor sai e leva aluno" para dono de academia, a testar. Prós: dor real de dono, pilar P1. Contras: 12 posts por conta, idioma inglês, mercado EUA, amostra de 1 conta.
+
+## 2026-12-29 | coord-ti | Reel DhgnWqSsdqw (@jorgedaweb, 97,8 mil seg.): 9 regras para app parecer rápido
+- Vídeo 39 s baixado sem login (yt-dlp /p/ após 429 e pausa de 60 s; business_discovery sem media_url de novo). faster-whisper small, pt 1,0.
+- Ensina (cartão Antes/Depois por regra): Lei de Postel (aceita qualquer formato e arruma), ilusão do trabalho (mostra o que está fazendo), validação na hora, mostrar aos poucos, tela esqueleto, interface otimista, regra do 0,1 s no botão, efeito do padrão (opção já marcada), espera com prazo.
+- Aplicado no /solicitar (public/solicitar.html): WhatsApp aceita "+55 21 9 9999 0000", "021..." e formata "(21) 99999-0000"; validação ao sair do campo com aviso; botão vira "Enviando..." em ~60 ms; após envio, "Recebemos!" rola para a vista (antes ficava fora da tela no celular). Prova: Playwright 390x844 e 1366x900, 0 erro de console; npm test 54/54.
+- Instalou: nada. Reel não mostra ferramenta; regras são padrão de UX, sem código a copiar.
+- Pauta: mesa docs/equipe/mesa/2026-12-29-antes-depois.md (formato Antes/Depois, efeito do padrão = assistente oferece horários, src/ia.js:95). PRECISA DO DAVI no tema.
+- Ideia (R$ 0, esforço médio, próxima R12): "mostrar aos poucos" no /solicitar (campos opcionais recolhidos) e tela esqueleto no /xp; medir antes.
+- Fonte: https://www.instagram.com/reel/DhgnWqSsdqw/
