@@ -65,7 +65,7 @@
           <label class="campo"><span>Seu nome</span><input type="text" name="responsavel" maxlength="120" autocomplete="name"></label>
         </div>
         <div class="linha">
-          <label class="campo"><span>WhatsApp com DDD *</span><input type="tel" name="whatsapp" required placeholder="(21) 99999-0000" autocomplete="tel"></label>
+          <label class="campo"><span>WhatsApp com DDD *</span><input type="tel" name="whatsapp" required placeholder="(21) 99999-0000" autocomplete="tel" inputmode="tel" aria-describedby="zap-dica"><small id="zap-dica" aria-live="polite"></small></label>
           <label class="campo"><span>Instagram da academia</span><input type="text" name="instagram" maxlength="40" placeholder="@suaacademia"></label>
         </div>
         <label class="campo"><span>Cidade</span><input type="text" name="cidade" maxlength="80" placeholder="Maricá, RJ"></label>
@@ -99,19 +99,35 @@
 </main>
 <script>
 const f = document.getElementById('form'), erro = document.getElementById('erro');
+// Lei de Postel: aceita qualquer jeito de digitar e arruma o formato; valida ao sair do campo
+const zap = f.whatsapp, dica = document.getElementById('zap-dica');
+const fmtZap = (v) => {
+  let d = v.replace(/\D/g, '').replace(/^0+/, ''); if (d.length > 11 && d.startsWith('55')) d = d.slice(2);
+  if (d.length < 10 || d.length > 11) return null;
+  return `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}`;
+};
+const checaZap = () => {
+  const ok = !zap.value.trim() || fmtZap(zap.value);
+  if (ok && zap.value.trim()) zap.value = ok;
+  zap.setCustomValidity(ok ? '' : 'Confira o WhatsApp: DDD + número, 10 ou 11 dígitos.');
+  dica.textContent = ok ? '' : zap.validationMessage; dica.style.color = ok ? '' : 'var(--alerta)';
+};
+zap.addEventListener('blur', checaZap);
+zap.addEventListener('input', () => { if (dica.textContent) checaZap(); });
 f.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const b = f.querySelector('button'); b.disabled = true; erro.classList.add('oculto');
+  checaZap(); if (!zap.checkValidity()) { zap.focus(); return; }
+  const b = f.querySelector('button'), rotulo = b.textContent; b.disabled = true; b.textContent = 'Enviando...'; erro.classList.add('oculto');
   try {
     const r = await fetch('/api/solicitacao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.erro || 'Não foi possível enviar. Tente de novo.');
     f.classList.add('oculto');
-    document.getElementById('ok').classList.remove('oculto');
+    const ok = document.getElementById('ok'); ok.classList.remove('oculto'); ok.scrollIntoView({ block: 'center' });
   } catch (err) {
     erro.textContent = err.message === 'Failed to fetch' ? 'Sem conexão. Confira a internet e tente de novo.' : err.message;
     erro.classList.remove('oculto');
-  } finally { b.disabled = false; }
+  } finally { b.disabled = false; b.textContent = rotulo; }
 });
 </script>
 <footer class="rodape-legal">
