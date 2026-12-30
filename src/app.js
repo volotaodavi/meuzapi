@@ -13,11 +13,12 @@ const { conferirUrlExterna } = require('./rede');
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
-app.use(express.json({ limit: '1mb' }));
+// /api/rastro lê o próprio corpo (text/plain, 8 KB); não passa pelo leitor de 1 MB
+app.use(express.json({ limit: '1mb', type: (req) => req.path !== '/api/rastro' && !!req.is('application/json') }));
 // Endereço próprio do app do aluno (XP_HOST): a raiz vira o app e o resto do painel não aparece por lá.
 const XP_HOST = (process.env.XP_HOST || '').trim().toLowerCase();
 if (XP_HOST) {
-  const LIVRES = /^\/(api\/xp\/|xp(\/|$)|fontes\/|termos|privacidade|cookies|favicon)/;
+  const LIVRES = /^\/(api\/xp\/|api\/rastro$|rastro\.js$|xp(\/|$)|fontes\/|termos|privacidade|cookies|favicon)/;
   app.use((req, res, next) => {
     if (req.hostname !== XP_HOST) return next();
     const curto = { '/': '/xp', '/inicio': '/xp/inicio', '/entrar': '/xp/entrar', '/criar-conta': '/xp/criar-conta' }[req.path];
@@ -1037,6 +1038,7 @@ app.post('/api/infra/lembretes', rota(async (req, res) => {
 // ---------- MeuZapi XP (app web do aluno) ----------
 const xp = require('./xp');
 xp.montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, logado, soConversas, soAdmin, minhaAcademia });
+require('./rastro').montar(app, { rota, Erro, logado, soAdmin, soConversas, minhaAcademia, passaNaCatraca });
 // Páginas do app do aluno com o nome do app (XP_NOME) já aplicado
 const paginasXP = {};
 const nomeHtml = xp.APP.nome.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -1057,7 +1059,8 @@ function versaoXP(arquivo) {
 function paginaXP(nome) {
   if (!paginasXP[nome]) {
     paginasXP[nome] = fs.readFileSync(path.join(__dirname, 'xp-paginas', `${nome}.html`), 'utf8').replaceAll('{{MARCA}}', marcaHtml).replaceAll('{{APP}}', nomeHtml)
-      .replace(/(\/xp\/[\w-]+\.(?:js|css))\?v=\w+/g, (tudo, arq) => (versaoXP(arq) ? `${arq}?v=${versaoXP(arq)}` : tudo));
+      .replace(/(\/xp\/[\w-]+\.(?:js|css))\?v=\w+/g, (tudo, arq) => (versaoXP(arq) ? `${arq}?v=${versaoXP(arq)}` : tudo))
+      .replace('</body>', '<script src="/rastro.js" data-area="xp" defer></script>\n</body>'); // analytics próprio, sem cookie (src/rastro.js)
   }
   return paginasXP[nome];
 }
