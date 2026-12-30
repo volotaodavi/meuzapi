@@ -112,6 +112,8 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
     const m = require('./xp-comida').metasPadrao(peso, 'manter');
     await db.q('INSERT INTO xp_metas (aluno_id, peso, objetivo, kcal, prot, carb, gord) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (aluno_id) DO NOTHING',
       [novo.id, Math.round(peso * 10) / 10, 'manter', m.kcal, m.prot, m.carb, m.gord]);
+    // Origem do cadastro + evento CompleteRegistration para Meta/Google (ponte desligada = simulação; src/sinais.js)
+    await require('./sinais').aoCadastroXp(req, { id: novo.id, academia_id: ac.id, nome, email, telefone: tel || null }, req.body.sinal);
     A.criarSessao(res, novo, req, true, COOKIE);
     res.json({ ok: true });
   }));

@@ -130,4 +130,7 @@ function montar(app, { rota, Erro, logado, soAdmin, soConversas, minhaAcademia, 
   }));
 }
 
-module.exports = { montar, validarLote, limpaCaminho, semPessoal, resumo, ROBO, MAX_LOTE, POR_MINUTO };
+// Id da visita do dia (o mesmo de eventos.visitante): liga o pedido enviado ao caminho anônimo daquele dia
+const visitanteDe = async (req) => visitante(await salDoDia(), req);
+
+module.exports = { montar, validarLote, limpaCaminho, semPessoal, resumo, visitanteDe, ROBO, MAX_LOTE, POR_MINUTO };

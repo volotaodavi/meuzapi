@@ -36,6 +36,8 @@ const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, 
       await p.waitForURL('**/solicitar');
       res[nome + '_site'] = await espera(`SELECT tipo, caminho, alvo, texto, utm_source, rolagem, tela FROM eventos ORDER BY id`, 4);
       await p.fill('input[name="academia"]', 'Academia E2E Zeta');
+      await p.fill('input[name="responsavel"]', 'Pessoa Teste');
+      await p.fill('input[name="email"]', 'e2e@teste.dev');
       await p.fill('input[name="whatsapp"]', '(21) 99876-5432');
       await p.fill('input[name="alunos"]', '250');
       await p.check('input[name="aceite"]');
