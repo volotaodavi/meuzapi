@@ -314,7 +314,7 @@
 .documento p { max-width: none; }
 .tabela-legal { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 1rem 0; display: block; overflow-x: auto; }
 .tabela-legal th, .tabela-legal td { border: 1px solid var(--linha); padding: .6rem .7rem; vertical-align: top; text-align: left; }
-.tabela-legal th { background: var(--painel-2); }
+.tabela-legal th { background: var(--painel-2); color: inherit; } /* th herda --suave do estilo.css: 4,37:1 no claro, abaixo de 4,5 */
 .aceite { display: flex; gap: .6em; align-items: flex-start; font-size: .9rem; margin: .5rem 0 1rem; cursor: pointer; }
 .aceite input { accent-color: var(--verde); width: 1.1em; height: 1.1em; margin-top: .2em; flex: none; }
 @media (max-width: 860px) { .rodape-topo { grid-template-columns: 1fr 1fr; gap: 32px; padding-top: 48px; } .rodape-marca { grid-column: 1 / -1; } }
