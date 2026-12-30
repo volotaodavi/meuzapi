@@ -560,6 +560,7 @@ function montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, loga
   require('./xp-clubes').montar(app, { rota, Erro, aluno, limpar, HOJE });
   require('./xp-perfil').montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, passaNaCatraca, porMinutoIp, COOKIE });
   require('./xp-dopamina').montar(app, { rota, Erro, aluno });
+  require('./xp-conta').montar(app, { rota, Erro, aluno, travado, registrarFalha, passaNaCatraca, porMinutoIp, COOKIE });
   require('./xp-personal').montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, travado, registrarFalha, passaNaCatraca, porMinutoIp, COOKIE, linkApp, limpar, emailOk });
   require('./xp-social').montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, limpar });
   dsf.montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, limpar });

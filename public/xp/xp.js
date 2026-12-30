@@ -517,6 +517,7 @@ function configuracoes() {
       ${RAPIDO.ok ? `<button class="item" data-cfg="rapido"><span class="meio"><b>Entrar com ${RAPIDO.nome}</b><small>${ACESSO.conta()?.rapido ? 'Ativado neste aparelho' : 'Sem senha, em 1 toque'}</small></span>${ICO.seta}</button>` : ''}
       <button class="item" data-cfg="senha"><span class="meio"><b>Trocar senha</b></span>${ICO.seta}</button>
       <button class="item" data-cfg="sair"><span class="meio"><b style="color:var(--perigo)">Sair da conta</b></span></button>
+      <button class="item" data-cfg="excluir"><span class="meio"><b>Excluir minha conta</b><small>Apaga seu perfil e seus dados do app</small></span>${ICO.seta}</button>
     </div>`);
   f.addEventListener('click', (e) => {
     const b = e.target.closest('button');
@@ -529,6 +530,7 @@ function configuracoes() {
     if (c === 'push' && typeof ligarPush === 'function') ligarPush().catch((err) => toast(err.message));
     if (c === 'sair') api('/api/xp/sair', { method: 'POST' }).finally(() => location.replace('/xp/entrar'));
     if (c === 'rapido') entradaRapida();
+    if (c === 'excluir') excluirConta();
   });
 }
 
