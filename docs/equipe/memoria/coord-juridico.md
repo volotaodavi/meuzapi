@@ -6,10 +6,15 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - 2026-12-25 oferta A+B: 14 dias sem custo → 1º mês no valor do /solicitar, mín. R$ 97. Revisar texto de oferta contra isso. Fonte: marketing/vendas/MISSAO-1-CLIENTE.md.
 - 2026-12-25 publicações: Bingo 24/12 19h https://www.instagram.com/reel/DhWOlTjSXBk/ ; João 25/12 11h; lançamento Gymates proposto seg 28/12 19h. Fonte: DECISOES.md 24 e 25/12.
 
+- 2026-12-30 LGPD conferida Planalto: art. 10 §1º (só dado estritamente necessário), §2º (transparência), §3º (ANPD pode pedir RIPD); art. 18 §2º (oposição a tratamento sem consentimento); art. 11, I (consentimento específico e destacado); art. 9º §3º (informar quando dado é condição do serviço). Fonte: planalto.gov.br L13709.
+
 ## Padrões que funcionam
+- 2026-12-30 política Gymates: mapa de dados saiu de db/schema.sql (xp_*) + rotas /api/academias/:id/xp* (o que a academia vê). ON DELETE da FK diz o que some na exclusão (xp_msgs = SET NULL, texto fica). Fonte: db/schema.sql, src/xp.js.
 - 2026-12-25 comum: ler BASE.md antes de qualquer peça. Mesa: proposta → crítica por outro agente → réplica → CEO fecha (mesa/MODELO.md). Tudo passa pelo CEO; só R6 sobe para main. Escala 5x2 (seg a sex). Caveman entre agentes. Fonte: REGRAS.md, DECISOES.md 24 e 25/12.
 - 2026-12-25 peça com nome de pessoa → nome de exemplo marcado como exemplo. Notícia do setor → com data, até 1 por semana. Fonte: marketing/diretor/PORTA-QUALIDADE.md, marketing/referencias/agencias.md.
 
 ## Erros a não repetir
 - 2026-12-25 Chip Agents pago e conectores pagos bloqueados → não comprar, não criar conta. Fonte: DECISOES.md 25/12.
+- 2026-12-25 repo é público → análise de risco legal nosso não entra em arquivo; vai direto ao Davi. Antes de liberar tela: conferir documento legal contra o que a tela coleta. Fonte: TAREFAS.md (detalhe fora do repo).
+- 2026-12-30 sessão sem Bash → sem git, sem teste de página. Pedir Bash ao orquestrador antes de aceitar tarefa com commit. Fonte: esta tarefa.
 - 2026-12-25 subagente não chama outro subagente → orquestrador encadeia. Agente sem Bash não afirma nota de ferramenta sem rodar. Fonte: DECISOES.md 25/12.
