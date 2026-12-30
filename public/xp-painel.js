@@ -45,7 +45,7 @@ async function telaXP(a, C) {
     ${pedidos.length ? `<div class="folha" style="max-width:none"><h3 style="margin-top:0">Pedidos de senha nova</h3>
       <p class="suave peq-txt" style="margin-top:0">Confira se o WhatsApp é mesmo do aluno antes de mandar a senha.</p>${pedidos.map((p) => `
       <div id="xp-ped-${p.id}" style="display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;padding:.75rem 0;border-top:1px solid var(--linha)">
-        <div style="flex:1 1 220px;min-width:0"><b>${esc(p.nome)}</b><div class="suave peq-txt">${esc(p.email)} · WhatsApp ${esc(p.whatsapp || '')}</div></div>
+        <div style="flex:1 1 220px;min-width:0"><b>${esc(p.nome)}</b><div class="suave peq-txt">${esc(p.email)} · WhatsApp ${esc(p.whatsapp || '')}</div>${p.telefone && String(p.telefone).replace(/\D/g, '').slice(-8) !== String(p.whatsapp || '').slice(-8) ? `<div class="peq-txt" style="color:var(--alerta)">Diferente do WhatsApp do cadastro (${esc(p.telefone)}). Confirme com o aluno.</div>` : ''}</div>
         <span class="botoes"><button class="btn peq" data-xp-ped="${p.id}">Gerar senha provisória</button><button class="btn neutro peq" data-xp-ped="${p.id}" data-descartar="1">Descartar</button></span></div>`).join('')}</div>` : ''}
     ${r.denunciados.length ? `<div class="folha" style="max-width:none"><h3 style="margin-top:0">Posts denunciados</h3>${r.denunciados.map((p) => `
       <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;padding:.75rem 0;border-top:1px solid var(--linha)">

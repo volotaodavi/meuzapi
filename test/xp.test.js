@@ -348,9 +348,9 @@ test('fluxo do aluno: cadastro, treino, post, curtida, conversa, ranking e paine
     assert.equal((await cliente()('POST', '/api/xp/esqueci', { email: 'caio@teste.dev' })).status, 400, 'sem WhatsApp não pede');
     assert.equal((await cliente()('POST', '/api/xp/esqueci', { email: 'ninguem@teste.dev', whatsapp: '(21) 99999-0000' })).j.ok, true, 'e-mail sem conta responde igual');
     assert.equal((await cliente()('POST', '/api/xp/esqueci', { email: 'caio@teste.dev', whatsapp: '(21) 98888-7777' })).j.ok, true);
-    await cliente()('POST', '/api/xp/esqueci', { email: 'caio@teste.dev', whatsapp: '(21) 98888-7777' });
+    await cliente()('POST', '/api/xp/esqueci', { email: 'caio@teste.dev', whatsapp: '(11) 90000-6666' }); // outra pessoa tenta trocar o destino
     const peds = (await dono('GET', `/api/academias/${ac.id}/xp/pedidos-senha`)).j;
-    assert.deepEqual(peds.map((p) => [p.email, p.whatsapp]), [['caio@teste.dev', '5521988887777']], 'um pedido só, sem o e-mail que não existe');
+    assert.deepEqual(peds.map((p) => [p.email, p.whatsapp]), [['caio@teste.dev', '5521988887777']], 'um pedido só, WhatsApp do 1º pedido mantido, sem o e-mail que não existe');
     assert.equal((await ana('GET', `/api/academias/${ac.id}/xp/pedidos-senha`)).status, 401, 'aluno não vê pedidos');
     const prov = (await dono('POST', `/api/academias/${ac.id}/xp/pedidos-senha/${peds[0].id}`)).j;
     assert.equal(prov.senha.length, 10);
