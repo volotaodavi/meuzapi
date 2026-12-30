@@ -30,11 +30,11 @@ function montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, pa
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Erro(400, 'Digite o e-mail da sua conta');
     if (tel.length < 12) throw new Erro(400, 'Coloque seu WhatsApp com DDD para receber a senha nova');
     const a = await db.q1('SELECT id FROM xp_alunos WHERE email = $1 AND ativo', [email]);
-    // Um pedido aberto por conta; a resposta é sempre a mesma (não revela se o e-mail existe)
+    // Um pedido aberto por conta; a resposta é sempre a mesma (não revela se o e-mail existe).
+    // O WhatsApp do pedido aberto não muda: quem só sabe o e-mail não troca o destino da senha (descartar libera novo pedido).
     if (a) {
       await db.q(`INSERT INTO xp_pedidos_senha (aluno_id, whatsapp) SELECT $1, $2
         WHERE NOT EXISTS (SELECT 1 FROM xp_pedidos_senha WHERE aluno_id = $1 AND resolvido_em IS NULL)`, [a.id, tel]);
-      await db.q('UPDATE xp_pedidos_senha SET whatsapp = $2 WHERE aluno_id = $1 AND resolvido_em IS NULL', [a.id, tel]);
     }
     res.json({ ok: true });
   }));
@@ -54,7 +54,7 @@ function montar(app, { rota, Erro, aluno, logado, soConversas, minhaAcademia, pa
   // Painel: pedidos abertos e geração da senha provisória
   app.get('/api/academias/:id/xp/pedidos-senha', logado, soConversas, rota(async (req, res) => {
     const a = await minhaAcademia(req);
-    res.json(await db.q(`SELECT p.id, x.nome, x.email, p.whatsapp, p.criado_em FROM xp_pedidos_senha p JOIN xp_alunos x ON x.id = p.aluno_id
+    res.json(await db.q(`SELECT p.id, x.nome, x.email, p.whatsapp, x.telefone, p.criado_em FROM xp_pedidos_senha p JOIN xp_alunos x ON x.id = p.aluno_id
       WHERE x.academia_id = $1 AND p.resolvido_em IS NULL ORDER BY p.id`, [a.id]));
   }));
   app.post('/api/academias/:id/xp/pedidos-senha/:pid', logado, soConversas, rota(async (req, res) => {

@@ -4,6 +4,7 @@
 // Todo XP extra entra no xp_treinos do dia: ranking, nível e clubes já somam sem mudar nada.
 const crypto = require('crypto');
 const db = require('./db');
+const { chaveIgual } = require('./auth');
 const push = require('./xp-push');
 
 const XP_VOLTA = 15, XP_DUELO = 50, BAU = [10, 50];
@@ -98,7 +99,7 @@ function montar(app, { rota, Erro, aluno, HOJE }) {
   // Lembrete diário (cron da Vercel, 19h): sequência real em risco. Uma vez por dia, só para quem treinou ontem e não hoje.
   app.get('/api/xp/cron/lembretes', rota(async (req, res) => {
     const seg = process.env.CRON_SECRET;
-    if (seg ? req.get('authorization') !== `Bearer ${seg}` : !/vercel-cron/i.test(req.get('user-agent') || '')) throw new Erro(403, 'Só o agendador');
+    if (seg ? !chaveIgual(req.get('authorization'), `Bearer ${seg}`) : !/vercel-cron/i.test(req.get('user-agent') || '')) throw new Erro(403, 'Só o agendador');
     const hoje = (await db.q1(`SELECT to_char(${HOJE}, 'YYYY-MM-DD') AS d`)).d;
     const vez = await db.q1("INSERT INTO ajustes (chave, valor) VALUES ($1, 'ok') ON CONFLICT (chave) DO NOTHING RETURNING chave", [`xp_lembrete:${hoje}`]);
     if (!vez) return res.json({ ja: true });
