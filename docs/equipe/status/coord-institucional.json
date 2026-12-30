@@ -1,8 +1,8 @@
 {
   "agente": "coord-institucional",
-  "estado": "trabalhando",
+  "estado": "feito",
   "tarefa": "decisões de 29/12 viram tarefas",
   "rotina": "R6",
-  "ts": "2026-12-30T00:02:01.503Z",
-  "commit": "3d823d8"
+  "ts": "2026-12-30T00:06:47.725Z",
+  "commit": "2531e0f"
 }
