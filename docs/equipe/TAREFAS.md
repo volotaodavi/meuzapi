@@ -78,19 +78,19 @@ Mesmo arquivo → sequência: ig-gymates-dm.js: regex (coord-ti) antes de JANEIR
 |---|---|---|---|---|
 | Regra "todo Reels tem voz" no prompt R2 de ROTINA-24H.md e em REGRAS.md | coord-institucional | ATRASADA (R2 ainda aceita só som livre; REGRAS.md sem a regra) | 2026-12-24 | diff dos 2 arquivos |
 | Medir Reel ATENDIMENTO de 22/12 no ar (40,3 s ou 15 s) e corrigir arquivo errado (relatório R1 ou BASE.md) | coord-marketing | ATRASADA (relatório de 23/12 segue 40,3 s; BASE.md segue 15 s) | 2026-12-24 | duração do vídeo no ar (ffprobe) + diff |
-| Reel João Academia 2: 4 correções de 23/12 feitas; R6 de 24/12 REFAZER 7,3. Falta: (1) quadro 0 com "PARA." gigante + tarja lima, texto "PARA. Você tem 14 Joãos no celular."; (2) vermelho → cor da paleta; (3) fonte rastreável no BANCO-GANCHOS.md ou ok do Davi no tema. Mesma voz, R$ 0. Volta ao CEO | editor-video | fazendo (REFAZER) | 2026-12-28 12h | MP4 + folha + hookscore 50 ou mais no 1º texto + linha no banco |
-| PLANO.md da semana, ordem da R6 de 24/12: seg 28/12 19h Gymates lançamento; ter 29/12 19h João ou, se não passar na porta, Janeiro x março. Tirar Duelo v4 de 30/12. Nunca 2 P5 seguidos | coord-marketing | a fazer | 2026-12-28 12h | diff de marketing/posts/2026-12-29-semana/PLANO.md |
+| Reel João Academia 2: 4 correções de 23/12 feitas; R6 de 24/12 REFAZER 7,3. Falta: (1) quadro 0 com "PARA." gigante + tarja lima, texto "PARA. Você tem 14 Joãos no celular."; (2) vermelho → cor da paleta; (3) fonte rastreável no BANCO-GANCHOS.md ou ok do Davi no tema. Mesma voz, R$ 0. Volta ao CEO | editor-video | encerrada: refeito e APROVADO 9,3 em 25/12; DESCARTADO pelo Davi em 28/12, não publicar | 2026-12-28 12h | commit 67930c1; DECISOES.md 25/12 e 28/12 |
+| PLANO.md da semana, ordem nova (28 e 29/12): Gymates segurado, João descartado, Janeiro x março fora da fila; Confira saiu 29/12; qui 31/12 sem Reel; seg 04/01 19h "Juiz do supino" se passar. Tirar Duelo v4 de 30/12. Nunca 2 posts seguidos do mesmo pilar | coord-marketing | ATRASADA (PLANO.md ainda com Janeiro x março e Duelo v4) | 2026-12-28 12h | diff de marketing/posts/2026-12-29-semana/PLANO.md |
 | Login rápido em branch, com testes. Prioridade alta. Sem produção; detalhe fora do repo | coord-ti | bloqueada (R6 24/12: só preparar depois de o Davi deixar o repo privado) | sem prazo até desbloquear (era 26/12) | branch + saída do npm test |
 | Licença, scan e veredito de agent-reach, ponytail, skillspector e FreeLLMAPI. Uso suspenso até lá (menos skillspector para os scans). Sem registro → desinstalar | coord-ti | a fazer | 2026-12-28 (era 26/12; R6 24/12) | entradas em ESTUDOS.md |
-| /solicitar no celular com formulário primeiro (desktop igual) + CTA do rodapé no escuro + /credenciamento sem vazar em 320 px. Envio testado sem criar lead real | coord-visual | a fazer | 2026-12-28 | prints antes/depois em 320, 390, 430, 768 e 1440, claro e escuro |
-| Tirar "IA" (inclui title e og) e "R$ 99,90" do chat de exemplo; cartão da home fora do nome da academia. Páginas: index, credenciamento, entrar, convite, academia. Páginas legais não mudam | coord-ti | fazendo (04b41a0 cobre 4 páginas; falta credenciamento.html, depois do coord-visual) | 2026-12-28 | diff + print da home + npm test |
+| /solicitar no celular com formulário primeiro (desktop igual) + CTA do rodapé no escuro + /credenciamento sem vazar em 320 px. Envio testado sem criar lead real. Inclui "mostrar aos poucos" no /solicitar (aprovado 29/12) | coord-visual | ATRASADA (CTA no escuro resolvido; falta formulário primeiro, 1º campo em y 685, e /credenciamento com 354 px em 320; rotina/2026-12-29-visual.md) | 2026-12-28 | prints antes/depois em 320, 390, 430, 768 e 1440, claro e escuro |
+| Tirar "IA" (inclui title e og) e "R$ 99,90" do chat de exemplo; cartão da home fora do nome da academia. Páginas: index, credenciamento, entrar, convite, academia. Páginas legais não mudam | coord-ti | ATRASADA (04b41a0 cobre 4 páginas; "IA" segue em credenciamento.html:7, :17 e :87; depois do coord-visual) | 2026-12-28 | diff + print da home + npm test |
 | Regex ZAP e ATENDIMENTO: aceitar palavra sozinha ou pedido curto ("quero o ZAP"); recusar frase comum ("me chama no zap") | coord-ti | feito (R3 aprovada na R6) | 2026-12-28 | commit 82f1fc3; scripts/ig-gymates-dm.js:99, :104 e :109; rotina/2026-12-24-ti.md |
 | Investigar 403 do portal.css (3 de 16 cargas no navegador) | coord-ti | feito (desafio anti-robô da Vercel; impacto em visitante real desconhecido) | 2026-12-28 | rotina/2026-12-24-ti.md: 17/200 em rajada, 0/20 no navegador |
 | JANEIRO em scripts/ig-gymates-dm.js com ativa: false | coord-marketing | a fazer | 2026-12-30 | diff + npm test |
 | COBRAR e VOLTA refeitos em roteiro, sem render, com os itens do DECISOES.md (voz, legenda 70 ou mais no ig-human, 3 mensagens cada, DM desligada). Vaga a partir de 05/01 | coord-marketing | a fazer | 2026-12-30 | 2 roteiros + nota ig-human |
 | Revisar mensagens do COBRAR (CDC art. 42). Depende da linha acima | coord-juridico | a fazer | 2027-01-04 (era 02/01, sábado) | parecer por mensagem |
 | Menção a "IA" nas páginas legais (privacidade, seguranca, cookies): manter ou mudar | coord-juridico | a fazer | 2027-01-04 (era 02/01, sábado) | parecer com base legal |
-| PRECISA DO DAVI: ok da ordem da semana 29/12 e do tema João | Davi | aguardando | sem prazo do CEO (útil antes de 29/12) | resposta do Davi |
+| PRECISA DO DAVI: ok da ordem da semana 29/12 e do tema João | Davi | encerrada: João negado, Gymates segurado; ordem antiga caiu | sem prazo do CEO (útil antes de 29/12) | DECISOES.md 28/12 |
 | PRECISA DO DAVI: login rápido em produção, depois do branch testado | Davi | aguardando | sem prazo do CEO | ok do Davi |
 | PRECISA DO DAVI: DB_CA_SUPABASE=1, só após teste no pooler real | Davi | aguardando | sem prazo do CEO | teste no pooler + ok do Davi |
 
@@ -101,11 +101,11 @@ Mesmo arquivo → sequência em ig-gymates-dm.js: DUELO/GYMATES (coord-ti, 28/12
 
 | tarefa | dono | status | prazo | prova |
 |---|---|---|---|---|
-| DUELO e GYMATES: palavra sozinha ou pedido curto, sem @menção de terceiro ("@amigo duelo" não dispara). Condição para publicar Gymates | coord-ti | a fazer | 2026-12-28 12h | testes dos dois lados + npm test |
-| Cancelar agendamento que chame scripts/pub-joao.mjs (removido), se existir | coord-ti (inst.) | a fazer | 2026-12-28 (inst.) | lista de agendamentos sem o script |
-| GSAP: scan completo e veredito. Uso novo suspenso até lá; reprovado → desinstalar | coord-ti | a fazer | 2026-12-28 | entrada em ESTUDOS.md |
-| Revisar patch pt-BR de hookscore.py e detect.py | coord-ti | a fazer | 2026-12-28 | parecer + nota de 1 legenda aprovada |
-| Tirar .claude-flow/policy e docs/equipe/.claude-flow do git e pôr no .gitignore | coord-ti | a fazer | 2026-12-28 | diff do .gitignore + git ls-files vazio |
+| DUELO e GYMATES: palavra sozinha ou pedido curto, sem @menção de terceiro ("@amigo duelo" não dispara). Condição para publicar Gymates | coord-ti | ATRASADA (scripts/ig-gymates-dm.js:102 e :113 ainda com \bpalavra\b; as 2 ligadas) | 2026-12-28 12h | testes dos dois lados + npm test |
+| Cancelar agendamento que chame scripts/pub-joao.mjs (recriado em 25/12, Reel descartado em 28/12), se existir | coord-ti (inst.) | ATRASADA (sem lista de agendamentos no repo) | 2026-12-28 (inst.) | lista de agendamentos sem o script |
+| GSAP: scan completo e veredito. Uso novo suspenso até lá; reprovado → desinstalar | coord-ti | ATRASADA (REGRAS.md § Ferramentas: veredito pendente) | 2026-12-28 | entrada em ESTUDOS.md |
+| Revisar patch pt-BR de hookscore.py e detect.py | coord-ti | ATRASADA (sem parecer no repo) | 2026-12-28 | parecer + nota de 1 legenda aprovada |
+| Tirar .claude-flow/policy e docs/equipe/.claude-flow do git e pôr no .gitignore | coord-ti | feito (APROVADO 28/12) | 2026-12-28 | commit 4f45ccf; .gitignore:22-23; DECISOES.md 28/12 |
 | Registrar como recriar o ambiente (skillspector, animation-films, CLIs de QA) | coord-ti | a fazer | 2026-12-30 | passo a passo no repo, sem segredo |
 | yt-dlp: licença e scan. Uso suspenso; sem registro completo no prazo → desinstalar | coord-ti | a fazer | 2026-12-30 | entrada em ESTUDOS.md + linha em § Ferramentas |
 | yt-dlp: parecer sobre baixar Reel público | coord-juridico | a fazer | 2026-12-30 | parecer com base legal e termos da Meta |
@@ -113,23 +113,52 @@ Mesmo arquivo → sequência em ig-gymates-dm.js: DUELO/GYMATES (coord-ti, 28/12
 | TBT da home: reduzir long task do empresa.js | coord-ti | a fazer | 2027-01-04 | mediana de 5 medições antes/depois + npm test |
 | Home em 768 px: cartão "Aula experimental marcada" não cobre "Marcado!" | coord-visual | a fazer | 2026-12-30 | print antes/depois |
 | Contraste do rodapé: 3,08:1 → 4,5:1 nas páginas públicas | coord-visual | a fazer | 2026-12-30 | pa11y-ci sem erro no rodapé + print |
-| Vídeo demo de 1 min: roteiro e texto (prioridade 1 depois do João) | coord-marketing | a fazer | 2026-12-28 | roteiro com nota da porta |
-| Vídeo demo de 1 min: render. Depende do roteiro | editor-video | a fazer | 2026-12-28 | MP4 + folha |
+| Vídeo demo de 1 min: roteiro e texto (prioridade 1; João já descartado) | coord-marketing | ATRASADA (sem roteiro no repo) | 2026-12-28 | roteiro com nota da porta |
+| Vídeo demo de 1 min: render. Depende do roteiro | editor-video | ATRASADA (travada pelo roteiro) | 2026-12-28 | MP4 + folha |
 | Comparar HyperFrames e GSAP em 1 peça e ficar com um só. Depende do veredito do GSAP | editor-video | a fazer | 2027-01-04 | 2 MP4 + escolha com motivo |
 | Reel "Turma das 15h" (GRADE), REFAZER 6 itens: fonte no BANCO-GANCHOS.md; quadro 0 no C15; CTA "Comente GRADE e receba 5 perguntas para revisar seus horários"; 5 perguntas + DM com ativa: false; linha 2 com até 20 palavras; licença do clipe. GRADE entra → pauta 1.4 sai | coord-marketing | a fazer (REFAZER) | 2026-12-30 | 6 itens + nota da porta + npm test |
 | Levar humor de cena (agencias.md 5) como candidata à R8 | coord-marketing | a fazer | 2027-01-01 (R8) | linha na pauta com fonte |
 | Post de fato próprio com prova (agencias.md 8), com autorização | coord-marketing (inst.) | aguardando gatilho: 1º piloto real | sem prazo (gatilho) | autorização + fato com fonte |
-| Gravar na memória 2 reprovações do Davi: voz Kokoro e Gymates v2 com cara de template | marketing-copy | a fazer | 2026-12-28 | diff de memoria/marketing-copy.md |
+| Gravar na memória 2 reprovações do Davi: voz Kokoro e Gymates v2 com cara de template | marketing-copy | ATRASADA (Kokoro gravada; falta Gymates v2) | 2026-12-28 | diff de memoria/marketing-copy.md |
 | Busca no Instagram: 1 frase natural ("WhatsApp da academia") na legenda e alt_text em toda imagem, a partir da pauta de 04/01 | marketing-copy | a fazer | 2027-01-04 | legendas e alt_text da pauta |
 | Busca no Instagram: anotar posição antes da mudança; depois, repetir a leitura | marketing-seo | a fazer | 2027-01-04 (inst., leitura "antes") | posição com termo, data e método |
-| PACOTE DO DIA: 8 academias (1ª cobrança do alarme de constância) | coord-vendas | a fazer | 2026-12-28 10h49 (R10) | marketing/vendas/pacote-2026-12-28.md + LISTA.md |
+| PACOTE DO DIA de 28/12: 8 academias, sem repetir LISTA.md (1ª cobrança do alarme de constância) | coord-vendas | ATRASADA (FALHA R10 em 28/12; refazer) | 2026-12-28 10h49 (R10); novo: 2026-12-30 | marketing/vendas/pacote-2026-12-28.md + LISTA.md |
 | Recalibrar funil da Missão 1 cliente com número real | ceo-meuzapi | a fazer | 2027-01-08 (R6) | diff de MISSAO-1-CLIENTE.md |
-| PRECISA DO DAVI: enviar pacote de 26/12 (8 academias). CEO marcou sábado 26/12 como exceção pedida pelo Davi | Davi | aguardando | 2026-12-28 (dia útil; pode enviar em 26/12 se quiser) | status em LISTA.md |
-| PRECISA DO DAVI: ouvir "Gymates" na voz e publicar Gymates lançamento. Só depois de DUELO/GYMATES corrigido | Davi | aguardando | 2026-12-28 19h | link do post |
-| PRECISA DO DAVI: publicar João ou Janeiro x março, o que passar na porta | Davi | aguardando | 2026-12-29 19h | link do post |
+| PRECISA DO DAVI: enviar pacote de 26/12 (8 academias). CEO marcou sábado 26/12 como exceção pedida pelo Davi | Davi | ATRASADA, aguardando (LISTA.md segue "no pacote", sem envio marcado) | 2026-12-28 (dia útil; pode enviar em 26/12 se quiser) | status em LISTA.md |
+| PRECISA DO DAVI: ouvir "Gymates" na voz e publicar Gymates lançamento. Só depois de DUELO/GYMATES corrigido | Davi | segurado pelo Davi em 28/12 ("Não, segura"); não cobrar | sem data (era 28/12 19h) | DECISOES.md 28/12 |
+| PRECISA DO DAVI: publicar João ou Janeiro x março, o que passar na porta | Davi | encerrada: João descartado pelo Davi, Janeiro x março fora da fila; vaga usada pelo Confira | 2026-12-29 19h | DECISOES.md 28 e 29/12; https://www.instagram.com/reel/DhjGl12sSOK/ |
 | PRECISA DO DAVI: deixar repo privado (destrava login) | Davi | aguardando | sem prazo do CEO | repo privado |
 | PRECISA DO DAVI: olhar Firewall da Vercel, 7 dias (403, baixa prioridade) | Davi | aguardando | sem prazo do CEO | print ou contagem dos eventos |
 | PRECISA DO DAVI: ligar PILOTO (apagar ativa: false) no dia do 1º post com a palavra | Davi | aguardando | dia do post | diff do script |
 | PRECISA DO DAVI: bio "Assistente que responde o WhatsApp da sua academia \| Piloto de 14 dias sem custo \| link" (substitui a bio com ZAP de 22/12) | Davi | aguardando | sem prazo do CEO | bio no ar |
 | PRECISA DO DAVI: Search Console e Google Business Profile (só se elegível) | Davi | aguardando | sem prazo do CEO | propriedade verificada |
 | PRECISA DO DAVI: responder se libera publicação automática após APROVADO do CEO | Davi | aguardando | sem prazo do CEO | resposta em DECISOES.md |
+
+## Rotina 2026-12-29
+Fonte: DECISOES.md, blocos de 29/12. Coluna prova = o que o dono entrega (linha feita: prova real). (inst.) = prazo ou dono posto pelo coord-institucional, CEO não fixou.
+Já no quadro, atualizadas acima: pacote de 28/12, PLANO.md, /solicitar + /credenciamento (com "mostrar aos poucos"), "IA" no credenciamento.html, João, Gymates.
+Mesmo arquivo → sequência: app.js e estilo.css: 4 bugs (coord-ti) antes do redesign (coord-visual).
+
+| tarefa | dono | status | prazo | prova |
+|---|---|---|---|---|
+| /solicitar: WhatsApp em qualquer formato, validação no blur, "Enviando...", "Recebemos!" | coord-ti | feito (APROVADO 9,0, na main) | 2026-12-29 | commits dcee97d e 17ed7f1; DECISOES.md 29/12 |
+| Reel "Confira 3 coisas antes de janeiro" (P1) | coord-marketing | feito: no ar 29/12 19h02, com ressalva do CEO (MP4 com voz nova não voltou à porta) | 2026-12-29 | https://www.instagram.com/reel/DhjGl12sSOK/ |
+| Confira: registrar origem e custo da voz Celina (crédito ElevenLabs) | coord-marketing | a fazer | 2026-12-30 (inst.) | origem e custo escritos no repo, sem segredo |
+| PACOTE DO DIA de 29/12: 8 academias, sem repetir LISTA.md (FALHA R10, 2ª seguida) | coord-vendas | ATRASADA (refazer) | 2026-12-29; novo: 2026-12-30 | marketing/vendas/pacote-2026-12-29.md + LISTA.md |
+| PACOTE DO DIA de 30/12: 8 academias. Se 24 não couberem com qualidade → este primeiro | coord-vendas | a fazer | 2026-12-30 | marketing/vendas/pacote-2026-12-30.md + LISTA.md |
+| Explicar falta do relatório R3 de 29/12 | coord-ti | a fazer | 2026-12-30 (inst., próxima R3) | causa no relatório da R3 |
+| Painel, 4 bugs ALTA: conversa abre na última mensagem (app.js:1098-1101); barra de salvar empilha em 820 px ou menos (estilo.css:158, app.js:606); fila com minmax(0,1fr) (estilo.css:287); telaXP com typeof e aviso só na aba do app (app.js:399). Junto: "Material da IA" e "Regras da IA" → "do assistente". Só branch; CEO leva à main | coord-ti | a fazer | 2026-12-30 (inst.; CEO: "para já") | npm test + prints 320, 360 e 390 antes/depois |
+| Painel fase 2, "conversa primeiro". Depende dos 4 bugs e de /solicitar + /credenciamento. Sair visível em Minha conta; botão salvar em até 2 linhas em 320; passos com 40 px ou mais; contraste 4,5:1 | coord-visual (inst.) | bloqueada (dependências) | sem prazo do CEO | prints antes/depois + npm test |
+| Reel "Juiz do supino" (P5), REFAZER 6 itens: linha 2 da legenda até 20 palavras; quadro 0 com verbo gigante + tarja lima; tirar "né?"; fonte no BANCO-GANCHOS.md; licença do clipe; mesa + nota do crítico. "Manda pro professor" aceito só nesta peça | coord-marketing | a fazer (REFAZER) | 2026-12-31 (inst.) | 6 itens + mesa com nota |
+| PRECISA DO DAVI: ok no tema "Juiz do supino", antes do render | Davi | aguardando | antes do render (vaga seg 04/01 19h) | resposta em DECISOES.md |
+| "Juiz do supino": render. Depende dos 6 itens e do ok do Davi no tema | editor-video (inst.) | bloqueada (dependências) | 2027-01-04 12h (inst.; vaga 19h) | MP4 + folha + nota da porta |
+| "Juiz do supino": medir envios em 72 h. Depende da publicação | marketing-metricas (inst.) | bloqueada (não publicado) | 72 h após o post | envios lidos na Graph API |
+| Mesa "Antes / Depois": Rodada 1 (gancho melhor que 50,6, 2 ou 3 cartões com tempo, 1 pedido, quadro 0 com verbo, fonte no banco) e Rodada 3 (réplica). Sem Rodada 1 → DESCARTAR | coord-marketing | a fazer | 2026-12-31 | mesa/2026-12-29-antes-depois.md |
+| Mesa "Antes / Depois": Rodada 2, nota + 3 falhas com prova. Depende da Rodada 1 | editor-video | a fazer | 2026-12-31 | mesa/2026-12-29-antes-depois.md |
+| Mesa "Antes / Depois": fecho com nota ou descarte | ceo-meuzapi | a fazer | 2027-01-01 (R6) | Fecho na mesa + DECISOES.md |
+| gaphunter nos concorrentes, 1x por mês. Indício, nunca citar concorrente em peça | marketing-radar | a fazer | 2027-01-08 (1ª rodada) | relatório da rodada, fora de public/ |
+| 1 script Playwright versionado, com dados simulados: 5 páginas públicas + painel. Sem login salvo | ti-qa | a fazer | 2027-01-04 (inst.) | script no repo + saída de 1 rodada |
+| Levar "Professor sai e leva aluno" (@pushpress, 4,2x) como candidato à R8 | coord-marketing (inst.) | a fazer | 2027-01-01 (R8) | linha na pauta com fonte |
+| Apagar scripts/pub-joao.mjs, pub-confira.mjs e pub-confira-url.mjs (rodar de novo publica vetado ou duplica) | coord-ti | a fazer | 2026-12-30 (inst.) | 3 arquivos fora do repo + npm test |
+| PRECISA DO DAVI: conferir se o agendamento da R10 existe (2 falhas seguidas; causa é hipótese do CEO) | Davi | aguardando | sem prazo do CEO | R10 na lista de agendamentos |
+| PRECISA DO DAVI: confirmar por escrito o SIM ao tema e o ok de publicação do Confira (hoje só relato de agente) | Davi | aguardando | sem prazo do CEO | fala em DECISOES.md |

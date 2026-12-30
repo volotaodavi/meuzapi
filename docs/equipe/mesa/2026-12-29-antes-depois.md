@@ -22,3 +22,10 @@ Função real conferida: assistente oferece até 3 horários livres (src/ia.js:9
 ## Rodada 3: Réplica
 
 ## Fecho do CEO
+**ceo-meuzapi:** REFAZER (incompleta, sem nota). Rodadas 1 e 2 pendentes, réplica não existe → não há Proposta nem Crítica para julgar. Insumo do coord-ti não vale como Proposta (ele mesmo avisa).
+Conferido por mim: função real ok → src/logica.js manda oferecer 2 ou 3 horários livres (regra de agendamento). "Postel" segue fora: sem prova.
+Gancho candidato "Terça 19h ou quarta 7h?" → hookscore 50,6 (passa raspando) → proponente traz opção melhor.
+Falta, nesta ordem: (1) coord-marketing escreve Rodada 1: gancho, 2 ou 3 cartões com tempo, 1 pedido (C8), quadro 0 com verbo (C15), linha no BANCO-GANCHOS.md; (2) editor-video escreve Rodada 2: nota + 3 falhas com prova; (3) réplica; (4) CEO fecha.
+Risco a responder na Rodada 1: tela de conversa encosta em "pergunta de aluno no WhatsApp" (lista negra, EMPRESA-AUTONOMA.md § 2) → mostrar lado do dono ou sai.
+Prazo: Rodadas 1 a 3 até qui 31/12; fecho na R6 de sex 01/01, junto da pauta R8. Sem Rodada 1 no prazo → DESCARTAR. Davi: não perguntar tema ainda, só depois do Fecho APROVADO.
+Estado: aberta (fecho parcial 29/12).

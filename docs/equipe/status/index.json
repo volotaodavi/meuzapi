@@ -1,13 +1,13 @@
 {
-  "atualizado": "2026-12-29T17:30:12.899Z",
+  "atualizado": "2026-12-30T00:06:47.725Z",
   "agentes": {
     "ceo-meuzapi": {
       "agente": "ceo-meuzapi",
       "estado": "feito",
-      "tarefa": "veredito diario das entregas",
+      "tarefa": "veredito diário 29/12",
       "rotina": "R6",
-      "ts": "2026-12-25T00:08:41.121Z",
-      "commit": "af1a675"
+      "ts": "2026-12-30T00:06:45.647Z",
+      "commit": "8bdaca0"
     },
     "coord-gatilhos": {
       "agente": "coord-gatilhos",
@@ -20,10 +20,10 @@
     "coord-institucional": {
       "agente": "coord-institucional",
       "estado": "feito",
-      "tarefa": "decisoes viram tarefas",
+      "tarefa": "decisões de 29/12 viram tarefas",
       "rotina": "R6",
-      "ts": "2026-12-25T00:08:43.556Z",
-      "commit": "9b7c40b"
+      "ts": "2026-12-30T00:06:47.725Z",
+      "commit": "2531e0f"
     },
     "coord-juridico": {
       "agente": "coord-juridico",
@@ -36,10 +36,10 @@
     "coord-marketing": {
       "agente": "coord-marketing",
       "estado": "feito",
-      "tarefa": "estudo: quadro 0 e skip dos Reels",
-      "rotina": "R5",
-      "ts": "2026-12-28T11:20:54.081Z",
-      "commit": "99e7a08"
+      "tarefa": "métricas e comentários do IG",
+      "rotina": "R1",
+      "ts": "2026-12-29T22:10:04.086Z",
+      "commit": "7e8710d"
     },
     "coord-ti": {
       "agente": "coord-ti",
