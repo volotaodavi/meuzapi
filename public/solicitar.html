@@ -62,13 +62,16 @@
         <div class="grupo">Contato</div>
         <div class="linha">
           <label class="campo"><span>Nome da academia *</span><input type="text" name="academia" required maxlength="120" autocomplete="organization"></label>
-          <label class="campo"><span>Seu nome</span><input type="text" name="responsavel" maxlength="120" autocomplete="name"></label>
+          <label class="campo"><span>Seu nome *</span><input type="text" name="responsavel" required minlength="2" maxlength="120" autocomplete="name"></label>
         </div>
         <div class="linha">
           <label class="campo"><span>WhatsApp com DDD *</span><input type="tel" name="whatsapp" required placeholder="(21) 99999-0000" autocomplete="tel" inputmode="tel" aria-describedby="zap-dica"><small id="zap-dica" aria-live="polite"></small></label>
-          <label class="campo"><span>Instagram da academia</span><input type="text" name="instagram" maxlength="40" placeholder="@suaacademia"></label>
+          <label class="campo"><span>Seu e-mail *</span><input type="email" name="email" required maxlength="200" autocomplete="email" inputmode="email" placeholder="voce@academia.com.br"></label>
         </div>
-        <label class="campo"><span>Cidade</span><input type="text" name="cidade" maxlength="80" placeholder="Maricá, RJ"></label>
+        <div class="linha">
+          <label class="campo"><span>Instagram da academia</span><input type="text" name="instagram" maxlength="40" placeholder="@suaacademia"></label>
+          <label class="campo"><span>Cidade</span><input type="text" name="cidade" maxlength="80" placeholder="Maricá, RJ"></label>
+        </div>
         <div class="grupo">Tamanho da operação</div>
         <div class="linha tres">
           <label class="campo"><span>Alunos ativos *</span><input type="number" name="alunos" required min="0" max="100000" inputmode="numeric" placeholder="Ex.: 250"></label>
@@ -119,12 +122,15 @@ f.addEventListener('submit', async (e) => {
   checaZap(); if (!zap.checkValidity()) { zap.focus(); return; }
   const b = f.querySelector('button'), rotulo = b.textContent; b.disabled = true; b.textContent = 'Enviando...'; erro.classList.add('oculto');
   try {
-    const r = await fetch('/api/solicitacao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
+    // Origem do anúncio (utm, fbclid, gclid) e id do evento vão junto só no envio (public/sinal.js)
+    const sinal = window.mzSinal ? window.mzSinal.dados() : undefined;
+    const r = await fetch('/api/solicitacao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(f)), sinal }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.erro || 'Não foi possível enviar. Tente de novo.');
     f.classList.add('oculto');
     const ok = document.getElementById('ok'); ok.classList.remove('oculto'); ok.scrollIntoView({ block: 'center' });
     if (window.rastro) window.rastro('envio');
+    if (sinal && window.mzSinal) window.mzSinal.converteu('Lead', sinal.id);
   } catch (err) {
     erro.textContent = err.message === 'Failed to fetch' ? 'Sem conexão. Confira a internet e tente de novo.' : err.message;
     erro.classList.remove('oculto');
@@ -150,5 +156,6 @@ f.addEventListener('submit', async (e) => {
 </footer>
 <script src="/empresa.js?v=028572ca"></script>
 <script src="/rastro.js" defer></script>
+<script src="/sinal.js?v=1" defer></script>
 </body>
 </html>

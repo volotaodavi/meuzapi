@@ -385,11 +385,11 @@ async function rotear() {
   carregarAcademias().catch(() => {}); // lista lateral sempre atual
   const h = location.hash || '#/';
   const m = h.match(/^#\/a\/(\d+)\/(\w+)(?:\/(\d+))?/);
-  $('#app').classList.toggle('com-academia', !!m || h.startsWith('#/parceiros') || h.startsWith('#/pedidos') || h.startsWith('#/rastro') || h.startsWith('#/conta'));
+  $('#app').classList.toggle('com-academia', !!m || h.startsWith('#/parceiros') || h.startsWith('#/pedidos') || h.startsWith('#/rastro') || h.startsWith('#/rastreamento') || h.startsWith('#/conta'));
   desenharLista();
   const P = $('#principal');
   try {
-    if ((h.startsWith('#/parceiros') || h.startsWith('#/pedidos') || h.startsWith('#/rastro')) && EU.papel !== 'admin') { location.replace('#/'); return; }
+    if ((h.startsWith('#/parceiros') || h.startsWith('#/pedidos') || h.startsWith('#/rastro') || h.startsWith('#/rastreamento')) && EU.papel !== 'admin') { location.replace('#/'); return; }
     if (m) {
       const a = await api('GET', `/api/academias/${m[1]}`);
       if (meu !== rotaId) return; // a pessoa já foi para outra tela
@@ -401,6 +401,9 @@ async function rotear() {
     } else if (h.startsWith('#/pedidos')) {
       P.innerHTML = '<div class="topo"><div class="ident"><a class="icone voltar" href="#/" aria-label="Voltar">←</a><span class="nome">Academias interessadas</span></div></div><div class="conteudo" id="conteudo"></div>';
       await telaPedidos($('#conteudo'));
+    } else if (h.startsWith('#/rastreamento')) {
+      P.innerHTML = '<div class="topo"><div class="ident"><a class="icone voltar" href="#/" aria-label="Voltar">←</a><span class="nome">Rastreamento para anúncios</span></div></div><div class="conteudo" id="conteudo"></div>';
+      await telaRastreamento($('#conteudo'));
     } else if (h.startsWith('#/rastro')) {
       P.innerHTML = '<div class="topo"><div class="ident"><a class="icone voltar" href="#/" aria-label="Voltar">←</a><span class="nome">Uso e cliques</span></div></div><div class="conteudo" id="conteudo"></div>';
       await telaRastro($('#conteudo'));
@@ -1365,7 +1368,8 @@ function cartaoPedido(s) {
           <span><b>${s.alunos}</b> alunos</span><span><b>${s.atendentes}</b> no WhatsApp</span><span><b>${s.unidades}</b> unidade${s.unidades > 1 ? 's' : ''}</span>
           ${s.mensagens_dia ? `<span><b>${esc(s.mensagens_dia.replace('ate-', 'até ').replace('mais-', '+').replace('-', ' a '))}</b> msgs/dia</span>` : ''}
         </div>
-        <p>${s.responsavel ? `<b>${esc(s.responsavel)}</b> · ` : ''}${esc(s.whatsapp)}</p>
+        <p>${s.responsavel ? `<b>${esc(s.responsavel)}</b> · ` : ''}${esc(s.whatsapp)}${s.email ? ` · ${esc(s.email)}` : ''}</p>
+        <label class="aceite peq-txt"><input type="checkbox" data-campo="qualificado" ${s.qualificado_em ? 'checked' : ''}><span>Lead qualificado (tem perfil e interesse real). Vira sinal para os anúncios.</span></label>
         ${s.mensagem ? `<blockquote class="pedido-msg">${esc(s.mensagem)}</blockquote>` : ''}
         <label class="campo"><span>Anotações</span><textarea rows="2" data-campo="notas" placeholder="Ex.: pediu para ligar depois das 18h">${esc(s.notas || '')}</textarea></label>
       </div>
@@ -1396,6 +1400,7 @@ function ligarPedido(el, s) {
   };
   $('[data-campo=status]', el).onchange = (e) => salvar('status', e.target.value);
   $('[data-campo=notas]', el).onchange = (e) => salvar('notas', e.target.value);
+  $('[data-campo=qualificado]', el).onchange = (e) => salvar('qualificado', e.target.checked);
   $('[data-campo=preco_final]', el).onchange = (e) => {
     const v = e.target.value === '' ? null : parseInt(e.target.value, 10);
     if (v !== null && !(v >= 97)) { toast('O valor mínimo é R$ 97 por mês', 'erro'); return; }
@@ -1564,7 +1569,7 @@ window.addEventListener('hashchange', rotear);
 (async () => {
   try { EU = await api('GET', '/api/eu'); } catch { return; }
   $('#quem').textContent = EU.nome;
-  if (EU.papel === 'admin') { $('#link-parceiros').classList.remove('oculto'); $('#link-pedidos').classList.remove('oculto'); $('#link-rastro').classList.remove('oculto'); }
+  if (EU.papel === 'admin') { $('#link-parceiros').classList.remove('oculto'); $('#link-pedidos').classList.remove('oculto'); $('#link-rastro').classList.remove('oculto'); $('#link-rastreamento').classList.remove('oculto'); }
   if (EU.papel === 'academia') { $('#bt-nova').classList.add('oculto'); $('.busca-lateral').classList.add('oculto'); }
   await carregarAcademias();
   rotear();

@@ -18,7 +18,7 @@ app.use(express.json({ limit: '1mb', type: (req) => req.path !== '/api/rastro' &
 // Endereço próprio do app do aluno (XP_HOST): a raiz vira o app e o resto do painel não aparece por lá.
 const XP_HOST = (process.env.XP_HOST || '').trim().toLowerCase();
 if (XP_HOST) {
-  const LIVRES = /^\/(api\/xp\/|api\/rastro$|rastro\.js$|xp(\/|$)|fontes\/|termos|privacidade|cookies|favicon)/;
+  const LIVRES = /^\/(api\/xp\/|api\/rastro$|rastro\.js$|api\/sinal(\/|$)|sinal\.js$|xp(\/|$)|fontes\/|termos|privacidade|cookies|favicon)/;
   app.use((req, res, next) => {
     if (req.hostname !== XP_HOST) return next();
     const curto = { '/': '/xp', '/inicio': '/xp/inicio', '/entrar': '/xp/entrar', '/criar-conta': '/xp/criar-conta' }[req.path];
@@ -847,6 +847,7 @@ app.post('/api/credenciamentos/:cid/:acao', logado, soAdmin, rota(async (req, re
 // ---------- Academias que pedem a MeuZapi pelo site (/solicitar) ----------
 const { proporPreco, FAIXAS_MSG } = require('./proposta');
 const STATUS_SOLIC = ['nova', 'em_contato', 'proposta_enviada', 'fechou', 'perdida'];
+const sinais = require('./sinais'); // ponte para Meta Ads e Google Ads (desligada até ter os IDs)
 
 app.post('/api/solicitacao', rota(async (req, res) => {
   const b = req.body || {};
@@ -855,18 +856,23 @@ app.post('/api/solicitacao', rota(async (req, res) => {
   if (b.aceite !== 'sim' && b.aceite !== true) throw new Erro(400, 'Para enviar, aceite os Termos de Uso e a Política de Privacidade');
   if (txt(b.site)) return res.json({ ok: true }); // campo-isca
   const s = {
-    academia: txt(b.academia, 120), responsavel: txt(b.responsavel, 120), whatsapp: txt(b.whatsapp, 30), cidade: txt(b.cidade, 80),
+    academia: txt(b.academia, 120), responsavel: txt(b.responsavel, 120), email: txt(b.email, 200).toLowerCase(), whatsapp: txt(b.whatsapp, 30), cidade: txt(b.cidade, 80),
     instagram: limparHandle(b.instagram), alunos: num(b.alunos, 0, 100000), atendentes: num(b.atendentes, 1, 500), unidades: num(b.unidades, 1, 200),
     mensagens_dia: FAIXAS_MSG[b.mensagens_dia] ? b.mensagens_dia : null, mensagem: txt(b.mensagem, 2000),
   };
   if (!s.academia || s.whatsapp.replace(/\D/g, '').length < 10) throw new Erro(400, 'Preencha o nome da academia e o WhatsApp com DDD');
+  if (s.responsavel.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.email)) throw new Erro(400, 'Preencha seu nome e um e-mail válido');
   const chave = [`solic:${req.ip}`];
   if (await travado(chave)) throw new Erro(429, 'Recebemos vários pedidos deste local. Tente de novo mais tarde.');
   await registrarFalha(chave);
   const ja = await db.q1("SELECT id FROM solicitacoes WHERE regexp_replace(whatsapp, '\\D', '', 'g') = $1 AND status = 'nova'", [s.whatsapp.replace(/\D/g, '')]);
   if (!ja) {
-    await db.q(`INSERT INTO solicitacoes (academia, responsavel, whatsapp, cidade, instagram, alunos, atendentes, unidades, mensagens_dia, mensagem, aceite_em)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,now())`, [s.academia, s.responsavel, s.whatsapp, s.cidade, s.instagram, s.alunos, s.atendentes, s.unidades, s.mensagens_dia, s.mensagem]);
+    const campos = [s.academia, s.responsavel, s.whatsapp, s.cidade, s.instagram, s.alunos, s.atendentes, s.unidades, s.mensagens_dia, s.mensagem];
+    const COLS = 'academia, responsavel, whatsapp, cidade, instagram, alunos, atendentes, unidades, mensagens_dia, mensagem';
+    // Coluna email vem da migração 2026-12-31: sem ela, grava como antes (o e-mail fica fora até aplicar)
+    const novo = await db.q1(`INSERT INTO solicitacoes (${COLS}, email, aceite_em) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,now()) RETURNING *`, [...campos, s.email])
+      .catch((e) => { if (e.code !== '42703') throw e; return db.q1(`INSERT INTO solicitacoes (${COLS}, aceite_em) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,now()) RETURNING *`, campos); });
+    await sinais.aoLead(req, { ...novo, email: s.email }, b.sinal); // origem do lead + evento Lead (ponte desligada = simulação)
   }
   res.status(201).json({ ok: true });
 }));
@@ -887,6 +893,15 @@ app.patch('/api/solicitacoes/:sid', logado, soAdmin, rota(async (req, res) => {
       notas = CASE WHEN $5::boolean THEN $6 ELSE notas END WHERE id = $1 RETURNING *`,
     [req.params.sid, b.status ?? null, preco !== undefined, preco ?? null, b.notas !== undefined, String(b.notas ?? '').slice(0, 4000)]);
   if (!s) throw new Erro(404, 'Pedido não encontrado');
+  // Etapas que viram sinal offline para o anúncio (lead qualificado; cliente com valor). Colunas da migração 2026-12-31.
+  const qualif = b.qualificado === true || b.status === 'proposta_enviada' || s.status === 'fechou';
+  const datas = await db.q1(`UPDATE solicitacoes SET qualificado_em = CASE WHEN $2 THEN coalesce(qualificado_em, now()) WHEN $3 THEN NULL ELSE qualificado_em END,
+      fechou_em = CASE WHEN status = 'fechou' THEN coalesce(fechou_em, now()) ELSE fechou_em END WHERE id = $1 RETURNING email, qualificado_em, fechou_em`, [s.id, qualif, b.qualificado === false])
+    .catch((e) => { if (e.code === '42703') return {}; throw e; });
+  Object.assign(s, datas);
+  if (qualif) await sinais.aoEtapa(s, 'LeadQualificado');
+  // Cliente só sai com o valor final digitado: o mesmo evento não sai duas vezes, então valor sugerido ficaria para sempre
+  if (s.status === 'fechou' && s.preco_final) await sinais.aoEtapa(s, 'Purchase', s.preco_final);
   res.json({ ...s, proposta: proporPreco(s) });
 }));
 
@@ -1039,6 +1054,7 @@ app.post('/api/infra/lembretes', rota(async (req, res) => {
 const xp = require('./xp');
 xp.montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, logado, soConversas, soAdmin, minhaAcademia });
 require('./rastro').montar(app, { rota, Erro, logado, soAdmin, soConversas, minhaAcademia, passaNaCatraca });
+sinais.montar(app, { rota, Erro, logado, soAdmin, passaNaCatraca });
 // Páginas do app do aluno com o nome do app (XP_NOME) já aplicado
 const paginasXP = {};
 const nomeHtml = xp.APP.nome.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -1060,7 +1076,7 @@ function paginaXP(nome) {
   if (!paginasXP[nome]) {
     paginasXP[nome] = fs.readFileSync(path.join(__dirname, 'xp-paginas', `${nome}.html`), 'utf8').replaceAll('{{MARCA}}', marcaHtml).replaceAll('{{APP}}', nomeHtml)
       .replace(/(\/xp\/[\w-]+\.(?:js|css))\?v=\w+/g, (tudo, arq) => (versaoXP(arq) ? `${arq}?v=${versaoXP(arq)}` : tudo))
-      .replace('</body>', '<script src="/rastro.js" data-area="xp" defer></script>\n</body>'); // analytics próprio, sem cookie (src/rastro.js)
+      .replace('</body>', `<script src="/rastro.js" data-area="xp" defer></script>\n${['criar-conta', 'inicio'].includes(nome) ? '<script src="/sinal.js?v=1" defer></script>\n' : ''}</body>`); // analytics próprio (src/rastro.js) + origem do cadastro (src/sinais.js)
   }
   return paginasXP[nome];
 }
