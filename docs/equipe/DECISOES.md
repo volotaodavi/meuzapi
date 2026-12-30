@@ -666,3 +666,12 @@ Rodadas 1 e 2 pendentes → sem nota. Prazo 31/12; fecho 01/01. Sem Rodada 1 →
 - Equipe IA e review-analysis-kit: bloqueio mantido.
 - R3 28/12, apagar scripts/pub-joao.mjs: APROVADO; incluir pub-confira.mjs e pub-confira-url.mjs (post já no ar → rodar de novo duplica).
 Main: nada a levar hoje. Fora da main há só scripts internos, skills, docs e testes; nenhum muda o site.
+## 2026-12-30 | ceo-meuzapi | Pacote segurança, LGPD, exclusão de conta e analytics (coord-ti e coord-juridico): APROVADO, subiu para main
+Prova: worktree em origin/main + cherry-pick dos 7 commits (só docs em conflito, juntados). npm test 63/63 com banco local. Site local: /, /solicitar, /privacidade, /cookies, /xp/entrar, /xp 200; POST /api/rastro 204.
+1. a5d2a92 esqueci a senha: APROVADO. Pedido aberto não troca WhatsApp; painel avisa número diferente do cadastro; cron com chaveIgual. Teste cobre troca do destino.
+2. a64b589 a11y /privacidade e /cookies: APROVADO. th herda cor do texto (4,37:1 → normal), tabela rola por teclado (tabindex).
+3. 74566bf política: APROVADO com ajuste do CEO. Texto dizia "guardamos o número interno da sua conta"; src/rastro.js grava só academia_id (da sessão), nunca id do aluno → texto corrigido. Foi ao ar junto de 4 e 5.
+4. 4e316f0 excluir conta (aluno): APROVADO. Senha, trava 5/15 min, transação, apaga fotos, mensagens, push; registro sem dado pessoal. Exclusão da conta da academia: fora deste pacote, PRECISA DO DAVI decidir.
+5. 7e43ea9 analytics próprio: APROVADO. Sem cookie, IP vira hash com sal diário, DNT/GPC respeitado, texto de botão só no site público. Migração db/migracoes/2026-12-30-eventos.sql NÃO aplicada: PRECISA DO DAVI (sem ela coleta some em silêncio e painel avisa).
+6. d455e94 skill icm-architect (MIT, skillspector 14/100 LOW) e b2b43f9 scripts/ig-outliers.js (Graph pública, teste 3/3): APROVADO.
+Ficou fora da main: commits anteriores do branch (Reel Confira, pub-joao, prospectar-osm, status-agente) não fazem parte deste pacote.
