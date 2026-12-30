@@ -585,3 +585,13 @@ CEO fez (FAZ SOZINHO): "robô" → "assistente" no texto visível de public/inde
 Prova: Playwright / e /entrar em 320/360/390/1440, claro e escuro (16 casos): scrollWidth = innerWidth em todos; submit /entrar 44 px; nenhum alvo < 44 px no topo; "robô" fora do texto visível (2 restos só em comentário de app.js). npm test 50 pass, 0 fail, 6 skip.
 Barra fixa 109 px < 390 px: ~17% de 640 px de altura. Aceito: quebra em 2 linhas era opção do REFAZER anterior; marca + 2 alvos de 44 px não cabem em 1 linha. Backlog coord-visual: < 390 px esconder CTA do topo enquanto CTA do hero visível (volta a 1 linha).
 Subiu para main (merge já fast-forward; main era ancestral). ?v= do CSS novo: 2f7c79e9.
+
+## 2026-12-30 | ceo-meuzapi | Pacote segurança, LGPD, exclusão de conta e analytics (coord-ti e coord-juridico): APROVADO, subiu para main
+Prova: worktree em origin/main + cherry-pick dos 7 commits (só docs em conflito, juntados). npm test 63/63 com banco local. Site local: /, /solicitar, /privacidade, /cookies, /xp/entrar, /xp 200; POST /api/rastro 204.
+1. a5d2a92 esqueci a senha: APROVADO. Pedido aberto não troca WhatsApp; painel avisa número diferente do cadastro; cron com chaveIgual. Teste cobre troca do destino.
+2. a64b589 a11y /privacidade e /cookies: APROVADO. th herda cor do texto (4,37:1 → normal), tabela rola por teclado (tabindex).
+3. 74566bf política: APROVADO com ajuste do CEO. Texto dizia "guardamos o número interno da sua conta"; src/rastro.js grava só academia_id (da sessão), nunca id do aluno → texto corrigido. Foi ao ar junto de 4 e 5.
+4. 4e316f0 excluir conta (aluno): APROVADO. Senha, trava 5/15 min, transação, apaga fotos, mensagens, push; registro sem dado pessoal. Exclusão da conta da academia: fora deste pacote, PRECISA DO DAVI decidir.
+5. 7e43ea9 analytics próprio: APROVADO. Sem cookie, IP vira hash com sal diário, DNT/GPC respeitado, texto de botão só no site público. Migração db/migracoes/2026-12-30-eventos.sql NÃO aplicada: PRECISA DO DAVI (sem ela coleta some em silêncio e painel avisa).
+6. d455e94 skill icm-architect (MIT, skillspector 14/100 LOW) e b2b43f9 scripts/ig-outliers.js (Graph pública, teste 3/3): APROVADO.
+Ficou fora da main: commits anteriores do branch (Reel Confira, pub-joao, prospectar-osm, status-agente) não fazem parte deste pacote.

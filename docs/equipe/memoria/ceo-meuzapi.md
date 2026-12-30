@@ -27,3 +27,4 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - 2026-12-25 site: medir scrollWidth - innerWidth em 320 px e comparar com commit anterior (worktree em scratchpad, porta 3998) → regressão vira prova objetiva. Botão novo no header quebrou 320. Playwright global: import de $(npm root -g)/playwright/index.mjs. Fonte: DECISOES.md 25/12 redesign.
 
 - 2026-12-25: rejulgamento redesign → Playwright via /opt/node-tools/node_modules/playwright + executablePath /usr/bin/google-chrome. Não mudar critério entre REFAZER e rejulgamento; melhoria nova vira backlog.
+- 2026-12-30 pacote LGPD/analytics: política dizia "número interno da conta" e código grava só academia_id → texto legal sempre conferido contra o INSERT real. Branch com commits antigos fora do pacote → cherry-pick em worktree de origin/main, conflito só em docs (juntar). Banco de teste: URL do scripts/rastro-e2e.js. Fonte: DECISOES.md 30/12.
