@@ -105,6 +105,7 @@ $('#form').addEventListener('submit', async (e) => {
 });
 // Personal convidado: a academia mandou o link com e-mail e código
 const P = new URLSearchParams(location.search);
+if (P.has('excluida')) { $('#erro').textContent = 'Sua conta foi excluída. Seus dados foram apagados.'; $('#erro').hidden = false; }
 if (P.get('convite')) { $('#email').value = P.get('email') || ''; $('#dica-pt').hidden = false; $('#cs-cod').value = (P.get('c') || '').replace(/\D/g, '').slice(0, 6); }
 function abrirCriar(j) {
   $('#cs-titulo').textContent = `Olá, ${String(j.nome || '').split(' ')[0] || 'personal'}!`;
