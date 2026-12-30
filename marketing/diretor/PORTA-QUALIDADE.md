@@ -13,6 +13,7 @@ Nenhuma legenda, texto na tela, Reels ou arte chega ao Davi sem passar aqui. Só
 4. Nota abaixo de 8 → refaz só os itens que falharam. No máximo 2 refações.
 5. Ainda abaixo de 8 → DESCARTA. Não vai ao Davi. Registra o motivo em DECISOES.md (R6).
 6. Ao Davi vai: peça + nota + itens que passaram + comparação com a peça aprovada citada no C13.
+7. Trocou voz, imagem ou texto depois da nota → arquivo novo volta ao crítico (só itens afetados) e ao CEO antes de publicar; voz nova: medir LUFS (-14, tolerância 0,5) e ouvir o corte das falas. A fala do Davi que libera vai literal para DECISOES.md no mesmo commit.
 
 ## Nota
 Nota = 10 x itens aprovados / itens aplicáveis (1 casa). C11 e C12 só valem para vídeo e arte; C15 só para vídeo.
@@ -35,7 +36,7 @@ Veto: C1, C2 ou C9 falhou → nota máxima 4, seja qual for a conta.
 | C12 | Ícones (vídeo e arte) | só ícone SVG de linha na paleta #0B2E2A, #00A884, #C6F36B; nada com cara de emoji | "emojis feios" |
 | C13 | Lado a lado com o aprovado | crítico cita a peça aprovada pelo Davi usada na comparação (legenda-atendimento.txt, meuzapi-atendimento-curto, SUMIU) e a peça se sustenta ao lado dela; cara de template ou de IA = falha (24/12: brilho difuso com iPhone inclinado, ou tela sem mudança por mais de 2 s = falha) | "tá horrível" |
 | C14 | Fonte | linha no BANCO-GANCHOS.md ou decisão em DECISOES.md. Notícia do setor: data real na 1ª linha + link oficial na linha do banco; sem link oficial = falha | (regra 23/12) |
-| C15 | Quadro 0 (vídeo) | 1 verbo em caixa alta, Onest, mín. 140 px, ocupando cerca de 1/3 da tela + 1 linha curta em tarja lima #C6F36B (padrão SUMIU, V4 24/12); voz desde o quadro 0, feminina, Ana Alice (Kokoro pf_dora proibida); prova = quadro 0 na folha de 1 fps | "tá horrível"; voz: "horrível, tem que ser mais feminina" (24/12) |
+| C15 | Quadro 0 (vídeo) | 1 verbo em caixa alta, Onest, mín. 140 px, ocupando cerca de 1/3 da tela + 1 linha curta em tarja lima #C6F36B (padrão SUMIU, V4 24/12); voz desde o quadro 0, feminina, Celina (Ana Alice e Kokoro pf_dora reprovadas pelo Davi); prova = quadro 0 na folha de 1 fps | "tá horrível"; voz: "horrível, tem que ser mais feminina" (24/12) |
 
 ## Reprovação nova do Davi (mesmo dia)
 R6 (ceo-meuzapi): a fala vira item novo aqui (ou reforça um item, citando a fala) + entrada na lista negra quando for tema ou formato. Manda o marketing-copy gravar em docs/equipe/memoria/marketing-copy.md § Erros a não repetir (fala literal, peça, data).

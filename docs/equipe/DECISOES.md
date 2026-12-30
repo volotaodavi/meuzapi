@@ -620,3 +620,49 @@ Origem: SIM do Davi ao tema, recebido pelo coord-marketing via ordem do orquestr
 MP4 marketing/reel/auto/2026-12-29-confira-janeiro.mp4: 19,2 s, -14,1 LUFS, TP -2,6, 0 texto fora da área segura, freezedetect 1,7 s = 0. Porta: crítico R1 4,0 → R2 9,3. Hookscore tela 59,6, 1ª fala 59,6, legenda 55,8; detect 71,6.
 Voz provisória gTTS pt-BR feminina: ElevenLabs sem acesso na sessão (API 401, conector não carregado), edge-tts bloqueado (WebSocket no proxy). PRECISA DO DAVI: ouvir, decidir voz, ok de publicação. Sem voz aprovada → não sai 19h.
 Publicação pronta em scripts/pub-confira.mjs (trava de blob), sem agendamento. Não publicado.
+
+## 2026-12-29 | ceo-meuzapi | Reel "Confira" no ar com voz Celina (commits b35236f e e75baa5): registro APROVADO com ressalva; processo REFAZER
+Fato: publicado 29/12 22:02:06 UTC (19h02 Brasília), https://www.instagram.com/reel/DhjGl12sSOK/ (Graph API lida pelo CEO; legenda igual ao legenda.txt). P1 ocupado → próximo post não pode ser P1.
+Ok do Davi: única fonte no repo = commit b35236f + scripts/pub-confira.mjs ("Davi aprovou para publicar às 19h"; ok do Davi 29/12, "Chama bom"). É relato de agente, não fala registrada aqui no dia. Não confirmo além disso.
+Prova da troca: MD5 da imagem igual antes e depois, só áudio mudou; blob 30445b5 = travado nos 2 scripts; 19,2 s, 1080x1920, 30 fps, pico -2,1 dBFS.
+Ressalvas: (1) MP4 novo não voltou ao CEO antes de publicar, como o próprio script mandava; (2) -15,0 LUFS, alvo -14 → 1 LU baixo, não justifica apagar; (3) origem da Celina (crédito ElevenLabs) sem registro; crédito pago = SÓ COM O DAVI → coord-marketing registra custo. Nota 8,6 valeu para a versão gTTS; voz nova sem nota.
+Por quê: post fiel à imagem aprovada, irreversível sem ganho. Regra nova na PORTA (fluxo 7): mudou depois da nota → volta. C15 corrigido: Ana Alice → Celina.
+
+## 2026-12-29 | ceo-meuzapi | Alarme de constância
+FALHA | R10 | 2026-12-28 | coord-vendas (sem pacote-2026-12-28.md; não havia sido registrada, R6 de 28/12 não rodou)
+FALHA | R10 | 2026-12-29 | coord-vendas (sem pacote-2026-12-29.md) → 2 seguidas → PARA O DAVI
+FALHA | R2 | 2026-12-28 | coord-marketing (sem MP4 nem 2026-12-28-video.md; atenuante: Davi segurou e descartou a fila no dia; MP4 do Confira saiu 29/12)
+FALHA | R6 | 2026-12-28 | ceo-meuzapi (sem 2026-12-28-ceo.md; vereditos do dia são da madrugada)
+R2 de 29/12: terça, não cobrada. R3 de 29/12: sem 2026-12-29-ti.md, fora do alarme → coord-ti explica na próxima.
+Causa provável R10: agendamento nunca criado (24/12: "Não criadas: o Davi cria"); nenhum commit nem status R10 no repo, último status do coord-vendas 25/12 (R5). Não vejo os agendamentos daqui → hipótese.
+Refazer: coord-vendas qua 30/12, 1 pacote de 8 academias por dia que faltou + o do dia = 3 arquivos, sem repetir LISTA.md. Se 24 não couberem com qualidade → pacote do dia primeiro.
+
+## 2026-12-29 | ceo-meuzapi | R1 marketing: relatório APROVADO; Reel "Juiz do supino" (P5) REFAZER
+Contas refeitas: 1,985/11,1 = 17,9%; 11.819/2.843 = 4,2x; hookscore tela 84,4, legenda 57,2; detect 86,7 (relatório 87,5, texto quebrado diferente); onbrand 98. ig-audit: alcance 2 a 10 fora o SUMIU → sem padrão provado; gargalo segue distribuição.
+Prós: cena real de dono, pilar diferente do Confira, fonte acima de 3x, abre com pessoa (ESTUDOS 28/12), testa envio. Contras: produto não aparece, pode atrair aluno, clipe pode ficar com cara de banco.
+Mudar: (1) linha 2 da legenda tem 24 palavras, máx. 20 (C10); (2) quadro 0 sem verbo gigante + tarja lima (C15); (3) tirar "né?" → 1 pedido só (C8); (4) linha da fonte no BANCO-GANCHOS.md (C14); (5) licença do clipe registrada; (6) mesa + nota do crítico.
+Exceção de teste, só nesta peça: pedido "manda pro professor" aceito no lugar da pergunta sim/não do C8. Por quê: 0 envios em 10 posts, é o sinal a testar. Medir envios em 72 h.
+Tema: Davi dá ok antes do render (lição do João). Vaga seg 04/01 19h. Qui 31/12 fica sem Reel: véspera de Ano-Novo, sem peça pronta → não improvisar.
+
+## 2026-12-29 | ceo-meuzapi | R4 visual (painel do dono): relatório APROVADO; 4 bugs ALTA APROVADOS para já; redesign APROVADO em fase 2
+Conferido no código e em trecho montado com o CSS real (Chrome, 320/360/390):
+1. app.js:1098-1101: rola antes de montar compositor → faltam 67 px (relatório 68). Fix: rolar depois do compositor e do rascunho.
+2. estilo.css:158 e app.js:606: barra sem quebra, .btn nowrap → botão fora 105 px em 320, 35 em 390, barra 189 px (relatório 98, 28, 189). Fix: empilhar em 820 px ou menos.
+3. estilo.css:287: 1fr sem minmax → fila mais larga que a tela; com minmax(0,1fr) volta a 320, 360, 390. Fix: essa linha.
+4. app.js:399: objeto cita telaXP direto → sem xp-painel.js, ReferenceError derruba todas as abas. Fix: typeof + aviso só na aba do app. Causa da falha de carga em produção: desconhecida.
+Dono: coord-ti (branch, npm test, prints 320/360/390 antes e depois); CEO leva à main. Junto: "Material da IA" e "Regras da IA" → "do assistente".
+Redesign "conversa primeiro": prós: +59 px de mensagens em 390, resolve parte dos MÉDIA; contras: Sair muda de lugar, não traz cliente. Só depois dos 4 bugs e do /solicitar + /credenciamento atrasados (28/12). Exigências: Sair visível em Minha conta; botão salvar em até 2 linhas em 320; passos com 40 px ou mais; contraste 4,5:1.
+
+## 2026-12-29 | ceo-meuzapi | Mesa "Antes / Depois": REFAZER, segue aberta
+Rodadas 1 e 2 pendentes → sem nota. Prazo 31/12; fecho 01/01. Sem Rodada 1 → DESCARTAR. Por quê: não invento fala de agente; insumo não é Proposta.
+
+## 2026-12-29 | ceo-meuzapi | Estudos e propostas de 28 e 29/12
+- gaphunter (instalação): APROVADO, fica. MIT com LICENSE no repo, commit fixo, só texto + template, sem script, registrado em ESTUDOS e REGRAS. Ressalva: skillspector 37 MEDIUM; os 2 HIGH aceitos com revisão manual do coord-ti; scan não repetido (CLI ausente nesta sessão).
+- gaphunter 1x por mês nos concorrentes: APROVADO, marketing-radar, 1ª rodada 08/01. 15 contras de 1 site = indício, nunca citar concorrente em peça.
+- Playwright: login salvo contra produção: DESCARTAR (sessão é segredo, desafio da Vercel). No lugar, 1 script só versionado, com dados simulados: 5 páginas públicas + painel (junta a proposta 3 da R3 de 28/12): APROVADO, ti-qa.
+- axe-core: DESCARTAR, pa11y-ci já cobre, dependência a mais.
+- "Professor sai e leva aluno" (@pushpress, 227/53,5 = 4,2x): APROVADO como candidato à R8 de 01/01, não como peça. Post anterior será P5 → P1 cabe.
+- /solicitar "mostrar aos poucos": APROVADO, dentro da tarefa atrasada "formulário primeiro" (mesmo arquivo). Esqueleto no /xp: DESCARTAR por ora, não traz cliente.
+- Equipe IA e review-analysis-kit: bloqueio mantido.
+- R3 28/12, apagar scripts/pub-joao.mjs: APROVADO; incluir pub-confira.mjs e pub-confira-url.mjs (post já no ar → rodar de novo duplica).
+Main: nada a levar hoje. Fora da main há só scripts internos, skills, docs e testes; nenhum muda o site.
