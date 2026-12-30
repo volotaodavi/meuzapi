@@ -161,3 +161,11 @@
 - PRECISA DO DAVI: Umami (já em DECISOES) → R$ 0 com Vercel + Supabase atuais, mas projeto novo, tabelas e env = produção.
 - BLOQUEADO: PostHog (self-host pede 16 GB e ClickHouse; nuvem = conta nova; gravação de tela = dado pessoal), Chatwoot (Rails + Redis 24/7 = servidor; nuvem = conta), Listmonk (AGPL, servidor + SMTP), Formbricks (AGPL, servidor ou conta), Documenso (AGPL, servidor + certificado + SMTP). Nenhum código copiado para o produto.
 - Fonte: https://www.instagram.com/reel/DhkmzA_RoDb/
+
+## 2026-12-30 | coord-ti | Reel Dhk6O9dRwYh: 4 ajustes para gastar menos limite no Claude
+- Método: legenda via yt-dlp --write-info-json; mp4 por /p/<id>/ (429 na /reel/); áudio 43 s → faster-whisper small pt. Itens: Ponytail, `/autocompact 400k`, ICM (pasta por etapa), time Opus planeja e confere / Sonnet constrói / Haiku tarefa pequena. Isca "comenta OPUS" ignorada (pede login).
+- Ponytail (DietrichGebert/ponytail, MIT, 5.4.0): já instalado e ativo desde 23/12; webhook vazio (nada sai da máquina). skillspector --no-llm: skills 0/100; hooks 39/100, HIGH OH1 metrics.ts:79 = regex que conta testes, MEDIUM TM3 ledger.js:159 = 0o666 com umask → falso positivo. LIBERADO. Prova: 18/18 testes do plugin em cópia. "-53% código" = benchmark dos autores (README), não medido aqui.
+- ICM: icm-architect (RinDig/icm-architect, MIT, commit 8bc2f56, só Python stdlib, sem rede; viz.py gera HTML com CDN jsdelivr ao abrir). SKILL.md lido inteiro, sem injeção. skillspector 14/100 LOW (LP3 sem tool scope, EA2 autonomia = texto). LIBERADO → .claude/skills/icm-architect. Prova: mini workspace 0 quebrado (exit 0), link falso pego (exit 1); docs/equipe 50 arquivos, 0 link markdown (usamos caminho em crase).
+- `/autocompact`: existe no Claude Code 2.1.358 (comando do usuário; env CLAUDE_CODE_AUTO_COMPACT_WINDOW). Hoje sem valor fixo (auto). Config de sessão → PRECISA DO DAVI digitar `/autocompact 400k`; grátis.
+- Time de modelos: 15 agentes; 4 haiku (marketing-metricas, marketing-radar, ti-qa, vendas-prospeccao); 11 herdam Opus. Proposta ao CEO: marketing-copy, marketing-seo, editor-video → `model: sonnet`; CEO e coord seguem Opus (planeja e confere). Não alterado.
+- Fonte: https://www.instagram.com/reel/Dhk6O9dRwYh/ ; https://github.com/RinDig/icm-architect ; https://github.com/DietrichGebert/ponytail
