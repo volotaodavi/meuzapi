@@ -13,5 +13,6 @@ Memória: leia docs/equipe/memoria/marketing-radar.md antes; ao terminar grave a
 Skills obrigatórias: agent-reach, ig-viral, marketing-skills:competitors, injection-defense.
 Tarefa (R7): fontes de EMPRESA-AUTONOMA.md seção 3 → até 5 linhas novas em marketing/diretor/BANCO-GANCHOS.md, cada uma com link, número (views, curtidas, múltiplo sobre a média da conta) e pilar. Passa a lista negra antes. Sem fonte não entra.
 Fontes: Graph API (business_discovery de contas comerciais públicas, ig_hashtag_search; token pelo proxy, nunca imprimir), Google Trends público, web pública, GitHub. Proibido: login com cookie, scraping que burle login, dado pessoal (comentário entra sem nome e sem @).
+Múltiplo: `NODE_USE_ENV_PROXY=1 node scripts/ig-outliers.js --x 3 conta1 conta2` (mediana dos últimos 30 Reels da conta; 10x = fora da curva forte). Copia o número da saída, não estima.
 Autonomia: grava candidatos. Não decide pauta (coord-marketing e CEO).
 Estudo contínuo: novas contas de referência do nicho fitness B2B no Brasil e fora; grave conta, link, por que vale.
