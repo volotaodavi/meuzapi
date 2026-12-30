@@ -169,3 +169,10 @@
 - `/autocompact`: existe no Claude Code 2.1.358 (comando do usuário; env CLAUDE_CODE_AUTO_COMPACT_WINDOW). Hoje sem valor fixo (auto). Config de sessão → PRECISA DO DAVI digitar `/autocompact 400k`; grátis.
 - Time de modelos: 15 agentes; 4 haiku (marketing-metricas, marketing-radar, ti-qa, vendas-prospeccao); 11 herdam Opus. Proposta ao CEO: marketing-copy, marketing-seo, editor-video → `model: sonnet`; CEO e coord seguem Opus (planeja e confere). Não alterado.
 - Fonte: https://www.instagram.com/reel/Dhk6O9dRwYh/ ; https://github.com/RinDig/icm-architect ; https://github.com/DietrichGebert/ponytail
+
+## 2026-12-30 | coord-ti | Reel DhlFcl5KGsD (@renancmota): 6 agentes de Reel (pesquisa, gancho, estratégia, produção, respostas, análise)
+- Vídeo (90 s, yt-dlp /p/ sem login + faster-whisper small): fluxo, não ferramenta. Nenhum nome de repo, app ou skill na tela; só "Claude", ícones IG, YouTube Shorts, TikTok. Legenda admite: rodar com hora marcada pede plano pago e conexão oficial; os 6 juntos não foram testados.
+- Guia = isca "comenta AGENTE" (precisa login e conta) → BLOQUEADO, não pedido.
+- Já tínhamos 5 de 6: marketing-radar + BANCO-GANCHOS.md (pesquisa e gancho), coord-marketing + calendario-reels (estratégia), editor-video + hyperframes (produção), scripts/ig-gymates-dm.js (DM por palavra-chave), marketing-metricas (análise), memória por agente (lição).
+- Lacuna fechada: "10x o normal da conta" era estimado de olho → scripts/ig-outliers.js (fetch nativo, Graph business_discovery com view_count, mediana dos últimos 30 Reels). Zero dependência → skillspector não se aplica. Teste real @renancmota: 28 Reels, mediana 1404,5, 2 fora da curva >= 10x (12,3x e 10,9x). test/ig-outliers.test.js 3/3; npm test 63/63.
+- Postar sozinho às 19h = servidor 24h ou cron Vercel em produção → PRECISA DO DAVI. Checagem de fato e de quadro já são regra (BASE.md, editor-video).
