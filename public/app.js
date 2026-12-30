@@ -43,10 +43,10 @@ function ligarConsultas(raiz, a, depois) {
   }))));
 }
 const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-const TODAS_ABAS = [['geral', 'Visão geral'], ['atendimentos', 'Atendimentos'], ['agenda', 'Agenda'], ['xp', 'App dos alunos'], ['testar', 'Testar assistente'], ['whatsapp', 'WhatsApp'], ['configurar', 'Configurar'], ['equipe', 'Equipe']];
+const TODAS_ABAS = [['geral', 'Visão geral'], ['atendimentos', 'Atendimentos'], ['agenda', 'Agenda'], ['xp', 'App dos alunos'], ['uso', 'Uso do app'], ['testar', 'Testar assistente'], ['whatsapp', 'WhatsApp'], ['configurar', 'Configurar'], ['equipe', 'Equipe']];
 // Parceiro gerencia, mas não vê conversas nem agenda (são da academia)
 const veConversas = () => EU && EU.papel !== 'parceiro';
-const abas = () => TODAS_ABAS.filter(([k]) => veConversas() || !['atendimentos', 'agenda', 'xp'].includes(k));
+const abas = () => TODAS_ABAS.filter(([k]) => veConversas() || !['atendimentos', 'agenda', 'xp', 'uso'].includes(k));
 const ICONE_ENVIAR = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>';
 
 let EU = null;
@@ -385,22 +385,25 @@ async function rotear() {
   carregarAcademias().catch(() => {}); // lista lateral sempre atual
   const h = location.hash || '#/';
   const m = h.match(/^#\/a\/(\d+)\/(\w+)(?:\/(\d+))?/);
-  $('#app').classList.toggle('com-academia', !!m || h.startsWith('#/parceiros') || h.startsWith('#/pedidos') || h.startsWith('#/conta'));
+  $('#app').classList.toggle('com-academia', !!m || h.startsWith('#/parceiros') || h.startsWith('#/pedidos') || h.startsWith('#/rastro') || h.startsWith('#/conta'));
   desenharLista();
   const P = $('#principal');
   try {
-    if ((h.startsWith('#/parceiros') || h.startsWith('#/pedidos')) && EU.papel !== 'admin') { location.replace('#/'); return; }
+    if ((h.startsWith('#/parceiros') || h.startsWith('#/pedidos') || h.startsWith('#/rastro')) && EU.papel !== 'admin') { location.replace('#/'); return; }
     if (m) {
       const a = await api('GET', `/api/academias/${m[1]}`);
       if (meu !== rotaId) return; // a pessoa já foi para outra tela
       const aba = abas().some(([k]) => k === m[2]) ? m[2] : 'geral';
       const cheia = aba === 'atendimentos';
       P.innerHTML = topoAcademia(a, aba) + `<div class="conteudo${cheia ? ' cheio' : ''}" id="conteudo"></div>`;
-      const telas = { geral: telaGeral, configurar: telaConfigurar, whatsapp: telaWhatsApp, testar: telaTestar, atendimentos: telaAtendimentos, agenda: telaAgenda, equipe: telaEquipe, xp: telaXP };
+      const telas = { geral: telaGeral, configurar: telaConfigurar, whatsapp: telaWhatsApp, testar: telaTestar, atendimentos: telaAtendimentos, agenda: telaAgenda, equipe: telaEquipe, xp: telaXP, uso: telaRastroAcademia };
       await telas[aba](a, $('#conteudo'), m[3]);
     } else if (h.startsWith('#/pedidos')) {
       P.innerHTML = '<div class="topo"><div class="ident"><a class="icone voltar" href="#/" aria-label="Voltar">←</a><span class="nome">Academias interessadas</span></div></div><div class="conteudo" id="conteudo"></div>';
       await telaPedidos($('#conteudo'));
+    } else if (h.startsWith('#/rastro')) {
+      P.innerHTML = '<div class="topo"><div class="ident"><a class="icone voltar" href="#/" aria-label="Voltar">←</a><span class="nome">Uso e cliques</span></div></div><div class="conteudo" id="conteudo"></div>';
+      await telaRastro($('#conteudo'));
     } else if (h.startsWith('#/parceiros')) {
       P.innerHTML = '<div class="topo"><div class="ident"><a class="icone voltar" href="#/" aria-label="Voltar">←</a><span class="nome">Parceiros</span></div></div><div class="conteudo" id="conteudo"></div>';
       await telaParceiros($('#conteudo'));
@@ -1561,7 +1564,7 @@ window.addEventListener('hashchange', rotear);
 (async () => {
   try { EU = await api('GET', '/api/eu'); } catch { return; }
   $('#quem').textContent = EU.nome;
-  if (EU.papel === 'admin') { $('#link-parceiros').classList.remove('oculto'); $('#link-pedidos').classList.remove('oculto'); }
+  if (EU.papel === 'admin') { $('#link-parceiros').classList.remove('oculto'); $('#link-pedidos').classList.remove('oculto'); $('#link-rastro').classList.remove('oculto'); }
   if (EU.papel === 'academia') { $('#bt-nova').classList.add('oculto'); $('.busca-lateral').classList.add('oculto'); }
   await carregarAcademias();
   rotear();
