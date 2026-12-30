@@ -151,3 +151,13 @@
 - Pauta: mesa docs/equipe/mesa/2026-12-29-antes-depois.md (formato Antes/Depois, efeito do padrão = assistente oferece horários, src/ia.js:95). PRECISA DO DAVI no tema.
 - Ideia (R$ 0, esforço médio, próxima R12): "mostrar aos poucos" no /solicitar (campos opcionais recolhidos) e tela esqueleto no /xp; medir antes.
 - Fonte: https://www.instagram.com/reel/DhgnWqSsdqw/
+
+## 2026-12-30 | coord-ti | Reel DhkmzA_RoDb: 7 projetos abertos no lugar de 7 assinaturas
+- Método: yt-dlp --no-cookies baixou mp4 (73 s); legenda e autor não lidos (IG 429); áudio → faster-whisper small pt. Fala cita: Umami, Uptime Kuma, Listmonk, Chatwoot, Formbricks, Documenso, PostHog. Aviso do próprio vídeo: "código é aberto, mas você ainda paga o servidor".
+- Licença (LICENSE no GitHub, gh sem acesso → raw): Umami MIT; Uptime Kuma MIT; Listmonk AGPL-3.0; Chatwoot MIT + enterprise/ proprietário; Formbricks AGPL + ee/ proprietário; Documenso AGPL-3.0; PostHog MIT + ee/ proprietário.
+- LIBERADO e instalado: Uptime Kuma 2.0.1 (louislam/uptime-kuma, MIT) em /home/user/uptime-kuma, dados e scripts em /home/user/uptime-kuma-data (fora do repo, senha em .admin 600). skillspector --no-llm em server/: 100 CRITICAL agregado, 0 achado CRITICAL; 3 HIGH lidos = falso positivo (comentário OAuth em monitor.js:1069 e util-server.js:70, docstring dingding.js:47). Só 127.0.0.1:3002. Monitores Site, /solicitar, /app, /xp: 4 UP (301, 139, 292, 275 ms).
+- Pegadinha sandbox: axios do Kuma com HTTPS_PROXY no env → 405 do proxy. Solução: start.sh tira proxy do env e kuma-setup.js cadastra proxy do Kuma (CONNECT). Emit logo no connect se perde → espera 1,5 s.
+- Limite: Kuma só roda com sessão viva, sem alerta (canal de aviso = Telegram/SMTP pede conta → PRECISA DO DAVI). 24/7 R$ 0: Upptime (GitHub Actions) no GitHub atual, ideia para R5.
+- PRECISA DO DAVI: Umami (já em DECISOES) → R$ 0 com Vercel + Supabase atuais, mas projeto novo, tabelas e env = produção.
+- BLOQUEADO: PostHog (self-host pede 16 GB e ClickHouse; nuvem = conta nova; gravação de tela = dado pessoal), Chatwoot (Rails + Redis 24/7 = servidor; nuvem = conta), Listmonk (AGPL, servidor + SMTP), Formbricks (AGPL, servidor ou conta), Documenso (AGPL, servidor + certificado + SMTP). Nenhum código copiado para o produto.
+- Fonte: https://www.instagram.com/reel/DhkmzA_RoDb/
