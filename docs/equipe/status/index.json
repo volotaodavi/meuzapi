@@ -1,13 +1,13 @@
 {
-  "atualizado": "2026-12-29T22:10:04.086Z",
+  "atualizado": "2026-12-30T00:01:58.347Z",
   "agentes": {
     "ceo-meuzapi": {
       "agente": "ceo-meuzapi",
-      "estado": "feito",
-      "tarefa": "veredito diario das entregas",
+      "estado": "trabalhando",
+      "tarefa": "veredito diário 29/12",
       "rotina": "R6",
-      "ts": "2026-12-25T00:08:41.121Z",
-      "commit": "af1a675"
+      "ts": "2026-12-30T00:01:58.347Z",
+      "commit": "f964793"
     },
     "coord-gatilhos": {
       "agente": "coord-gatilhos",
