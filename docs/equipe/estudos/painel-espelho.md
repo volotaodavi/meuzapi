@@ -78,7 +78,7 @@ Padrão de link (substitui os dois primeiros de `AJ_UTMS` em public/rastreamento
   `utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_term={adgroupid}&utm_content={creative}&mz_kw={keyword}&mz_rede={network}`
   Google não tem nome por ValueTrack: sem API a linha mostra o ID; com API o nome vem de `campaign.name`, `ad_group.name`.
 - TI: capturar `utm_id`, `mz_cj`, `mz_an`, `mz_kw`, `mz_rede` no toque (novas chaves curtas, ex. `ci`, `cj`, `an`, `kw`, `rd`, até 40 caracteres, só dígitos para os IDs). Sem migração: vão no JSONB.
-- Nome de campanha, conjunto e anúncio: único, sem dado pessoal, sem espaço duplo. Sugestão: `AAAAMM_objetivo_publico` (campanha), `publico_idade_posicionamento` (conjunto), `formato_gancho_v1` (anúncio). Renomear não muda o link (foto); mudou a ideia → anúncio novo.
+- Nome de campanha, conjunto e anúncio: único, sem dado pessoal, minúsculo, sem acento, hífen no lugar de espaço, até 40 caracteres (limite da captura acima; acento e espaço viram `%C3%A7`/`%20` no link). Padrão: `AAAAMM-objetivo-publico` (campanha), `publico-idade-posicionamento` (conjunto), `formato-gancho-v1` (anúncio, ex. `reel-turma15h-v1`). Renomear não muda o link (foto); mudou a ideia → anúncio novo. Ajuste do marketing na seção 6.
 
 ## 3. Aba "Eventos" (estilo Gerenciador de Eventos)
 Fonte: `ponte_fila` (já deduplicada pela chave única destino + evento + evento_id) e `origens`.
@@ -115,11 +115,85 @@ Regras de .claude/agents/gestor-trafego.md aplicadas linha a linha, por conjunto
 - Cabeçalho da coluna com `title` curto explicando o cálculo e a fonte ("Meta API" ou "nosso banco").
 - Arquivo novo por aba se passar de 500 linhas (regra do repo); tela atual vira só a aba "Ponte e listas".
 
-## 6. Revisão do marketing (o que o coord-marketing precisa ver)
-Pendente de revisão do coord-marketing (gestor não conseguiu chamar o agente nesta sessão). Proposta para ele validar:
-- Funil por campanha na aba Campanhas: Visitas → Leads reais → Qualificado → Cliente, com taxa entre etapas no `title` da célula.
-- Orgânico/Direto lado a lado com pago: decide se Reel ou anúncio traz lead mais qualificado.
-- Coluna "Lead qualificado" é a métrica que manda; ordenar por ela por padrão.
+## 6. Revisão do marketing (coord-marketing, 31/12/2026)
+Uso da tela pelo marketing: decidir qual criativo repetir, qual público manter, qual Reel vira anúncio. Campos conferidos na lista oficial do SDK da Meta (facebook-python-business-sdk, `adsinsights.py` e `adcreative.py`, lidos 31/12) e nas referências abaixo.
+
+### 6.1 Proposta do gestor: veredito
+| item | veredito | ajuste |
+|---|---|---|
+| Funil por campanha (Visitas → Leads reais → Qualificado → Cliente, taxa no `title`) | VALIDO | Marketing decide por anúncio, não por campanha. Mesmo funil na aba Anúncios a partir de Leads reais (já vem de `ct`). Visitas por anúncio: TI grava `ct` e `tm` no JSON do evento `visita` (sem migração); até lá, traço |
+| Orgânico/Direto lado a lado com pago | VALIDO COM CORREÇÃO | Uma linha só "Orgânico/Direto" não decide nada. Abrir por `utm_medium` (bio, dm, story, reel) e por `utm_content` (nome do Reel ou palavra-chave). Ver 6.3 |
+| Ordenar por "Lead qualificado" | VALIDO COM CORREÇÃO | Padrão: Qualificados (maior primeiro), empate por Custo por qualificado (menor). Linha com menos de 5 Leads reais no período ganha pílula cinza "pouco dado" e não entra em comparação nem no Diagnóstico. Sem isso, 1 lead de sorte vira "melhor criativo" |
+
+### 6.2 O que falta para o marketing decidir (aba Anúncios)
+Bloco novo "Criativo", entre Nome e Veiculação, só nível Anúncios. Tudo de API ou do nome; nada digitado à mão.
+| coluna | fonte e campo oficial | uso |
+|---|---|---|
+| Miniatura | anúncio `creative{thumbnail_url}` (AdCreative). Buscar na hora, não gravar no banco | reconhecer o criativo sem abrir a Meta |
+| Nome do anúncio / Gancho | `ad_name` (Insights). Gancho = parte do meio do nome no padrão `formato-gancho-v1` | agrupar por gancho entre campanhas |
+| Texto do anúncio | `creative{body,title}` no `title` da miniatura | ver copy junto do número |
+| Reel de origem | `creative{effective_instagram_media_id, instagram_permalink_url}` | casar anúncio com o mesmo Reel orgânico (6.3) |
+| Segurou 3 s (hook rate) | item `video_view` de `actions` (visualização de 3 s) ÷ `impressions` | gancho funciona? |
+| Assistiu até o fim (hold rate) | `video_thruplay_watched_actions` ÷ item `video_view` de `actions` | meio do vídeo segura? |
+| ThruPlay e custo | `video_thruplay_watched_actions`, `cost_per_thruplay` (ThruPlay = 15 s ou vídeo todo se menor) | custo de atenção |
+| Curva 25/50/75/100% | `video_p25_watched_actions`, `video_p50_watched_actions`, `video_p75_watched_actions`, `video_p100_watched_actions` no `title` ou detalhe da linha | onde o vídeo perde gente → corte do editor-video |
+| Tempo médio | `video_avg_time_watched_actions` | comparar com duração do MP4 |
+| CTR por criativo | `inline_link_click_ctr` já existe; aqui por anúncio | criativo leva ao clique? |
+| Qualidade vs concorrentes | `quality_ranking`, `engagement_rate_ranking`, `conversion_rate_ranking` (Meta devolve faixa, ex. abaixo da média; mostrar texto, não número) | sinal de criativo fraco |
+| Cansaço do anúncio | `frequency` por anúncio com `time_increment=7` (semana a semana) + `inline_link_click_ctr` da mesma semana | frequência sobe e CTR cai 2 semanas seguidas → trocar criativo |
+Regras:
+- Vídeo sem dado (anúncio de imagem) → traço nas colunas de vídeo, nunca zero.
+- Sem faixa de referência inventada: cor de "bom/ruim" em hook e hold = acima/abaixo da mediana dos anúncios da própria conta no período (mín. 3 anúncios com 1.000 impressões; senão sem cor).
+- Diagnóstico ganha 2 regras do marketing (faixa FAZ E AVISA para o coord-marketing pedir criativo novo; nada muda na Meta): "Gancho fraco" = Segurou 3 s abaixo da mediana e CTR abaixo da mediana com >= 1.000 impressões → "refazer quadro 0"; "Meio fraco" = Segurou 3 s acima e Assistiu até o fim abaixo da mediana → "cortar o meio, ver curva 25/50%".
+Links: https://developers.facebook.com/docs/marketing-api/reference/ads-insights/ , https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/ , https://developers.facebook.com/docs/marketing-api/reference/ad-creative/ , https://github.com/facebook/facebook-python-business-sdk/blob/main/facebook_business/adobjects/adsinsights.py
+
+### 6.3 Orgânico Instagram x pago (o que já tem dado hoje)
+Sem verba no ar, este é o único bloco com número real; sem ele a tela nasce vazia (elefante branco).
+- Filtro Plataforma = "Orgânico" lista uma linha por Reel (Graph API `/{ig-user-id}/media` + `/{media-id}/insights`, mesma leitura do marketing-metricas: 1 métrica por chamada).
+- Colunas: Miniatura (`thumbnail_url` do media) · Pessoas alcançadas (`reach`) · Visualizações (`views`) · Pulou nos 3 s (`reels_skip_rate`, meta < 40%) · Tempo médio (`ig_reels_avg_watch_time`, ms → s) · Envios por 100 alcançados (`shares` ÷ `reach` × 100, meta >= 1) · Salvos (`saved`) · Comentários (`comments`) · depois o bloco "Nosso funil" casado por `utm_content` = nome do Reel.
+- Caminho real do lead orgânico: Reel não tem link clicável → lead vem do link da bio, do story e do link enviado na DM por palavra-chave. Por isso o link da DM leva `utm_medium=dm&utm_content=<nome-do-reel>`.
+- Mesmo Reel impulsionado ou usado como anúncio: casar por `effective_instagram_media_id` = id do media e mostrar orgânico e pago em linhas vizinhas. Decide "esse Reel merece verba?".
+- Metas da linha = DIAGNOSTICO-2026-12-11 (skip < 40%, assistido >= 40%, envios >= 1 por 100). Célula fora da meta em `--alerta`.
+Link: https://developers.facebook.com/docs/instagram-platform/reference/instagram-media/insights
+
+### 6.4 UTM no dia a dia: veredito
+Usável, com 3 ajustes:
+1. Meta: colar uma vez em "Parâmetros de URL" do anúncio (dá para editar vários anúncios de uma vez no Gerenciador). Bom. Risco real é o nome: com acento ou espaço chega sujo. Regra de nome da seção 2 (minúsculo, hífen, até 40) resolve.
+2. Google: `utm_campaign={campaignid}` chega como número e o Davi não reconhece sem API. Trocar por nome fixo escrito no Sufixo do URL final no nível da campanha e mandar o id em `utm_id`. Sufixo aceita nível conta, campanha, grupo e anúncio (https://support.google.com/google-ads/answer/9054021).
+3. Orgânico: trocar `utm_medium=social` do Reel por `dm`, `bio` ou `story` (onde o link estava de fato) e pôr o nome do Reel em `utm_content`. O gerador de link já tem os campos.
+
+Exemplos prontos (copiar):
+- Meta. URL do site: `https://meuzapi.vercel.app/solicitar` · Parâmetros de URL:
+  `utm_source=facebook&utm_medium=paid&utm_campaign={{campaign.name}}&utm_term={{adset.name}}&utm_content={{ad.name}}&utm_id={{campaign.id}}&mz_cj={{adset.id}}&mz_an={{ad.id}}`
+  Com nomes `202601-leads-donos`, `donos-30a55-reels`, `reel-turma15h-v1` chega: `?utm_source=facebook&utm_medium=paid&utm_campaign=202601-leads-donos&utm_term=donos-30a55-reels&utm_content=reel-turma15h-v1&utm_id=<id>&mz_cj=<id>&mz_an=<id>`
+- Google. URL final: `https://meuzapi.vercel.app/solicitar` · Sufixo do URL final (na campanha, trocar o nome por campanha):
+  `utm_source=google&utm_medium=cpc&utm_campaign=202601-pesquisa-sistema-academia&utm_id={campaignid}&utm_term={adgroupid}&utm_content={creative}&mz_kw={keyword}&mz_rede={network}`
+- Extra, DM por palavra-chave (orgânico): `https://meuzapi.vercel.app/solicitar?utm_source=instagram&utm_medium=dm&utm_campaign=organico-202601&utm_content=reel-turma15h`
+TI: `AJ_UTMS` passa a ter esses 3 + bio + story; `utm_id` vale para Meta e Google (a origem separa).
+
+### 6.5 Rótulos para o Davi
+Regra: rótulo leigo na tela; nome do Gerenciador e cálculo no `title` (o Davi acha a mesma coluna na Meta).
+| tela (técnico) | rótulo |
+|---|---|
+| Conjuntos | Públicos |
+| Eventos | Sinais enviados |
+| Diagnóstico | O que fazer |
+| Veiculação | Situação |
+| Resultados / Custo por resultado | Resultados (conta da Meta) / Custo por resultado (Meta) |
+| Alcance / Frequência / Impressões | Pessoas alcançadas / Vezes por pessoa / Exibições |
+| Valor gasto / CPM | Gasto / Custo por mil exibições |
+| Cliques no link / CTR (link) / CPC (link) | Cliques no link / % que clicou / Custo por clique |
+| Valor de conversão / ROAS (Meta) | Valor (conta da Meta) / Retorno (conta da Meta) |
+| Visitas (Rastro) | Visitas ao site |
+| Leads reais / Lead qualificado / Cliente | Pedidos recebidos / Pedidos bons / Viraram cliente |
+| Valor fechado | Mensalidade fechada (R$/mês) |
+| Custo por lead real / qualificado / cliente | Custo por pedido / por pedido bom / por cliente |
+| ROAS real / Divergência | Retorno real (x) / Diferença Meta x nosso |
+| Hook rate / Hold rate / ThruPlay | Segurou 3 s / Assistiu até o fim / Assistiu 15 s |
+| p25 a p100 | Viu 25% · 50% · 75% · tudo |
+| quality_ranking / Fadiga | Qualidade vs concorrentes / Cansaço do anúncio |
+| reels_skip_rate / shares por 100 | Pulou nos 3 s / Envios por 100 pessoas |
+"Pedidos bons" no `title`: "marcado como qualificado por você ou pelo assistente".
 
 ## 7. Critérios de aceite (anti elefante branco)
 1. Lead de teste por `/solicitar?mz_teste=1&utm_source=facebook&utm_medium=paid&utm_campaign=TesteA&utm_term=ConjA&utm_content=AnuncioA&utm_id=111&mz_cj=222&mz_an=333` aparece em até 1 min em Campanhas (TesteA), Conjuntos (ConjA) e Anúncios (AnuncioA), com Leads reais = 1 e bloco Gerenciador em traço; marcar qualificado e "Fechou" com valor no pedido muda as colunas 18 a 20 na hora.
@@ -127,3 +201,5 @@ Pendente de revisão do coord-marketing (gestor não conseguiu chamar o agente n
 3. Totais do rodapé batem com a soma das linhas (leads, qualificados, clientes, valor) e com `count(*)` direto no banco para o mesmo período (teste em test/).
 4. Aba Eventos: mesmo evento enviado duas vezes com o mesmo `event_id` conta 1; % com e-mail igual ao cálculo manual de 10 payloads de teste.
 5. Diagnóstico, em 7 dias de dado real (pago ou orgânico), gera pelo menos 1 linha acionável com número e fonte, ou mostra exatamente qual número do Davi falta. Se ninguém abrir a aba em 14 dias, o gestor reporta ao CEO para cortar ou simplificar.
+6. Orgânico (6.3): com ponte desligada, filtro "Orgânico" mostra os últimos Reels do @meuzapi com alcance, pulou nos 3 s, tempo médio e envios por 100 iguais aos do relatório do marketing-metricas do mesmo dia; lead de teste com `utm_medium=dm&utm_content=reel-teste` aparece na linha desse Reel.
+7. Criativo (6.2): anúncio de imagem mostra traço nas colunas de vídeo; Segurou 3 s = `video_view` ÷ `impressions` conferido à mão em 1 anúncio real; linha com menos de 5 pedidos mostra "pouco dado" e não gera linha no Diagnóstico.
