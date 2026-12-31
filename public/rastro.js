@@ -12,7 +12,8 @@
   let ref = '';
   try { const r = new URL(document.referrer); if (r.host !== location.host) ref = r.hostname.slice(0, 100); } catch { /* sem origem */ }
   // Origem conta só na chegada (primeira visita desta carga de página)
-  let origem = ref || q.get('utm_source') ? { t: 'v', rf: ref, u: { s: corta(q.get('utm_source'), 60), m: corta(q.get('utm_medium'), 60), c: corta(q.get('utm_campaign'), 60) } } : null;
+  let origem = ref || q.get('utm_source') ? { t: 'v', rf: ref, u: { s: corta(q.get('utm_source'), 60), m: corta(q.get('utm_medium'), 60), c: corta(q.get('utm_campaign'), 60),
+    tm: corta(q.get('utm_term'), 100), ct: corta(q.get('utm_content'), 100), ...Object.fromEntries([['ci', 'utm_id'], ['cj', 'mz_cj'], ['an', 'mz_an']].filter(([, k]) => /^\d{1,40}$/.test(q.get(k) || '')).map(([n, k]) => [n, q.get(k)])) } } : null;
   const tela = innerWidth < 768 ? 'm' : 'd';
   const fila = [];
   let pagina = null, inicio = 0, rolagem = 0, timer;

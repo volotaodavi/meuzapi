@@ -13,15 +13,21 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 - 2026-12-31 Google Target CPA: recomendado medir 30 dias com 30+ conversões. Target ROAS Pesquisa: 15+ conversões em 30 dias; conversão com valor > 0. Fonte: https://support.google.com/google-ads/answer/2471188 e /6268637
 - 2026-12-31 Google "Aprendizado": até 7 dias; só por estratégia nova, mudança de composição ou de meta de conversão; orçamento, alvo, criativo e segmentação não apagam histórico (diferente da Meta). Fonte: https://support.google.com/google-ads/answer/6263057
 - 2026-12-31 Google offline: GCLID casado com venda; enhanced conversions for leads usa e-mail/telefone em hash; Data Manager importa até 90 dias (GCS, S3, HTTP, SFTP, Sheets). Upload API em lote com partial_failure=true. Fonte: https://support.google.com/google-ads/answer/7012522 , https://developers.google.com/google-ads/api/docs/conversions/upload-clicks
+- 2026-12-31 nome em {{campaign.name}}/{{adset.name}}/{{ad.name}} é foto do primeiro publicar; renomear não muda o link → juntar API x painel por ID ({{campaign.id}}, {{adset.id}}, {{ad.id}}). Fonte: https://developers.facebook.com/docs/instagram/ads-api/guides/url-tags-for-tracking
+- 2026-12-31 ValueTrack Google não tem nome de campanha: só {campaignid}, {adgroupid}, {creative}, {keyword}, {network}. Nome vem da API. Fonte: https://support.google.com/google-ads/answer/6305348
+- 2026-12-31 Dataset Quality API (ads_read): event_match_quality.composite_score, match_key_feedback, event_coverage, dedupe_key_feedback, data_freshness; EMQ só evento web. Fonte: https://developers.facebook.com/docs/marketing-api/conversions-api/dataset-quality-api
+- 2026-12-31 inline_link_clicks usa janela fixa 1 dia clique; reach e frequency são estimados (não somar linhas). Fonte: https://developers.facebook.com/docs/marketing-api/reference/ad-account/insights/
 
 ## Padrões que funcionam
 - 2026-12-31 escada do evento: Lead (site) → LeadQualificado (quando ~50/semana no conjunto) → Purchase com valor. Pular degrau sem volume = aprendizado limitado. Fonte: regras acima.
 - 2026-12-31 volume baixo (meta 1 cliente até 29/01, BASE.md) → 1 campanha, 1 a 2 conjuntos, público amplo, exclusão de clientes. Semelhante só com 100+ qualificados + clientes.
 - 2026-12-31 junção API x painel por nome: utm_campaign={{campaign.name}}, utm_content={{ad.name}}, utm_term={{adset.name}} (rastreamento-ads.md § 5). Painel hoje agrupa campanha e anúncio, não conjunto (src/sinais.js painel).
 - 2026-12-31 regra da casa: orçamento até 20% por conjunto por dia, 1 mudança a cada 72 h, nunca em aprendizado. Número nosso, conservador, a revisar com dado real. Fonte: DECISOES.md 31/12.
+- 2026-12-31 painel espelho especificado: docs/equipe/estudos/painel-espelho.md (abas Campanhas/Conjuntos/Anúncios/Eventos/Diagnóstico, bloco API x bloco nosso funil, traço sem dado). Painel hoje não agrupa utm_term nem guarda IDs.
 
 ## Erros a não repetir
 - 2026-12-31 código x política: src/sinais.js aoCadastroXp ainda manda CompleteRegistration do Gymates (e-mail, telefone, nome do aluno) para a ponte; política de 30/12 diz "Gymates fica de fora". Ponte não liga antes do coord-ti tirar isso. Fonte: src/sinais.js linha 47, commit f9ac678.
+- 2026-12-31 sem tool Agent nesta sessão → não chamei coord-marketing; seção 6 da espec pendente de revisão dele. Pedir ao líder para chamar.
 
 ## PRECISA DO DAVI (para criar e performar campanhas)
 Meta:

@@ -65,12 +65,14 @@ const AJ_ATALHOS = [
   ['https://tagassistant.google.com/', 'Tag Assistant (Google)', 'ver se a tag AW dispara no site'],
 ];
 
+// Padrão de link do painel espelho (seção 2 e 6.4 da espec): Campanha = utm_campaign, Público = utm_term, Anúncio = utm_content, IDs pela junção com a API
 const AJ_UTMS = [
-  ['Anúncio da Meta (Facebook e Instagram)', 'utm_source=facebook&utm_medium=paid&utm_campaign={{campaign.name}}&utm_content={{ad.name}}&utm_term={{adset.name}}', 'Cole em "Parâmetros de URL" do anúncio. A Meta troca o que está entre chaves.'],
-  ['Anúncio do Google', 'utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_content={creative}&utm_term={keyword}', 'Em "Modelo de acompanhamento" ou "Sufixo do URL final". Deixe a codificação automática (gclid) ligada.'],
+  ['Anúncio da Meta (Facebook e Instagram)', 'utm_source=facebook&utm_medium=paid&utm_campaign={{campaign.name}}&utm_term={{adset.name}}&utm_content={{ad.name}}&utm_id={{campaign.id}}&mz_cj={{adset.id}}&mz_an={{ad.id}}', 'Cole uma vez em "Parâmetros de URL" do anúncio (dá para editar vários de uma vez). A Meta troca o que está entre chaves. Nome: minúsculo, sem acento, hífen, até 40 letras.'],
+  ['Anúncio do Google', 'utm_source=google&utm_medium=cpc&utm_campaign=NOME-DA-CAMPANHA&utm_id={campaignid}&utm_term={adgroupid}&utm_content={creative}&mz_kw={keyword}&mz_rede={network}', 'No "Sufixo do URL final" da campanha: troque NOME-DA-CAMPANHA pelo nome fixo (ex.: 202601-pesquisa-sistema-academia). Deixe a codificação automática (gclid) ligada.'],
+  ['DM por palavra-chave (orgânico)', 'utm_source=instagram&utm_medium=dm&utm_campaign=organico-AAAAMM&utm_content=NOME-DO-REEL', 'Link enviado na DM. NOME-DO-REEL = o mesmo nome do Reel na aba Orgânico (ex.: reel-turma15h).'],
   ['Link da bio do Instagram', 'utm_source=instagram&utm_medium=bio&utm_campaign=perfil', 'Link fixo do perfil.'],
-  ['Reel ou post orgânico', 'utm_source=instagram&utm_medium=social&utm_campaign=reel-NOME', 'Troque NOME pelo tema do Reel.'],
-  ['Status ou lista do WhatsApp', 'utm_source=whatsapp&utm_medium=social&utm_campaign=status-NOME', 'Para saber se o status trouxe pedido.'],
+  ['Story', 'utm_source=instagram&utm_medium=story&utm_campaign=organico-AAAAMM&utm_content=NOME-DO-STORY', 'Link no adesivo do story.'],
+  ['Status ou lista do WhatsApp', 'utm_source=whatsapp&utm_medium=status&utm_campaign=status-NOME', 'Para saber se o status trouxe pedido.'],
 ];
 
 const AJ_CHECK = [
@@ -84,9 +86,9 @@ const AJ_CHECK = [
 ];
 
 const AJ_PROBLEMAS = [
-  ['Nada aparece em "Testar eventos"', 'Código de teste errado ou vencido; faixa ainda "aguardando jurídico"; você não aceitou os cookies no aviso.', 'Confira os cartões no topo do Painel e a tabela "Para tirar a faixa". Abra /solicitar em modo teste e aceite.'],
+  ['Nada aparece em "Testar eventos"', 'Código de teste errado ou vencido; faixa ainda "aguardando jurídico"; você não aceitou os cookies no aviso.', 'Confira os cartões no topo da aba "Ponte e listas" e a tabela "Para tirar a faixa". Abra /solicitar em modo teste e aceite.'],
   ['Evento aparece duas vezes', 'Navegador e servidor com event_id diferente.', 'Nosso código usa o mesmo id nos dois. Se aparecer, algum pixel antigo foi colado no site: remova.'],
-  ['Qualidade da correspondência baixa', 'Poucos leads marcaram a caixa opcional do pedido; visitante sem clique de anúncio (sem fbc).', 'Normal no começo. Veja a tabela "Qualidade do sinal" no Painel. Nunca force a caixa: ela é opcional por lei.'],
+  ['Qualidade da correspondência baixa', 'Poucos leads marcaram a caixa opcional do pedido; visitante sem clique de anúncio (sem fbc).', 'Normal no começo. Veja a tabela "Qualidade do sinal" em "Ponte e listas". Nunca force a caixa: ela é opcional por lei.'],
   ['Google recusa conversão', 'Clique com mais de 90 dias; nome da conversão diferente; conta errada (MCC).', 'Confira GOOGLE_ADS_NOME_* igual ao nome no Google Ads e o GOOGLE_ADS_LOGIN_CLIENTE_ID.'],
   ['Evento com situação "erro"', 'Token vencido ou sem permissão.', 'Veja a coluna Resposta. Gere novo token e troque na Vercel.'],
   ['Evento "descartado"', 'Falhou 5 vezes seguidas.', 'Veja a Resposta, corrija a causa. O evento não volta sozinho.'],
@@ -133,9 +135,10 @@ function rtAjuda() {
     <div class="linha" style="flex-wrap:wrap;align-items:flex-end">
       <label class="campo"><span>Página</span><select id="aj-pagina"><option value="/">Início</option><option value="/solicitar">/solicitar</option></select></label>
       <label class="campo"><span>Origem (utm_source)</span><select id="aj-origem"><option>instagram</option><option>facebook</option><option>google</option><option>whatsapp</option><option>email</option><option>parceiro</option></select></label>
-      <label class="campo"><span>Meio (utm_medium)</span><select id="aj-meio"><option>social</option><option>paid</option><option>cpc</option><option>bio</option><option>email</option><option>indicacao</option></select></label>
-      <label class="campo"><span>Campanha (utm_campaign)</span><input id="aj-campanha" maxlength="60" placeholder="ex.: lancamento-janeiro"></label>
-      <label class="campo"><span>Conteúdo (utm_content, opcional)</span><input id="aj-conteudo" maxlength="60" placeholder="ex.: video-recepcao"></label>
+      <label class="campo"><span>Meio (utm_medium)</span><select id="aj-meio"><option>dm</option><option>bio</option><option>story</option><option>status</option><option>paid</option><option>cpc</option><option>email</option><option>indicacao</option><option>social</option></select></label>
+      <label class="campo"><span>Campanha (utm_campaign)</span><input id="aj-campanha" maxlength="60" placeholder="ex.: 202601-leads-donos"></label>
+      <label class="campo"><span>Público (utm_term, opcional)</span><input id="aj-termo" maxlength="60" placeholder="ex.: donos-30a55-reels"></label>
+      <label class="campo"><span>Anúncio ou Reel (utm_content, opcional)</span><input id="aj-conteudo" maxlength="60" placeholder="ex.: reel-turma15h-v1"></label>
     </div>
     <p><code id="aj-link" style="word-break:break-all"></code></p>
     <p><button class="btn peq" id="aj-copiar-link">Copiar link</button></p>`)}
@@ -143,34 +146,22 @@ function rtAjuda() {
   ${AJ_SEC('Problemas comuns e como resolver', AJ_T(['Sintoma', 'Causa provável', 'O que fazer'], AJ_PROBLEMAS.map((l) => l.map(esc))))}`;
 }
 
-// Só letras sem acento, números, - e _ (o mesmo texto vira a mesma campanha no relatório)
-const ajLimpo = (v) => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, '-').replace(/[^a-z0-9_-]/g, '').slice(0, 60);
+// Só letras sem acento, números, - e _ (o mesmo texto vira a mesma campanha no relatório); até 40, limite da captura
+const ajLimpo = (v) => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, '-').replace(/[^a-z0-9_-]/g, '').slice(0, 40);
 function ajMontarLink(o) {
   const q = new URLSearchParams({ utm_source: ajLimpo(o.origem), utm_medium: ajLimpo(o.meio), utm_campaign: ajLimpo(o.campanha) || 'sem-nome' });
+  if (ajLimpo(o.termo)) q.set('utm_term', ajLimpo(o.termo));
   if (ajLimpo(o.conteudo)) q.set('utm_content', ajLimpo(o.conteudo));
   return `${o.base}${o.pagina === '/solicitar' ? '/solicitar' : '/'}?${q}`;
 }
 
 function rtLigarAjuda(C) {
   $$('[data-aj-copiar]', C).forEach((b) => { b.onclick = () => { copiar(AJ_UTMS[Number(b.dataset.ajCopiar)][1]); toast('Parâmetros copiados'); }; });
-  const ler = () => ({ base: location.origin, pagina: $('#aj-pagina', C).value, origem: $('#aj-origem', C).value, meio: $('#aj-meio', C).value, campanha: $('#aj-campanha', C).value, conteudo: $('#aj-conteudo', C).value });
+  const ler = () => ({ base: location.origin, pagina: $('#aj-pagina', C).value, origem: $('#aj-origem', C).value, meio: $('#aj-meio', C).value, campanha: $('#aj-campanha', C).value, termo: $('#aj-termo', C).value, conteudo: $('#aj-conteudo', C).value });
   const atualizar = () => { $('#aj-link', C).textContent = ajMontarLink(ler()); };
-  $$('#aj-pagina, #aj-origem, #aj-meio, #aj-campanha, #aj-conteudo', C).forEach((e) => { e.oninput = atualizar; e.onchange = atualizar; });
+  $$('#aj-pagina, #aj-origem, #aj-meio, #aj-campanha, #aj-termo, #aj-conteudo', C).forEach((e) => { e.oninput = atualizar; e.onchange = atualizar; });
   $('#aj-copiar-link', C).onclick = () => { copiar($('#aj-link', C).textContent); toast('Link copiado'); };
   atualizar();
 }
 
-// Abas Painel / Como funciona (chamado por telaRastreamento)
-function rtAbas(C) {
-  const abas = $$('[data-rt-aba]', C);
-  abas.forEach((b) => { b.onclick = () => {
-    const ajuda = b.dataset.rtAba === 'ajuda';
-    abas.forEach((x) => { x.classList.toggle('neutro', x !== b); x.setAttribute('aria-selected', String(x === b)); });
-    $('#rt-painel', C).hidden = ajuda;
-    const a = $('#rt-ajuda', C);
-    a.hidden = !ajuda;
-    if (ajuda && !a.dataset.pronto) { a.innerHTML = rtAjuda(); a.dataset.pronto = '1'; rtLigarAjuda(a); }
-  }; });
-}
-
-if (typeof module !== 'undefined') module.exports = { ajMontarLink, ajLimpo, AJ_EVENTOS, AJ_VARS }; // testes (node)
+if (typeof module !== 'undefined') module.exports = { ajMontarLink, ajLimpo, AJ_EVENTOS, AJ_VARS, AJ_UTMS }; // testes (node)

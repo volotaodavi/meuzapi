@@ -12,9 +12,12 @@ const ROBO = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|faceb
 
 // Tira o que pode identificar alguém: e-mail e números longos (telefone, CPF, id grande).
 const semPessoal = (s) => s.replace(/\S+@\S+/g, '').replace(/\d{3,}/g, '#').replace(/\s+/g, ' ').trim();
+// UTM: nome de campanha leva data (202601-leads-donos, padrão da espec) → some e-mail e sequência longa de número (telefone, CPF)
+const semPessoalUtm = (s) => s.replace(/\S+@\S+/g, '').replace(/\d[\d\s().-]{6,}\d/g, (m) => (m.replace(/\D/g, '').length >= 8 ? '#' : m)).replace(/\s+/g, ' ').trim();
 // Caminho sem query e sem id/token: /convite/<token> → /convite/:x, #/a/12/xp → #/a/:n/xp
 const limpaCaminho = (c) => c.split('?')[0].replace(/[A-Za-z0-9_-]{16,}/g, ':x').replace(/\/\d+(?=[/#]|$)/g, '/:n').replace(/\d{3,}/g, ':n').slice(0, 200);
 const txt = (v, max) => (v === undefined || v === null || v === '' ? null : typeof v === 'string' && v.length <= max ? v : undefined);
+const id40 = (v) => (v === undefined || v === null || v === '' ? null : typeof v === 'string' && /^\d{1,40}$/.test(v) ? v : undefined);
 const inteiro = (v, min, max) => (v === undefined || v === null ? null : Number.isInteger(v) && v >= min && v <= max ? v : undefined);
 
 // Valida um lote inteiro; qualquer campo fora do formato → lote recusado (null).
@@ -28,7 +31,8 @@ function validarLote(corpo) {
     const u = e.u && typeof e.u === 'object' ? e.u : {};
     const v = {
       tipo: TIPOS[e.t], caminho: limpaCaminho(e.c), alvo: txt(e.al, 80), texto: txt(e.tx, 40), ref: txt(e.rf, 100),
-      utm_source: txt(u.s, 60), utm_medium: txt(u.m, 60), utm_campaign: txt(u.c, 60),
+      utm_source: txt(u.s, 60), utm_medium: txt(u.m, 60), utm_campaign: txt(u.c, 60), utm_term: txt(u.tm, 100), utm_content: txt(u.ct, 100),
+      utm_id: id40(u.ci), mz_cj: id40(u.cj), mz_an: id40(u.an),
       rolagem: inteiro(e.r, 0, 100), tempo_s: inteiro(e.s, 0, 86400), tela: e.w === 'm' ? 'celular' : e.w === 'd' ? 'desktop' : null,
     };
     if (Object.values(v).includes(undefined)) return null;
@@ -36,7 +40,7 @@ function validarLote(corpo) {
     if (v.alvo) v.alvo = semPessoal(v.alvo) || null;
     // Texto do botão só no site público (texto fixo). No painel e no app o botão pode ter nome de aluno ou cliente.
     v.texto = j.a === 'site' && v.texto ? semPessoal(v.texto) || null : null;
-    for (const k of ['utm_source', 'utm_medium', 'utm_campaign']) if (v[k]) v[k] = semPessoal(v[k]) || null;
+    for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) if (v[k]) v[k] = semPessoalUtm(v[k]) || null;
     saida.push(v);
   }
   return { area: j.a, eventos: saida };
@@ -62,15 +66,18 @@ const visitante = (s, req) => crypto.createHash('sha256').update(`${s}|${req.ip}
 
 const SEM_TABELA = '42P01'; // migração ainda não aplicada: coleta some em silêncio, painel avisa
 
+// Colunas utm_term, utm_content e IDs vêm da migração 2026-12-31-espelho.sql; sem ela grava só o básico
+const EXTRA = ['utm_term', 'utm_content', 'utm_id', 'mz_cj', 'mz_an'];
 async function gravar(lote, req) {
   const vis = visitante(await salDoDia(), req);
   // Aluno logado no Gymates: academia sai da sessão assinada (o navegador não escolhe a academia)
   const s = lote.area === 'xp' ? A.lerSessao(req, 'mzx') : null;
-  await db.q(`INSERT INTO eventos (area, tipo, caminho, alvo, texto, ref, utm_source, utm_medium, utm_campaign, rolagem, tempo_s, tela, visitante, academia_id)
+  const insere = (extra) => db.q(`INSERT INTO eventos (area, tipo, caminho, alvo, texto, ref, utm_source, utm_medium, utm_campaign, rolagem, tempo_s, tela, visitante, academia_id${extra.map((k) => `, ${k}`).join('')})
     SELECT $1, x.tipo, x.caminho, x.alvo, x.texto, x.ref, x.utm_source, x.utm_medium, x.utm_campaign, x.rolagem, x.tempo_s, x.tela, $2,
-      (SELECT academia_id FROM xp_alunos WHERE id = $4)
+      (SELECT academia_id FROM xp_alunos WHERE id = $4)${extra.map((k) => `, x.${k}`).join('')}
     FROM jsonb_to_recordset($3::jsonb) AS x(tipo text, caminho text, alvo text, texto text, ref text, utm_source text, utm_medium text,
-      utm_campaign text, rolagem smallint, tempo_s int, tela text)`, [lote.area, vis, JSON.stringify(lote.eventos), s?.id ?? null]);
+      utm_campaign text, rolagem smallint, tempo_s int, tela text${extra.map((k) => `, ${k} text`).join('')})`, [lote.area, vis, JSON.stringify(lote.eventos), s?.id ?? null]);
+  await insere(EXTRA).catch((e) => { if (e.code !== '42703') throw e; return insere([]); });
 }
 
 // ---------- Leitura ----------

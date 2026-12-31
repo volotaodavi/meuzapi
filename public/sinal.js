@@ -26,6 +26,9 @@
   try { const r = new URL(document.referrer); if (r.host !== L.host) rf = r.hostname.slice(0, 100); } catch { /* sem origem */ }
   const origem = ler();
   const toque = { s: corta(q.get('utm_source'), 60), m: corta(q.get('utm_medium'), 60), c: corta(q.get('utm_campaign'), 100), ct: corta(q.get('utm_content'), 100), tm: corta(q.get('utm_term'), 100), rf, e: L.pathname, t: Date.now() };
+  // IDs da Meta/Google (padrão de link do painel espelho): só dígitos; palavra-chave e rede do Google
+  const dig = (k) => (/^\d{1,40}$/.test(q.get(k) || '') ? q.get(k) : undefined);
+  Object.assign(toque, { ci: dig('utm_id'), cj: dig('mz_cj'), an: dig('mz_an'), kw: corta(q.get('mz_kw'), 40) || undefined, rd: /^[a-z]{1,4}$/i.test(q.get('mz_rede') || '') ? q.get('mz_rede') : undefined });
   const clids = ['fbclid', 'gclid', 'gbraid', 'wbraid'].filter((k) => /^[A-Za-z0-9_-]{10,200}$/.test(q.get(k) || ''));
   if (toque.s || toque.c || rf || clids.length || !origem.p) {
     origem.u = toque;
