@@ -1,30 +1,33 @@
 #!/usr/bin/env python3
-"""Price sensitivity (Van Westendorp) for founder-pricing. Standard library only.
+# Adaptado para PT-BR e R$ pela MeuZapi, original MIT de Jakeschincariol/founder-skill
+# (licença em ../founder-LICENSE-MIT.txt).
+"""Sensibilidade a preço (Van Westendorp) do founder-pricing. Só biblioteca padrão.
 
-Every buyer on the panel answers four questions: at what price would it be too
-cheap to trust, a bargain, getting expensive, and too expensive to buy. Plotted
-together, those four answers give you an acceptable price range and the price
-that leaves the fewest people unhappy.
+Cada comprador do painel responde quatro perguntas: a que preço seria barato
+demais para confiar, uma pechincha, começando a ficar caro e caro demais para
+comprar. Juntas, as quatro respostas dão a faixa de preço aceitável e o preço
+que deixa menos gente insatisfeita. Valores em reais (R$).
 
     python3 van_westendorp.py founder/panel/answers
-    python3 van_westendorp.py prices.csv --out founder/pricing-curve.md
+    python3 van_westendorp.py precos.csv --out founder/pricing-curve.md
     python3 van_westendorp.py founder/panel/answers --json
 
-Input is either the panel's answers folder (one JSON per buyer, written by
-founder-consumer) or a CSV with the columns too_cheap, cheap, expensive,
-too_expensive (one row per respondent; extra columns are ignored). A respondent
-missing any of the four numbers, or giving them out of order (too cheap must be
-the lowest, too expensive the highest), is dropped and counted.
+Entrada é a pasta answers do painel (um JSON por comprador, escrito pelo
+founder-consumer) ou um CSV com as colunas too_cheap, cheap, expensive,
+too_expensive (uma linha por pessoa; colunas extras são ignoradas). Aceita
+número puro (97 ou 149.90) ou texto em real ("R$ 1.234,56"). Quem não deu os
+quatro números, ou deu fora de ordem (barato demais tem que ser o menor, caro
+demais o maior), sai da conta e é contado.
 
-The four points it reports:
+Os quatro pontos:
 
-    PMC  point of marginal cheapness   below this, too many think it's too cheap
-    PME  point of marginal expensiveness above this, too many think it's too expensive
-    OPP  optimal price point            as many say "too cheap" as "too expensive"
-    IPP  indifference price point       as many say "a bargain" as "expensive"
+    PMC  ponto de barateza marginal   abaixo dele, gente demais acha barato demais
+    PME  ponto de carestia marginal   acima dele, gente demais acha caro demais
+    OPP  preço ótimo                  tantos dizem "barato demais" quanto "caro demais"
+    IPP  preço de indiferença         tantos dizem "pechincha" quanto "caro"
 
-PMC to PME is the acceptable range. These are answers from simulated buyers:
-use the range to choose what to TEST, then test it with real ones.
+De PMC a PME é a faixa aceitável. São respostas de compradores simulados: use a
+faixa para escolher o que TESTAR e teste com gente de verdade.
 """
 
 import argparse
@@ -42,15 +45,29 @@ class PricingError(Exception):
 
 
 def _f(v):
-    try:
-        x = float(str(v).replace("$", "").replace(",", "").strip())
-    except (TypeError, ValueError):
+    """Número em R$. Aceita 97, 149.9, "R$ 149,90" e "R$ 1.234,56" (vírgula = decimal)."""
+    if isinstance(v, bool):
         return None
+    if isinstance(v, (int, float)):
+        x = float(v)
+    else:
+        t = str(v).replace("R$", "").replace("$", "").replace(" ", "").strip()
+        if "," in t:
+            t = t.replace(".", "").replace(",", ".")
+        try:
+            x = float(t)
+        except (TypeError, ValueError):
+            return None
     return x if x > 0 else None
 
 
+def brl(v):
+    """R$ no formato brasileiro: 1234.5 -> 'R$ 1.234,50'."""
+    return "R$ " + "{:,.2f}".format(v).replace(",", "_").replace(".", ",").replace("_", ".")
+
+
 def read(path):
-    """Return (rows, dropped) where rows are (too_cheap, cheap, expensive, too_expensive)."""
+    """Devolve (linhas, descartadas); linha = (too_cheap, cheap, expensive, too_expensive)."""
     raw = []
     if os.path.isdir(path):
         for fp in sorted(glob.glob(os.path.join(path, "*.json"))):
@@ -66,7 +83,7 @@ def read(path):
             for r in csv.DictReader(fh):
                 raw.append(tuple(_f(r.get(k)) for k in KEYS))
     else:
-        raise PricingError("give the panel's answers folder or a .csv")
+        raise PricingError("passe a pasta answers do painel ou um .csv")
     rows, dropped = [], 0
     for r in raw:
         if r is None or any(v is None for v in r) or not (r[0] <= r[1] <= r[2] <= r[3]):
@@ -86,7 +103,7 @@ def curves(rows, grid):
 
 
 def cross(grid, falling, rising):
-    """First price where the rising curve meets the falling one (linear interpolation)."""
+    """Primeiro preço onde a curva que sobe encontra a que desce (interpolação linear)."""
     for i in range(1, len(grid)):
         d0 = rising[i - 1] - falling[i - 1]
         d1 = rising[i] - falling[i]
@@ -100,7 +117,7 @@ def cross(grid, falling, rising):
 
 def analyse(rows, step=None):
     if len(rows) < 5:
-        raise PricingError("need at least 5 complete answers (got %d)" % len(rows))
+        raise PricingError("precisa de pelo menos 5 respostas completas (veio %d)" % len(rows))
     lo = min(r[0] for r in rows)
     hi = max(r[3] for r in rows)
     step = step or max(0.01, round((hi - lo) / 400, 2))
@@ -122,38 +139,38 @@ def analyse(rows, step=None):
 
 
 def report(res, dropped, price=None):
-    m = lambda v: "n/a" if v is None else "$%.2f" % v
+    m = lambda v: "n/d" if v is None else brl(v)
     p = res["points"]
-    L = ["# Price sensitivity", "",
-         "%d complete answers%s. Simulated buyers: use this to pick what to test, not as the final word." % (
-             res["n"], (", %d dropped (incomplete or out of order)" % dropped) if dropped else ""), "",
-         "| point | price | what it means |", "| --- | ---: | --- |",
-         "| PMC | %s | below this, too many think it is too cheap to be good |" % m(p["PMC"]),
-         "| OPP | %s | as many say too cheap as too expensive: the least resistance |" % m(p["OPP"]),
-         "| IPP | %s | as many call it a bargain as call it expensive |" % m(p["IPP"]),
-         "| PME | %s | above this, too many say it is too expensive to buy |" % m(p["PME"]), "",
-         "**Acceptable range: %s to %s.**" % (m(p["PMC"]), m(p["PME"])), ""]
+    L = ["# Sensibilidade a preço", "",
+         "%d respostas completas%s. Compradores simulados: use para escolher o que testar, não como palavra final." % (
+             res["n"], (", %d descartadas (incompletas ou fora de ordem)" % dropped) if dropped else ""), "",
+         "| ponto | preço | o que significa |", "| --- | ---: | --- |",
+         "| PMC | %s | abaixo disso, gente demais acha barato demais para ser bom |" % m(p["PMC"]),
+         "| OPP | %s | tantos acham barato demais quanto caro demais: menor resistência |" % m(p["OPP"]),
+         "| IPP | %s | tantos acham pechincha quanto acham caro |" % m(p["IPP"]),
+         "| PME | %s | acima disso, gente demais acha caro demais para comprar |" % m(p["PME"]), "",
+         "**Faixa aceitável: %s a %s.**" % (m(p["PMC"]), m(p["PME"])), ""]
     md = res["median"]
-    L.append("Median answers: too cheap %s, a bargain %s, getting expensive %s, too expensive %s." % (
+    L.append("Respostas medianas: barato demais %s, pechincha %s, ficando caro %s, caro demais %s." % (
         m(md["too_cheap"]), m(md["cheap"]), m(md["expensive"]), m(md["too_expensive"])))
     if price is not None and p["PMC"] is not None and p["PME"] is not None:
-        where = "inside" if p["PMC"] <= price <= p["PME"] else ("below" if price < p["PMC"] else "above")
-        L += ["", "Your current price, %s, is **%s** the acceptable range." % (m(price), where)]
+        where = "dentro da" if p["PMC"] <= price <= p["PME"] else ("abaixo da" if price < p["PMC"] else "acima da")
+        L += ["", "Seu preço atual, %s, está **%s** faixa aceitável." % (m(price), where)]
     return "\n".join(L) + "\n"
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("source", help="the panel's answers folder, or a CSV")
-    ap.add_argument("--price", type=float, help="your current price, to place it on the range")
-    ap.add_argument("--out", help="write the report here (markdown)")
+    ap.add_argument("source", help="pasta answers do painel ou um CSV")
+    ap.add_argument("--price", type=_f, help="seu preço atual em R$ (97 ou 97,00), para posicionar na faixa")
+    ap.add_argument("--out", help="grava o relatório aqui (markdown)")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     try:
         rows, dropped = read(a.source)
         res = analyse(rows)
     except (PricingError, FileNotFoundError) as e:
-        print("error: %s" % e, file=sys.stderr)
+        print("erro: %s" % e, file=sys.stderr)
         return 2
     if a.json:
         print(json.dumps(dict(res, dropped=dropped), indent=1))
@@ -162,7 +179,7 @@ def main(argv=None):
     if a.out:
         with open(a.out, "w", encoding="utf-8") as fh:
             fh.write(text)
-        print("wrote %s" % a.out)
+        print("gravado %s" % a.out)
     else:
         sys.stdout.write(text)
     return 0

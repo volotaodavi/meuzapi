@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Adaptado para PT-BR e R$ pela MeuZapi, original MIT de Jakeschincariol/founder-skill
+# (licença em ../founder-LICENSE-MIT.txt). Valores em R$, formato 1.234,56.
 """Compiles the business plan for founder-plan. Standard library only, no network.
 
 Reads everything the other ten skills wrote into founder/ and assembles one
@@ -77,11 +79,11 @@ def verdict(d, min_buy_rate=0.25):
         numbers = ue.analyse(json.loads(raw))
         u = numbers["unit"]
         c = numbers["contribution"]
-        checks.append((c > 0, "Each %s earns $%.2f before fixed costs (%.0f%% contribution)." % (u, c, numbers["contribution_pct"] * 100)
-                       if c > 0 else "Each %s LOSES $%.2f before fixed costs." % (u, -c)))
+        checks.append((c > 0, "Each %s earns %s before fixed costs (%.0f%% contribution)." % (u, ue._money(c), numbers["contribution_pct"] * 100)
+                       if c > 0 else "Each %s LOSES %s before fixed costs." % (u, ue._money(-c))))
         y = numbers["year1_profit"]
-        checks.append((y > 0, "Year 1 operating profit: $%s." % "{:,.0f}".format(y) if y > 0
-                       else "Year 1 operating LOSS: $%s." % "{:,.0f}".format(-y)))
+        checks.append((y > 0, "Year 1 operating profit: %s." % ue._whole(y) if y > 0
+                       else "Year 1 operating LOSS: %s." % ue._whole(-y)))
         be, cap = numbers["breakeven_per_day"], numbers["capacity_per_day"]
         if cap is not None:
             fits = not math.isinf(be) and be <= float(cap)
@@ -119,14 +121,15 @@ def compile_plan(d, min_buy_rate=0.25):
         L.append("- No numbers yet. Run /founder-cfo, then compile again.")
     L.append("")
     if numbers:
+        _ue = _load_unit_economics()
         be = numbers["breakeven_per_day"]
         L += ["| key number | |", "| --- | ---: |",
-              "| Price | $%.2f a %s |" % (numbers["price"], numbers["unit"]),
+              "| Price | %s a %s |" % (_ue._money(numbers["price"]), numbers["unit"]),
               "| Profit margin at plan | %.0f%% per %s |" % (numbers["margin_at_plan"] * 100, numbers["unit"]),
               "| Break-even | %s %ss a day |" % ("never" if math.isinf(be) else "{:,.0f}".format(math.ceil(be)), numbers["unit"]),
-              "| Year 1 operating profit | $%s |" % "{:,.0f}".format(numbers["year1_profit"]),
-              "| Startup spend | $%s |" % "{:,.0f}".format(numbers["startup"]),
-              "| Cash needed before it pays for itself | $%s |" % "{:,.0f}".format(numbers["cash_needed"]),
+              "| Year 1 operating profit | %s |" % _ue._whole(numbers["year1_profit"]),
+              "| Startup spend | %s |" % _ue._whole(numbers["startup"]),
+              "| Cash needed before it pays for itself | %s |" % _ue._whole(numbers["cash_needed"]),
               "| Startup money earned back | %s |" % ("month %d" % numbers["payback_month"] if numbers["payback_month"] else "not in year 1")]
         if panel:
             L.append("| Buyer panel | %d buy · %d pass |" % (panel["buys"], panel["passes"]))

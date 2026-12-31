@@ -1,46 +1,54 @@
 #!/usr/bin/env python3
-"""The buyer panel for founder-consumer. Standard library only, no network.
+# Adaptado para PT-BR e R$ pela MeuZapi, original MIT de Jakeschincariol/founder-skill
+# (licença em ../founder-LICENSE-MIT.txt).
+"""Painel de compradores do founder-consumer. Só biblioteca padrão, sem rede.
 
-It does the bookkeeping for a swarm of simulated buyers: it deals one persona card
-per buyer from your target-customer profile (income, age, behaviour, objection),
-writes one brief per buyer for a sub-agent to answer, checks the answers, and
-tallies who buys, who doesn't, and why.
+Faz a contabilidade de um enxame de compradores simulados: distribui uma carta de
+persona por comprador a partir do perfil do cliente-alvo (renda em R$, idade,
+comportamento, objeção), escreve um briefing por comprador para um subagente
+responder, confere as respostas e conta quem compra, quem não compra e por quê.
 
     python3 panel.py init --customer founder/customer.json --pitch founder/pitch.md [--n 100] [--seed 7]
-    python3 panel.py prompts [--wave 10]     # one brief per buyer still to run, listed in waves
-    python3 panel.py check                   # which answers are missing or broken
-    python3 panel.py save P003 < reply.txt   # file a buyer's own JSON that it printed instead of writing
+    python3 panel.py prompts [--wave 10]     # um briefing por comprador pendente, em ondas
+    python3 panel.py check                   # respostas faltando ou quebradas
+    python3 panel.py save P003 < reply.txt   # arquiva o JSON que o próprio comprador imprimiu
     python3 panel.py tally [--out founder/panel/results.md]
     python3 panel.py status
 
-State lives in founder/panel/ (--dir to change it): panel.json, personas.json,
+Estado fica em founder/panel/ (--dir muda): panel.json, personas.json,
 briefs/<id>.md, answers/<id>.json, results.md, results.json.
 
-The tool never answers for a buyer. Every number in results.md is counted from
-the answer files the sub-agents wrote. Simulated buyers are a fast, cheap way to
-find objections and weak spots. They are not customers: confirm what matters
-with real ones (a pre-sale, a waitlist, a landing page with a price on it).
+Renda: "income" de cada segmento em R$. Com "income_period": "mes" no
+customer.json a renda é mensal (como o brasileiro pensa salário); sem ele, anual.
+
+A ferramenta nunca responde por um comprador. Todo número em results.md é contado
+dos arquivos de resposta que os subagentes escreveram. Comprador simulado acha
+objeção e ponto fraco rápido e barato. Não é cliente: confirme o que importa com
+gente de verdade (pré-venda, lista de espera, página com preço).
 """
 
 import argparse
 import json
 import os
 import random
+import re
 import sys
 
 FIRST_NAMES = [
-    "Maya", "Jordan", "Priya", "Marcus", "Sofia", "Ethan", "Aisha", "Liam", "Chloe", "Daniel", "Nadia", "Owen",
-    "Grace", "Ravi", "Emma", "Kenji", "Zoe", "Luca", "Hana", "Noah", "Fatima", "Caleb", "Isla", "Mateo", "Leah",
-    "Omar", "Ava", "Theo", "Mei", "Jonah", "Sara", "Diego", "Ruby", "Kofi", "Nora", "Felix", "Amara", "Ben", "Lina",
-    "Sam", "Aria", "Julian", "Keisha", "Marco", "Ines", "Tariq", "Elena", "Hugo", "Yara", "Callum", "Rosa", "Idris",
-    "Freya", "Andre", "Leila", "Mason", "Talia", "Rohan", "Esme", "Victor", "Anya", "Kai", "Beatriz", "Declan",
-    "Sana", "Jasper", "Min", "Gabriel", "Olivia", "Arjun", "Clara", "Malik", "Iris", "Wes", "Noor", "Rafael", "Ivy",
-    "Dev", "Maeve", "Tomas", "Celine", "Adrian", "Lucia", "Hamza", "Poppy", "Ezra", "Sienna", "Darius", "Quinn",
-    "Selin", "Rhys", "Nia", "Oscar", "Tess", "Bilal", "Jade", "Luis", "Harper", "Emil", "Kira", "Pablo", "Alma",
-    "Seth", "Zara", "Nico", "Farah", "Levi", "June", "Eli", "Ana", "Yusuf", "Lena", "Cole", "Mira", "Raj", "Elle",
-    "Finn", "Dana", "Sol", "Ada",
+    "Ana", "Bruno", "Camila", "Diego", "Eduarda", "Felipe", "Gabriela", "Henrique", "Isabela", "João", "Karina",
+    "Lucas", "Mariana", "Nicolas", "Olívia", "Pedro", "Quézia", "Rafael", "Sabrina", "Thiago", "Ursula", "Vinícius",
+    "Wesley", "Yasmin", "Zeca", "Adriana", "Bernardo", "Cláudia", "Danilo", "Elaine", "Fábio", "Gisele", "Heitor",
+    "Ingrid", "Júlio", "Kátia", "Leandro", "Mônica", "Natan", "Otávio", "Patrícia", "Renato", "Simone", "Tatiane",
+    "Ubirajara", "Vanessa", "Washington", "Alessandra", "Benedito", "Cristiane", "Douglas", "Elisa", "Francisco",
+    "Graziela", "Hugo", "Iara", "Jefferson", "Larissa", "Marcelo", "Nathália", "Osvaldo", "Priscila", "Rodrigo",
+    "Sueli", "Tiago", "Valéria", "Wagner", "Aline", "Caio", "Débora", "Everton", "Fernanda", "Guilherme", "Helena",
+    "Igor", "Juliana", "Leonardo", "Márcia", "Murilo", "Natália", "Paulo", "Raquel", "Sérgio", "Tânia", "Vitória",
+    "Anderson", "Beatriz", "Carlos", "Daniela", "Emerson", "Flávia", "Gustavo", "Jéssica", "Luana", "Matheus",
+    "Michele", "Rogério", "Sandra", "Roberto", "Vera", "Alexandre", "Bianca", "César", "Denise", "Edson", "Fabiana",
+    "Gilberto", "Ivone", "Josué", "Letícia", "Moisés", "Neide", "Renata", "Samuel", "Talita", "Valter", "Rita",
+    "Jorge", "Lúcia", "Márcio",
 ]
-REASONS = ["price", "habit", "need", "trust", "quality", "convenience", "timing", "values", "other"]
+REASONS = ["preco", "habito", "necessidade", "confianca", "qualidade", "conveniencia", "momento", "valores", "outro"]
 ANSWER_FIELDS = {"id", "buys", "reason_code", "reason"}
 WAVE = 10
 
@@ -49,9 +57,9 @@ class PanelError(Exception):
     pass
 
 
-# ── dealing ─────────────────────────────────────────────────────────────────────
+# ── distribuição ─────────────────────────────────────────────────────────────────────
 def _quota(items, n, key="share"):
-    """Split n across items by their shares, exactly (largest remainder)."""
+    """Divide n entre os itens pela fatia, exato (maior resto)."""
     total = sum(float(it.get(key, 1)) for it in items) or 1.0
     raw = [n * float(it.get(key, 1)) / total for it in items]
     counts = [int(r) for r in raw]
@@ -64,20 +72,20 @@ def _quota(items, n, key="share"):
 def validate_customer(c):
     for k in ("business", "target", "segments", "behaviours", "objections"):
         if k not in c or c[k] in ("", [], None):
-            raise PanelError("customer.json needs '%s'" % k)
+            raise PanelError("customer.json precisa de '%s'" % k)
     for s in c["segments"]:
         if "name" not in s or "income" not in s or len(s["income"]) != 2:
-            raise PanelError("every segment needs a name and an income [low, high]")
+            raise PanelError("todo segmento precisa de name e income [mínimo, máximo] em R$")
     for b in c["behaviours"]:
         if "name" not in b:
-            raise PanelError("every behaviour needs a name")
+            raise PanelError("todo comportamento precisa de name")
 
 
 def deal(customer, n=100, seed=7):
-    """Deal n persona cards. Same customer + n + seed = the same cards, every time."""
+    """Distribui n cartas. Mesmo cliente + n + seed = mesmas cartas, sempre."""
     validate_customer(customer)
     if n < 1:
-        raise PanelError("--n must be at least 1")
+        raise PanelError("--n precisa ser pelo menos 1")
     rng = random.Random(seed)
     age = customer.get("age", [25, 45])
     segs = []
@@ -94,6 +102,8 @@ def deal(customer, n=100, seed=7):
         names += ["%s %d" % (x, len(names) // len(FIRST_NAMES) + 1) for x in FIRST_NAMES]
     objections = customer["objections"]
     habits = customer.get("habits") or []
+    cities = customer.get("cities") or []
+    step = -2 if customer.get("income_period") == "mes" else -3  # mensal: centena; anual: milhar
     cards = []
     for i in range(n):
         s, b = segs[i], behs[i]
@@ -103,16 +113,18 @@ def deal(customer, n=100, seed=7):
             "name": names[i],
             "age": rng.randint(int(age[0]), int(age[1])),
             "segment": s["name"],
-            "income": int(round(rng.uniform(lo, hi), -3)),
+            "income": int(round(rng.uniform(lo, hi), step)),
             "behaviour": b["name"],
             "behaviour_how": b.get("how", ""),
             "objection": objections[rng.randrange(len(objections))],
             "habit": habits[rng.randrange(len(habits))] if habits else "",
         })
+        if cities:
+            cards[-1]["city"] = cities[rng.randrange(len(cities))]
     return cards
 
 
-# ── state ───────────────────────────────────────────────────────────────────────
+# ── estado ───────────────────────────────────────────────────────────────────────
 def _path(d, *p):
     return os.path.join(d, *p)
 
@@ -133,14 +145,14 @@ def init(d, customer_path, pitch_path, n=100, seed=None):
     try:
         customer = _read_json(customer_path)
     except FileNotFoundError:
-        raise PanelError("no such file: %s" % customer_path)
+        raise PanelError("arquivo não existe: %s" % customer_path)
     try:
         with open(pitch_path, encoding="utf-8") as fh:
-            pitch = fh.read().strip()
+            pitch = re.sub(r"<!--.*?-->", "", fh.read(), flags=re.S).strip()  # nota interna não vai ao comprador
     except FileNotFoundError:
-        raise PanelError("no such file: %s (write the pitch first: what you sell, the price, where)" % pitch_path)
+        raise PanelError("arquivo não existe: %s (escreva o pitch antes: o que vende, preço em R$, onde)" % pitch_path)
     if not pitch:
-        raise PanelError("the pitch is empty")
+        raise PanelError("o pitch está vazio")
     if seed is None:
         seed = random.SystemRandom().randrange(1, 10 ** 6)
     cards = deal(customer, n, seed)
@@ -155,39 +167,45 @@ def load_state(d):
     try:
         return _read_json(_path(d, "panel.json")), _read_json(_path(d, "personas.json"))
     except FileNotFoundError:
-        raise PanelError("no panel in %s: run init first" % d)
+        raise PanelError("nenhum painel em %s: rode init antes" % d)
 
 
-BRIEF = """You are a simulated buyer on a consumer panel. A founder wants to know, before spending any money, whether real people like you would buy. Your answer is only useful if it is honest: most people do not buy most things, and a polite yes is worse than a clear no.
+BRIEF = """Você é um comprador simulado num painel de consumidores. Um empreendedor quer saber, antes de gastar qualquer dinheiro, se pessoas reais como você comprariam. Sua resposta só serve se for honesta: a maioria das pessoas não compra a maioria das coisas, e um sim educado é pior que um não claro.
 
-=== WHO YOU ARE ===
-{name}, {age}. {segment}. You earn about ${income:,} a year.
-How you buy: {behaviour}. {behaviour_how}
-{habit_line}The first thing that comes to mind when you hear an offer like this: "{objection}"
-You are one of these people: {target}.
-=== END ===
+=== QUEM VOCÊ É ===
+{name}, {age} anos. {segment}. Você ganha cerca de {income_brl} {income_per}.
+{city_line}Como você compra: {behaviour}. {behaviour_how}
+{habit_line}A primeira coisa que vem à cabeça quando ouve uma oferta assim: "{objection}"
+Você é uma destas pessoas: {target}.
+=== FIM ===
 
-=== WHAT IS BEING OFFERED (you see it for the first time, the way a passer-by or a scroller would) ===
+=== O QUE ESTÁ SENDO OFERECIDO (você vê pela primeira vez, como quem passa na rua ou rola o feed) ===
 {pitch}
-=== END ===
+=== FIM ===
 
-Decide as {name} would, with {name}'s money, habits and doubts, in a normal week. Do not be agreeable. Do not invent facts about the business beyond what is written above.
+Decida como {name} decidiria, com o dinheiro, os hábitos e as dúvidas de {name}, numa semana normal. Não seja agradável. Não invente fatos sobre o negócio além do que está escrito acima. Escreva os textos em português do Brasil. Preços em reais (R$), só o número, sem símbolo (ex.: 97 ou 149.90).
 
-Create the file {out} with your file-writing tool (do not just print the answer in your reply) containing ONLY this JSON, no markdown fence, nothing else:
+Crie o arquivo {out} com sua ferramenta de escrever arquivo (não só imprima a resposta) contendo APENAS este JSON, sem cerca de markdown, nada mais:
 {{
   "id": "{id}",
-  "buys": true or false,
-  "purchases_first_month": how many times you would buy in the first month (0 if you would not buy),
-  "reason_code": one of {reasons},
-  "reason": "why, in one or two sentences, in your own voice",
-  "objection": "the doubt that weighs most for you, in your own words",
-  "would_change_my_mind": "the one thing that would flip your answer, or empty",
-  "price_too_cheap": the price at which it would seem too cheap to be any good (a number),
-  "price_cheap": the price at which it would feel like a bargain (a number),
-  "price_expensive": the price at which it starts to feel expensive but you might still buy (a number),
-  "price_too_expensive": the price at which you would not buy it at all (a number)
+  "buys": true ou false (true = compraria),
+  "purchases_first_month": quantas vezes compraria no primeiro mês (0 se não compraria),
+  "reason_code": um de {reasons},
+  "reason": "por quê, em uma ou duas frases, com sua voz",
+  "objection": "a dúvida que mais pesa para você, com suas palavras",
+  "would_change_my_mind": "a única coisa que viraria sua resposta, ou vazio",
+  "price_too_cheap": preço em R$ que pareceria barato demais para ser bom (número),
+  "price_cheap": preço em R$ que pareceria uma pechincha (número),
+  "price_expensive": preço em R$ que começa a parecer caro mas você ainda compraria (número),
+  "price_too_expensive": preço em R$ que você não compraria de jeito nenhum (número)
 }}
 """
+
+
+def brl(v, casas=0):
+    """R$ no formato brasileiro: 1234.5 -> 'R$ 1.234,50' (casas=2) ou 'R$ 1.235'."""
+    txt = ("{:,.%df}" % casas).format(abs(v)).replace(",", "_").replace(".", ",").replace("_", ".")
+    return ("-R$ " if v < 0 else "R$ ") + txt
 
 
 def write_briefs(d, wave=WAVE):
@@ -198,8 +216,11 @@ def write_briefs(d, wave=WAVE):
         out = _path(d, "answers", c["id"] + ".json")
         if _answer_ok(out, c["id"]) is None:
             continue
+        mensal = state["customer"].get("income_period") == "mes"
         brief = BRIEF.format(pitch=state["pitch"], target=target, out=os.path.abspath(out),
-                             habit_line=("Your day: %s.\n" % c["habit"]) if c.get("habit") else "",
+                             habit_line=("Seu dia: %s.\n" % c["habit"]) if c.get("habit") else "",
+                             city_line=("Mora em %s.\n" % c["city"]) if c.get("city") else "",
+                             income_brl=brl(c["income"]), income_per="por mês" if mensal else "por ano",
                              reasons=" / ".join(REASONS), **c)
         bp = _path(d, "briefs", c["id"] + ".md")
         with open(bp, "w", encoding="utf-8") as fh:
@@ -210,43 +231,43 @@ def write_briefs(d, wave=WAVE):
 
 
 def _answer_ok(path, pid):
-    """None if the answer file is good, else a short problem string."""
+    """None se a resposta está boa; senão, o problema em poucas palavras."""
     if not os.path.exists(path):
-        return "missing"
+        return "faltando"
     try:
         a = _read_json(path)
     except (json.JSONDecodeError, UnicodeDecodeError):
-        return "not valid JSON"
+        return "JSON inválido"
     missing = ANSWER_FIELDS - set(a)
     if missing:
-        return "missing " + ", ".join(sorted(missing))
+        return "falta " + ", ".join(sorted(missing))
     if a.get("id") != pid:
-        return "id is %r, expected %s" % (a.get("id"), pid)
+        return "id é %r, esperado %s" % (a.get("id"), pid)
     if not isinstance(a.get("buys"), bool):
-        return "'buys' must be true or false"
+        return "'buys' precisa ser true ou false"
     if a.get("reason_code") not in REASONS:
-        return "reason_code %r is not one of %s" % (a.get("reason_code"), ", ".join(REASONS))
+        return "reason_code %r não é um de %s" % (a.get("reason_code"), ", ".join(REASONS))
     return None
 
 
 def save(d, pid, text):
-    """File a buyer's OWN answer that it printed instead of writing. Never used to answer for a buyer."""
+    """Arquiva a resposta DO PRÓPRIO comprador que ele imprimiu em vez de gravar. Nunca para responder por ele."""
     _, cards = load_state(d)
     if pid not in {c["id"] for c in cards}:
-        raise PanelError("no buyer %s on this panel" % pid)
+        raise PanelError("não existe comprador %s neste painel" % pid)
     start = text.find("{")
     if start < 0:
-        raise PanelError("no JSON object in the reply")
+        raise PanelError("nenhum objeto JSON na resposta")
     try:
         obj, _ = json.JSONDecoder().raw_decode(text[start:])
     except json.JSONDecodeError as e:
-        raise PanelError("the reply's JSON does not parse: %s" % e)
+        raise PanelError("o JSON da resposta não abre: %s" % e)
     path = _path(d, "answers", pid + ".json")
     _write_json(path, obj)
     prob = _answer_ok(path, pid)
     if prob:
         os.remove(path)
-        raise PanelError("%s's answer is not valid (%s); re-run its brief instead" % (pid, prob))
+        raise PanelError("resposta de %s inválida (%s); rode o briefing de novo" % (pid, prob))
     return path
 
 
@@ -260,7 +281,7 @@ def check(d):
     return probs
 
 
-# ── tally ───────────────────────────────────────────────────────────────────────
+# ── apuração ───────────────────────────────────────────────────────────────────────
 def _rate(rows):
     return (sum(1 for r in rows if r["buys"]) / len(rows)) if rows else 0.0
 
@@ -285,7 +306,7 @@ def tally(d):
         a = _read_json(path)
         rows.append(dict(by_id[c["id"]], **{k: v for k, v in a.items() if k != "id"}, id=c["id"]))
     if not rows:
-        raise PanelError("no valid answers yet: run the briefs first (panel.py prompts)")
+        raise PanelError("nenhuma resposta válida ainda: rode os briefings antes (panel.py prompts)")
 
     def group(key):
         out = {}
@@ -293,12 +314,13 @@ def tally(d):
             out.setdefault(r[key], []).append(r)
         return sorted(((k, len(v), _rate(v)) for k, v in out.items()), key=lambda t: -t[2])
 
-    # income in thirds of the dealt range, so the bands mean the same thing every run
+    # renda em terços da faixa distribuída, para a faixa significar o mesmo em toda rodada
     incomes = sorted(r["income"] for r in rows)
     cut1, cut2 = incomes[len(incomes) // 3], incomes[2 * len(incomes) // 3]
+    per = "/mês" if state["customer"].get("income_period") == "mes" else "/ano"
     for r in rows:
-        r["income_band"] = ("under $%s" % "{:,}".format(cut1)) if r["income"] < cut1 else (
-            ("$%s and up" % "{:,}".format(cut2)) if r["income"] >= cut2 else "$%s to $%s" % ("{:,}".format(cut1), "{:,}".format(cut2)))
+        r["income_band"] = ("abaixo de %s%s" % (brl(cut1), per)) if r["income"] < cut1 else (
+            ("%s%s ou mais" % (brl(cut2), per)) if r["income"] >= cut2 else "%s a %s%s" % (brl(cut1), brl(cut2), per))
 
     no = [r for r in rows if not r["buys"]]
     yes = [r for r in rows if r["buys"]]
@@ -330,34 +352,34 @@ def tally(d):
 
 def results_md(res):
     pct = lambda v: "%.0f%%" % (v * 100)
-    L = ["# Buyer panel: %s" % res["business"], ""]
-    L.append("**%d buy · %d pass** (%s buy) out of %d simulated buyers. Seed %s, so the same cards can be dealt again."
+    L = ["# Painel de compradores: %s" % res["business"], ""]
+    L.append("**%d compram · %d não compram** (%s compram) de %d compradores simulados. Seed %s: as mesmas cartas podem sair de novo."
              % (res["buys"], res["passes"], pct(res["buy_rate"]), res["answered"], res["seed"]))
     if res["skipped"]:
         L.append("")
-        L.append("%d of %d buyers have no valid answer and are left out: %s." % (
+        L.append("%d de %d compradores sem resposta válida, fora da conta: %s." % (
             len(res["skipped"]), res["dealt"], ", ".join("%s (%s)" % s for s in res["skipped"][:10])))
     L.append("")
-    L.append("These are simulated buyers, not customers. Use this to find objections and weak spots, then confirm the"
-             " big ones with real people before you spend.")
-    for title, key in (("By segment", "by_segment"), ("By buying behaviour", "by_behaviour"), ("By income", "by_income")):
-        L += ["", "## %s" % title, "", "| group | buyers | buy rate |", "| --- | ---: | ---: |"]
+    L.append("São compradores simulados, não clientes. Use para achar objeções e pontos fracos e confirme os"
+             " grandes com gente de verdade antes de gastar.")
+    for title, key in (("Por segmento", "by_segment"), ("Por comportamento de compra", "by_behaviour"), ("Por renda", "by_income")):
+        L += ["", "## %s" % title, "", "| grupo | compradores | taxa de compra |", "| --- | ---: | ---: |"]
         for k, n, r in res[key]:
-            L.append("| %s | %d | %s%s |" % (k, n, pct(r), "  (thin)" if n < 8 else ""))
-    L += ["", "## Why they pass", "", "| reason | buyers | in their words |", "| --- | ---: | --- |"]
+            L.append("| %s | %d | %s%s |" % (k, n, pct(r), "  (pouco)" if n < 8 else ""))
+    L += ["", "## Por que não compram", "", "| motivo | compradores | nas palavras deles |", "| --- | ---: | --- |"]
     for k, n, quotes, ids in res["why_not"]:
         L.append("| %s | %d | %s |" % (k, n, " · ".join('"%s" (%s)' % (q.replace("|", "/"), i) for q, i in zip(quotes, ids))))
-    L += ["", "## Why they buy", "", "| reason | buyers | in their words |", "| --- | ---: | --- |"]
+    L += ["", "## Por que compram", "", "| motivo | compradores | nas palavras deles |", "| --- | ---: | --- |"]
     for k, n, quotes, ids in res["why_yes"]:
         L.append("| %s | %d | %s |" % (k, n, " · ".join('"%s" (%s)' % (q.replace("|", "/"), i) for q, i in zip(quotes, ids))))
     if res["flip"]:
-        L += ["", "## What would flip a no", ""]
+        L += ["", "## O que viraria um não", ""]
         for f in res["flip"][:12]:
             L.append("- %s" % f)
     if res["purchases_first_month_per_buyer"] is not None:
-        L += ["", "Buyers say they would buy **%.1f times** in the first month on average." % res["purchases_first_month_per_buyer"]]
+        L += ["", "Quem compra diz que compraria **%s vezes** no primeiro mês, em média." % ("%.1f" % res["purchases_first_month_per_buyer"]).replace(".", ",")]
     if res["price_answers"]:
-        L += ["", "%d buyers gave all four price answers. Run founder-pricing's van_westendorp.py on the answers folder." % res["price_answers"]]
+        L += ["", "%d compradores deram as quatro respostas de preço. Rode o van_westendorp.py do founder-pricing na pasta answers." % res["price_answers"]]
     return "\n".join(L) + "\n"
 
 
@@ -383,25 +405,25 @@ def main(argv=None):
         if a.cmd == "init":
             cards = init(a.dir, a.customer, a.pitch, a.n, a.seed)
             st, _ = load_state(a.dir)
-            print("dealt %d buyers (seed %s) into %s. Next: panel.py prompts" % (len(cards), st["seed"], a.dir))
+            print("%d compradores distribuídos (seed %s) em %s. Próximo: panel.py prompts" % (len(cards), st["seed"], a.dir))
         elif a.cmd == "prompts":
             waves = write_briefs(a.dir, a.wave)
             n = sum(len(w) for w in waves)
             if not n:
-                print("every buyer has a valid answer. Next: panel.py tally")
+                print("todo comprador tem resposta válida. Próximo: panel.py tally")
             else:
-                print("%d briefs in %d waves of up to %d. Launch one wave at a time:" % (n, len(waves), a.wave))
+                print("%d briefings em %d ondas de até %d. Lance uma onda por vez:" % (n, len(waves), a.wave))
                 for k, w in enumerate(waves, 1):
-                    print("wave %d: %s" % (k, " ".join("%s=%s" % job for job in w)))
+                    print("onda %d: %s" % (k, " ".join("%s=%s" % job for job in w)))
         elif a.cmd == "check":
             probs = check(a.dir)
             if not probs:
-                print("all answers present and valid")
+                print("todas as respostas presentes e válidas")
             for pid, prob in probs:
                 print("%s: %s" % (pid, prob))
             return 1 if probs else 0
         elif a.cmd == "save":
-            print("saved %s" % save(a.dir, a.id, sys.stdin.read()))
+            print("salvo %s" % save(a.dir, a.id, sys.stdin.read()))
         elif a.cmd == "tally":
             res = tally(a.dir)
             text = results_md(res)
@@ -409,13 +431,13 @@ def main(argv=None):
             with open(out, "w", encoding="utf-8") as fh:
                 fh.write(text)
             _write_json(_path(a.dir, "results.json"), res)
-            print("%d buy · %d pass (%.0f%%). Wrote %s" % (res["buys"], res["passes"], res["buy_rate"] * 100, out))
+            print("%d compram · %d não compram (%.0f%%). Gravado %s" % (res["buys"], res["passes"], res["buy_rate"] * 100, out))
         elif a.cmd == "status":
             st, cards = load_state(a.dir)
             probs = check(a.dir)
-            print("%d buyers dealt (seed %s), %d answered, %d to go" % (len(cards), st["seed"], len(cards) - len(probs), len(probs)))
+            print("%d compradores (seed %s), %d responderam, faltam %d" % (len(cards), st["seed"], len(cards) - len(probs), len(probs)))
     except PanelError as e:
-        print("error: %s" % e, file=sys.stderr)
+        print("erro: %s" % e, file=sys.stderr)
         return 2
     return 0
 

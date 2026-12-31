@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Adaptado para PT-BR e R$ pela MeuZapi, original MIT de Jakeschincariol/founder-skill
+# (licença em ../founder-LICENSE-MIT.txt). Valores em R$, formato 1.234,56.
 """Unit economics for founder-cfo. Standard library only, no network.
 
 Takes one JSON file describing the business and prints the numbers a CFO would
@@ -44,14 +46,18 @@ class NumbersError(Exception):
     pass
 
 
+def _br(txt):
+    return txt.replace(",", "_").replace(".", ",").replace("_", ".")
+
+
 def _money(v):
     sign = "-" if v < 0 else ""
-    return "%s$%s" % (sign, "{:,.2f}".format(abs(v)))
+    return "%sR$ %s" % (sign, _br("{:,.2f}".format(abs(v))))
 
 
 def _whole(v):
     sign = "-" if v < 0 else ""
-    return "%s$%s" % (sign, "{:,.0f}".format(abs(round(v))))
+    return "%sR$ %s" % (sign, _br("{:,.0f}".format(abs(round(v)))))
 
 
 def _sum(items, field):

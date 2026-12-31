@@ -12,6 +12,10 @@ description: >-
 argument-hint: "[city or market]"
 ---
 
+<!-- Adaptado para PT-BR e R$ pela MeuZapi, original MIT de Jakeschincariol/founder-skill (licença em ../founder-LICENSE-MIT.txt). -->
+
+> Idioma e moeda (MeuZapi): fale com o usuário e escreva os arquivos em português do Brasil. Todo valor em reais, formato R$ 1.234,56; nunca cifrão sozinho nem dólar. Exemplo, nome e cidade brasileiros. Renda ou preço de referência só com dado público e fonte (IBGE PNAD Contínua, tabela SIDRA 4659); sem fonte, diga que é chute.
+
 # founder-competitors
 
 Every buyer already solves this problem somehow. This skill finds out how, what

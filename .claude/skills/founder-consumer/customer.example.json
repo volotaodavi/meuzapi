@@ -1,34 +1,42 @@
 {
-  "business": "Moss Matcha Bar (an example: a walk-in matcha café)",
-  "target": "Urban professionals, 24 to 38, who buy coffee 4+ times a week",
-  "where": "Toronto, around King St W",
-  "age": [24, 38],
+  "_nota": "Adaptado para PT-BR e R$ pela MeuZapi, original MIT de Jakeschincariol/founder-skill (licença em ../founder-LICENSE-MIT.txt).",
+  "_fontes": {
+    "renda": "IBGE, PNAD Contínua anual 2025, tabela SIDRA 4659 (rendimento médio mensal real habitual do trabalho principal, por posição na ocupação). Brasil: total R$ 3.447; empregado com carteira (setor privado) R$ 3.176; empregado sem carteira (setor privado) R$ 2.493; conta própria com CNPJ R$ 5.233. Consulta em 31/12/2026 via servicodados.ibge.gov.br/api/v3/agregados/4659.",
+    "regra_faixa": "Faixa de cada segmento = média do IBGE x 0,5 até média x 1,5 (arredondado ao real). Sorteio uniforme, então a renda média do segmento no painel fica igual à média do IBGE. O multiplicador é regra de modelagem, não dado.",
+    "fatias_e_textos": "Fatias, comportamentos, objeções e hábitos são exemplo ilustrativo, sem fonte. Troque pelos do seu negócio."
+  },
+  "business": "Academia Ponto Forte (exemplo: academia de bairro)",
+  "target": "Trabalhadores de 20 a 45 anos que moram ou trabalham perto da academia e já pensaram em voltar a treinar",
+  "where": "Cidade média brasileira, bairro residencial com comércio",
+  "age": [20, 45],
+  "income_period": "mes",
   "segments": [
-    {"name": "Early-career professional", "share": 0.45, "income": [38000, 85000]},
-    {"name": "Mid-career professional", "share": 0.40, "income": [85000, 150000]},
-    {"name": "High earner", "share": 0.15, "income": [150000, 210000]}
+    {"name": "Empregado com carteira", "share": 0.45, "income": [1588, 4764]},
+    {"name": "Empregado sem carteira", "share": 0.40, "income": [1247, 3740]},
+    {"name": "Conta própria com CNPJ", "share": 0.15, "income": [2617, 7850]}
   ],
   "behaviours": [
-    {"name": "Daily regular", "share": 0.20, "how": "Buys the same drink at the same place most mornings."},
-    {"name": "Health-first", "share": 0.18, "how": "Reads labels, swaps coffee for anything that feels cleaner."},
-    {"name": "Trend chaser", "share": 0.15, "how": "Tries whatever is new and posts about it."},
-    {"name": "Weekend treat", "share": 0.15, "how": "Cheap coffee on weekdays, something nicer on Saturday."},
-    {"name": "Deal hunter", "share": 0.12, "how": "Waits for an offer, uses loyalty apps."},
-    {"name": "Loyal to their café", "share": 0.10, "how": "Has a favourite spot and the staff know their order."},
-    {"name": "Reads every review", "share": 0.10, "how": "Checks Google ratings before trying anywhere new."}
+    {"name": "Começa e para", "share": 0.20, "how": "Já se matriculou três vezes e largou em dois meses."},
+    {"name": "Foco em saúde", "share": 0.18, "how": "O médico mandou fazer exercício e quer resultado sem lesão."},
+    {"name": "Segue tendência", "share": 0.15, "how": "Experimenta a modalidade da moda e posta no Instagram."},
+    {"name": "Só no fim de semana", "share": 0.15, "how": "Semana corrida, prefere correr no parque sábado e domingo."},
+    {"name": "Caça promoção", "share": 0.12, "how": "Espera matrícula grátis e compara preço de academia por aplicativo."},
+    {"name": "Fiel à academia atual", "share": 0.10, "how": "Treina no mesmo lugar há anos e conhece o professor."},
+    {"name": "Lê toda avaliação", "share": 0.10, "how": "Olha nota no Google antes de pisar num lugar novo."}
   ],
   "objections": [
-    "$6.50 is steep for a drink",
-    "My coffee place is closer",
-    "Does matcha actually taste good?",
-    "Is it really healthier than coffee?",
-    "I need somewhere to sit and work",
-    "I'd try it once, not daily"
+    "Mensalidade pesa no fim do mês",
+    "A academia onde já treino é mais perto",
+    "Vou ter vergonha de começar do zero",
+    "Não sei se vou ter tempo de ir",
+    "Vai estar lotada no horário que posso",
+    "Já paguei academia e não fui"
   ],
   "habits": [
-    "you walk past King St W on the way to the office",
-    "you work from home three days a week",
-    "you meet friends for coffee on Saturdays",
-    "you go to a gym near Spadina before work"
-  ]
+    "você passa em frente à academia indo para o trabalho",
+    "você trabalha em casa três dias por semana",
+    "você joga futebol com amigos no sábado",
+    "você sai do trabalho às 18h e chega cansado"
+  ],
+  "cities": ["Campinas (SP)", "Goiânia (GO)", "Londrina (PR)", "Feira de Santana (BA)", "Uberlândia (MG)", "Joinville (SC)"]
 }

@@ -12,6 +12,10 @@ description: >-
 argument-hint: "[--min-buy-rate 0.25]"
 ---
 
+<!-- Adaptado para PT-BR e R$ pela MeuZapi, original MIT de Jakeschincariol/founder-skill (licença em ../founder-LICENSE-MIT.txt). -->
+
+> Idioma e moeda (MeuZapi): fale com o usuário e escreva os arquivos em português do Brasil. Todo valor em reais, formato R$ 1.234,56; nunca cifrão sozinho nem dólar. Exemplo, nome e cidade brasileiros. Renda ou preço de referência só com dado público e fonte (IBGE PNAD Contínua, tabela SIDRA 4659); sem fonte, diga que é chute.
+
 # founder-plan
 
 The last step. One document a founder can act on, or hand to a partner or a
