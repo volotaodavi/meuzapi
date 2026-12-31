@@ -1370,7 +1370,6 @@ function cartaoPedido(s) {
         </div>
         <p>${s.responsavel ? `<b>${esc(s.responsavel)}</b> · ` : ''}${esc(s.whatsapp)}${s.email ? ` · ${esc(s.email)}` : ''}</p>
         <label class="aceite peq-txt"><input type="checkbox" data-campo="qualificado" ${s.qualificado_em ? 'checked' : ''}><span>Lead qualificado (tem perfil e interesse real). Vira sinal para os anúncios.</span></label>
-        ${s.qualificado_auto && s.qualificado_em ? `<p class="suave peq-txt" data-qual-auto>Marcado pelo assistente na conversa: ${esc(s.qualificado_motivo || '')} <button class="btn neutro peq" data-desfazer-qual>Desfazer</button></p>` : ''}
         ${s.mensagem ? `<blockquote class="pedido-msg">${esc(s.mensagem)}</blockquote>` : ''}
         <label class="campo"><span>Anotações</span><textarea rows="2" data-campo="notas" placeholder="Ex.: pediu para ligar depois das 18h">${esc(s.notas || '')}</textarea></label>
       </div>
@@ -1401,13 +1400,7 @@ function ligarPedido(el, s) {
   };
   $('[data-campo=status]', el).onchange = (e) => salvar('status', e.target.value);
   $('[data-campo=notas]', el).onchange = (e) => salvar('notas', e.target.value);
-  // Desmarcar = desfazer: limpa a data e o assistente não marca de novo. Nada é reenviado para a ponte.
-  const desfazerQual = async () => {
-    try { Object.assign(s, await api('POST', `/api/qualificacao/${s.id}/desfazer`)); $('[data-campo=qualificado]', el).checked = false; $('[data-qual-auto]', el)?.remove(); toast('Qualificação desfeita'); }
-    catch { await salvar('qualificado', false); } // sem a migração 2026-12-31-qualificacao.sql: desmarca como antes
-  };
-  $('[data-campo=qualificado]', el).onchange = (e) => (e.target.checked ? salvar('qualificado', true) : desfazerQual());
-  const bq = $('[data-desfazer-qual]', el); if (bq) bq.onclick = desfazerQual;
+  $('[data-campo=qualificado]', el).onchange = (e) => salvar('qualificado', e.target.checked);
   $('[data-campo=preco_final]', el).onchange = (e) => {
     const v = e.target.value === '' ? null : parseInt(e.target.value, 10);
     if (v !== null && !(v >= 97)) { toast('O valor mínimo é R$ 97 por mês', 'erro'); return; }

@@ -1057,7 +1057,6 @@ const xp = require('./xp');
 xp.montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, logado, soConversas, soAdmin, minhaAcademia });
 require('./rastro').montar(app, { rota, Erro, logado, soAdmin, soConversas, minhaAcademia, passaNaCatraca });
 sinais.montar(app, { rota, Erro, logado, soAdmin, passaNaCatraca });
-require('./qualificacao').montar(app, { rota, Erro, logado, soAdmin }); // desfazer a qualificação automática (só admin)
 // Páginas do app do aluno com o nome do app (XP_NOME) já aplicado
 const paginasXP = {};
 const nomeHtml = xp.APP.nome.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
