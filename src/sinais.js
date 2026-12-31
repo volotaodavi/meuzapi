@@ -75,7 +75,8 @@ const LISTAS = {
 };
 // Público só de quem marcou a caixa do pedido e não retirou (cookie de anúncios não autoriza e-mail nem WhatsApp)
 const lista = (nome) => db.q(`SELECT s.email, s.whatsapp, s.responsavel, s.cidade FROM solicitacoes s JOIN origens o ON o.solicitacao_id = s.id
-    WHERE ${LISTAS[nome]} AND o.consentimento_contato AND o.revogado_em IS NULL ORDER BY s.id LIMIT 10000`);
+    WHERE ${LISTAS[nome]} AND o.consentimento_contato AND o.revogado_em IS NULL ORDER BY s.id LIMIT 10000`)
+  .catch((e) => { if (e.code === SEM_TABELA || e.code === '42703') throw Object.assign(new Error('Aplique a migração 2026-12-31-rastreamento.sql'), { status: 409 }); throw e; });
 function linhaPublico(s) {
   const { fn, ln } = D.partesNome(s.responsavel);
   const { ct, st } = D.cidadeUf(s.cidade);
@@ -193,7 +194,7 @@ function montar(app, { rota, Erro, logado, soAdmin, passaNaCatraca }) {
     const id = c.meta.publicos[req.params.lista === 'exclusao' ? 'clientes' : req.params.lista];
     if (!LISTAS[req.params.lista]) throw new Erro(400, 'Lista inválida');
     const payload = payloadPublicoMeta(await lista(req.params.lista));
-    if (!P.metaLigada(c) || !id) return res.json({ simulado: true, aguardando: 'META_CAPI_TOKEN e META_PUBLICO_* ', linhas: payload.data.length, schema: payload.schema });
+    if (!P.metaLigada(c) || !id || !payload.data.length) return res.json({ simulado: true, aguardando: 'META_CAPI_TOKEN e META_PUBLICO_* ', linhas: payload.data.length, schema: payload.schema });
     const r = await fetch(`https://graph.facebook.com/${c.meta.versao}/${id}/users`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ payload, access_token: c.meta.token }), signal: AbortSignal.timeout(15000),
     });
@@ -205,7 +206,7 @@ function montar(app, { rota, Erro, logado, soAdmin, passaNaCatraca }) {
   // Revogação da caixa do pedido (pedido ao encarregado): para os envios e tira dos públicos da Meta
   app.post('/api/ponte/revogar/:sid', logado, soAdmin, rota(async (req, res) => {
     if (!/^\d{1,9}$/.test(req.params.sid)) throw new Erro(404, 'Pedido não encontrado');
-    const s = await db.q1(`SELECT s.id, s.email, s.whatsapp, s.responsavel, s.cidade, o.id AS origem_id FROM solicitacoes s
+    const s = await db.q1(`SELECT s.id, s.email, s.whatsapp, s.responsavel, s.cidade, o.id AS origem_id, o.consentimento_em FROM solicitacoes s
       LEFT JOIN origens o ON o.solicitacao_id = s.id WHERE s.id = $1`, [req.params.sid])
       .catch((e) => { if (e.code === SEM_TABELA || e.code === '42703') throw new Erro(409, 'Aplique a migração 2026-12-31-rastreamento.sql'); throw e; });
     if (!s) throw new Erro(404, 'Pedido não encontrado');
@@ -214,7 +215,8 @@ function montar(app, { rota, Erro, logado, soAdmin, passaNaCatraca }) {
       // O que ainda não saiu não sai mais
       await db.q("UPDATE ponte_fila SET status = 'sem_consentimento', payload = NULL, proxima_em = NULL WHERE origem_id = $1 AND status IN ('pendente', 'simulado')", [s.origem_id]);
     }
-    res.json({ ok: true, meta: await P.tirarDosPublicos(payloadPublicoMeta([s])) });
+    // Só quem marcou a caixa pode estar num público: sem caixa, o hash nunca vai à Meta (nem para apagar)
+    res.json({ ok: true, meta: s.consentimento_em ? await P.tirarDosPublicos(payloadPublicoMeta([s])) : { nada_enviado: true } });
   }));
 
   // Reenvio da fila (VPS a cada 10 min, mesma chave dos lembretes)
