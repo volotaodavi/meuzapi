@@ -1,0 +1,33 @@
+{
+  "business": "MeuZapi: assistente que responde o WhatsApp da academia 24h (BASE.md). Painel simulado, perfil = HIPÓTESE do ICP, sem dado real de cliente.",
+  "target": "Donos e gestores de academias e estúdios pequenos e médios no Brasil que atendem pelo WhatsApp, sem recepção dedicada. Valores de renda em reais (R$) por ano, lucro do dono.",
+  "where": "Brasil, cidades médias e capitais",
+  "age": [26, 55],
+  "segments": [
+    {"name": "Estúdio pequeno (até 80 alunos, dono atende sozinho)", "share": 0.40, "income": [36000, 90000]},
+    {"name": "Academia de bairro (80 a 300 alunos, 1 ou 2 funcionários)", "share": 0.45, "income": [60000, 180000]},
+    {"name": "Academia média (300+ alunos, sem recepção à noite)", "share": 0.15, "income": [150000, 360000]}
+  ],
+  "behaviours": [
+    {"name": "Faz tudo sozinho", "share": 0.25, "how": "Dá aula, cobra e responde o WhatsApp entre um aluno e outro."},
+    {"name": "Desconfia de robô", "share": 0.20, "how": "Acha que aluno percebe e não gosta de resposta automática."},
+    {"name": "Caça custo", "share": 0.15, "how": "Corta toda mensalidade de sistema que não paga sozinha no mês."},
+    {"name": "Já usa sistema de gestão", "share": 0.15, "how": "Tem sistema de catraca e cobrança e não quer mais uma ferramenta."},
+    {"name": "Testa novidade", "share": 0.10, "how": "Experimenta ferramenta nova se o teste for grátis e rápido."},
+    {"name": "Delega para a recepção", "share": 0.15, "how": "Tem alguém de dia no WhatsApp e só se preocupa com noite e fim de semana."}
+  ],
+  "objections": [
+    "Aluno vai perceber que não é gente e vai se irritar",
+    "Mais uma mensalidade, e meu caixa já está apertado",
+    "Tenho medo do WhatsApp ser bloqueado",
+    "Não tenho tempo de configurar mais um sistema",
+    "E se responder preço ou horário errado?",
+    "Minha academia é pequena, eu mesmo dou conta"
+  ],
+  "habits": [
+    "você responde o WhatsApp da academia no intervalo entre aulas",
+    "você pega o celular às 22h e vê mensagens sem resposta de quem pediu preço",
+    "você fecha a academia sozinho de sábado",
+    "você já testou um sistema de gestão e cancelou em dois meses"
+  ]
+}
