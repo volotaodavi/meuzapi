@@ -103,6 +103,8 @@ function montar(app, { rota, Erro, aluno, HOJE }) {
     const hoje = (await db.q1(`SELECT to_char(${HOJE}, 'YYYY-MM-DD') AS d`)).d;
     const vez = await db.q1("INSERT INTO ajustes (chave, valor) VALUES ($1, 'ok') ON CONFLICT (chave) DO NOTHING RETURNING chave", [`xp_lembrete:${hoje}`]);
     if (!vez) return res.json({ ja: true });
+    // Uma vez por dia: prazo da Política para pedidos do /solicitar (12 meses sem contato). Sem migração não apaga nada.
+    await require('./ponte').limparContatos().catch((e) => console.error('[limpeza contatos]', e.message));
     const xs = await db.q(`SELECT a.id, a.nome FROM xp_alunos a WHERE a.ativo AND EXISTS (SELECT 1 FROM xp_push p WHERE p.aluno_id = a.id)
       AND EXISTS (SELECT 1 FROM xp_treinos t WHERE t.aluno_id = a.id AND t.dia = ${HOJE} - 1)
       AND NOT EXISTS (SELECT 1 FROM xp_treinos t WHERE t.aluno_id = a.id AND t.dia = ${HOJE})`);

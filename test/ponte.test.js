@@ -98,13 +98,28 @@ test('ponte: status e envio com mock (token fora da URL, IP só no envio)', asyn
   P._usarFetch((...a) => fetch(...a));
 });
 
+test('ponte: caixa opcional do /solicitar (texto exato, desmarcada, separada dos Termos) e Gymates fora', () => {
+  const S = require('../src/sinais');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'solicitar.html'), 'utf8');
+  const caixa = html.match(/<label class="aceite"><input type="checkbox" name="contato_anuncios"[^>]*><span>([^<]+)<\/span><\/label>/);
+  assert.ok(caixa, 'caixa em label própria');
+  assert.equal(caixa[1], S.TEXTO_CONTATO, 'texto exato do jurídico');
+  assert.equal(S.TEXTO_CONTATO, 'Opcional: aceito que a MeuZapi envie meu e-mail, WhatsApp, nome e cidade em código (hash) à Meta e ao Google para medir anúncios e montar públicos. Posso retirar quando quiser.');
+  assert.doesNotMatch(caixa[0], /checked|required/, 'desmarcada e opcional');
+  assert.equal(S.aoCadastroXp, undefined, 'Gymates sem gancho da ponte');
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'src', 'xp.js'), 'utf8'), /sinais/);
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'src', 'xp-paginas', 'criar-conta.html'), 'utf8'), /mzSinal/);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'public', 'cookies.html'), 'utf8'), /data-mz-mudar[^>]*>Mudar minha escolha</);
+  assert.equal(P.config().exigeConsentimento, undefined, 'sem chave para desligar o consentimento');
+});
+
 test('ponte: lead, simulação, dedup, etapas, CSV, públicos e permissão', { skip: !URL_BANCO && 'defina TEST_DATABASE_URL' }, async () => {
   Object.assign(process.env, { DATABASE_URL: URL_BANCO, SESSION_SECRET: 'x'.repeat(40), ADMIN_EMAIL: 'admin@teste.dev', ADMIN_SENHA: 'senha-admin-123', LOGIN_POR_MINUTO: '1000', GEMINI_API_KEY: 'simulado' });
   const db = require('../src/db');
   const A = require('../src/auth');
   await db.garantirSchema();
   await db.q('DROP TABLE IF EXISTS ponte_fila, origens');
-  await db.q('ALTER TABLE solicitacoes DROP COLUMN IF EXISTS email, DROP COLUMN IF EXISTS qualificado_em, DROP COLUMN IF EXISTS fechou_em');
+  await db.q('ALTER TABLE solicitacoes DROP COLUMN IF EXISTS email, DROP COLUMN IF EXISTS qualificado_em, DROP COLUMN IF EXISTS fechou_em, DROP COLUMN IF EXISTS ultimo_contato_em');
   await db.q('TRUNCATE parceiros, academias, login_falhas, solicitacoes RESTART IDENTITY CASCADE');
   const app = require('../src/app');
   const srv = app.listen(0);
@@ -134,10 +149,14 @@ test('ponte: lead, simulação, dedup, etapas, CSV, públicos e permissão', { s
     assert.equal((await adm('GET', '/api/ponte/painel')).j.sem_tabela, true);
     // E-mail e nome agora são obrigatórios
     assert.equal((await cliente()('POST', '/api/solicitacao', pedido({ email: 'sem-arroba', whatsapp: '21977776666' }))).status, 400);
+    assert.deepEqual(await P.limparContatos(), { sem_migracao: true }, 'sem migração a limpeza não apaga nada');
+    assert.equal((await adm('POST', '/api/ponte/revogar/1')).status, 409);
 
     for (const m of ['2026-12-30-eventos.sql', '2026-12-31-rastreamento.sql']) await db.q(fs.readFileSync(path.join(__dirname, '..', 'db', 'migracoes', m), 'utf8'));
 
-    // 1) Sem aceite de anúncios: origem gravada, evento "sem_consentimento", nada sai para a rede
+    // 1) Sem aceite de anúncios e sem a caixa: origem gravada, "sem_consentimento" com payload null, nada sai.
+    // PONTE_EXIGE_CONSENTIMENTO=0 não existe mais: não desliga nada.
+    process.env.PONTE_EXIGE_CONSENTIMENTO = '0';
     assert.equal((await cliente()('POST', '/api/solicitacao', pedido({ sinal: sinal('lead-sem-aceite-1') }))).status, 201);
     const s1 = await db.q1("SELECT * FROM solicitacoes WHERE email = 'ana@exemplo.com'");
     assert.equal(s1.responsavel, 'Ana Souza');
@@ -148,13 +167,16 @@ test('ponte: lead, simulação, dedup, etapas, CSV, públicos e permissão', { s
     assert.match(o1.visita, /^[0-9a-f]{16}$/, 'id da visita do Rastro');
     const f1 = await db.q('SELECT destino, evento, status, payload FROM ponte_fila WHERE origem_id = $1 ORDER BY destino', [o1.id]);
     assert.deepEqual(f1.map((f) => [f.destino, f.evento, f.status]), [['google', 'Lead', 'sem_consentimento'], ['meta', 'Lead', 'sem_consentimento']]);
+    assert.deepEqual(f1.map((f) => f.payload), [null, null], 'sem consentimento: payload null');
+    assert.equal(o1.consentimento_contato, false);
+    delete process.env.PONTE_EXIGE_CONSENTIMENTO;
     assert.equal(rede, 0);
 
     // 2) Com aceite, ponte desligada: simulação com payload exato, sem rede, sem IP nem user agent gravados
     const vis = cliente();
     assert.equal((await vis('POST', '/api/sinal/consentimento', { ads: true, fbclid: 'IwAR' + 'b'.repeat(20) })).status, 204);
     assert.match(vis.cookie(), /mz_ads=1/); assert.match(vis.cookie(), /_fbp=fb\.1\./); assert.match(vis.cookie(), /_fbc=fb\.1\.\d+\.IwARb+/); assert.match(vis.cookie(), /mz_id=[0-9a-f]{32}/);
-    assert.equal((await vis('POST', '/api/solicitacao', pedido({ email: 'bia@gmail.com', responsavel: 'Bia Lima', whatsapp: '21966665555', sinal: sinal('lead-com-aceite-1') }))).status, 201);
+    assert.equal((await vis('POST', '/api/solicitacao', pedido({ email: 'bia@gmail.com', responsavel: 'Bia Lima', whatsapp: '21966665555', contato_anuncios: 'sim', sinal: sinal('lead-com-aceite-1') }))).status, 201);
     const f2 = await db.q("SELECT destino, status, payload FROM ponte_fila WHERE evento_id = 'lead-com-aceite-1' ORDER BY destino");
     assert.deepEqual(f2.map((f) => f.status), ['simulado', 'simulado']);
     const pm = f2[1].payload;
@@ -166,6 +188,25 @@ test('ponte: lead, simulação, dedup, etapas, CSV, públicos e permissão', { s
     assert.ok(!JSON.stringify(await db.q('SELECT payload FROM ponte_fila')).match(/client_ip|client_user_agent|Android 14/), 'IP e UA nunca gravados');
     assert.equal(f2[0].payload.gclid, 'Cj0' + 'g'.repeat(20));
     assert.equal(rede, 0, 'ponte desligada não chama a rede');
+    const ob = await db.q1("SELECT o.* FROM origens o JOIN solicitacoes s ON s.id = o.solicitacao_id WHERE s.email = 'bia@gmail.com'");
+    assert.deepEqual([ob.consentimento_contato, ob.versao_texto, !!ob.consentimento_em], [true, 'solicitar-v1-2026-12-31', true]);
+
+    // 2b) Cookie aceito, SEM a caixa: só fbc, fbp e external_id; nada de e-mail, WhatsApp, nome ou cidade (nem em hash)
+    const vis2 = cliente();
+    await vis2('POST', '/api/sinal/consentimento', { ads: true });
+    assert.equal((await vis2('POST', '/api/solicitacao', pedido({ email: 'cris@x.com', responsavel: 'Cris Melo', whatsapp: '21955554444', sinal: sinal('lead-so-cookie-1') }))).status, 201);
+    const fc = await db.q("SELECT destino, status, payload FROM ponte_fila WHERE evento_id = 'lead-so-cookie-1' ORDER BY destino");
+    assert.deepEqual(Object.keys(fc[1].payload.user_data).sort(), ['external_id', 'fbc', 'fbp'], 'sem caixa: sem hash de contato');
+    assert.equal(fc[0].payload.userIdentifiers, undefined, 'Google sem e-mail nem telefone');
+    assert.ok(!JSON.stringify(fc).includes(D.sha('cris@x.com')));
+
+    // 2c) Caixa marcada, SEM cookie: e-mail, WhatsApp, nome e cidade em hash; sem fbc, fbp, external_id nem gclid
+    assert.equal((await cliente()('POST', '/api/solicitacao', pedido({ email: 'duda@x.com', responsavel: 'Duda Reis', whatsapp: '21944443333', contato_anuncios: 'sim', sinal: sinal('lead-so-caixa-1') }))).status, 201);
+    const fd = await db.q("SELECT destino, status, payload FROM ponte_fila WHERE evento_id = 'lead-so-caixa-1' ORDER BY destino");
+    assert.deepEqual(fd.map((f) => f.status), ['simulado', 'simulado']);
+    assert.deepEqual(Object.keys(fd[1].payload.user_data).sort(), ['country', 'ct', 'em', 'fn', 'ln', 'ph', 'st']);
+    assert.equal(fd[1].payload.user_data.em[0], D.sha('duda@x.com'));
+    assert.deepEqual([fd[0].payload.gclid, fd[0].payload.userIdentifiers.length], [undefined, 2], 'Google só com identificadores, sem clique');
 
     // 3) Eventos de intenção do navegador: sem aceite → nada; com aceite → simulado; mesmo event_id → um só
     const antes = (await db.q1('SELECT count(*)::int AS n FROM ponte_fila')).n;
@@ -216,7 +257,6 @@ test('ponte: lead, simulação, dedup, etapas, CSV, públicos e permissão', { s
     const gc = etapas.find((e) => e.evento === 'Purchase' && e.destino === 'google');
     assert.equal(gc.status, 'simulado', 'Google API sem variáveis: simulado');
     assert.equal(gc.payload.consent.adUserData, 'GRANTED', 'aceitou');
-    assert.equal(f1[0].payload.consent.adUserData, 'DENIED', 'sem aceite nunca diz GRANTED');
     const sx = await db.q1('SELECT qualificado_em, fechou_em FROM solicitacoes WHERE id = $1', [s2.id]);
     assert.ok(sx.qualificado_em && sx.fechou_em);
     limparVars();
@@ -235,26 +275,69 @@ test('ponte: lead, simulação, dedup, etapas, CSV, públicos e permissão', { s
     const pubG = await adm('GET', '/api/ponte/publico.csv?lista=exclusao&destino=google');
     assert.equal(pubG.txt.trim().split('\n')[1].split(',')[0], D.sha('bia@gmail.com'));
     assert.equal((await adm('POST', '/api/ponte/publico/clientes')).j.simulado, true);
+    const pubL = (await adm('GET', '/api/ponte/publico.csv?lista=leads&destino=meta')).txt;
+    assert.deepEqual(pubL.trim().split('\n').slice(1).map((l) => l.split(',')[0]), [D.sha('bia@gmail.com'), D.sha('duda@x.com')], 'público só de quem marcou a caixa');
 
-    // 7) Gymates: cadastro vira CompleteRegistration com origem
+    // 6b) Revogação: desligada → simula; ligada → DELETE /<id_publico>/users (mock), sai dos públicos, fila sem payload
+    const sb = await db.q1("SELECT id FROM solicitacoes WHERE email = 'duda@x.com'");
+    const rv0 = await adm('POST', `/api/ponte/revogar/${sb.id}`);
+    assert.equal(rv0.j.meta.simulado, true);
+    assert.deepEqual((await db.q("SELECT status, payload FROM ponte_fila WHERE evento_id = 'lead-so-caixa-1'")).map((f) => [f.status, f.payload]), [['sem_consentimento', null], ['sem_consentimento', null]]);
+    Object.assign(process.env, { META_PIXEL_ID: '1234567890', META_CAPI_TOKEN: 'tok-secreto', PONTE_POLITICA_OK: '1', META_PUBLICO_CLIENTES: '111222333', META_PUBLICO_LEADS: '444555666' });
+    const apagados = [];
+    P._usarFetch(async (url, op) => { apagados.push({ url, metodo: op.method, corpo: JSON.parse(op.body) }); return { ok: true, status: 200, json: async () => ({ num_received: 1 }) }; });
+    const sbia = await db.q1("SELECT id FROM solicitacoes WHERE email = 'bia@gmail.com'");
+    const rv = await adm('POST', `/api/ponte/revogar/${sbia.id}`);
+    assert.equal(rv.status, 200);
+    assert.deepEqual(apagados.map((a) => [a.metodo, a.url.replace(/v\d+\.0/, 'v')]).sort(), [['DELETE', 'https://graph.facebook.com/v/111222333/users'], ['DELETE', 'https://graph.facebook.com/v/444555666/users']]);
+    assert.equal(apagados[0].corpo.payload.data[0][0], D.sha('bia@gmail.com'));
+    assert.ok(!JSON.stringify(rv.j).includes('tok-secreto'), 'token fora da resposta');
+    assert.equal((await db.q1("SELECT revogado_em FROM origens o JOIN solicitacoes s ON s.id = o.solicitacao_id WHERE s.email = 'bia@gmail.com'")).revogado_em !== null, true);
+    assert.equal((await adm('GET', '/api/ponte/publico.csv?lista=leads&destino=meta')).txt.trim().split('\n').length, 1, 'revogados saem dos públicos');
+    // Etapa depois da revogação: e-mail não sai mais (cookie de anúncios ainda vale para fbc/fbp)
+    await db.q("DELETE FROM ponte_fila WHERE evento_id = $1", [`qualificado-${sbia.id}`]);
+    P._usarFetch(async () => ({ ok: true, status: 200, json: async () => ({ events_received: 1 }) }));
+    assert.equal((await adm('PATCH', `/api/solicitacoes/${sbia.id}`, { qualificado: true })).status, 200);
+    const pq = await db.q1("SELECT payload FROM ponte_fila WHERE evento_id = $1 AND destino = 'meta'", [`qualificado-${sbia.id}`]);
+    assert.deepEqual(Object.keys(pq.payload.user_data).sort(), ['external_id', 'fbc', 'fbp']);
+    limparVars(); delete process.env.META_PUBLICO_CLIENTES; delete process.env.META_PUBLICO_LEADS;
+
+    // 7) Gymates fora da ponte: cadastro (mesmo com cookie aceito e sinal no corpo) não gera origem nem evento; páginas sem sinal.js
     const [ac] = await db.q("INSERT INTO academias (parceiro_id, nome, instancia, webhook_token, handle) VALUES (1, 'Acad Um', 'i1', 't1', 'acadum') RETURNING id");
     assert.equal((await adm('POST', `/api/academias/${ac.id}/xp/ativo`, { ativo: true })).status, 200);
     assert.equal((await vis('POST', '/api/xp/cadastro', { academia: 'acadum', nome: 'Caio', email: 'caio@t.dev', senha: '12345678', peso: 70, aceite: true, sinal: sinal('cad-00000001') })).status, 200);
-    const cad = await db.q1("SELECT o.produto, o.academia_id, f.status FROM ponte_fila f JOIN origens o ON o.id = f.origem_id WHERE f.evento = 'CompleteRegistration' AND f.destino = 'meta'");
-    assert.deepEqual([cad.produto, cad.academia_id, cad.status], ['gymates', ac.id, 'simulado']);
+    assert.equal((await db.q1("SELECT count(*)::int AS n FROM origens WHERE produto = 'gymates' OR aluno_id IS NOT NULL")).n, 0);
+    assert.equal((await db.q1("SELECT count(*)::int AS n FROM ponte_fila WHERE evento = 'CompleteRegistration' OR evento_id = 'cad-00000001'")).n, 0);
+    for (const pg of ['/xp/criar-conta', '/xp/inicio']) assert.doesNotMatch((await cliente()('GET', pg)).txt, /sinal\.js/, `${pg} sem sinal.js`);
 
     // 8) Painel: atribuição, qualidade, status. Só admin geral.
     const pn = (await adm('GET', '/api/ponte/painel?dias=30&modelo=ultimo')).j;
     assert.equal(pn.status.meta, 'aguardando ID');
     assert.equal(pn.status.checklist[0].ok, true, 'migração aplicada');
     const ig = pn.atribuicao.find((a) => a.origem === 'instagram' && a.campanha === 'remarketing');
-    assert.deepEqual([ig.leads, ig.qualificados, ig.clientes, ig.receita_mensal], [2, 1, 1, 197]);
+    assert.deepEqual([ig.leads, ig.qualificados, ig.clientes, ig.receita_mensal], [4, 1, 1, 197]);
     assert.ok((await adm('GET', '/api/ponte/painel?modelo=primeiro')).j.atribuicao.some((a) => a.origem === 'facebook' && a.anuncio === 'video1'));
-    assert.deepEqual([pn.qualidade.total, pn.qualidade.email, pn.qualidade.fbc, pn.qualidade.gclid, pn.qualidade.consentiu], [3, 3, 3, 3, 2]);
+    assert.deepEqual([pn.qualidade.total, pn.qualidade.email, pn.qualidade.fbc, pn.qualidade.gclid, pn.qualidade.consentiu], [4, 4, 4, 4, 2]);
     await db.q(`INSERT INTO parceiros (nome, email, senha_hash, papel, academia_id) VALUES ('Dono Um', 'dono@t.dev', $1, 'academia', $2)`, [await A.hashSenha('senha-dono-1'), ac.id]);
     const dono = cliente();
     assert.equal((await dono('POST', '/api/login', { email: 'dono@t.dev', senha: 'senha-dono-1' })).status, 200);
     for (const u of ['/api/ponte/painel', '/api/ponte/google.csv', '/api/ponte/publico.csv?lista=leads']) assert.equal((await dono('GET', u)).status, 403, `dono não vê ${u}`);
+    assert.equal((await dono('POST', '/api/ponte/revogar/1')).status, 403, 'dono não revoga');
+
+    // 9) Limpeza (cron diário): pedido sem contato há 12 meses sai com a origem; cliente e contato recente ficam
+    const velho = await db.q1("INSERT INTO solicitacoes (academia, whatsapp, status, criado_em) VALUES ('Velha', '21900000001', 'perdida', now() - interval '13 months') RETURNING id");
+    await db.q("INSERT INTO origens (produto, solicitacao_id, evento_id) VALUES ('meuzapi', $1, 'velho-1')", [velho.id]);
+    const cli = await db.q1("INSERT INTO solicitacoes (academia, whatsapp, status, criado_em) VALUES ('Cliente', '21900000002', 'fechou', now() - interval '20 months') RETURNING id");
+    const recente = await db.q1("INSERT INTO solicitacoes (academia, whatsapp, criado_em, ultimo_contato_em) VALUES ('Recente', '21900000003', now() - interval '20 months', now() - interval '2 months') RETURNING id");
+    await db.q("DELETE FROM ajustes WHERE chave LIKE 'xp_lembrete:%'");
+    delete process.env.CRON_SECRET;
+    assert.equal((await fetch(`${base}/api/xp/cron/lembretes`, { headers: { 'user-agent': 'vercel-cron/1.0' } })).status, 200);
+    const sobrou = (await db.q('SELECT id FROM solicitacoes WHERE id = ANY($1)', [[velho.id, cli.id, recente.id]])).map((r) => r.id).sort((a, b) => a - b);
+    assert.deepEqual(sobrou, [cli.id, recente.id]);
+    assert.equal((await db.q1("SELECT count(*)::int AS n FROM origens WHERE evento_id = 'velho-1'")).n, 0, 'origem vai junto');
+    assert.deepEqual(await P.limparContatos(), { apagados: 0 });
+    const contato = await db.q1('SELECT ultimo_contato_em FROM solicitacoes WHERE id = $1', [sbia.id]);
+    assert.ok(contato.ultimo_contato_em, 'PATCH do admin marca contato');
     assert.equal((await cliente()('GET', '/api/ponte/painel')).status, 401);
     assert.ok(!(await cliente()('GET', '/api/sinal/config')).txt.includes('tok'), 'config pública sem token');
   } finally {
@@ -263,6 +346,6 @@ test('ponte: lead, simulação, dedup, etapas, CSV, públicos e permissão', { s
     srv.close();
     // Volta o banco de teste ao schema base (as migrações não fazem parte do schema.sql)
     await db.q('DROP TABLE IF EXISTS ponte_fila, origens, eventos');
-    await db.q('ALTER TABLE solicitacoes DROP COLUMN IF EXISTS email, DROP COLUMN IF EXISTS qualificado_em, DROP COLUMN IF EXISTS fechou_em');
+    await db.q('ALTER TABLE solicitacoes DROP COLUMN IF EXISTS email, DROP COLUMN IF EXISTS qualificado_em, DROP COLUMN IF EXISTS fechou_em, DROP COLUMN IF EXISTS ultimo_contato_em');
   }
 });

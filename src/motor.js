@@ -5,6 +5,7 @@ const L = require('./logica');
 const ia = require('./ia');
 const evo = require('./evolution');
 const { conferirUrlExterna } = require('./rede');
+const qualificacao = require('./qualificacao');
 
 // Explica a falha de envio em palavras simples para o atendente.
 function motivoFalhaEnvio(e) {
@@ -209,6 +210,8 @@ async function processarEntrada(academia, msg) {
     `INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto, wa_id) VALUES ($1, $2, 'entrada', 'cliente', $3, $4)
      ON CONFLICT (academia_id, wa_id) DO NOTHING RETURNING id`, [academia.id, lead.id, msg.texto, msg.wa_id]);
   if (!ins.length) return { status: 'duplicada' };
+  // WhatsApp de vendas da MeuZapi: a conversa pode qualificar o lead do /solicitar sozinha (src/qualificacao.js)
+  await qualificacao.aoMensagem(academia, lead);
   // Aluno voltou a falar: o follow-up recomeça do zero se ele sumir de novo
   if (lead.followup_n) await db.q('UPDATE leads SET followup_n = 0, followup_em = NULL WHERE id = $1', [lead.id]);
   if (academia.status !== 'ativa') return { status: 'academia_inativa', lead };

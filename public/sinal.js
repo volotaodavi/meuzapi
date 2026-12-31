@@ -91,7 +91,7 @@
     comecou = true;
     ligarTags();
     evento('PageView');
-    if (/^\/(solicitar|xp\/criar-conta)\/?$/.test(L.pathname)) evento('ViewContent');
+    if (/^\/solicitar\/?$/.test(L.pathname)) evento('ViewContent');
     const ja = new Set();
     const uma = (g) => { if (!ja.has(g)) { ja.add(g); evento('VisitaEngajada', { g }); } };
     addEventListener('scroll', () => {
@@ -117,6 +117,11 @@
       if (window.gtag && cfg.gtag && cfg.rotulo_lead && nome === 'Lead') gtag('event', 'conversion', { send_to: `${cfg.gtag}/${cfg.rotulo_lead}`, transaction_id: id });
     },
   };
+
+  // Botão "Mudar minha escolha" (/cookies): reabre o aviso a qualquer hora
+  document.addEventListener('click', (e) => {
+    if (e.target.closest && e.target.closest('[data-mz-mudar]')) { e.preventDefault(); (document.getElementById('mz-aviso') || { remove() {} }).remove(); aviso(); }
+  });
 
   if (naoRastrear) return;
   // ?mz_teste=1: mostra o aviso mesmo com a ponte desligada, para o admin ver a simulação no painel

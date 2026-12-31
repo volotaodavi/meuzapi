@@ -88,6 +88,7 @@
         <label class="campo"><span>Quer contar algo? (opcional)</span><textarea name="mensagem" rows="3" maxlength="2000" placeholder="Ex.: perdemos muita mensagem à noite e no fim de semana."></textarea></label>
         <label class="isca" aria-hidden="true">Site <input type="text" name="site" tabindex="-1" autocomplete="off"></label>
         <label class="aceite"><input type="checkbox" name="aceite" value="sim" required><span>Li e concordo com os <a href="/termos" target="_blank">Termos de Uso</a> e a <a href="/privacidade" target="_blank">Política de Privacidade</a>.</span></label>
+        <label class="aceite"><input type="checkbox" name="contato_anuncios" value="sim"><span>Opcional: aceito que a MeuZapi envie meu e-mail, WhatsApp, nome e cidade em código (hash) à Meta e ao Google para medir anúncios e montar públicos. Posso retirar quando quiser.</span></label>
         <p id="erro" class="aviso-caixa erro oculto" role="alert"></p>
         <button class="btn vivo grande" style="width:100%">Quero receber minha proposta</button>
       </form>
@@ -156,6 +157,6 @@ f.addEventListener('submit', async (e) => {
 </footer>
 <script src="/empresa.js?v=028572ca"></script>
 <script src="/rastro.js" defer></script>
-<script src="/sinal.js?v=1" defer></script>
+<script src="/sinal.js?v=2" defer></script>
 </body>
 </html>

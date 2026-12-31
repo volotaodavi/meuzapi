@@ -25,7 +25,7 @@ function rtDesenhar(r) {
     </div>
     <div class="folha" style="max-width:none"><h3 style="margin-top:0">Para tirar a faixa</h3>
       ${rtTabela(['Item', 'Pronto?', 'Onde colocar (variável na Vercel)'], s.checklist.map((c) => [esc(c.item), c.ok ? 'sim' : 'não', `<code>${esc(c.onde)}</code>`]), '')}
-      <p class="suave peq-txt">Aviso de cookies: ${s.aviso_cookies ? 'aparece para os visitantes' : 'escondido (nenhum ID configurado)'}. Envio de dados de lead: ${s.exige_consentimento ? 'só de quem aceitou anúncios' : 'sem exigir aceite'}.
+      <p class="suave peq-txt">Aviso de cookies: ${s.aviso_cookies ? 'aparece para os visitantes' : 'escondido (nenhum ID configurado)'}. Envio: cookie de anúncios aceito → só fbc/fbp/id; caixa opcional do pedido → e-mail, WhatsApp, nome e cidade em hash; nenhum → nada (payload vazio).
       Para testar a simulação agora: abra <a href="/solicitar?mz_teste=1&utm_source=teste&utm_campaign=simulacao&fbclid=TesteFbclid1234567890" target="_blank">/solicitar em modo teste</a>, aceite o aviso e envie.</p></div>
     <div class="folha" style="max-width:none"><h3 style="margin-top:0">Qualidade do sinal (correspondência)</h3>
       ${q ? rtTabela(['Dado', 'Leads com o dado', '%'], [['E-mail', q.email], ['Telefone', q.telefone], ['Nome', q.nome], ['Cidade', q.cidade], ['Clique da Meta (fbc)', q.fbc], ['Cookie da Meta (fbp)', q.fbp],

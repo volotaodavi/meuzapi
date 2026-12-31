@@ -30,6 +30,13 @@ CREATE TABLE IF NOT EXISTS origens (
   consentimento_ads BOOLEAN NOT NULL DEFAULT false,                 -- aceitou "anúncios" no aviso de cookies
   CHECK ((solicitacao_id IS NULL) <> (aluno_id IS NULL))
 );
+-- Caixa OPCIONAL do /solicitar (jurídico 31/12): sem ela, e-mail, WhatsApp, nome e cidade nunca saem, nem em hash
+ALTER TABLE origens ADD COLUMN IF NOT EXISTS consentimento_contato BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE origens ADD COLUMN IF NOT EXISTS consentimento_em TIMESTAMPTZ;           -- quando marcou a caixa
+ALTER TABLE origens ADD COLUMN IF NOT EXISTS versao_texto TEXT CHECK (length(versao_texto) <= 40); -- qual texto da caixa foi aceito
+ALTER TABLE origens ADD COLUMN IF NOT EXISTS revogado_em TIMESTAMPTZ;                -- retirou o consentimento (rota admin)
+-- Prazo da Política: pedido que não virou cliente é apagado 12 meses depois do último contato (com a origem, em cascata)
+ALTER TABLE solicitacoes ADD COLUMN IF NOT EXISTS ultimo_contato_em TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS origens_data ON origens (criado_em);
 ALTER TABLE origens ENABLE ROW LEVEL SECURITY;
 
@@ -45,7 +52,7 @@ CREATE TABLE IF NOT EXISTS ponte_fila (
   tentativas  SMALLINT NOT NULL DEFAULT 0,
   proxima_em  TIMESTAMPTZ,
   resposta    TEXT CHECK (length(resposta) <= 300),                -- resumo da resposta, nunca o token
-  payload     JSONB,                                                -- sem IP e sem user agent
+  payload     JSONB,                                                -- sem IP e sem user agent; null quando sem_consentimento
   enviado_em  TIMESTAMPTZ,
   UNIQUE (destino, evento, evento_id)                               -- o mesmo evento nunca sai duas vezes
 );
