@@ -246,5 +246,5 @@ async function processarFila(limite = 50) {
 
 module.exports = {
   config, status, configPublica, registrar, processarFila, tirarDosPublicos, limparContatos, payloadMeta, payloadGoogle, enviarMeta, enviarGoogle, dataGoogle,
-  metaLigada, googleLigada, NAVEGADOR, CONVERSAO, _usarFetch, _zerarToken: () => { tokenGoogle = { v: null, ate: 0 }; },
+  metaLigada, googleLigada, acessoGoogle, NAVEGADOR, CONVERSAO, _usarFetch, _zerarToken: () => { tokenGoogle = { v: null, ate: 0 }; },
 };

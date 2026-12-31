@@ -12,7 +12,7 @@ function rtDesenhar(r) {
   const cartao = (nome, st, dica) => `<div class="numero"><b><span class="pilula ${RT_COR(st)}">${esc(st)}</span></b><span>${nome}${dica ? `<br><small class="suave">${dica}</small>` : ''}</span></div>`;
   const ev = r.eventos.map((e) => [esc(new Date(e.criado_em).toLocaleString('pt-BR')), esc(e.destino), esc(e.evento), esc(RT_STATUS[e.status] || e.status),
     esc(e.resposta || ''), `<details><summary>ver payload</summary><pre style="white-space:pre-wrap;max-width:560px;font-size:.75rem">${esc(JSON.stringify(e.payload, null, 1))}</pre></details>`]);
-  const at = r.atribuicao.map((a) => [esc(a.produto), esc(a.origem), esc(a.meio || '-'), esc(a.campanha || '-'), esc(a.anuncio || '-'), a.leads, a.qualificados, a.clientes,
+  const at = r.atribuicao.map((a) => [esc(a.produto), esc(a.origem), esc(a.meio || '-'), esc(a.campanha || '-'), esc(a.publico || '-'), esc(a.anuncio || '-'), a.leads, a.qualificados, a.clientes,
     rtPct(a.clientes, a.leads), a.receita_mensal ? reais(a.receita_mensal) : '-']);
   const lista = (k, t) => `<tr><td>${t}</td><td><a href="/api/ponte/publico.csv?lista=${k}&destino=meta">Meta CSV</a></td><td><a href="/api/ponte/publico.csv?lista=${k}&destino=google">Google CSV</a></td>
     <td><button class="btn neutro peq" data-publico="${k}">Enviar para a Meta</button></td></tr>`;
@@ -31,7 +31,7 @@ function rtDesenhar(r) {
       ${q ? rtTabela(['Dado', 'Leads com o dado', '%'], [['E-mail', q.email], ['Telefone', q.telefone], ['Nome', q.nome], ['Cidade', q.cidade], ['Clique da Meta (fbc)', q.fbc], ['Cookie da Meta (fbp)', q.fbp],
         ['Clique do Google (gclid/gbraid/wbraid)', q.gclid], ['Aceitou anúncios', q.consentiu]].map(([n, v]) => [n, v, rtPct(v, q.total)]), '') : ''}
       <p class="suave peq-txt">${q ? `${q.total} leads em ${r.dias} dias. ` : ''}Quanto mais dados por lead, mais a Meta e o Google acham a pessoa certa (Event Match Quality). IP e navegador entram só no envio e nunca são gravados.</p></div>
-    <div class="folha" style="max-width:none"><h3 style="margin-top:0">Origem dos leads</h3>${rtTabela(['Produto', 'Origem', 'Meio', 'Campanha', 'Anúncio (utm_content)', 'Leads', 'Qualificados', 'Clientes', 'Lead → cliente', 'Receita/mês'], at, 'Nenhum lead com origem ainda.')}</div>
+    <div class="folha" style="max-width:none"><h3 style="margin-top:0">Origem dos leads</h3>${rtTabela(['Produto', 'Origem', 'Meio', 'Campanha', 'Público (utm_term)', 'Anúncio (utm_content)', 'Leads', 'Qualificados', 'Clientes', 'Lead → cliente', 'Receita/mês'], at, 'Nenhum lead com origem ainda.')}</div>
     <div class="folha" style="max-width:none"><h3 style="margin-top:0">Últimos eventos (o que sairia)</h3>${rtTabela(['Quando', 'Destino', 'Evento', 'Situação', 'Resposta', 'Payload'], ev, 'Nenhum evento ainda.')}</div>
     <div class="folha" style="max-width:none"><h3 style="margin-top:0">Exportar</h3>
       <p><a class="btn neutro peq" href="/api/ponte/google.csv">Conversões offline para o Google Ads (CSV)</a></p>
@@ -40,14 +40,31 @@ function rtDesenhar(r) {
       <p class="suave peq-txt">Tudo em SHA-256, no formato de cada plataforma. Só entra quem aceitou anúncios (enquanto a regra de aceite estiver ligada).</p></div>`;
 }
 
+// Abas iguais ao Gerenciador (painel espelho, docs/equipe/estudos/painel-espelho.md). "Ponte e listas" = painel antigo.
+const RT_ABAS = [['campanha', 'Campanhas'], ['conjunto', 'Públicos'], ['anuncio', 'Anúncios'], ['eventos', 'Sinais enviados'], ['diag', 'O que fazer'], ['ponte', 'Ponte e listas'], ['ajuda', 'Como funciona']];
 async function telaRastreamento(C) {
-  C.innerHTML = `<div class="largo" style="max-width:1100px"><div class="botoes" role="tablist" style="margin-bottom:.6rem">
-    <button class="btn peq" data-rt-aba="painel" role="tab" aria-selected="true">Painel</button><button class="btn neutro peq" data-rt-aba="ajuda" role="tab" aria-selected="false">Como funciona</button></div>
-    <div id="rt-painel"><div class="botoes" style="margin-bottom:1rem">
+  C.innerHTML = `<div class="largo" style="max-width:none"><div class="es-abas" role="tablist">${RT_ABAS.map(([k, t], i) => `<button class="btn peq${i ? ' neutro' : ''}" data-rt-aba="${k}" role="tab" aria-selected="${!i}">${t}</button>`).join('')}</div>
+    <div id="rt-aba"></div></div>`;
+  const abrir = async (k) => {
+    $$('[data-rt-aba]', C).forEach((x) => { x.classList.toggle('neutro', x.dataset.rtAba !== k); x.setAttribute('aria-selected', String(x.dataset.rtAba === k)); });
+    const A = $('#rt-aba', C);
+    if (ES_NIVEL[k]) { ES.nivel = k; ES.migalha = []; ES.sel.clear(); return esTela(A); } // public/espelho.js
+    if (k === 'eventos') return esEventos(A); // public/espelho-abas.js
+    if (k === 'diag') return esDiagnostico(A);
+    if (k === 'ajuda') { A.innerHTML = rtAjuda(); rtLigarAjuda(A); return null; } // public/rastreamento-ajuda.js
+    return rtPonte(A);
+  };
+  $$('[data-rt-aba]', C).forEach((b) => { b.onclick = () => abrir(b.dataset.rtAba); });
+  await abrir('campanha');
+}
+
+// Aba "Ponte e listas": status da ponte, checklist, qualidade do sinal, origem, últimos eventos, exportar
+async function rtPonte(A) {
+  A.innerHTML = `<div class="botoes" style="margin-bottom:1rem">
     <select id="rt-modelo" style="width:auto" aria-label="Modelo de atribuição"><option value="ultimo">Último toque</option><option value="primeiro">Primeiro toque</option></select>
     <select id="rt-dias" style="width:auto" aria-label="Período"><option value="30">Últimos 30 dias</option><option value="7">Últimos 7 dias</option><option value="90">Últimos 90 dias</option></select>
-    </div><div id="rt-corpo"><p class="suave">Carregando...</p></div></div><div id="rt-ajuda" hidden></div></div>`;
-  rtAbas(C); // aba "Como funciona" em public/rastreamento-ajuda.js
+    </div><div id="rt-corpo"><p class="suave">Carregando...</p></div>`;
+  const C = A;
   const carregar = async () => {
     try {
       $('#rt-corpo', C).innerHTML = rtDesenhar(await api('GET', `/api/ponte/painel?dias=${$('#rt-dias', C).value}&modelo=${$('#rt-modelo', C).value}`));

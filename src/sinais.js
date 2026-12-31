@@ -115,10 +115,10 @@ async function painel(dias, modelo) {
   const W = 'o.criado_em >= now() - make_interval(days => $1)';
   const [atrib, q, eventos] = await Promise.all([
     db.q(`SELECT o.produto, coalesce(${T}->>'s', ${T}->>'rf', CASE WHEN o.fbc IS NOT NULL THEN 'meta (fbclid)' WHEN o.gclid IS NOT NULL OR o.gbraid IS NOT NULL OR o.wbraid IS NOT NULL THEN 'google (gclid)' END, 'direto') AS origem,
-        coalesce(${T}->>'m', '') AS meio, coalesce(${T}->>'c', '') AS campanha, coalesce(${T}->>'ct', '') AS anuncio,
+        coalesce(${T}->>'m', '') AS meio, coalesce(${T}->>'c', '') AS campanha, coalesce(${T}->>'tm', '') AS publico, coalesce(${T}->>'ct', '') AS anuncio,
         count(*)::int AS leads, count(s.qualificado_em)::int AS qualificados, count(*) FILTER (WHERE s.status = 'fechou')::int AS clientes,
         coalesce(sum(s.preco_final) FILTER (WHERE s.status = 'fechou'), 0)::int AS receita_mensal
-      FROM origens o LEFT JOIN solicitacoes s ON s.id = o.solicitacao_id WHERE ${W} GROUP BY 1, 2, 3, 4, 5 ORDER BY leads DESC, origem LIMIT 60`, [dias]),
+      FROM origens o LEFT JOIN solicitacoes s ON s.id = o.solicitacao_id WHERE ${W} GROUP BY 1, 2, 3, 4, 5, 6 ORDER BY leads DESC, origem LIMIT 60`, [dias]),
     db.q1(`SELECT count(*)::int AS total, count(*) FILTER (WHERE coalesce(s.email, x.email) IS NOT NULL)::int AS email,
         count(*) FILTER (WHERE coalesce(s.whatsapp, x.telefone) IS NOT NULL)::int AS telefone, count(*) FILTER (WHERE coalesce(s.responsavel, x.nome) <> '')::int AS nome,
         count(*) FILTER (WHERE s.cidade <> '')::int AS cidade, count(o.fbc)::int AS fbc, count(o.fbp)::int AS fbp,

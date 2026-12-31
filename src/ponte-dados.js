@@ -91,10 +91,13 @@ const consentiu = (req) => lerCookies(req).mz_ads === '1';
 
 // ---------- Origem que o navegador manda junto do formulário ----------
 const curto = (v, max) => (typeof v === 'string' && v.length <= 300 ? v.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, max) || null : null);
+const digitos = (v) => (typeof v === 'string' && /^\d{1,40}$/.test(v) ? v : null);
 function toque(t) {
   if (!t || typeof t !== 'object') return {};
   const o = {
     s: curto(t.s, 60), m: curto(t.m, 60), c: curto(t.c, 100), ct: curto(t.ct, 100), tm: curto(t.tm, 100),
+    // IDs da Meta/Google (utm_id, mz_cj, mz_an): só dígitos; palavra-chave e rede do Google (mz_kw, mz_rede): texto curto
+    ci: digitos(t.ci), cj: digitos(t.cj), an: digitos(t.an), kw: curto(t.kw, 40), rd: typeof t.rd === 'string' && /^[a-z]{1,4}$/i.test(t.rd) ? t.rd.toLowerCase() : null,
     rf: typeof t.rf === 'string' && /^[a-z0-9.-]{1,100}$/i.test(t.rf) ? t.rf.toLowerCase() : null,
     e: typeof t.e === 'string' && t.e.startsWith('/') ? t.e.split('?')[0].slice(0, 120) : null,
     t: Number.isInteger(t.t) && t.t > 1.6e12 && t.t <= Date.now() + 864e5 ? t.t : null,
