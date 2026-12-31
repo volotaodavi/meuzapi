@@ -872,7 +872,8 @@ app.post('/api/solicitacao', rota(async (req, res) => {
     // Coluna email vem da migração 2026-12-31: sem ela, grava como antes (o e-mail fica fora até aplicar)
     const novo = await db.q1(`INSERT INTO solicitacoes (${COLS}, email, aceite_em) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,now()) RETURNING *`, [...campos, s.email])
       .catch((e) => { if (e.code !== '42703') throw e; return db.q1(`INSERT INTO solicitacoes (${COLS}, aceite_em) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,now()) RETURNING *`, campos); });
-    await sinais.aoLead(req, { ...novo, email: s.email }, b.sinal); // origem do lead + evento Lead (ponte desligada = simulação)
+    // Origem do lead + evento Lead (ponte desligada = simulação). Caixa opcional, separada dos Termos: sem ela, contato não sai nem em hash.
+    await sinais.aoLead(req, { ...novo, email: s.email }, b.sinal, b.contato_anuncios === 'sim' || b.contato_anuncios === true);
   }
   res.status(201).json({ ok: true });
 }));
@@ -895,7 +896,8 @@ app.patch('/api/solicitacoes/:sid', logado, soAdmin, rota(async (req, res) => {
   if (!s) throw new Erro(404, 'Pedido não encontrado');
   // Etapas que viram sinal offline para o anúncio (lead qualificado; cliente com valor). Colunas da migração 2026-12-31.
   const qualif = b.qualificado === true || b.status === 'proposta_enviada' || s.status === 'fechou';
-  const datas = await db.q1(`UPDATE solicitacoes SET qualificado_em = CASE WHEN $2 THEN coalesce(qualificado_em, now()) WHEN $3 THEN NULL ELSE qualificado_em END,
+  // Toda mudança do admin conta como contato (prazo de 12 meses da Política, src/ponte.js limparContatos)
+  const datas = await db.q1(`UPDATE solicitacoes SET ultimo_contato_em = now(), qualificado_em = CASE WHEN $2 THEN coalesce(qualificado_em, now()) WHEN $3 THEN NULL ELSE qualificado_em END,
       fechou_em = CASE WHEN status = 'fechou' THEN coalesce(fechou_em, now()) ELSE fechou_em END WHERE id = $1 RETURNING email, qualificado_em, fechou_em`, [s.id, qualif, b.qualificado === false])
     .catch((e) => { if (e.code === '42703') return {}; throw e; });
   Object.assign(s, datas);
@@ -1055,6 +1057,7 @@ const xp = require('./xp');
 xp.montar(app, { rota, Erro, travado, registrarFalha, passaNaCatraca, logado, soConversas, soAdmin, minhaAcademia });
 require('./rastro').montar(app, { rota, Erro, logado, soAdmin, soConversas, minhaAcademia, passaNaCatraca });
 sinais.montar(app, { rota, Erro, logado, soAdmin, passaNaCatraca });
+require('./qualificacao').montar(app, { rota, Erro, logado, soAdmin }); // desfazer a qualificação automática (só admin)
 // Páginas do app do aluno com o nome do app (XP_NOME) já aplicado
 const paginasXP = {};
 const nomeHtml = xp.APP.nome.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -1076,7 +1079,7 @@ function paginaXP(nome) {
   if (!paginasXP[nome]) {
     paginasXP[nome] = fs.readFileSync(path.join(__dirname, 'xp-paginas', `${nome}.html`), 'utf8').replaceAll('{{MARCA}}', marcaHtml).replaceAll('{{APP}}', nomeHtml)
       .replace(/(\/xp\/[\w-]+\.(?:js|css))\?v=\w+/g, (tudo, arq) => (versaoXP(arq) ? `${arq}?v=${versaoXP(arq)}` : tudo))
-      .replace('</body>', `<script src="/rastro.js" data-area="xp" defer></script>\n${['criar-conta', 'inicio'].includes(nome) ? '<script src="/sinal.js?v=1" defer></script>\n' : ''}</body>`); // analytics próprio (src/rastro.js) + origem do cadastro (src/sinais.js)
+      .replace('</body>', '<script src="/rastro.js" data-area="xp" defer></script>\n</body>'); // analytics próprio (src/rastro.js). Gymates fora da ponte de anúncios (jurídico 31/12)
   }
   return paginasXP[nome];
 }

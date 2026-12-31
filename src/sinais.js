@@ -12,8 +12,12 @@ const POR_MINUTO = 60;
 const urlBase = (req) => `${req.protocol}://${req.get('host')}`;
 const rede = (req) => ({ ip: req.ip, ua: String(req.get('user-agent') || '').slice(0, 400) }); // só no envio, nunca gravado
 
-// ---------- Origem de quem enviou o formulário (só com aceite dos Termos) ----------
-async function gravarOrigem(req, { produto, solicitacaoId = null, alunoId = null, academiaId = null, sinal }) {
+// Caixa OPCIONAL do /solicitar (jurídico 31/12). Texto exato; mudou o texto → nova versão.
+const TEXTO_CONTATO = 'Opcional: aceito que a MeuZapi envie meu e-mail, WhatsApp, nome e cidade em código (hash) à Meta e ao Google para medir anúncios e montar públicos. Posso retirar quando quiser.';
+const VERSAO_CONTATO = 'solicitar-v1-2026-12-31';
+
+// ---------- Origem de quem enviou o formulário (só com aceite dos Termos). Gymates fica fora da ponte. ----------
+async function gravarOrigem(req, { produto, solicitacaoId = null, alunoId = null, academiaId = null, sinal, contato = false }) {
   const o = D.lerOrigem(sinal);
   const ck = D.lerCookies(req);
   const consent = D.consentiu(req);
@@ -21,47 +25,45 @@ async function gravarOrigem(req, { produto, solicitacaoId = null, alunoId = null
   const fbp = consent && D.FBP.test(ck._fbp || '') ? ck._fbp : null;
   const externalId = (consent && D.externalId(ck.mz_id)) || D.sha(`mz:${produto}:${solicitacaoId || alunoId}`);
   const visita = await visitanteDe(req).catch(() => null);
-  const r = await db.q1(`INSERT INTO origens (produto, solicitacao_id, aluno_id, academia_id, evento_id, visita, external_id, primeiro, ultimo, fbc, fbp, gclid, gbraid, wbraid, clique_em, consentimento_ads)
-    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,to_timestamp($15::double precision / 1000),$16) ON CONFLICT DO NOTHING RETURNING *`,
+  const r = await db.q1(`INSERT INTO origens (produto, solicitacao_id, aluno_id, academia_id, evento_id, visita, external_id, primeiro, ultimo, fbc, fbp, gclid, gbraid, wbraid, clique_em, consentimento_ads,
+    consentimento_contato, consentimento_em, versao_texto)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,to_timestamp($15::double precision / 1000),$16,$17,CASE WHEN $17 THEN now() END,$18) ON CONFLICT DO NOTHING RETURNING *`,
   [produto, solicitacaoId, alunoId, academiaId, o.evento_id, visita, externalId, o.primeiro, o.ultimo, fbc, fbp, o.gclid, o.gbraid, o.wbraid,
-    o.clique_em || (o.fbclid || o.gclid || o.gbraid || o.wbraid ? Date.now() : null), consent]);
+    o.clique_em || (o.fbclid || o.gclid || o.gbraid || o.wbraid ? Date.now() : null), consent, contato, contato ? VERSAO_CONTATO : null]);
   return r;
 }
 const clique = (o) => ({ gclid: o.gclid, gbraid: o.gbraid, wbraid: o.wbraid, em: o.clique_em ? new Date(o.clique_em).getTime() : null });
+
+// O que pode sair: cookie de anúncios → fbc, fbp, external_id e clique; caixa do pedido → e-mail, WhatsApp, nome e cidade em hash.
+// Nenhum dos dois → consentiu false → fila grava "sem_consentimento" com payload null.
+function permitido(o, s) {
+  const ads = !!o?.consentimento_ads;
+  const contato = !!o?.consentimento_contato && !o?.revogado_em;
+  const c = contato ? { email: s.email, telefone: s.whatsapp, nome: s.responsavel, cidade: s.cidade } : {};
+  return {
+    consentiu: ads || contato,
+    userData: D.userDataMeta({ ...c, ...(ads ? { externalId: o.external_id, fbc: o.fbc, fbp: o.fbp } : {}) }),
+    email: c.email, telefone: c.telefone, clique: ads ? clique(o) : {},
+  };
+}
 
 // Nunca derruba o formulário: erro da ponte vai para o log e o pedido segue
 const seguro = (nome, f) => f().catch((e) => { if (e.code !== SEM_TABELA && e.code !== '42703') console.error(`[ponte ${nome}]`, e.message); return null; });
 
 // Pedido do /solicitar (MeuZapi) → evento Lead
-const aoLead = (req, s, sinal) => seguro('lead', async () => {
-  const o = await gravarOrigem(req, { produto: 'meuzapi', solicitacaoId: s.id, sinal });
+// contato = caixa opcional marcada (separada do aceite dos Termos)
+const aoLead = (req, s, sinal, contato = false) => seguro('lead', async () => {
+  const o = await gravarOrigem(req, { produto: 'meuzapi', solicitacaoId: s.id, sinal, contato: contato === true });
   if (!o) return null;
   return P.registrar({
-    evento: 'Lead', eventoId: o.evento_id, origemId: o.id, url: `${urlBase(req)}/solicitar`, consentiu: o.consentimento_ads, rede: rede(req),
-    userData: D.userDataMeta({ email: s.email, telefone: s.whatsapp, nome: s.responsavel, cidade: s.cidade, externalId: o.external_id, fbc: o.fbc, fbp: o.fbp }),
-    email: s.email, telefone: s.whatsapp, clique: clique(o), conteudo: { content_name: 'solicitar' },
-  });
-});
-
-// Cadastro no Gymates → evento CompleteRegistration
-const aoCadastroXp = (req, aluno, sinal) => seguro('cadastro', async () => {
-  const o = await gravarOrigem(req, { produto: 'gymates', alunoId: aluno.id, academiaId: aluno.academia_id, sinal });
-  if (!o) return null;
-  return P.registrar({
-    evento: 'CompleteRegistration', eventoId: o.evento_id, origemId: o.id, url: `${urlBase(req)}/xp/criar-conta`, consentiu: o.consentimento_ads, rede: rede(req),
-    userData: D.userDataMeta({ email: aluno.email, telefone: aluno.telefone, nome: aluno.nome, externalId: o.external_id, fbc: o.fbc, fbp: o.fbp }),
-    email: aluno.email, telefone: aluno.telefone, clique: clique(o), conteudo: { content_name: 'gymates' },
+    evento: 'Lead', eventoId: o.evento_id, origemId: o.id, url: `${urlBase(req)}/solicitar`, rede: rede(req), conteudo: { content_name: 'solicitar' }, ...permitido(o, s),
   });
 });
 
 // Etapa marcada no painel: lead qualificado ou virou cliente (com valor). Sinal offline, o mais forte para o algoritmo.
 const aoEtapa = (s, evento, valor = null) => seguro('etapa', async () => {
   const o = await db.q1('SELECT * FROM origens WHERE solicitacao_id = $1', [s.id]).catch((e) => { if (e.code === SEM_TABELA) return null; throw e; });
-  return P.registrar({
-    evento, eventoId: `${evento === 'Purchase' ? 'cliente' : 'qualificado'}-${s.id}`, origemId: o?.id, consentiu: !!o?.consentimento_ads,
-    userData: D.userDataMeta({ email: s.email, telefone: s.whatsapp, nome: s.responsavel, cidade: s.cidade, externalId: o?.external_id || D.sha(`mz:meuzapi:${s.id}`), fbc: o?.fbc, fbp: o?.fbp }),
-    email: s.email, telefone: s.whatsapp, clique: o ? clique(o) : {}, valor,
-  });
+  return P.registrar({ evento, eventoId: `${evento === 'Purchase' ? 'cliente' : 'qualificado'}-${s.id}`, origemId: o?.id, valor, ...permitido(o, s) });
 });
 
 // ---------- Listas para público personalizado / semelhante / exclusão ----------
@@ -71,11 +73,9 @@ const LISTAS = {
   clientes: "s.status = 'fechou'",
   exclusao: "s.status = 'fechou'", // quem já é cliente: excluir das campanhas de aquisição
 };
-async function lista(nome) {
-  const exige = P.config().exigeConsentimento;
-  return db.q(`SELECT s.email, s.whatsapp, s.responsavel, s.cidade FROM solicitacoes s LEFT JOIN origens o ON o.solicitacao_id = s.id
-    WHERE ${LISTAS[nome]} AND ($1::boolean = false OR o.consentimento_ads) ORDER BY s.id LIMIT 10000`, [exige]);
-}
+// Público só de quem marcou a caixa do pedido e não retirou (cookie de anúncios não autoriza e-mail nem WhatsApp)
+const lista = (nome) => db.q(`SELECT s.email, s.whatsapp, s.responsavel, s.cidade FROM solicitacoes s JOIN origens o ON o.solicitacao_id = s.id
+    WHERE ${LISTAS[nome]} AND o.consentimento_contato AND o.revogado_em IS NULL ORDER BY s.id LIMIT 10000`);
 function linhaPublico(s) {
   const { fn, ln } = D.partesNome(s.responsavel);
   const { ct, st } = D.cidadeUf(s.cidade);
@@ -100,7 +100,7 @@ async function csvGoogle() {
   // Só o que NÃO foi enviado pela API (senão o Google conta duas vezes)
   const rows = await db.q(`SELECT evento, payload FROM ponte_fila WHERE destino = 'google' AND status IN ('simulado', 'erro', 'descartado')
     AND criado_em >= now() - interval '90 days' ORDER BY id`);
-  const linhas = rows.filter((r) => r.payload.gclid || r.payload.userIdentifiers).map(({ evento, payload: p }) => [
+  const linhas = rows.filter((r) => r.payload && (r.payload.gclid || r.payload.userIdentifiers)).map(({ evento, payload: p }) => [
     p.gclid || '', c.google.nomes[evento] || evento, p.conversionDateTime.slice(0, 19), p.conversionValue ?? '', p.conversionValue != null ? 'BRL' : '',
     p.userIdentifiers?.find((u) => u.hashedEmail)?.hashedEmail || '', p.userIdentifiers?.find((u) => u.hashedPhoneNumber)?.hashedPhoneNumber || '',
   ]);
@@ -202,6 +202,21 @@ function montar(app, { rota, Erro, logado, soAdmin, passaNaCatraca }) {
     res.json({ ok: true, linhas: payload.data.length, recebidas: j.num_received ?? null });
   }));
 
+  // Revogação da caixa do pedido (pedido ao encarregado): para os envios e tira dos públicos da Meta
+  app.post('/api/ponte/revogar/:sid', logado, soAdmin, rota(async (req, res) => {
+    if (!/^\d{1,9}$/.test(req.params.sid)) throw new Erro(404, 'Pedido não encontrado');
+    const s = await db.q1(`SELECT s.id, s.email, s.whatsapp, s.responsavel, s.cidade, o.id AS origem_id FROM solicitacoes s
+      LEFT JOIN origens o ON o.solicitacao_id = s.id WHERE s.id = $1`, [req.params.sid])
+      .catch((e) => { if (e.code === SEM_TABELA || e.code === '42703') throw new Erro(409, 'Aplique a migração 2026-12-31-rastreamento.sql'); throw e; });
+    if (!s) throw new Erro(404, 'Pedido não encontrado');
+    if (s.origem_id) {
+      await db.q('UPDATE origens SET consentimento_contato = false, revogado_em = coalesce(revogado_em, now()) WHERE id = $1', [s.origem_id]);
+      // O que ainda não saiu não sai mais
+      await db.q("UPDATE ponte_fila SET status = 'sem_consentimento', payload = NULL, proxima_em = NULL WHERE origem_id = $1 AND status IN ('pendente', 'simulado')", [s.origem_id]);
+    }
+    res.json({ ok: true, meta: await P.tirarDosPublicos(payloadPublicoMeta([s])) });
+  }));
+
   // Reenvio da fila (VPS a cada 10 min, mesma chave dos lembretes)
   app.post('/api/infra/ponte', rota(async (req, res) => {
     if (!A.chaveIgual(req.get('x-infra-key'), process.env.INFRA_KEY)) throw new Erro(401, 'chave inválida');
@@ -209,4 +224,4 @@ function montar(app, { rota, Erro, logado, soAdmin, passaNaCatraca }) {
   }));
 }
 
-module.exports = { montar, aoLead, aoCadastroXp, aoEtapa, csvGoogle, csvPublico, payloadPublicoMeta, lista };
+module.exports = { montar, aoLead, aoEtapa, TEXTO_CONTATO, VERSAO_CONTATO, csvGoogle, csvPublico, payloadPublicoMeta, lista };

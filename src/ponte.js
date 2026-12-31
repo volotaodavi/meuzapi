@@ -15,7 +15,6 @@ function config() {
   return {
     // Sem PONTE_POLITICA_OK=1 (política revisada pelo jurídico) nada liga, mesmo com os IDs
     desligada: e.PONTE_DESLIGADA === '1' || e.PONTE_POLITICA_OK !== '1', semPolitica: e.PONTE_POLITICA_OK !== '1' && e.PONTE_DESLIGADA !== '1',
-    exigeConsentimento: e.PONTE_EXIGE_CONSENTIMENTO !== '0',
     meta: {
       pixel: num(e.META_PIXEL_ID), token: e.META_CAPI_TOKEN || null, teste: /^TEST\w{1,20}$/.test(e.META_TEST_EVENT_CODE || '') ? e.META_TEST_EVENT_CODE : null,
       versao: /^v\d{2}\.0$/.test(e.META_API_VERSION || '') ? e.META_API_VERSION : 'v24.0', navegador: e.META_PIXEL_NAVEGADOR === '1',
@@ -61,7 +60,7 @@ function status() {
   ].map(([item, ok, onde]) => ({ item, ok, onde }));
   return {
     meta, google_api: gApi, google_tag: c.desligada ? (c.google.tag ? parada(true) : c.semPolitica ? 'aguardando ID' : 'desligada') : c.google.tag ? 'ligada' : 'aguardando ID', google_csv: 'pronta',
-    pixel_navegador: c.meta.navegador && c.meta.pixel && !c.desligada, aviso_cookies: algumaLigada(c), exige_consentimento: c.exigeConsentimento, checklist,
+    pixel_navegador: c.meta.navegador && c.meta.pixel && !c.desligada, aviso_cookies: algumaLigada(c), checklist,
   };
 }
 // O que o navegador pode saber (só IDs públicos; token nunca)
@@ -186,11 +185,12 @@ async function registrar(ctx) {
   const destinos = [['meta', () => payloadMeta({ ...ctx, ua: ctx.rede?.ua })]];
   if (GOOGLE.has(ctx.evento)) destinos.push(['google', () => payloadGoogle(ctx, c)]);
   await Promise.all(destinos.map(async ([destino, montar]) => {
-    const payload = montar();
-    if (!payload) return;
-    const st = c.exigeConsentimento && !ctx.consentiu ? 'sem_consentimento' : ligado[destino](c) ? 'pendente' : 'simulado';
-    // Simulação e sem consentimento: payload sem user agent (só o que entra no envio real fica até sair)
-    if (st !== 'pendente' && payload.user_data) delete payload.user_data.client_user_agent;
+    // Sem consentimento (sem cookie de anúncios e sem a caixa do pedido): só o registro, payload null, nada montado
+    const st = !ctx.consentiu ? 'sem_consentimento' : ligado[destino](c) ? 'pendente' : 'simulado';
+    const payload = st === 'sem_consentimento' ? null : montar();
+    if (!payload && st !== 'sem_consentimento') return;
+    // Simulação: payload sem user agent (só o que entra no envio real fica até sair)
+    if (st === 'simulado' && payload.user_data) delete payload.user_data.client_user_agent;
     // Envio na hora: a linha fica "reservada" 2 min para o reenvio da VPS não mandar junto
     const linha = await db.q1(`INSERT INTO ponte_fila (destino, evento, evento_id, origem_id, status, payload, proxima_em) VALUES ($1,$2,$3,$4,$5,$6,now() + interval '2 minutes')
       ON CONFLICT (destino, evento, evento_id) DO NOTHING RETURNING id, destino, payload, tentativas`, [destino, ctx.evento, ctx.eventoId, ctx.origemId || null, st, payload]);
@@ -198,6 +198,32 @@ async function registrar(ctx) {
     saida[destino] = st === 'pendente' ? await tentar(linha, ctx.rede) : st;
   })).catch((e) => { if (e.code === SEM_TABELA) saida.sem_tabela = true; else throw e; });
   return saida;
+}
+
+// Revogação: tira a pessoa de todos os públicos da Meta (DELETE /<id_publico>/users). Ponte desligada → só simula.
+async function tirarDosPublicos(payload, c = config()) {
+  const ids = [...new Set(Object.values(c.meta.publicos).filter(Boolean))];
+  if (!metaLigada(c) || !ids.length || !payload.data.length) return { simulado: true, publicos: ids.length, linhas: payload.data.length };
+  const saida = {};
+  for (const id of ids) {
+    try {
+      const r = await rede(`https://graph.facebook.com/${c.meta.versao}/${id}/users`, {
+        method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ payload, access_token: c.meta.token }), signal: COM_PRAZO(15000),
+      });
+      const j = await r.json().catch(() => ({}));
+      saida[id] = r.ok ? `removido ${j.num_received ?? payload.data.length}` : resumo(`${r.status} ${j.error?.message || ''}`);
+    } catch (e) { saida[id] = resumo(e.message); }
+  }
+  return { removido: saida };
+}
+
+// Prazo da Política: pedido que não virou cliente sai 12 meses depois do último contato (origem e fila vão em cascata).
+// Só roda com a migração aplicada (coluna ultimo_contato_em): sem ela não apaga nada.
+async function limparContatos() {
+  try {
+    const r = await db.q(`DELETE FROM solicitacoes WHERE status <> 'fechou' AND coalesce(ultimo_contato_em, criado_em) < now() - interval '12 months' RETURNING id`);
+    return { apagados: r.length };
+  } catch (e) { if (e.code === '42703' || e.code === SEM_TABELA) return { sem_migracao: true }; throw e; }
 }
 
 // Reenvio (VPS a cada 10 min) + limpeza: simulação 30 dias, resto 90 dias
@@ -219,6 +245,6 @@ async function processarFila(limite = 50) {
 }
 
 module.exports = {
-  config, status, configPublica, registrar, processarFila, payloadMeta, payloadGoogle, enviarMeta, enviarGoogle, dataGoogle,
+  config, status, configPublica, registrar, processarFila, tirarDosPublicos, limparContatos, payloadMeta, payloadGoogle, enviarMeta, enviarGoogle, dataGoogle,
   metaLigada, googleLigada, NAVEGADOR, CONVERSAO, _usarFetch, _zerarToken: () => { tokenGoogle = { v: null, ate: 0 }; },
 };
