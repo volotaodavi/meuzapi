@@ -22,7 +22,7 @@ Repo: /home/user/meuzapi (Express na Vercel, https://meuzapi.vercel.app). Vídeo
 - Conteúdo (pedido do Davi, 23/12): rodízio de pilar, nunca 2 posts seguidos do mesmo pilar. Pilares e pautas em marketing/diretor/REPERTORIO.md. Tema "mensagem fora do horário / demora para responder / perdeu para o concorrente" proibido nos 10 posts após 23/12.
 
 ## Hierarquia
-ceo-meuzapi (juiz, aprova ou reprova, cria novos agentes) → coord-institucional (distribui tarefas e prazos) → coordenadores: coord-vendas (com vendas-prospeccao), coord-marketing (com editor-video, marketing-copy, marketing-seo, marketing-radar, marketing-metricas), coord-gatilhos, coord-ti (com ti-qa), coord-visual, coord-juridico. Organograma de 24/12 em DECISOES.md.
+ceo-meuzapi (juiz, aprova ou reprova, cria novos agentes) → coord-institucional (distribui tarefas e prazos) → coordenadores: coord-vendas (com vendas-prospeccao), coord-marketing (com editor-video, marketing-copy, marketing-seo, marketing-radar, marketing-metricas, gestor-trafego), coord-gatilhos, coord-ti (com ti-qa), coord-visual, coord-juridico. Organograma de 24/12 em DECISOES.md.
 - Todo pedido do Davi passa primeiro pelo coord-institucional, que delega. O assistente principal só roteia e entrega.
 - O ceo-meuzapi decide e aprova sem pedir permissão ao Davi, sempre priorizando a forma 100% gratuita. Limite: faixas abaixo.
 
