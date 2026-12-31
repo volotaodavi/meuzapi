@@ -45,3 +45,12 @@ Fontes: LICENSE de cada repo em raw.githubusercontent.com (30/12); umami prisma/
 3. Consentimento manda: sem aceite, nada sai (Consent Mode e ad_user_data honestos).
 4. Público: clientes (base do semelhante), qualificados, exclusão de quem já é cliente.
 5. URL de anúncio recomendada (Meta, parâmetros dinâmicos): `?utm_source=facebook&utm_medium=paid&utm_campaign={{campaign.name}}&utm_content={{ad.name}}&utm_term={{adset.name}}`. Google: auto-tagging ligado (gclid) + `utm_campaign={campaignid}`.
+
+## 6. Complemento 31/12 (central de ajuda do painel e qualificação automática)
+- Fase de aprendizado da Meta (cerca de 50 eventos de otimização em 7 dias por conjunto de anúncios). Fonte: facebook.com/business/help/112167992830700
+- Público semelhante precisa de público de origem (mínimo 100 pessoas). Fonte: facebook.com/business/help/164749007013531
+- Conversão offline da Meta agora vai pela própria Conversions API (action_source system_generated / physical_store). Fonte: developers.facebook.com/docs/marketing-api/conversions-api/offline-events
+- "Testar eventos" para eventos de servidor (test_event_code). Fonte: facebook.com/business/help/1624255387706033
+- Google Smart Bidding: status "Aprendendo" nunca passa de 7 dias. Fonte: support.google.com/google-ads/answer/13020501 (lido 31/12)
+- Token de desenvolvedor: 22 caracteres, na Central de API da conta de administrador (MCC). Fonte: developers.google.com/google-ads/api/docs/api-policy/developer-token (lido 31/12)
+- Aplicado: aba "Como funciona" (public/rastreamento-ajuda.js) e qualificação automática pela conversa (src/qualificacao.js, pesos dono 3, interesse 3, porte 2, cidade 1, limiar 7).

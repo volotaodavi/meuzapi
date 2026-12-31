@@ -41,10 +41,13 @@ function rtDesenhar(r) {
 }
 
 async function telaRastreamento(C) {
-  C.innerHTML = `<div class="largo" style="max-width:1100px"><div class="botoes" style="margin-bottom:1rem">
+  C.innerHTML = `<div class="largo" style="max-width:1100px"><div class="botoes" role="tablist" style="margin-bottom:.6rem">
+    <button class="btn peq" data-rt-aba="painel" role="tab" aria-selected="true">Painel</button><button class="btn neutro peq" data-rt-aba="ajuda" role="tab" aria-selected="false">Como funciona</button></div>
+    <div id="rt-painel"><div class="botoes" style="margin-bottom:1rem">
     <select id="rt-modelo" style="width:auto" aria-label="Modelo de atribuição"><option value="ultimo">Último toque</option><option value="primeiro">Primeiro toque</option></select>
     <select id="rt-dias" style="width:auto" aria-label="Período"><option value="30">Últimos 30 dias</option><option value="7">Últimos 7 dias</option><option value="90">Últimos 90 dias</option></select>
-    </div><div id="rt-corpo"><p class="suave">Carregando...</p></div></div>`;
+    </div><div id="rt-corpo"><p class="suave">Carregando...</p></div></div><div id="rt-ajuda" hidden></div></div>`;
+  rtAbas(C); // aba "Como funciona" em public/rastreamento-ajuda.js
   const carregar = async () => {
     try {
       $('#rt-corpo', C).innerHTML = rtDesenhar(await api('GET', `/api/ponte/painel?dias=${$('#rt-dias', C).value}&modelo=${$('#rt-modelo', C).value}`));
