@@ -595,3 +595,13 @@ Prova: worktree em origin/main + cherry-pick dos 7 commits (só docs em conflito
 5. 7e43ea9 analytics próprio: APROVADO. Sem cookie, IP vira hash com sal diário, DNT/GPC respeitado, texto de botão só no site público. Migração db/migracoes/2026-12-30-eventos.sql NÃO aplicada: PRECISA DO DAVI (sem ela coleta some em silêncio e painel avisa).
 6. d455e94 skill icm-architect (MIT, skillspector 14/100 LOW) e b2b43f9 scripts/ig-outliers.js (Graph pública, teste 3/3): APROVADO.
 Ficou fora da main: commits anteriores do branch (Reel Confira, pub-joao, prospectar-osm, status-agente) não fazem parte deste pacote.
+
+## 2026-12-31 | ceo-meuzapi | Agente gestor-trafego (pedido do Davi): APROVADO, criado
+Pedido: "performar de acordo com os anúncios, 100% automático... rastreie os bons compradores... traga pessoas do mesmo perfil... nada genérico, coisa estudada."
+- Criado .claude/agents/gestor-trafego.md + docs/equipe/memoria/gestor-trafego.md. Responde ao coord-marketing; trabalha com coord-ti (ponte) e coord-vendas (etapas no painel). Sem model haiku: tarefa de raciocínio.
+- Regras com fonte oficial lida em 31/12 (Meta Business Help: aprendizado, edição significativa, aprendizado limitado, fadiga, semelhante; Marketing API: insights, ad set, leads de conversão; Google Ads Help e API: tCPA, tROAS, status Aprendizado, offline). Links na memória do agente.
+- Faixas: FAZ SOZINHO = ler, diagnosticar, pausar anúncio acima do CPL limite combinado (gasto mínimo 2x limite sem lead ou 3x com CPL alto, 72 h), redistribuir entre conjuntos sem subir total, até 20% por conjunto por dia (regra da casa, não número da Meta). SÓ COM O DAVI = campanha nova, subir total, público grande, evento de otimização, criativo novo, ligar ponte.
+- Ponte desligada → modo simulação (zero chamada de escrita). Sem rotina agendada: rotinas de férias por ordem do Davi; fora do rodízio R12 até voltarem.
+- Achado (bloqueia ligar a ponte): src/sinais.js aoCadastroXp manda CompleteRegistration do Gymates com e-mail, telefone e nome do aluno; política de 30/12 (f9ac678) diz "Gymates fica de fora". Ordem ao coord-ti: tirar o Gymates da ponte antes de PONTE_POLITICA_OK=1. CEO não editou src (TI mexendo).
+- Proposta ao coord-ti: rota agregada GET com INFRA_KEY para o agente ler o painel sem login (só números) e agrupar também por conjunto (utm_term).
+- PRECISA DO DAVI: 12 itens no fim de docs/equipe/memoria/gestor-trafego.md (conta, teto de verba, CPL limite, tokens, públicos, Google, migração, critério de qualificado).

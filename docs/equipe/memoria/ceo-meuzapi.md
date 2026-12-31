@@ -28,3 +28,4 @@ Regra (REGRAS.md § Memória): ler antes de trabalhar; gravar ao terminar; até 
 
 - 2026-12-25: rejulgamento redesign → Playwright via /opt/node-tools/node_modules/playwright + executablePath /usr/bin/google-chrome. Não mudar critério entre REFAZER e rejulgamento; melhoria nova vira backlog.
 - 2026-12-30 pacote LGPD/analytics: política dizia "número interno da conta" e código grava só academia_id → texto legal sempre conferido contra o INSERT real. Branch com commits antigos fora do pacote → cherry-pick em worktree de origin/main, conflito só em docs (juntar). Banco de teste: URL do scripts/rastro-e2e.js. Fonte: DECISOES.md 30/12.
+- 2026-12-31 agente novo com regra técnica → ler a fonte oficial antes (Meta Help é JS: texto vem escapado \u003C no HTML; decodificar e pular blob JSON). Conferir código x política: achado Gymates na ponte (src/sinais.js aoCadastroXp x f9ac678). Número da casa (20%/dia) marcado como nosso, não da Meta. Fonte: DECISOES.md 31/12.
