@@ -292,6 +292,13 @@ test('ponte: lead, simulação, dedup, etapas, CSV, públicos e permissão', { s
     assert.deepEqual(apagados.map((a) => [a.metodo, a.url.replace(/v\d+\.0/, 'v')]).sort(), [['DELETE', 'https://graph.facebook.com/v/111222333/users'], ['DELETE', 'https://graph.facebook.com/v/444555666/users']]);
     assert.equal(apagados[0].corpo.payload.data[0][0], D.sha('bia@gmail.com'));
     assert.ok(!JSON.stringify(rv.j).includes('tok-secreto'), 'token fora da resposta');
+    // Revogar quem nunca marcou a caixa (ponte ligada): o hash não vai à Meta nem para apagar
+    const nApag = apagados.length;
+    const sana = await db.q1("SELECT id FROM solicitacoes WHERE email = 'ana@exemplo.com'");
+    const rvAna = await adm('POST', `/api/ponte/revogar/${sana.id}`);
+    assert.equal(rvAna.status, 200);
+    assert.equal(rvAna.j.meta.nada_enviado, true);
+    assert.equal(apagados.length, nApag, 'sem caixa: nada sai para a Meta');
     assert.equal((await db.q1("SELECT revogado_em FROM origens o JOIN solicitacoes s ON s.id = o.solicitacao_id WHERE s.email = 'bia@gmail.com'")).revogado_em !== null, true);
     assert.equal((await adm('GET', '/api/ponte/publico.csv?lista=leads&destino=meta')).txt.trim().split('\n').length, 1, 'revogados saem dos públicos');
     // Etapa depois da revogação: e-mail não sai mais (cookie de anúncios ainda vale para fbc/fbp)
