@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "preco",
+  "reason": "O teste de 14 dias é grátis e eu até experimentaria, mas depois sobra mais uma mensalidade de R$ 97 num caixa que já está apertado. Não compro um robô para responder cliente que eu mesma consigo atender entre uma aula e outra.",
+  "objection": "Depois dos 14 dias, eu continuo pagando sem ter certeza de que ele economiza tempo ou traz aluno novo que eu não traria sozinha.",
+  "would_change_my_mind": "Se no piloto ele marcasse aulas experimentais de verdade que eu visse virarem matrícula, o suficiente para pagar a mensalidade sozinho.",
+  "price_too_cheap": 19,
+  "price_cheap": 35,
+  "price_expensive": 59,
+  "price_too_expensive": 89
+}

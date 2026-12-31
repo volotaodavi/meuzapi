@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "confianca",
+  "reason": "Eu não quero um robô falando de preço e horário da minha academia com aluno sem eu ver antes. Um horário errado me custa aluno e reclamação, e eu já tenho pouca gente para cuidar do WhatsApp.",
+  "objection": "E se ele responder preço ou horário errado para um aluno e eu só descobrir depois?",
+  "would_change_my_mind": "Testar no piloto e ver que ele só responde o que cadastrei, sem inventar, e que me traz aulas experimentais marcadas de verdade no mês.",
+  "price_too_cheap": 29,
+  "price_cheap": 60,
+  "price_expensive": 150,
+  "price_too_expensive": 250
+}

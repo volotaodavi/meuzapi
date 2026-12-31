@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habito",
+  "reason": "Já cancelei um sistema de gestão em dois meses porque dava mais trabalho do que resolvia. Nessa correria, não tenho cabeça para configurar mais um, mesmo sendo sem custo.",
+  "objection": "Vou ter que cadastrar preços, horários e perguntas frequentes e depois ainda confiar que ele não vai responder errado para um aluno. Se for para ficar mais um painel para olhar, eu não vou olhar.",
+  "would_change_my_mind": "Se nos 14 dias de piloto eu visse que ele respondeu alunos de verdade sem errar preço nem horário, e que eu gastei menos de 15 minutos para configurar.",
+  "price_too_cheap": 19,
+  "price_cheap": 49,
+  "price_expensive": 129,
+  "price_too_expensive": 199
+}

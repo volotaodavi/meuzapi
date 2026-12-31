@@ -1,0 +1,103 @@
+{
+ "n": 20,
+ "seed": 549963,
+ "customer": {
+  "business": "MeuZapi: assistente que responde o WhatsApp da academia 24h (BASE.md). Painel simulado, perfil = HIPÓTESE do ICP, sem dado real de cliente.",
+  "target": "Donos e gestores de academias e estúdios pequenos e médios no Brasil que atendem pelo WhatsApp, sem recepção dedicada. Renda = rendimento mensal do dono em reais (R$)",
+  "where": "Brasil, cidades médias e capitais",
+  "age": [
+   26,
+   55
+  ],
+  "segments": [
+   {
+    "name": "Estúdio pequeno (até 80 alunos, dono atende sozinho)",
+    "share": 0.4,
+    "income": [
+     2617,
+     7850
+    ]
+   },
+   {
+    "name": "Academia de bairro (80 a 300 alunos, 1 ou 2 funcionários)",
+    "share": 0.45,
+    "income": [
+     4755,
+     14264
+    ]
+   },
+   {
+    "name": "Academia média (300+ alunos, sem recepção à noite)",
+    "share": 0.15,
+    "income": [
+     9509,
+     19018
+    ]
+   }
+  ],
+  "behaviours": [
+   {
+    "name": "Faz tudo sozinho",
+    "share": 0.25,
+    "how": "Dá aula, cobra e responde o WhatsApp entre um aluno e outro."
+   },
+   {
+    "name": "Desconfia de robô",
+    "share": 0.2,
+    "how": "Acha que aluno percebe e não gosta de resposta automática."
+   },
+   {
+    "name": "Caça custo",
+    "share": 0.15,
+    "how": "Corta toda mensalidade de sistema que não paga sozinha no mês."
+   },
+   {
+    "name": "Já usa sistema de gestão",
+    "share": 0.15,
+    "how": "Tem sistema de catraca e cobrança e não quer mais uma ferramenta."
+   },
+   {
+    "name": "Testa novidade",
+    "share": 0.1,
+    "how": "Experimenta ferramenta nova se o teste for grátis e rápido."
+   },
+   {
+    "name": "Delega para a recepção",
+    "share": 0.15,
+    "how": "Tem alguém de dia no WhatsApp e só se preocupa com noite e fim de semana."
+   }
+  ],
+  "objections": [
+   "Aluno vai perceber que não é gente e vai se irritar",
+   "Mais uma mensalidade, e meu caixa já está apertado",
+   "Tenho medo do WhatsApp ser bloqueado",
+   "Não tenho tempo de configurar mais um sistema",
+   "E se responder preço ou horário errado?",
+   "Minha academia é pequena, eu mesmo dou conta"
+  ],
+  "habits": [
+   "você responde o WhatsApp da academia no intervalo entre aulas",
+   "você pega o celular às 22h e vê mensagens sem resposta de quem pediu preço",
+   "você fecha a academia sozinho de sábado",
+   "você já testou um sistema de gestão e cancelou em dois meses"
+  ],
+  "income_period": "mes",
+  "cities": [
+   "Campinas (SP)",
+   "Goiânia (GO)",
+   "Londrina (PR)",
+   "Feira de Santana (BA)",
+   "Uberlândia (MG)",
+   "Joinville (SC)",
+   "Ribeirão Preto (SP)",
+   "Juiz de Fora (MG)"
+  ],
+  "_fontes": {
+   "renda": "IBGE, PNAD Contínua anual 2025, tabela SIDRA 4659 (rendimento médio mensal real habitual do trabalho principal, por posição na ocupação), Brasil: conta própria com CNPJ R$ 5.233; empregador com CNPJ R$ 9.509; total dos ocupados R$ 3.447. Conferência trimestral, tabela 5439, 3º tri 2026: empregador R$ 9.238, conta própria R$ 3.140. Consulta em 31/12/2026 via servicodados.ibge.gov.br/api/v3/agregados.",
+   "regra_faixa": "Estúdio pequeno = dono conta própria com CNPJ, média x 0,5 até x 1,5 (R$ 2.617 a R$ 7.850). Academia de bairro = empregador com CNPJ, média x 0,5 até x 1,5 (R$ 4.755 a R$ 14.264). Academia média = empregador com CNPJ da metade de cima, média até 2 x média (R$ 9.509 a R$ 19.018). Multiplicadores são regra de modelagem, não dado.",
+   "fatias": "Fatias de segmento e comportamento, objeções e hábitos são HIPÓTESE do ICP (BASE.md), sem fonte pública.",
+   "preco": "R$ 97 por mês = piso da proposta B (BASE.md, regra do Davi). Não é dado público."
+  }
+ },
+ "pitch": "MeuZapi, um assistente que responde o WhatsApp da sua academia 24h, só com o que você cadastrou no painel (preços, horários, perguntas frequentes).\nAgenda aula experimental ou avaliação física e chama alguém da sua equipe quando o assunto é desconto, reclamação ou cancelamento.\nConecta lendo um QR Code, nada a instalar. Os atendimentos ficam num painel para você acompanhar.\nPiloto de 14 dias sem custo. Depois, a partir de R$ 97 por mês, com cancelamento livre."
+}

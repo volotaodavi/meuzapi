@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habito",
+  "reason": "Já testei um sistema de gestão e cancelei em dois meses. Minha academia é pequena, eu mesmo dou conta, e a recepção cuida do WhatsApp de dia.",
+  "objection": "Quem garante que o robô não vai falar besteira com meu aluno de noite e no fim de semana, quando ninguém da equipe está olhando?",
+  "would_change_my_mind": "Ver academia do meu tamanho usando por um mês inteiro, incluindo noite e fim de semana, sem erro de preço ou horário e sem precisar de mim para ajustar nada.",
+  "price_too_cheap": 19,
+  "price_cheap": 49,
+  "price_expensive": 129,
+  "price_too_expensive": 179
+}

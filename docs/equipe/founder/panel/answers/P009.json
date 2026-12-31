@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "confianca",
+  "reason": "Não compraria agora. Quem responde o WhatsApp da academia sou eu, e se o robô errar um preço ou um horário quem leva a bronca é a aluna, não o robô. Só testaria o piloto grátis, e dinheiro só depois de ver ele responder certo.",
+  "objection": "E se responder preço ou horário errado?",
+  "would_change_my_mind": "Ver no piloto, com as minhas informações, que ele responde preço e horário certinho e que eu consigo desligar quando quiser.",
+  "price_too_cheap": 19,
+  "price_cheap": 49,
+  "price_expensive": 149,
+  "price_too_expensive": 249
+}

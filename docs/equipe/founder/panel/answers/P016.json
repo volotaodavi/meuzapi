@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "confianca",
+  "reason": "Não gosto de robô falando com aluno. Se o aluno perceber que do outro lado não tem gente, vai se irritar e quem paga a conta sou eu. Dei a academia pra cuidar há anos, não vou entregar o WhatsApp pra uma máquina.",
+  "objection": "Como eu sei que ele não vai prometer desconto ou horário que eu não tenho e me colocar numa roubada?",
+  "would_change_my_mind": "Ver conversas reais de academias parecidas com a minha, sem reclamação de aluno, e saber que eu consigo assumir a conversa na hora.",
+  "price_too_cheap": 29,
+  "price_cheap": 49,
+  "price_expensive": 79,
+  "price_too_expensive": 149.90
+}

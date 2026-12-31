@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "confianca",
+  "reason": "Já tenho sistema de catraca e cobrança e não quero mais uma ferramenta para aprender e pagar. Minha maior preocupação é o aluno perceber que é robô e se irritar com a academia.",
+  "objection": "Como vou saber que o robô não vai dar uma resposta errada sobre preço ou horário e deixar um aluno irritado, sem eu ver na hora?",
+  "would_change_my_mind": "Ver um dono de academia parecida usando por algumas semanas e me mostrar que os alunos não reclamam e que as conversas ficam boas de verdade.",
+  "price_too_cheap": 19,
+  "price_cheap": 49,
+  "price_expensive": 129,
+  "price_too_expensive": 199
+}

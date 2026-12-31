@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "confianca",
+  "reason": "Já tenho sistema de catraca e cobrança e não quero mais uma ferramenta para aprender. Um robô respondendo meus alunos sem eu ver é exatamente o tipo de coisa que me tira o sono, e 14 dias grátis não resolvem isso.",
+  "objection": "E se ele responder preço ou horário errado? Quem paga o mico é eu, e aluno que recebe informação errada não volta.",
+  "would_change_my_mind": "Ver no piloto que ele não erra nenhum preço nem horário do meu estúdio, e que eu não preciso mexer no sistema que já uso.",
+  "price_too_cheap": 19,
+  "price_cheap": 49,
+  "price_expensive": 79,
+  "price_too_expensive": 150
+}

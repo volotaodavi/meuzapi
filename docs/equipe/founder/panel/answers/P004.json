@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "confianca",
+  "reason": "Tenho medo do WhatsApp da academia ser bloqueado se eu ligar isso lendo um QR Code. Perder o número é perder os alunos, e não vou arriscar isso por um robô que ainda nem sei se funciona.",
+  "objection": "Se o WhatsApp vai ser bloqueado e se o aluno percebe que está falando com robô. Aluno percebe resposta automática e fica irritado, ainda mais na hora de reclamar.",
+  "would_change_my_mind": "Testar no piloto de 14 dias e ver que o número não cai e que os alunos não percebem que é robô.",
+  "price_too_cheap": 29,
+  "price_cheap": 49,
+  "price_expensive": 79,
+  "price_too_expensive": 149
+}

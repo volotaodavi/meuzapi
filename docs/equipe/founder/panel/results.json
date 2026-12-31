@@ -1,0 +1,149 @@
+{
+ "business": "MeuZapi: assistente que responde o WhatsApp da academia 24h (BASE.md). Painel simulado, perfil = HIPÓTESE do ICP, sem dado real de cliente.",
+ "seed": 549963,
+ "dealt": 20,
+ "answered": 20,
+ "skipped": [],
+ "buys": 0,
+ "passes": 20,
+ "buy_rate": 0.0,
+ "by_segment": [
+  [
+   "Estúdio pequeno (até 80 alunos, dono atende sozinho)",
+   8,
+   0.0
+  ],
+  [
+   "Academia de bairro (80 a 300 alunos, 1 ou 2 funcionários)",
+   9,
+   0.0
+  ],
+  [
+   "Academia média (300+ alunos, sem recepção à noite)",
+   3,
+   0.0
+  ]
+ ],
+ "by_behaviour": [
+  [
+   "Já usa sistema de gestão",
+   3,
+   0.0
+  ],
+  [
+   "Desconfia de robô",
+   4,
+   0.0
+  ],
+  [
+   "Caça custo",
+   3,
+   0.0
+  ],
+  [
+   "Delega para a recepção",
+   3,
+   0.0
+  ],
+  [
+   "Faz tudo sozinho",
+   5,
+   0.0
+  ],
+  [
+   "Testa novidade",
+   2,
+   0.0
+  ]
+ ],
+ "by_income": [
+  [
+   "R$ 5.100 a R$ 9.900/mês",
+   7,
+   0.0
+  ],
+  [
+   "R$ 9.900/mês ou mais",
+   7,
+   0.0
+  ],
+  [
+   "abaixo de R$ 5.100/mês",
+   6,
+   0.0
+  ]
+ ],
+ "why_not": [
+  [
+   "confianca",
+   12,
+   [
+    "Já tenho sistema de catraca e cobrança e não quero mais uma ferramenta para aprender. Um robô respondendo meus alunos sem eu ver é exatamente o tipo de coisa que me tira o sono, e 14 dias grátis não resolvem isso.",
+    "Já tenho sistema de catraca e cobrança e não quero mais uma ferramenta para aprender e pagar. Minha maior preocupação é o aluno perceber que é robô e se irritar com a academia."
+   ],
+   [
+    "P001",
+    "P002"
+   ]
+  ],
+  [
+   "habito",
+   5,
+   [
+    "Eu mesmo dou conta do WhatsApp entre uma aula e outra, e sei o que cada aluno quer. Não vou colocar um robô respondendo em nome da academia pra depois ter que corrigir o que ele falou.",
+    "Já testei um sistema de gestão e cancelei em dois meses. Minha academia é pequena, eu mesmo dou conta, e a recepção cuida do WhatsApp de dia."
+   ],
+   [
+    "P007",
+    "P008"
+   ]
+  ],
+  [
+   "preco",
+   2,
+   [
+    "O teste de 14 dias é grátis e eu até experimentaria, mas depois sobra mais uma mensalidade de R$ 97 num caixa que já está apertado. Não compro um robô para responder cliente que eu mesma consigo atender entre uma aula e outra.",
+    "Eu tenho uns 80 alunos e cuido de tudo sozinho, então o WhatsApp já é um problema. Mas mais uma mensalidade fixa com o caixa apertado todo mês não cabe agora. Topo testar o piloto de graça, só isso."
+   ],
+   [
+    "P010",
+    "P020"
+   ]
+  ],
+  [
+   "necessidade",
+   1,
+   [
+    "Quem atende o WhatsApp de dia é a recepção e eu dou conta do resto no intervalo das aulas. A única brecha que eu vejo é a noite e o fim de semana, e isso não justifica pagar R$ 97 por mês num robô que responde aluno sem eu ver."
+   ],
+   [
+    "P006"
+   ]
+  ]
+ ],
+ "why_yes": [],
+ "flip": [
+  "Ver no piloto que ele não erra nenhum preço nem horário do meu estúdio, e que eu não preciso mexer no sistema que já uso.",
+  "Ver um dono de academia parecida usando por algumas semanas e me mostrar que os alunos não reclamam e que as conversas ficam boas de verdade.",
+  "Ver no piloto que os alunos não percebem que é automático, que nenhum reclamou e que as perguntas de desconto e cancelamento chegam pro meu time sem sumir.",
+  "Testar no piloto de 14 dias e ver que o número não cai e que os alunos não percebem que é robô.",
+  "Ver no piloto que ele agenda aula experimental de verdade, sem eu precisar ligar de volta, e que nenhum aluno reclama de estar falando com robô.",
+  "Se eu olhar as conversas da noite e do fim de semana e ver em número que estou perdendo matrícula por não responder, eu testaria o piloto de 14 dias.",
+  "Se durante o piloto ele respondesse as perguntas que meus alunos de verdade mandam, sem eu precisar revisar nada e sem constranger ninguém.",
+  "Ver academia do meu tamanho usando por um mês inteiro, incluindo noite e fim de semana, sem erro de preço ou horário e sem precisar de mim para ajustar nada.",
+  "Ver no piloto, com as minhas informações, que ele responde preço e horário certinho e que eu consigo desligar quando quiser.",
+  "Se no piloto ele marcasse aulas experimentais de verdade que eu visse virarem matrícula, o suficiente para pagar a mensalidade sozinho.",
+  "Ver, durante o piloto de 14 dias na minha própria academia, conversas reais em que o aluno não percebe que é robô e as respostas batem com o que eu cadastrei.",
+  "Ver, durante o piloto de 14 dias, ele respondendo corretamente as perguntas de preço e horário do meu próprio cadastro, sem inventar nada.",
+  "Testar no piloto e ver que ele só responde o que cadastrei, sem inventar, e que me traz aulas experimentais marcadas de verdade no mês.",
+  "Se em 5 minutos, só lendo o QR Code, ele já estiver respondendo aluno de verdade com as informações certas, e eu puder ver cada conversa sem precisar fazer nada.",
+  "Se nos 14 dias de piloto eu visse que ele respondeu alunos de verdade sem errar preço nem horário, e que eu gastei menos de 15 minutos para configurar.",
+  "Ver conversas reais de academias parecidas com a minha, sem reclamação de aluno, e saber que eu consigo assumir a conversa na hora.",
+  "Ver por escrito que o WhatsApp não bloqueia o número por causa do assistente.",
+  "Ver ele respondendo certo, com meus preços e horários reais, durante o piloto, sem eu precisar mexer no sistema que já uso.",
+  "Ver no piloto que ele responde preço e horário certinho, sem inventar nada, e que só me chama para desconto, reclamação e cancelamento sem eu precisar ficar vigiando.",
+  "Se no piloto de 14 dias ficar provado que ele marca aula experimental e avaliação que eu não estaria pegando de outro jeito, a ponto de pagar os 97 com folga."
+ ],
+ "purchases_first_month_per_buyer": null,
+ "price_answers": 20
+}

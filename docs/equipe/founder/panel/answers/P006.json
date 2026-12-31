@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "necessidade",
+  "reason": "Quem atende o WhatsApp de dia é a recepção e eu dou conta do resto no intervalo das aulas. A única brecha que eu vejo é a noite e o fim de semana, e isso não justifica pagar R$ 97 por mês num robô que responde aluno sem eu ver.",
+  "objection": "Se o robô passar preço ou horário errado, ou prometer uma aula experimental que não existe, quem perde aluno e dinheiro sou eu, e eu nem fico sabendo na hora.",
+  "would_change_my_mind": "Se eu olhar as conversas da noite e do fim de semana e ver em número que estou perdendo matrícula por não responder, eu testaria o piloto de 14 dias.",
+  "price_too_cheap": 19,
+  "price_cheap": 40,
+  "price_expensive": 70,
+  "price_too_expensive": 97
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "confianca",
+  "reason": "Já vejo o aluno percebendo que do outro lado não tem gente e ficando irritado, e aluno irritado cancela. Pra mim, economizar R$ 97 não compensa arriscar a relação com quem paga minha conta.",
+  "objection": "Se o aluno perceber que é robô e reclamar ou sair da academia, eu perco mais do que economizo. Quem garante que ele não vai se incomodar?",
+  "would_change_my_mind": "Ver no piloto que ele agenda aula experimental de verdade, sem eu precisar ligar de volta, e que nenhum aluno reclama de estar falando com robô.",
+  "price_too_cheap": 19,
+  "price_cheap": 49,
+  "price_expensive": 79,
+  "price_too_expensive": 129
+}

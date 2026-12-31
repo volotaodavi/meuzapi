@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "confianca",
+  "reason": "Eu já respondo o WhatsApp da academia entre uma aula e outra e não tenho tempo para cadastrar preço, horário e pergunta frequente num sistema novo. E se o robô falar errado com um aluno sobre desconto ou horário, quem vai ter que resolver sou eu.",
+  "objection": "Quanto tempo eu vou gastar configurando isso antes de ele responder direito, e como vou saber se ele não está inventando resposta para o aluno?",
+  "would_change_my_mind": "Ver no piloto que ele responde preço e horário certinho, sem inventar nada, e que só me chama para desconto, reclamação e cancelamento sem eu precisar ficar vigiando.",
+  "price_too_cheap": 29,
+  "price_cheap": 49,
+  "price_expensive": 79,
+  "price_too_expensive": 150
+}

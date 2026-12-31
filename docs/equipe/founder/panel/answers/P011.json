@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "confianca",
+  "reason": "Já cancelei um sistema de gestão em dois meses e não quero pagar de novo por coisa que não dá certo. Também não gosto de robô falando com aluno, porque aluno percebe e fica com cara de resposta automática.",
+  "objection": "Meu aluno vai perceber que é robô e vai achar ruim? E se ele perguntar preço ou horário e o robô responder errado, eu só vou descobrir depois que já perdi o aluno.",
+  "would_change_my_mind": "Ver, durante o piloto de 14 dias na minha própria academia, conversas reais em que o aluno não percebe que é robô e as respostas batem com o que eu cadastrei.",
+  "price_too_cheap": 29,
+  "price_cheap": 49,
+  "price_expensive": 79,
+  "price_too_expensive": 129
+}
