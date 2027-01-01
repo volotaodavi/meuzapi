@@ -20,7 +20,8 @@ async function telaControle(a, box) {
         : ligado ? '<button class="btn perigo" id="ctl-status" data-status="configurando">Desligar assistente</button>' : '<button class="btn" id="ctl-status" data-status="ativa">Ligar assistente</button>'}
     </div>
     <div class="folha"><h2>Aviso no seu WhatsApp</h2>
-      <p class="suave">Quando uma conversa passar para a equipe, o WhatsApp da academia manda uma mensagem curta para o número do dono, com o nome do aluno e o motivo. Máximo de 10 avisos por hora.</p>
+      <p class="suave">Quando uma conversa passar para a equipe, o WhatsApp da academia manda uma mensagem curta para o número do dono, com o primeiro nome do aluno e o motivo. Máximo de 10 avisos por hora.</p>
+      ${(() => { const h = c.historico.find((x) => String(x.acao).startsWith('trocou o número')); return h ? `<p class="suave peq-txt">Número trocado por ${esc(h.por)} em ${ctlData(h.em)}</p>` : ''; })()}
       <form id="ctl-aviso">
         <label class="campo"><span>WhatsApp do dono (com DDD)</span><input type="tel" name="numero" inputmode="tel" autocomplete="tel" placeholder="11 91234-5678" value="${esc(ctlFone(c.aviso.numero))}" ${podeNumero ? '' : 'disabled'}>
           <small>${podeNumero ? 'Use o seu número pessoal, diferente do WhatsApp da academia. Mensagens deste número para a academia não recebem resposta do assistente.' : 'Só a academia cadastra este número.'}</small></label>
@@ -70,7 +71,7 @@ async function blocosDono(a, box) {
   const cartao = (r) => `<div class="rascunho" data-rid="${r.id}" style="padding:.75rem 0;border-top:1px solid var(--linha)">
       <div><b>${esc(r.nome || telefone(r.telefone))}</b> <a class="peq-txt" href="#/a/${a.id}/atendimentos/${r.lead_id}">abrir conversa</a></div>
       ${r.pergunta ? `<p class="suave peq-txt" style="margin:.3rem 0">Aluno: ${esc(r.pergunta)}</p>` : ''}
-      <label class="campo"><span>Resposta sugerida${r.acao === 'transbordo' ? ' (conversa vai para a equipe)' : r.acao === 'agendar' ? ' (horário já reservado)' : ''}</span><textarea rows="3" maxlength="4000">${esc(r.texto)}</textarea></label>
+      <label class="campo"><span>Resposta sugerida${r.acao === 'transbordo' ? ' (conversa vai para a equipe)' : r.acao === 'consultar' ? ' (pedido de horário fica na Agenda para a equipe confirmar)' : ''}</span><textarea rows="3" maxlength="4000">${esc(r.texto)}</textarea></label>
       <span class="botoes"><button class="btn peq" data-r="enviar">Enviar</button><button class="btn neutro peq" data-r="descartar">Descartar</button></span></div>`;
   const piloto = !p ? '' : !p.comecou ? `<div class="folha" style="max-width:none" id="piloto"><h2>Relatório do piloto (14 dias)</h2><p class="suave">Começa na primeira resposta do assistente a um aluno.</p></div>`
     : `<div class="folha" style="max-width:none" id="piloto"><h2>Relatório do piloto ${p.terminou ? '(14 dias, final)' : `· dia ${p.dia} de 14`}</h2>

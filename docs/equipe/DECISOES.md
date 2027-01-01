@@ -622,3 +622,10 @@ Prova: npm test 77/77 com TEST_DATABASE_URL local (espelho: ponte desligada → 
 - Correção do CEO: "1 pedidos bons" → singular/plural em src/espelho-diag.js.
 - Pendente (não bloqueia): src/app.js 1121 linhas (antigo, regra de 500); Davi preencher CPL limite e custo alvo na aba "O que fazer"; colunas Meta/Google seguem em traço até ads_read e ponte ligada (PRECISA DO DAVI).
 - Migração 2026-12-31-espelho.sql aplicada em produção pelo coordenador com ok do Davi; CEO não aplicou nem mexeu em variáveis.
+
+## 2027-01-01 CEO: controle do dono (6 pedidos pós painel Founder) APROVADO 8,8 após correção
+- Commits 6ecf3ad, 6c1eb28, 38b1473, 9a97b66 (cherry-pick na main, só estes). Prova: npm test 79/79 banco local (main tem menos testes que o branch), controle.test.js 2/2 com casos novos. Sem migração (academias.config.controle).
+- Conferido: rotas por minhaAcademia (B não vê rascunho de A); aviso só ao número cadastrado pela academia, 10/h, conta no freio; resposta do dono não vira conversa (ehDono em processarEntrada e registrarDoCelular); follow-up parado no aquecimento; texto do FAQ e painel diz "reduz, não elimina".
+- Corrigido pelo CEO: (a) rascunho reservava vaga antes da aprovação → descartado deixava aula fantasma com lembrete ao aluno; agora rascunho força confirmar_equipe (vira pedido na Agenda). (b) celular BR sem o 9 no JID → dono virava aluno; compara sem o 9. (c) LGPD minimização: aviso leva só primeiro nome ou final do telefone. (d) troca do número do aviso entra no histórico e aparece no painel.
+- Ponto 1 (qualquer conta da equipe troca o número): aceito por ora. Sistema não tem papel dono x atendente; toda conta academia já mexe em tudo. Troca agora registrada com nome. Tarefa: papel "dono" na equipe quando houver 2ª conta em academia real.
+- Ponto 2 (vaga reservada no rascunho): recusado → corrigido em (a).

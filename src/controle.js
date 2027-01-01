@@ -43,7 +43,10 @@ function emAquecimento(ctl, agora = Date.now()) {
   return agora < fim ? new Date(fim) : null;
 }
 
-const ehDono = (academia, telefone) => { const n = lerControle(academia.config).aviso.numero; return !!n && n === String(telefone || ''); };
+// Celular BR antigo chega do WhatsApp sem o 9 (55 + DDD + 8 dígitos): compara sem ele
+const sem9 = (t) => { const d = String(t || ''); return /^55\d{2}9\d{8}$/.test(d) ? d.slice(0, 4) + d.slice(5) : d; };
+const mesmoNumero = (a, b) => !!a && !!b && sem9(a) === sem9(b);
+const ehDono = (academia, telefone) => mesmoNumero(lerControle(academia.config).aviso.numero, telefone);
 
 // Freio da IA: protege a cota e o chip, corta laço com outro robô. Número novo tem limite menor.
 async function freioIA(academia, leadId) {
@@ -64,7 +67,8 @@ async function freioIA(academia, leadId) {
 
 const linha = (s, max) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, max);
 function textoAviso(academia, lead, motivo) {
-  const quem = linha(lead.nome, 60) || `+${lead.telefone}`;
+  // LGPD (minimização): só o primeiro nome ou o final do telefone; o resto fica no painel
+  const quem = linha(lead.nome, 60).split(' ')[0] || `final ${String(lead.telefone || '').slice(-4)}`;
   return `MeuZapi · ${linha(academia.nome, 60)}\nConversa passou para a equipe.\nAluno: ${quem}\nMotivo: ${linha(motivo, 140) || 'pediu atendimento'}\nResponda pelo painel ou pelo WhatsApp da academia.`;
 }
 
@@ -72,7 +76,7 @@ function textoAviso(academia, lead, motivo) {
 async function avisarDono(academia, lead, motivo) {
   const ctl = lerControle(academia.config);
   if (!ctl.aviso.ativo || !ctl.aviso.numero) return 'desligado';
-  if (ctl.aviso.numero === lead.telefone) return 'proprio_dono';
+  if (mesmoNumero(ctl.aviso.numero, lead.telefone)) return 'proprio_dono';
   const lim = emAquecimento(ctl) ? Math.min(normal().porMinuto, ctl.aquecimento.por_minuto) : normal().porMinuto;
   const r = await db.q1(`SELECT count(*) FILTER (WHERE motivo = $2)::int AS hora,
       count(*) FILTER (WHERE criado_em > now() - interval '1 minute')::int AS minuto
@@ -214,6 +218,7 @@ function rotas({ logado, Erro, minhaAcademia, soConversas, rota }) {
       por_minuto: inteiro(aq.por_minuto, 1, normal().porMinuto, antes.aquecimento.por_minuto), por_dia: inteiro(aq.por_dia, 10, 2000, antes.aquecimento.por_dia) };
     await salvarControle(a.id, (ctl) => {
       let novo = { ...ctl, aviso, rascunho, aquecimento };
+      if (aviso.numero !== antes.aviso.numero) novo = comHistorico(novo, req.parceiro, `trocou o número do aviso (final ${aviso.numero.slice(-4) || 'vazio'})`);
       if (aviso.ativo !== antes.aviso.ativo) novo = comHistorico(novo, req.parceiro, aviso.ativo ? 'ligou o aviso ao dono' : 'desligou o aviso ao dono');
       if (rascunho.ativo !== antes.rascunho.ativo) novo = comHistorico(novo, req.parceiro, rascunho.ativo ? 'ligou o modo rascunho' : 'desligou o modo rascunho');
       return novo;
