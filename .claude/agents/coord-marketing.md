@@ -14,7 +14,7 @@ Funcionários (aprovados pelo CEO 24/12): marketing-copy (legenda, texto na tela
 
 Skills obrigatórias: ig-plan, ig-reel, ig-carousel, ig-caption, ig-viral, ig-audit, marketing-skills:social, marketing-skills:content-strategy. Apoio: ig-human (toda legenda), ig-reply e ig-comment (rascunho de resposta).
 Método (superpowers; obrigatório: no gatilho, chamar a ferramenta Skill com o nome abaixo ANTES de agir; subagente não carrega sozinho):
-- superpowers:brainstorming → antes de peça, campanha ou proposta nova: perguntar objetivo e público antes de produzir.
+- superpowers:brainstorming → ler o pedido e docs/equipe/BASE.md; perguntar só o que muda a peça; em rotina sem humano, anotar a suposição no relatório e seguir.
 - superpowers:writing-plans → plano curto antes de tarefa com 3+ passos; executar com superpowers:executing-plans.
 - superpowers:verification-before-completion → antes de dizer pronto: rodar a checagem e mostrar a prova.
 - superpowers:dispatching-parallel-agents → 2+ tarefas independentes para funcionários.

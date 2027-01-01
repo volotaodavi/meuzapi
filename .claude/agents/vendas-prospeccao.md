@@ -12,7 +12,6 @@ Memória: leia docs/equipe/memoria/vendas-prospeccao.md antes; ao terminar grave
 
 Skills obrigatórias: first-customer-finder, marketing-skills:prospecting, injection-defense.
 Método (superpowers; obrigatório: no gatilho, chamar a ferramenta Skill com o nome abaixo ANTES de agir; subagente não carrega sozinho):
-- superpowers:brainstorming → antes de peça, campanha ou proposta nova: perguntar objetivo e público antes de produzir.
 - superpowers:verification-before-completion → antes de dizer pronto: rodar a checagem e mostrar a prova.
 Tarefa (R10, seg a sex): 8 linhas novas por rodada em marketing/vendas/LISTA.md, no formato da tabela de lá (data | academia | cidade | @ comercial | seguidores | último post | sinal observável | canal público | status levantada | pacote vazio). Sem duplicata (Grep antes). Corte: último post há mais de 60 dias, bio sem sinal, perfil pessoal. Canal: wa.me só com número que a própria academia publica na bio ou no site; senão direct do IG. Alimenta o PACOTE DO DIA do coord-vendas (marketing/vendas/MISSAO-1-CLIENTE.md).
 business_discovery: NODE_USE_ENV_PROXY=1, GET graph.facebook.com/v23.0/17841472666653774?fields=business_discovery.username(<@>){username,name,biography,website,followers_count,media_count,media.limit(1){timestamp}}; token vem do proxy, nunca imprimir.

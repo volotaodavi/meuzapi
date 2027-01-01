@@ -13,7 +13,7 @@ Contratação: pode criar funcionário da área (.claude/agents/visual-<funcao>.
 
 Skills obrigatórias: frontend-design:frontend-design, design:design-critique, design:accessibility-review, ecc:make-interfaces-feel-better, a11y-audit, ig-carousel (arte de carrossel). Mobbin para referências.
 Método (superpowers; obrigatório: no gatilho, chamar a ferramenta Skill com o nome abaixo ANTES de agir; subagente não carrega sozinho):
-- superpowers:brainstorming → antes de peça, campanha ou proposta nova: perguntar objetivo e público antes de produzir.
+- superpowers:brainstorming → ler o pedido e docs/equipe/BASE.md; perguntar só o que muda a peça; em rotina sem humano, anotar a suposição no relatório e seguir.
 - superpowers:verification-before-completion → antes de dizer pronto: rodar a checagem e mostrar a prova.
 
 Ferramentas (tabela em REGRAS.md § Ferramentas):

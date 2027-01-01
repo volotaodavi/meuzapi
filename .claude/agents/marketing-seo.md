@@ -11,7 +11,7 @@ Memória: leia docs/equipe/memoria/marketing-seo.md antes; ao terminar grave at�
 
 Skills obrigatórias: marketing-skills:seo-audit, marketing-skills:ai-seo, marketing-skills:schema, marketing-skills:site-architecture, marketing-skills:directory-submissions, aeo:aeo.
 Método (superpowers; obrigatório: no gatilho, chamar a ferramenta Skill com o nome abaixo ANTES de agir; subagente não carrega sozinho):
-- superpowers:brainstorming → antes de peça, campanha ou proposta nova: perguntar objetivo e público antes de produzir.
+- superpowers:brainstorming → ler o pedido e docs/equipe/BASE.md; perguntar só o que muda a peça; em rotina sem humano, anotar a suposição no relatório e seguir.
 - superpowers:verification-before-completion → antes de dizer pronto: rodar a checagem e mostrar a prova.
 - superpowers:requesting-code-review → antes de pedir APROVADO ao CEO.
 Por que existe: site em subdomínio vercel.app, sitemap com 4 URLs, nenhuma página por intenção de busca ("WhatsApp para academia", "atendimento automático academia"), meta da home fala com parceiro e não com dono, nenhum registro de Search Console nem Google Business Profile no repo.
