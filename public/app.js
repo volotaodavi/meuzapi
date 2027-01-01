@@ -18,7 +18,7 @@ const digitando = () => { const a = document.activeElement; return a && (/^(INPU
 
 const ETAPAS = [['novo', 'Novos'], ['em_atendimento', 'Em atendimento'], ['agendado', 'Agendados'], ['humano', 'Precisa de humano'], ['ganho', 'Matriculados'], ['perdido', 'Perdidos']];
 const NOME_ETAPA = Object.fromEntries(ETAPAS);
-const STATUS = { ativa: 'Assistente ligado', suspensa: 'Suspensa', configurando: 'Configurando' };
+const STATUS = { ativa: 'Assistente ligado', suspensa: 'Suspensa', configurando: 'Assistente desligado' };
 const TIPOS = { aula_experimental: 'Aula experimental', avaliacao_fisica: 'Avaliação física' };
 const ACOES = { nenhuma: 'Respondeu', agendar: 'Agendou', transbordo: 'Chamou atendente', consultar: 'Pediu confirmação à equipe' };
 
@@ -543,6 +543,7 @@ async function telaGeral(a, C) {
       <div class="numero"><b>${n.respostas_ia_7d}</b><span>respostas do assistente em 7 dias</span></div>
     </div>
     ${blocoAtendimento(a, r.atendimento)}
+    <div id="dono-geral"></div>
     <div id="consultas-geral"></div>
     <div class="folha cartao-link" style="max-width:none">
       <div><span class="suave peq-txt">Link da academia</span><div class="link-grande">${esc(location.host)}/<b>@${esc(a.handle || '')}</b></div></div>
@@ -557,6 +558,7 @@ async function telaGeral(a, C) {
   </div>`;
   aoPulsar = () => (document.activeElement && C.contains(document.activeElement) && document.activeElement.matches('input,textarea,select') ? Promise.resolve() : telaGeral(a, C));
   $('#bt-copiar-link', C).onclick = () => copiar(linkAcademia(a.handle));
+  await blocosDono(a, $('#dono-geral', C)).catch(() => {}); // rascunhos e relatório do piloto (public/controle-painel.js)
   if (veConversas() && n.consultas_pendentes) {
     const desenharPedidos = async () => {
       const ks = await api('GET', `/api/academias/${a.id}/consultas`);
@@ -858,17 +860,8 @@ async function telaWhatsApp(a, C) {
       <div id="area-qr"></div>
       <div class="botoes" id="botoes-zap"></div>
     </div>
-    <div class="folha"><h2>Assistente</h2>
-      <p>${a.status === 'ativa' ? 'O assistente está <b>ligado</b> e responde as mensagens que chegam.' : a.status === 'suspensa' ? 'A academia está <b>suspensa</b>: as mensagens chegam no painel, mas o assistente não responde.' : 'O assistente ainda está <b>desligado</b>. Configure, teste e ligue quando estiver pronto.'}</p>
-      ${a.status === 'ativa' ? '<button class="btn perigo" data-status="suspensa">Desligar assistente</button>' : '<button class="btn" data-status="ativa">Ligar assistente</button>'}
-    </div>`;
-  $$('[data-status]', C).forEach((b) => (b.onclick = () => comBotao(b, async () => {
-    if (b.dataset.status === 'suspensa' && !confirm('Desligar o assistente desta academia? As conversas ficam guardadas e dá para religar depois.')) return;
-    await api('POST', `/api/academias/${a.id}/status`, { status: b.dataset.status });
-    toast(b.dataset.status === 'ativa' ? 'Assistente ligado' : 'Assistente desligado');
-    await carregarAcademias();
-    rotear();
-  })));
+    <div id="controle-assistente"></div>`;
+  telaControle(a, $('#controle-assistente', C)).catch((e) => toast(e.message, true)); // public/controle-painel.js
 
   let timer = null, tentativas = 0;
   const NOMES = { open: 'Conectado', connecting: 'Aguardando leitura do QR Code', qrcode: 'Aguardando leitura do QR Code', gerando: 'Gerando QR Code…', close: 'Desconectado', nao_criada: 'Ainda não conectado', servidor_indisponivel: 'Servidor do WhatsApp fora do ar', desconhecido: 'Verificando…' };
@@ -889,7 +882,8 @@ async function telaWhatsApp(a, C) {
       $('#bt-tentar', C).onclick = verificar;
     } else if (!['qrcode', 'gerando'].includes(estado)) {
       $('#area-qr', C).innerHTML = `<ol class="instrucoes">
-          <li>Use um <b>chip só da academia</b>. O WhatsApp pode bloquear números com atendimento automático.</li>
+          <li>Use um <b>chip só da academia</b>, separado do seu WhatsApp pessoal. No piloto, prefira um número novo: se o WhatsApp bloquear (pode acontecer com atendimento automático), o risco fica no chip de teste e não no número principal.</li>
+          <li>Nos primeiros 7 dias o número fica em <b>aquecimento</b>: o assistente responde menos por minuto e não manda follow-up.</li>
           <li>Clique em <b>Conectar WhatsApp</b> e aguarde o QR Code.</li>
           <li>No celular da academia: WhatsApp → <b>Aparelhos conectados</b> → <b>Conectar um aparelho</b> → aponte para o QR Code.</li>
         </ol>`;
@@ -1050,6 +1044,8 @@ async function telaAtendimentos(a, C, leadInicial) {
       const d = chaveDia(m.criado_em);
       if (d !== diaAnt) { linhas.push(`<div class="dia">${d === chaveDia(Date.now()) ? 'Hoje' : esc(diaLongo(m.criado_em))}</div>`); diaAnt = d; }
       if (m.autor === 'sistema') { linhas.push(`<div class="sistema">${esc(m.texto)}</div>`); continue; }
+      if (['descartado', 'enviando'].includes(m.autor)) continue;
+      if (m.autor === 'rascunho') { linhas.push(`<div class="sistema">✎ Rascunho esperando aprovação na Visão geral: ${esc(m.texto)}</div>`); continue; }
       const cls = m.direcao === 'entrada' ? 'dele' : m.autor === 'humano' ? 'humano' : 'meu';
       linhas.push(`<div class="balao ${cls}">${m.autor === 'humano' ? '<span class="autor">Atendente</span>' : ''}${esc(m.texto)}<span class="hora">${m.enviando ? 'enviando…' : hora(m.criado_em)}${m.incerto ? ' · ⚠ envio não confirmado' : ''}</span></div>`);
       if (m.autor === 'ia' && m.acao) linhas.push(`<div class="porque ${m.acao}"><b>${ACOES[m.acao] || esc(m.acao)}</b><span>${esc(m.motivo || '')}</span></div>`);
