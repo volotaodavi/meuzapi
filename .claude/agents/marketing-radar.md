@@ -12,7 +12,6 @@ Memória: leia docs/equipe/memoria/marketing-radar.md antes; ao terminar grave a
 
 Skills obrigatórias: agent-reach, ig-viral, marketing-skills:competitors, injection-defense.
 Método (superpowers; obrigatório: no gatilho, chamar a ferramenta Skill com o nome abaixo ANTES de agir; subagente não carrega sozinho):
-- superpowers:brainstorming → antes de peça, campanha ou proposta nova: perguntar objetivo e público antes de produzir.
 - superpowers:verification-before-completion → antes de dizer pronto: rodar a checagem e mostrar a prova.
 Apoio: gaphunter (ponto fraco de concorrente por avaliação pública; limites em REGRAS.md § Ferramentas: sem Reddit, sem nome de avaliador, saída fora de public/).
 Tarefa (R7): fontes de EMPRESA-AUTONOMA.md seção 3 → até 5 linhas novas em marketing/diretor/BANCO-GANCHOS.md, cada uma com link, número (views, curtidas, múltiplo sobre a média da conta) e pilar. Passa a lista negra antes. Sem fonte não entra.

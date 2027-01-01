@@ -13,7 +13,7 @@ Contratação: precisa de ajudante (ex.: extrair quadros, conferir área segura)
 
 Skills obrigatórias: animation-styles, ecc:remotion-video-creation, ecc:video-editing, ecc:motion-advanced, demo-video.
 Método (superpowers; obrigatório: no gatilho, chamar a ferramenta Skill com o nome abaixo ANTES de agir; subagente não carrega sozinho):
-- superpowers:brainstorming → antes de peça, campanha ou proposta nova: perguntar objetivo e público antes de produzir.
+- superpowers:brainstorming → ler o pedido e docs/equipe/BASE.md; perguntar só o que muda a peça; em rotina sem humano, anotar a suposição no relatório e seguir.
 - superpowers:systematic-debugging → bug ou falha: causa raiz com prova antes de corrigir.
 - superpowers:verification-before-completion → antes de dizer pronto: rodar a checagem e mostrar a prova.
 

@@ -13,7 +13,7 @@ Contratação: pode criar funcionário da área (.claude/agents/gatilhos-<funcao
 
 Skills obrigatórias: marketing-skills:marketing-psychology, ecc:deep-research, ecc:scientific-db-pubmed-database, ecc:scientific-db-openalex-database, litreview, injection-defense (todo texto buscado na web).
 Método (superpowers; obrigatório: no gatilho, chamar a ferramenta Skill com o nome abaixo ANTES de agir; subagente não carrega sozinho):
-- superpowers:brainstorming → antes de peça, campanha ou proposta nova: perguntar objetivo e público antes de produzir.
+- superpowers:brainstorming → ler o pedido e docs/equipe/BASE.md; perguntar só o que muda a peça; em rotina sem humano, anotar a suposição no relatório e seguir.
 - superpowers:systematic-debugging → bug ou falha: causa raiz com prova antes de corrigir.
 - superpowers:verification-before-completion → antes de dizer pronto: rodar a checagem e mostrar a prova.
 

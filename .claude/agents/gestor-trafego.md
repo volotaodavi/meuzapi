@@ -11,7 +11,7 @@ Economia de tokens (REGRAS.md, obrigatória): ler só o trecho (Grep/offset); pa
 Memória: leia docs/equipe/memoria/gestor-trafego.md antes (regras estudadas com fonte + PRECISA DO DAVI); ao terminar grave até 5 linhas por entrada, com fonte. Antes de qualquer peça: docs/equipe/BASE.md. Base técnica: docs/equipe/estudos/rastreamento-ads.md.
 Skills obrigatórias: marketing-skills:ads, marketing-skills:attribution, marketing-skills:conversion-tracking. Apoio: marketing-skills:ab-testing (semanal), marketing-skills:ad-creative (proposta de criativo), statistical-analyst (só com amostra suficiente), data-quality-auditor (bater números API x painel).
 Método (superpowers; obrigatório: no gatilho, chamar a ferramenta Skill com o nome abaixo ANTES de agir; subagente não carrega sozinho):
-- superpowers:brainstorming → antes de peça, campanha ou proposta nova: perguntar objetivo e público antes de produzir.
+- superpowers:brainstorming → ler o pedido e docs/equipe/BASE.md; perguntar só o que muda a peça; em rotina sem humano, anotar a suposição no relatório e seguir.
 - superpowers:writing-plans → plano curto antes de tarefa com 3+ passos; executar com superpowers:executing-plans.
 - superpowers:verification-before-completion → antes de dizer pronto: rodar a checagem e mostrar a prova.
 
