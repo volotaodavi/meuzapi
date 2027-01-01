@@ -94,6 +94,9 @@ test('fluxo completo da MeuZapi', { skip: !URL_BANCO && 'defina TEST_DATABASE_UR
   const qr = await chamar('POST', `/api/academias/${id}/whatsapp/conectar`, null, par.cookie);
   assert.equal(qr.j.estado, 'qrcode');
   assert.ok(qr.j.qrcode.startsWith('data:image'));
+  // Conectar liga o aquecimento do número novo (test/controle.test.js); aqui o fluxo é de número já aquecido
+  assert.ok((await chamar('GET', `/api/academias/${id}/controle`, null, par.cookie)).j.aquecimento.ate);
+  await chamar('PUT', `/api/academias/${id}/controle`, { aquecimento: { dias: 0 } }, par.cookie);
 
   // Webhook: academia ainda "configurando" -> grava mas não responde
   const { webhook_token: tok, instancia } = await db.q1('SELECT webhook_token, instancia FROM academias WHERE id = $1', [id]);

@@ -7,6 +7,7 @@ const A = require('./auth');
 const L = require('./logica');
 const evo = require('./evolution');
 const motor = require('./motor');
+const controle = require('./controle');
 const ia = require('./ia');
 const { conferirUrlExterna } = require('./rede');
 
@@ -352,6 +353,7 @@ app.put('/api/academias/:id', logado, rota(async (req, res) => {
   // Chave do Gemini: "••••xxxx" significa "manter a atual"; vazio remove. Parceiro não mexe nisso.
   if (!ehAdmin(req) || String(nova.gemini_key || '').startsWith('••••')) nova.gemini_key = a.config?.gemini_key || '';
   if (!ehAdmin(req)) nova.webhook_url = a.config?.webhook_url || '';
+  if (a.config?.controle) nova.controle = a.config.controle; else delete nova.controle; // só muda pelas rotas de controle
   nova.respostas_rapidas = nova.respostas_rapidas
     .filter((r) => r && String(r.texto || '').trim())
     .slice(0, 60)
@@ -375,12 +377,10 @@ app.put('/api/academias/:id', logado, rota(async (req, res) => {
 }));
 
 // Ativar / suspender (ex.: academia não pagou) — dados ficam guardados.
-app.post('/api/academias/:id/status', logado, soGestor, rota(async (req, res) => {
+// O dono (papel academia) também liga e desliga; quem fez fica registrado (src/controle.js).
+app.post('/api/academias/:id/status', logado, rota(async (req, res) => {
   const a = await minhaAcademia(req);
-  const status = req.body.status;
-  if (!['ativa', 'suspensa', 'configurando'].includes(status)) throw new Erro(400, 'Status inválido');
-  const r = await db.q1('UPDATE academias SET status = $2, atualizado_em = now() WHERE id = $1 RETURNING *', [a.id, status]);
-  res.json(semSegredos(r, req));
+  res.json(semSegredos(await controle.mudarStatus(a, req.parceiro, req.body.status, Erro), req));
 }));
 
 // Excluir de vez (pede o nome da academia como confirmação).
@@ -461,6 +461,7 @@ app.post('/api/academias/:id/whatsapp/conectar', logado, rota(async (req, res) =
     await evo.criarInstancia(a.instancia, webhook);
   }
   if (estado === 'open') return res.json({ estado: 'open' });
+  await controle.marcarConexao(a.id); // número novo: começa o aquecimento
   const c = await evo.conectar(a.instancia);
   res.json({ estado: c?.base64 ? 'qrcode' : 'gerando', qrcode: c?.base64 || null, codigo_pareamento: c?.pairingCode || null });
 }));
@@ -468,6 +469,7 @@ app.post('/api/academias/:id/whatsapp/conectar', logado, rota(async (req, res) =
 app.post('/api/academias/:id/whatsapp/desconectar', logado, soAdmin, rota(async (req, res) => {
   const a = await minhaAcademia(req);
   await evo.desconectar(a.instancia).catch((e) => { console.error('[whatsapp desconectar]', e.message); throw new Erro(502, ehAdmin(req) ? e.message : 'O servidor do WhatsApp não respondeu. Tente de novo em alguns minutos.'); });
+  await controle.limparConexao(a.id); // próximo número conectado passa pelo aquecimento
   res.json({ ok: true });
 }));
 
@@ -549,7 +551,7 @@ app.delete('/api/academias/:id/conhecimento/:did', logado, rota(async (req, res)
 app.get('/api/academias/:id/leads', logado, soConversas, rota(async (req, res) => {
   const a = await minhaAcademia(req);
   res.json(await db.q(`SELECT l.*,
-      (SELECT texto FROM mensagens m WHERE m.lead_id = l.id AND m.autor <> 'sistema' ORDER BY criado_em DESC, id DESC LIMIT 1) AS ultima_mensagem,
+      (SELECT texto FROM mensagens m WHERE m.lead_id = l.id AND m.autor IN ('cliente', 'ia', 'humano') ORDER BY criado_em DESC, id DESC LIMIT 1) AS ultima_mensagem,
       (SELECT min(inicio) FROM agendamentos g WHERE g.lead_id = l.id AND g.status = 'confirmado' AND g.inicio > now()) AS proximo_agendamento,
       (SELECT nome FROM parceiros p WHERE p.id = l.atendente_id) AS atendente_nome
     FROM leads l WHERE l.academia_id = $1 ORDER BY l.atualizado_em DESC LIMIT 500`, [a.id]));
@@ -653,6 +655,7 @@ app.post('/api/academias/:id/leads/:lid/enviar', logado, soConversas, rota(async
   const [m] = await db.q(`INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto, id_envio) VALUES ($1, $2, 'saida', 'humano', $3, $4)
     ON CONFLICT (academia_id, id_envio) WHERE id_envio IS NOT NULL DO NOTHING RETURNING id`, [a.id, l.id, texto, idEnvio]);
   if (!m) return res.json({ ok: true, repetido: true });
+  await db.q("UPDATE mensagens SET autor = 'descartado' WHERE lead_id = $1 AND autor = 'rascunho'", [l.id]); // equipe respondeu: sugestão sai
   const pausar = () => db.q("UPDATE leads SET bot_ativo = false, pausado_em = now(), etapa = CASE WHEN etapa IN ('novo','em_atendimento') THEN 'humano' ELSE etapa END, atualizado_em = now() WHERE id = $1", [l.id]);
   try {
     await evo.enviarTexto(a.instancia, l.telefone, texto);
@@ -742,38 +745,6 @@ app.post('/api/whatsapp/webhook/:token', rota(async (req, res) => {
 }));
 
 // ---------- Visão geral da academia (números + passos para ficar pronta) ----------
-// Tempo de resposta (mediana, 7 dias) contado da 1ª mensagem de cada sequência do cliente,
-// separado por quem respondeu primeiro (robô ou equipe), e quem está esperando a equipe agora.
-async function metricasAtendimento(academiaId, comNomes) {
-  const tempos = await db.q(`WITH m AS (
-      SELECT id, lead_id, direcao, criado_em, lag(direcao) OVER (PARTITION BY lead_id ORDER BY criado_em, id) AS ant
-      FROM mensagens WHERE academia_id = $1 AND autor <> 'sistema' AND criado_em > now() - interval '7 days'),
-    ini AS (
-      SELECT id, lead_id, criado_em, lead(criado_em) OVER (PARTITION BY lead_id ORDER BY criado_em, id) AS proxima
-      FROM m WHERE direcao = 'entrada' AND ant IS DISTINCT FROM 'entrada')
-    SELECT q.autor, count(*)::int AS n,
-      percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM r.criado_em - i.criado_em)) AS mediana_s
-    FROM ini i CROSS JOIN (VALUES ('ia'), ('humano')) q(autor) CROSS JOIN LATERAL (
-      SELECT criado_em FROM mensagens x WHERE x.lead_id = i.lead_id AND x.direcao = 'saida' AND x.autor = q.autor AND coalesce(x.motivo, '') NOT LIKE 'lembrete%'
-        AND (x.criado_em, x.id) > (i.criado_em, i.id) AND (i.proxima IS NULL OR x.criado_em < i.proxima)
-      ORDER BY x.criado_em, x.id LIMIT 1) r
-    GROUP BY q.autor`, [academiaId]);
-  const de = (autor) => tempos.find((t) => t.autor === autor);
-  // Esperando a equipe: robô pausado e nenhum humano respondeu depois da última mensagem do cliente
-  const esperando = await db.q(`SELECT l.id, l.nome, l.telefone, e.criado_em AS desde
-    FROM leads l CROSS JOIN LATERAL (
-      SELECT id, criado_em FROM mensagens x WHERE x.lead_id = l.id AND x.direcao = 'entrada' ORDER BY x.criado_em DESC, x.id DESC LIMIT 1) e
-    WHERE l.academia_id = $1 AND NOT l.bot_ativo AND l.etapa NOT IN ('ganho', 'perdido')
-      AND NOT EXISTS (SELECT 1 FROM mensagens h WHERE h.lead_id = l.id AND h.autor = 'humano' AND (h.criado_em, h.id) > (e.criado_em, e.id))
-    ORDER BY e.criado_em LIMIT 6`, [academiaId]);
-  return {
-    robo: de('ia') ? { mediana_s: Math.round(de('ia').mediana_s), n: de('ia').n } : null,
-    equipe: de('humano') ? { mediana_s: Math.round(de('humano').mediana_s), n: de('humano').n } : null,
-    esperando_total: esperando.length,
-    esperando: comNomes ? esperando : [],
-  };
-}
-
 app.get('/api/academias/:id/resumo', logado, rota(async (req, res) => {
   const a = await minhaAcademia(req);
   const n = await db.q1(`SELECT
@@ -800,7 +771,7 @@ app.get('/api/academias/:id/resumo', logado, rota(async (req, res) => {
       equipe: !!(await db.q1("SELECT 1 FROM parceiros WHERE academia_id = $1 AND papel = 'academia' AND ativo", [a.id])),
     },
     whatsapp,
-    atendimento: await metricasAtendimento(a.id, podeVerConversas(req)),
+    atendimento: await controle.metricasAtendimento(a.id, podeVerConversas(req)),
   });
 }));
 
@@ -1108,6 +1079,7 @@ app.get('/favicon.ico', (_req, res) => res.redirect(301, '/logo.svg'));
 app.get(/^\/@[A-Za-z0-9._-]+\/?$/, (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'academia.html')));
 app.get('/convite/:token', (_req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'convite.html')));
 app.use(require('./equipe')(logado, Erro));
+app.use(controle.rotas({ logado, Erro, minhaAcademia, soConversas, rota }));
 app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
 
 // Erros

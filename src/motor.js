@@ -6,6 +6,7 @@ const ia = require('./ia');
 const evo = require('./evolution');
 const { conferirUrlExterna } = require('./rede');
 const qualificacao = require('./qualificacao');
+const controle = require('./controle');
 
 // Explica a falha de envio em palavras simples para o atendente.
 function motivoFalhaEnvio(e) {
@@ -132,10 +133,12 @@ async function aplicarDecisao(academia, leadId, dec) {
       `UPDATE leads SET etapa = $2, bot_ativo = $3, pausado_em = CASE WHEN $4 THEN now() ELSE pausado_em END,
        nome = COALESCE(nome, $5), objetivo = COALESCE($6, objetivo), atualizado_em = now() WHERE id = $1`,
       [lead.id, etapa, pausar ? false : lead.bot_ativo, pausar, dec.nome, dec.objetivo]);
+    // Modo rascunho: a resposta fica esperando a equipe aprovar no painel (a sugestão anterior sai de cena)
+    if (dec.rascunho) await c.query("UPDATE mensagens SET autor = 'descartado' WHERE lead_id = $1 AND autor = 'rascunho'", [lead.id]);
     await c.query(
-      "INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto, acao, motivo) VALUES ($1, $2, 'saida', 'ia', $3, $4, $5)",
-      [academia.id, lead.id, texto, acao, motivo]);
-    return { lead: { ...lead, etapa }, texto, acao, motivo, etapa, agendamento, consulta, resumo };
+      "INSERT INTO mensagens (academia_id, lead_id, direcao, autor, texto, acao, motivo) VALUES ($1, $2, 'saida', $6, $3, $4, $5)",
+      [academia.id, lead.id, texto, acao, motivo, dec.rascunho ? 'rascunho' : 'ia']);
+    return { lead: { ...lead, etapa }, texto, acao, motivo, etapa, agendamento, consulta, resumo, rascunho: !!dec.rascunho };
   });
 }
 
@@ -156,18 +159,6 @@ async function buscarMaterial(academiaId, historico) {
     console.error('[material]', e.message);
     return []; // sem material a IA segue com o que já sabe; nunca derruba o atendimento
   }
-}
-
-// Freio da IA: protege a cota da academia e corta laço com outro robô respondendo sozinho
-async function freioIA(academiaId, leadId) {
-  const porMinuto = Number(process.env.IA_LIMITE_MINUTO) || 30;
-  const porConversa = Number(process.env.IA_LIMITE_CONVERSA_10MIN) || 15;
-  const r = await db.q1(`SELECT
-      (SELECT count(*) FROM mensagens WHERE academia_id = $1 AND autor = 'ia' AND coalesce(motivo, '') NOT LIKE 'lembrete%' AND criado_em > now() - interval '1 minute')::int AS minuto,
-      (SELECT count(*) FROM mensagens WHERE lead_id = $2 AND autor = 'ia' AND coalesce(motivo, '') NOT LIKE 'lembrete%' AND criado_em > now() - interval '10 minutes')::int AS conversa`, [academiaId, leadId]);
-  if (r.minuto >= porMinuto) return 'muitas conversas no mesmo minuto';
-  if (r.conversa >= porConversa) return 'conversa longa demais em pouco tempo (pode ser outro robô respondendo)';
-  return null;
 }
 
 // Aluno respondeu ao lembrete (SIM / REMARCAR) ou deu nota depois da aula: trata sem gastar IA
@@ -202,6 +193,7 @@ const temMaisNova = async (leadId, msgId) =>
 
 // Fluxo completo de uma mensagem recebida no WhatsApp.
 async function processarEntrada(academia, msg) {
+  if (controle.ehDono(academia, msg.telefone)) return { status: 'numero_do_dono' }; // resposta do dono ao aviso não vira conversa
   const lead = await db.q1(
     `INSERT INTO leads (academia_id, telefone, nome) VALUES ($1, $2, $3)
      ON CONFLICT (academia_id, telefone) DO UPDATE SET nome = COALESCE(leads.nome, EXCLUDED.nome), atualizado_em = now()
@@ -249,24 +241,26 @@ async function responder(academia, lead, msg) {
   }
 
   const historico = (await db.q(
-    "SELECT direcao, texto FROM mensagens WHERE lead_id = $1 AND autor <> 'sistema' ORDER BY criado_em DESC, id DESC LIMIT 20", [lead.id])).reverse();
+    "SELECT direcao, texto FROM mensagens WHERE lead_id = $1 AND autor IN ('cliente', 'ia', 'humano') ORDER BY criado_em DESC, id DESC LIMIT 20", [lead.id])).reverse();
   const cfg = L.normalizarConfig(academia.config);
   const livres = L.horariosLivres(await ocupados(academia.id), cfg.agenda);
   const pendente = await db.q1("SELECT inicio FROM consultas WHERE lead_id = $1 AND status = 'pendente' ORDER BY id DESC LIMIT 1", [lead.id]);
   const material = await buscarMaterial(academia.id, historico);
   const agendaResp = await respostaDaAgenda(lead, msg.texto, cfg);
   const corpo = L.montarPedidoGemini(L.montarPrompt(cfg, appDoAluno(academia)), { ...lead, material, remarcando: agendaResp?.remarcando, aguardando: pendente && L.rotuloHorario(L.fmt(new Date(pendente.inicio))) }, historico, livres);
-  const freio = await freioIA(academia.id, lead.id);
+  const freio = await controle.freioIA(academia, lead.id);
   const dec = agendaResp?.dec ? agendaResp.dec : freio
     ? L.corrigirDecisao({ resposta: L.FALLBACK, acao: 'transbordo', motivo: `IA pausada: ${freio}` }, msg.texto, cfg)
     : L.revisarAgendamento(L.corrigirDecisao(L.interpretarGemini(await ia.chamarGemini(corpo, chaveIA(academia))), msg.texto, cfg), livres, cfg);
   // Chegou mensagem nova enquanto a IA pensava: descarta esta resposta; a mais nova responde tudo
   if (msg.id && await temMaisNova(lead.id, msg.id)) return { status: 'agrupada', lead };
+  if (controle.lerControle(academia.config).rascunho.ativo) dec.rascunho = true;
   const r = await aplicarDecisao(academia, lead.id, dec);
   if (r.pausado) return { status: 'humano_atendendo', lead: r.lead };
 
-  let enviado = true;
-  try {
+  let enviado = !r.rascunho;
+  // Rascunho: sai só quando a equipe aprovar no painel
+  if (!r.rascunho) try {
     await evo.enviarTexto(academia.instancia, lead.telefone, r.texto);
   } catch (e) {
     enviado = false;
@@ -279,8 +273,11 @@ async function responder(academia, lead, msg) {
 
   if (r.agendamento) await emitirEvento(academia, 'agendou', { lead: resumoLead(r.lead), agendamento: { tipo: r.agendamento.tipo, inicio: L.fmt(new Date(r.agendamento.inicio)) } });
   if (r.consulta) await emitirEvento(academia, 'confirmar_horario', { lead: resumoLead(r.lead), consulta: { id: r.consulta.id, tipo: r.consulta.tipo, inicio: L.fmt(new Date(r.consulta.inicio)) } });
-  if (r.acao === 'transbordo') await emitirEvento(academia, 'precisa_humano', { lead: resumoLead(r.lead), motivo: r.motivo, resumo: r.resumo, texto: msg.texto });
-  return { status: 'respondida', enviado, ...r };
+  if (r.acao === 'transbordo') {
+    await emitirEvento(academia, 'precisa_humano', { lead: resumoLead(r.lead), motivo: r.motivo, resumo: r.resumo, texto: msg.texto });
+    r.aviso_dono = await controle.avisarDono(academia, r.lead, r.motivo).catch(() => 'falhou');
+  }
+  return { status: r.rascunho ? 'rascunho' : 'respondida', enviado, ...r };
 }
 
 const resumoLead = (l) => ({ id: l.id, telefone: l.telefone, nome: l.nome, etapa: l.etapa });
@@ -363,7 +360,7 @@ async function responderConsulta(academia, consultaId, { vaga, personal }, quem)
 async function retomarConversa(academia, leadId) {
   const lead = await db.q1('SELECT * FROM leads WHERE id = $1 AND academia_id = $2', [leadId, academia.id]);
   if (!lead || !lead.bot_ativo || academia.status !== 'ativa') return { status: 'nada' };
-  const ult = await db.q1("SELECT direcao, texto FROM mensagens WHERE lead_id = $1 AND autor <> 'sistema' ORDER BY criado_em DESC, id DESC LIMIT 1", [lead.id]);
+  const ult = await db.q1("SELECT direcao, texto FROM mensagens WHERE lead_id = $1 AND autor IN ('cliente', 'ia', 'humano') ORDER BY criado_em DESC, id DESC LIMIT 1", [lead.id]);
   if (!ult || ult.direcao !== 'entrada') return { status: 'nada' };
   return responder(academia, lead, { texto: ult.texto });
 }
@@ -432,8 +429,9 @@ async function enviarFollowups({ feito = { enviados: 0, falhas: 0, pendentes: fa
   const academias = await db.q("SELECT * FROM academias WHERE status = 'ativa' AND config->'followup'->'ativo' = 'true'::jsonb ORDER BY random()");
   for (const a of academias) {
     if (cheio()) { feito.pendentes = true; break; }
+    if (controle.emAquecimento(controle.lerControle(a.config))) continue; // número novo: nada de envio ativo
     const lista = await db.q(`SELECT l.id, l.nome, l.telefone, l.followup_n FROM leads l
-      JOIN LATERAL (SELECT direcao, criado_em FROM mensagens m WHERE m.lead_id = l.id AND m.autor <> 'sistema' ORDER BY m.criado_em DESC, m.id DESC LIMIT 1) u ON true
+      JOIN LATERAL (SELECT direcao, criado_em FROM mensagens m WHERE m.lead_id = l.id AND m.autor IN ('cliente', 'ia', 'humano') ORDER BY m.criado_em DESC, m.id DESC LIMIT 1) u ON true
       WHERE l.academia_id = $1 AND l.bot_ativo AND NOT l.nao_contatar AND l.etapa IN ('novo', 'em_atendimento') AND u.direcao = 'saida'
         AND NOT EXISTS (SELECT 1 FROM agendamentos g WHERE g.lead_id = l.id AND g.status = 'confirmado' AND g.inicio > now())
         AND ((${FOLLOWUP.join(') OR (')}))
@@ -462,6 +460,7 @@ async function enviarFollowups({ feito = { enviados: 0, falhas: 0, pendentes: fa
 // O dono/atendente respondeu pelo app do WhatsApp no celular da academia: a conversa registra (a IA passa
 // a enxergar) e o robô pausa, igual a responder pelo painel. Só vale para contatos que já estão no MeuZapi.
 async function registrarDoCelular(academia, msg) {
+  if (controle.ehDono(academia, msg.telefone)) return { status: 'ignorada' }; // aviso ao dono não pausa nada
   const lead = await db.q1('SELECT * FROM leads WHERE academia_id = $1 AND telefone = $2', [academia.id, msg.telefone]);
   if (!lead) return { status: 'ignorada' }; // conversa pessoal do dono: não entra
   // Eco do que o próprio MeuZapi enviou (robô, painel, lembrete): mesmo texto há pouco tempo -> ignora
