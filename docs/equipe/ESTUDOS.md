@@ -212,3 +212,9 @@
 - Diz: 7 lições do CEO do Duolingo (capa fala "14"): motivação é o produto; concorrente = Instagram/TikTok; gamificação; sessão curta (3 min); sequência de uso (8% dos ativos sem falhar 1 dia em 1 ano); voltar todo dia; notificação só quando vale. Último slide + legenda = anúncio dos programas presenciais pagos do G4 ("link da bio e aplique-se"). Sem "comenta X".
 - Verdade: conteúdo editorial + anúncio. Sem ferramenta, skill ou repo → nada para skillspector nem instalar. Citações sem fonte na peça (não conferidas).
 - Serve? Só como checagem de produto do Gymates. Já existe: sequência + escudo (src/xp.js usaEscudo/ganhaEscudo, máx 2), XP/nível/baú/marcos 7/30/100/365 (src/xp-dopamina.js, src/xp-jogo.js), push só em evento social/DM, grupos sem push (src/xp-push.js). Nada a mudar. Gymates segurado pelo Davi (BASE.md) → sem ação.
+
+## 01/01/2027 · coord-ti · Story 4065112159481463494 (@matheusgobbi, "Como fazer isso de fato?")
+- Coleta sem login: `yt-dlp --no-cookies` → "You need to log in" (story exige login). og (UA facebookexternalhit) só dá título genérico + foto de perfil. Parei aí, sem conta nem cookie.
+- Hora do story pelo ID (`(id>>23)+1314220021721` ms) = 01/01/2027 15:59 UTC. business_discovery (@meuzapi): último post público 01/01 01:58 UTC (Reel DhoppxYI38L, retrospectiva 2026, sem ferramenta). Nenhum post/Reel no mesmo horário → conteúdo do story não achado em público.
+- Perfil: Matheus Fernandes, founder Fitfolio (app fitness, concorrente de nicho do Gymates), 66k seguidores. Tema recorrente: Claude/Claude Code para editar vídeo e criar app, quase tudo isca "comenta SKILL/EDIT/APP" → link só na DM (login) → BLOQUEADO pelo mesmo motivo do Reel DhWKX1UBBUT.
+- Verdade: sem conteúdo verificável, nada instalado, nada para skillspector. Pendência: Davi manda print ou gravação de tela do story (ou 1 frase do que mostra).
