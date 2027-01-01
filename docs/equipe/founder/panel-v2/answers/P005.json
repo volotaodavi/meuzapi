@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "preco",
+  "reason": "Eu corto qualquer mensalidade que não se pague no mês, e não vejo como esse assistente se paga: não sei quantos alunos ele me traria de volta. Ainda tem o risco de bloquearem o número da academia, e aí perco o WhatsApp.",
+  "objection": "Aluno vai perceber que não é gente e vai se irritar. Se a pessoa pergunta preço e recebe resposta de robô, ela some, e eu fico com a fama.",
+  "would_change_my_mind": "Ver no piloto, no painel, agendamentos e conversas de noite que eu teria perdido, com o número de alunos que voltaram por causa disso.",
+  "price_too_cheap": 19,
+  "price_cheap": 40,
+  "price_expensive": 60,
+  "price_too_expensive": 90
+}

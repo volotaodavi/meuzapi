@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habito",
+  "reason": "Já cancelei um sistema de gestão em dois meses porque deu mais trabalho do que economizou. Agora me falam de mais um sistema ligado ao meu WhatsApp, e a minha primeira reação é 'não tenho tempo de configurar isso'.",
+  "objection": "E se o número for bloqueado? O WhatsApp é o que me traz aluno e dinheiro, e ele não volta. Não aposto o meu número num piloto de 14 dias.",
+  "would_change_my_mind": "Se eu visse no piloto, com o meu número, que ele não erra preço nem horário e que o risco de bloqueio é pequeno de verdade, e se a configuração levasse uns quinze minutos sem eu precisar mexer em nada.",
+  "price_too_cheap": 29,
+  "price_cheap": 49,
+  "price_expensive": 79,
+  "price_too_expensive": 150
+}

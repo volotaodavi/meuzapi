@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "confianca",
+  "reason": "Não quero robô falando com aluno no meu WhatsApp. Aluno percebe na hora, acha ruim e eu é que levo a fama. E se o número for bloqueado e não volta, eu perco o canal que a academia usa para tudo.",
+  "objection": "Se o número for bloqueado, como a academia fica sem WhatsApp? Isso é o que mais pesa, porque não tem como desfazer.",
+  "would_change_my_mind": "Ver no piloto que os alunos não percebem que é robô e que o número não corre risco nenhum.",
+  "price_too_cheap": 29,
+  "price_cheap": 47,
+  "price_expensive": 127,
+  "price_too_expensive": 199
+}

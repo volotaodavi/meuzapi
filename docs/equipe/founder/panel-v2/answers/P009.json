@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "confianca",
+  "reason": "Não compro. Eu não sei se ele vai responder preço ou horário errado para os meus alunos, e ainda tem o risco de o número da academia ser bloqueado e não voltar. Eu só tenho esse WhatsApp para tudo.",
+  "objection": "E se ele responder preço ou horário errado e o aluno vier na hora errada ou pagar valor errado? Quem leva a culpa sou eu.",
+  "would_change_my_mind": "Ver no piloto, com conversas reais da minha academia, que ele não erra preço nem horário em nenhuma delas.",
+  "price_too_cheap": 29,
+  "price_cheap": 49,
+  "price_expensive": 69,
+  "price_too_expensive": 120
+}

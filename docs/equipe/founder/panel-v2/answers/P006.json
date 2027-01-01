@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "confianca",
+  "reason": "Não compro. Meu WhatsApp é onde entra aluno, e se o número for bloqueado ele não volta, sem volta. Ainda não vejo como isso não me custa a academia.",
+  "objection": "E se o número for bloqueado? Perco o WhatsApp da academia e não tenho como recuperar.",
+  "would_change_my_mind": "Ver no piloto que o número aguenta semanas sem bloqueio e que as respostas saem do jeito que eu responderia.",
+  "price_too_cheap": 30,
+  "price_cheap": 59,
+  "price_expensive": 149,
+  "price_too_expensive": 229
+}

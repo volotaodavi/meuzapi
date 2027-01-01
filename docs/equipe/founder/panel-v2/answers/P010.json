@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "confianca",
+  "reason": "Eu vivo do WhatsApp da academia. Se o número for bloqueado e não voltar, perco o canal com os alunos, e isso pesa mais para mim que os 97 reais. Não compro um risco desses pagando, ainda mais com o caixa apertado.",
+  "objection": "E se bloquear o número? Não tenho como ficar sem ele, e ninguém me diz com clareza o que acontece depois.",
+  "would_change_my_mind": "Se eu pudesse testar no piloto com um chip separado, sem tocar no número da academia, e ver que nada dali passa para o número principal.",
+  "price_too_cheap": 30,
+  "price_cheap": 49,
+  "price_expensive": 69,
+  "price_too_expensive": 97
+}

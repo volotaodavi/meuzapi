@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "confianca",
+  "reason": "Já cancelei um sistema de gestão em dois meses e não quero mais perder tempo com coisa que não fica. Além disso, uma conexão que não é oficial e pode bloquear meu número da academia é um risco que eu não assumo só para responder o WhatsApp de noite.",
+  "objection": "Se o número da academia for bloqueado, eu perco o WhatsApp que todos os alunos usam e ele não volta. Isso pesa mais que qualquer economia.",
+  "would_change_my_mind": "Uma garantia real de que o número não é bloqueado, ou um jeito de recuperar o número se isso acontecer.",
+  "price_too_cheap": 19,
+  "price_cheap": 49,
+  "price_expensive": 129,
+  "price_too_expensive": 189
+}

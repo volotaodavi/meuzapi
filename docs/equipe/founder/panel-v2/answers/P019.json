@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "confianca",
+  "reason": "Eu testo coisa nova se for de graça, mas aqui o pior cenário é perder o número da academia, e ele não volta. Com 200 alunos no WhatsApp, eu não arrisco o canal principal para experimentar um robô que ainda não conheço.",
+  "objection": "E se o número for bloqueado? Perco o WhatsApp da academia de vez, e ainda não sei como isso seria resolvido.",
+  "would_change_my_mind": "Ver o piloto rodando um tempo sem risco nenhum para o número, com garantia por escrito de que eu não perco o WhatsApp da academia.",
+  "price_too_cheap": 29,
+  "price_cheap": 49,
+  "price_expensive": 149,
+  "price_too_expensive": 250
+}

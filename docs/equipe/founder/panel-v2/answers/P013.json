@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "confianca",
+  "reason": "Não compraria agora. Meu WhatsApp é o que trás aluno, e se um robô responder preço ou horário errado eu perco matrícula sem nem saber. E se o número for bloqueado, não volta, e eu fico sem o canal que já tenho.",
+  "objection": "E se ele responder preço ou horário errado e eu só descobrir quando o aluno reclamar na recepção?",
+  "would_change_my_mind": "Ver no piloto de 14 dias que as respostas de preço e horário saíram certas e que os agendamentos marcados eram alunos novos que eu não teria pego de outra forma.",
+  "price_too_cheap": 19,
+  "price_cheap": 49,
+  "price_expensive": 149,
+  "price_too_expensive": 229
+}

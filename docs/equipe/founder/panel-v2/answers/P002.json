@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "confianca",
+  "reason": "Não compro um robô falando pela minha academia com aluno do outro lado achando que é gente. Se o aluno perceber, eu perco a confiança dele, e ainda arrisco o chip e o número que já uso pra tudo, que não volta se for bloqueado.",
+  "objection": "Se o número for bloqueado, ele não volta. Eu não vou colocar o WhatsApp da academia numa conexão que não é oficial pra ver no que dá.",
+  "would_change_my_mind": "Se eu tivesse uma forma oficial e segura de conectar, sem risco de perder o número, e se os alunos não percebessem que é automático.",
+  "price_too_cheap": 29,
+  "price_cheap": 59,
+  "price_expensive": 129,
+  "price_too_expensive": 199
+}

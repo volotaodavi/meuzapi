@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "confianca",
+  "reason": "Meu WhatsApp é a cara da academia, e se o número cair eu perco o contato com todo mundo. Não vou arriscar isso por um robô que o aluno pode perceber e se irritar.",
+  "objection": "E se o número for bloqueado? Não existe garantia nenhuma, e a conexão não é oficial. Quem paga é a academia.",
+  "would_change_my_mind": "Uma conexão oficial do WhatsApp, sem risco de perder o número.",
+  "price_too_cheap": 30,
+  "price_cheap": 60,
+  "price_expensive": 150,
+  "price_too_expensive": 220
+}

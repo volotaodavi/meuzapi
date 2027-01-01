@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "preco",
+  "reason": "Com o caixa apertado, mais uma mensalidade de R$ 97 não cabe no mês. O piloto é de graça, mas depois eu tenho que decidir pagar e cancelar ou cortar alguma coisa, e isso já é um problema.",
+  "objection": "Se o número for bloqueado e não voltar, eu perco o WhatsApp da academia, que é por onde entra quase todo aluno novo. Não vou arriscar isso por uma ferramenta que não é oficial.",
+  "would_change_my_mind": "Se o piloto mostrasse que ele trouxe aluno novo pagando mais do que custa, e se o risco de bloqueio do número fosse resolvido de verdade, com garantia escrita.",
+  "price_too_cheap": 19,
+  "price_cheap": 39,
+  "price_expensive": 79,
+  "price_too_expensive": 120
+}

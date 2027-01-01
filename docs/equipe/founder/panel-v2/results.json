@@ -1,0 +1,139 @@
+{
+ "business": "MeuZapi: assistente que responde o WhatsApp da academia 24h (BASE.md). Painel simulado, perfil = HIPÓTESE do ICP, sem dado real de cliente.",
+ "seed": 549963,
+ "dealt": 20,
+ "answered": 20,
+ "skipped": [],
+ "buys": 0,
+ "passes": 20,
+ "buy_rate": 0.0,
+ "by_segment": [
+  [
+   "Estúdio pequeno (até 80 alunos, dono atende sozinho)",
+   8,
+   0.0
+  ],
+  [
+   "Academia de bairro (80 a 300 alunos, 1 ou 2 funcionários)",
+   9,
+   0.0
+  ],
+  [
+   "Academia média (300+ alunos, sem recepção à noite)",
+   3,
+   0.0
+  ]
+ ],
+ "by_behaviour": [
+  [
+   "Já usa sistema de gestão",
+   3,
+   0.0
+  ],
+  [
+   "Desconfia de robô",
+   4,
+   0.0
+  ],
+  [
+   "Caça custo",
+   3,
+   0.0
+  ],
+  [
+   "Delega para a recepção",
+   3,
+   0.0
+  ],
+  [
+   "Faz tudo sozinho",
+   5,
+   0.0
+  ],
+  [
+   "Testa novidade",
+   2,
+   0.0
+  ]
+ ],
+ "by_income": [
+  [
+   "R$ 5.100 a R$ 9.900/mês",
+   7,
+   0.0
+  ],
+  [
+   "R$ 9.900/mês ou mais",
+   7,
+   0.0
+  ],
+  [
+   "abaixo de R$ 5.100/mês",
+   6,
+   0.0
+  ]
+ ],
+ "why_not": [
+  [
+   "confianca",
+   16,
+   [
+    "Já tenho sistema de catraca e cobrança e não quero mais uma ferramenta pra cuidar. Não confio num robô respondendo preço ou horário errado pro aluno, e quem paga o erro é o meu estúdio.",
+    "Não compro um robô falando pela minha academia com aluno do outro lado achando que é gente. Se o aluno perceber, eu perco a confiança dele, e ainda arrisco o chip e o número que já uso pra tudo, que não volta se for bloqueado."
+   ],
+   [
+    "P001",
+    "P002"
+   ]
+  ],
+  [
+   "preco",
+   2,
+   [
+    "Eu corto qualquer mensalidade que não se pague no mês, e não vejo como esse assistente se paga: não sei quantos alunos ele me traria de volta. Ainda tem o risco de bloquearem o número da academia, e aí perco o WhatsApp.",
+    "Com o caixa apertado, mais uma mensalidade de R$ 97 não cabe no mês. O piloto é de graça, mas depois eu tenho que decidir pagar e cancelar ou cortar alguma coisa, e isso já é um problema."
+   ],
+   [
+    "P005",
+    "P020"
+   ]
+  ],
+  [
+   "habito",
+   2,
+   [
+    "Já testei um sistema de gestão e cancelei em dois meses, porque ninguém usou direito. Não tenho tempo de configurar mais um e não quero robô respondendo aluno no meu WhatsApp.",
+    "Já cancelei um sistema de gestão em dois meses porque deu mais trabalho do que economizou. Agora me falam de mais um sistema ligado ao meu WhatsApp, e a minha primeira reação é 'não tenho tempo de configurar isso'."
+   ],
+   [
+    "P011",
+    "P015"
+   ]
+  ]
+ ],
+ "why_yes": [],
+ "flip": [
+  "Ver no piloto ele respondendo certo meus preços e horários reais e passando para mim tudo que estiver fora do cadastro.",
+  "Se eu tivesse uma forma oficial e segura de conectar, sem risco de perder o número, e se os alunos não percebessem que é automático.",
+  "Ver no piloto que os alunos não percebem que é robô e que o número não corre risco nenhum.",
+  "Uma conexão oficial do WhatsApp, ou garantia por escrito de que o número não é bloqueado.",
+  "Ver no piloto, no painel, agendamentos e conversas de noite que eu teria perdido, com o número de alunos que voltaram por causa disso.",
+  "Ver no piloto que o número aguenta semanas sem bloqueio e que as respostas saem do jeito que eu responderia.",
+  "Se eu pudesse testar num chip novo, separado do meu número, sem mexer no WhatsApp que os alunos já usam.",
+  "Uma garantia real de que o número não é bloqueado, ou um jeito de recuperar o número se isso acontecer.",
+  "Ver no piloto, com conversas reais da minha academia, que ele não erra preço nem horário em nenhuma delas.",
+  "Se eu pudesse testar no piloto com um chip separado, sem tocar no número da academia, e ver que nada dali passa para o número principal.",
+  "Ver nas conversas reais que o aluno não percebe que é robô, sem eu precisar configurar nada.",
+  "Uma garantia de que o número não é bloqueado, ou um período em que eu veja cada resposta antes de ela ir para o aluno.",
+  "Ver no piloto de 14 dias que as respostas de preço e horário saíram certas e que os agendamentos marcados eram alunos novos que eu não teria pego de outra forma.",
+  "Se alguém configurasse tudo por mim, em uma tarde, e eu tivesse uma garantia por escrito de que o número não corre risco de ficar fora do ar.",
+  "Se eu visse no piloto, com o meu número, que ele não erra preço nem horário e que o risco de bloqueio é pequeno de verdade, e se a configuração levasse uns quinze minutos sem eu precisar mexer em nada.",
+  "Uma conexão oficial do WhatsApp, sem risco de perder o número.",
+  "Uma conexão oficial do WhatsApp, sem risco de perder o número.",
+  "Ver no piloto de 14 dias que as respostas saem certas com os meus preços e horários, sem precisar corrigir nada.",
+  "Ver o piloto rodando um tempo sem risco nenhum para o número, com garantia por escrito de que eu não perco o WhatsApp da academia.",
+  "Se o piloto mostrasse que ele trouxe aluno novo pagando mais do que custa, e se o risco de bloqueio do número fosse resolvido de verdade, com garantia escrita."
+ ],
+ "purchases_first_month_per_buyer": null,
+ "price_answers": 20
+}
