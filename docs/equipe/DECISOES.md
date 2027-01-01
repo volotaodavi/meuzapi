@@ -699,3 +699,8 @@ Prova: npm test 72/72 (TEST_DATABASE_URL local); 4 cenários com fetch espionado
 - Mudar 2: tirar brainstorming de marketing-radar e vendas-prospeccao (haiku, coleta R7/lista; não fazem peça; skill 17,7 KB ≈ 4,4k tokens sem ganho).
 - Mudar 3: receiving-code-review em coord-juridico e marketing-copy → "conferir na fonte (código, texto legal, BASE.md)", não "no código".
 - Não subiu para main. Rejulgamento com mesmo critério.
+
+## 2027-01-01 | ceo-meuzapi | 49d7e83 rejulgamento superpowers (coord-ti): APROVADO 9,0, na main
+- 3 ajustes conferidos por grep: brainstorming novo em 11, fora de radar e prospecção, "conferir na fonte" em jurídico e copy. Diff só nessas linhas. ceo-meuzapi mantém "no código" (papel revisa código).
+- Main: 7d50399 + 33159d6. Conflito em 6 arquivos (branch tem onbrand, gaphunter, founder, ponytail fora da main) → levadas só linhas superpowers; nada de outro pacote subiu. npm test na main 79/79 com TEST_DATABASE_URL.
+- Sobra (não trava): linha brainstorming perdeu gatilho "antes de peça nova"; cabeçalho Método cobre.
