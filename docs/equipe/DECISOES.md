@@ -692,3 +692,10 @@ Prova: npm test 72/72 (TEST_DATABASE_URL local); 4 cenários com fetch espionado
 - ca38833 revogação: REFAZER corrigido pelo CEO → revogar quem nunca marcou a caixa mandava o hash do e-mail/WhatsApp à Meta (DELETE /users) com a ponte ligada. Agora só chama a Meta se origens.consentimento_em existe; público vazio não chama a Meta; lista sem tabela → 409 (antes 500). Teste novo em test/ponte.test.js.
 - ae15d04 qualificação automática: REFAZER corrigido pelo CEO → política não contava que um sistema lê a conversa de vendas para marcar qualificado. Frase nova na linha /solicitar de public/privacidade.html (art. 20, revisão). Inerte até ajuste vendas_academia_id.
 - Migrações aplicadas em produção pelo coordenador com fala do Davi relatada ("Pode criar a tabela nova no banco"); CEO não aplicou. Código roda com tabelas existindo (cenário B). Efeito: limpeza de 12 meses do /solicitar fica ativa no cron diário.
+
+## 2027-01-01 | ceo-meuzapi | be6ff67 superpowers nos 16 agentes (coord-ti): REFAZER
+- Prova conferida: diff só acrescenta bloco Método + `skills:` (nada mais mudou); verification-before-completion 3.646 B ≈ 900 tokens/chamada, aceitável; TEST_DATABASE_URL local → 91/91, 0 skip.
+- Mudar 1: linha brainstorming nos 12 agentes → "ler pedido e BASE.md; perguntar só o que muda a peça; rotina sem humano → suposição no relatório e seguir". Motivo: texto atual manda perguntar objetivo e público (já fixo em BASE.md) → agente headless da rotina 24h para em pergunta, sem entrega.
+- Mudar 2: tirar brainstorming de marketing-radar e vendas-prospeccao (haiku, coleta R7/lista; não fazem peça; skill 17,7 KB ≈ 4,4k tokens sem ganho).
+- Mudar 3: receiving-code-review em coord-juridico e marketing-copy → "conferir na fonte (código, texto legal, BASE.md)", não "no código".
+- Não subiu para main. Rejulgamento com mesmo critério.
