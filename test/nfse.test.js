@@ -44,7 +44,8 @@ test('nota fiscal: desligado salva cobrança; ligado emite sem duplicar', { skip
   };
   const adm = await chamar('POST', '/api/login', { email: 'admin@meuzapi.test', senha: 'senha-admin-123' });
   const ac = (await chamar('POST', '/api/academias', { nome: 'Academia Nota' }, adm.cookie)).j;
-  const mesPassado = (() => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7); })();
+  // mês de Brasília (src/nfse.js usa America/Sao_Paulo): em UTC, nas 3 h da virada, o mês já mudou
+  const mesPassado = (() => { const [a, m] = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }).split('-').map(Number); const d = new Date(Date.UTC(a, m - 2, 1)); return d.toISOString().slice(0, 7); })();
   const pedido = { tomador: { documento: '12.345.678/0001-90', nome: 'Academia Nota LTDA', email: 'fin@nota.test' }, valor: '97,00', mes: mesPassado };
 
   // Só admin
