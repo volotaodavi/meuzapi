@@ -132,7 +132,7 @@ Mesmo arquivo → sequência em ig-gymates-dm.js: DUELO/GYMATES (coord-ti, 28/12
 | PRECISA DO DAVI: ligar PILOTO (apagar ativa: false) no dia do 1º post com a palavra | Davi | aguardando | dia do post | diff do script |
 | PRECISA DO DAVI: bio "Assistente que responde o WhatsApp da sua academia \| Piloto de 14 dias sem custo \| link" (substitui a bio com ZAP de 22/12) | Davi | aguardando | sem prazo do CEO | bio no ar |
 | PRECISA DO DAVI: Search Console e Google Business Profile (só se elegível) | Davi | aguardando | sem prazo do CEO | propriedade verificada |
-| PRECISA DO DAVI: responder se libera publicação automática após APROVADO do CEO | Davi | aguardando | sem prazo do CEO | resposta em DECISOES.md |
+| PRECISA DO DAVI: responder se libera publicação automática após APROVADO do CEO | Davi | feito (liberou por escrito 02/01) | sem prazo do CEO | resposta em DECISOES.md |
 
 ## Rotina 2026-12-29
 Fonte: DECISOES.md, blocos de 29/12. Coluna prova = o que o dono entrega (linha feita: prova real). (inst.) = prazo ou dono posto pelo coord-institucional, CEO não fixou.
@@ -162,4 +162,4 @@ Mesmo arquivo → sequência: app.js e estilo.css: 4 bugs (coord-ti) antes do re
 | Apagar scripts/pub-joao.mjs, pub-confira.mjs e pub-confira-url.mjs (rodar de novo publica vetado ou duplica) | coord-ti | a fazer | 2026-12-30 (inst.) | 3 arquivos fora do repo + npm test |
 | PRECISA DO DAVI: conferir se o agendamento da R10 existe (2 falhas seguidas; causa é hipótese do CEO) | Davi | aguardando | sem prazo do CEO | R10 na lista de agendamentos |
 | PRECISA DO DAVI: confirmar por escrito o SIM ao tema e o ok de publicação do Confira (hoje só relato de agente) | Davi | aguardando | sem prazo do CEO | fala em DECISOES.md |
-| Publicação automática diária pela fila (Davi por escrito 02/01: "100% automático, nem precisa do meu ok"): só item com aprovacao_ceo nota 8+, via scripts/ig-publicar.js, 1 por dia; commit + push de publicados/ após cada execução | coord-ti / ceo-meuzapi | aguardando rejulgamento do CEO (REFAZER 7,0 em 41b9375 corrigido) | 2027-01-02 | docs/equipe/rotina/PRODUCAO-AUTO.md |
+| Publicação automática diária pela fila (Davi por escrito 02/01: "100% automático, nem precisa do meu ok"): só item com aprovacao_ceo nota 8+, via scripts/ig-publicar.js, 1 por dia; commit + push de publicados/ após cada execução | coord-ti / ceo-meuzapi | APROVADO 9,0, na main (1e0c57a); 3 sobras antes do 1º item (DECISOES.md 02/01) | 2027-01-02 | docs/equipe/rotina/PRODUCAO-AUTO.md |

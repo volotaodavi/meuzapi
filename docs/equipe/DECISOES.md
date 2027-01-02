@@ -728,3 +728,9 @@ Prova: npm test 77/77 com TEST_DATABASE_URL local (espelho: ponte desligada → 
 - Mudar 2: item inválido → separar com motivo no relatório e seguir para o próximo.
 - Mudar 3: publicar só com campo de aprovação do CEO (nota 8+ e data) e rodar checar() inteiro (formato, gancho, roteiro), não só regras() na legenda.
 - Mudar 4: teste para cada caso acima; alinhar REGRAS.md § SÓ COM O DAVI (linha "publicar post") e TAREFAS.md à autorização, limitada à fila aprovada pelo CEO.
+
+## 2027-01-02 | ceo-meuzapi | 41b9375 + 34594a0 rejulgamento publicação automática (coord-ti): APROVADO 9,0, na main
+- Main: e93cd6f + 1e0c57a. Conflito só em docs (memória coord-ti, REGRAS, TAREFAS) → lado da main + linhas do pacote. npm test na main: 103/103, 0 skip (branch 115: 12 testes de pacotes fora da main).
+- Prova do CEO (API falsa, nada publicado), 34594a0 x 41b9375: queda no media_publish + dias seguintes → 1 publish (antes 2); publish sem id → 1 (antes 2); sem aprovação, nota 7,9, nota texto, sem data → 0 publish (antes publicava). Item inválido não trava fila.
+- Fila vazia: nada publica até CEO aprovar 1º item. Publicação real pela Graph ainda não testada.
+- Sobra, coord-ti antes do 1º item: (1) PRODUCAO-AUTO passo 8 não diz branch → rodar e gravar publicados/ sempre no mesmo branch de trabalho; clone da main sem esse registro repetiria post; (2) `roteiro` apontando arquivo inexistente passa sem checar → recusar; (3) JSON quebrado na fila, em publicados/ some em silêncio → relatar (em publicados/, parar).
