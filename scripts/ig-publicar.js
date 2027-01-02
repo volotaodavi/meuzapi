@@ -51,7 +51,13 @@ function validar(it, raiz, { historico = [], banco = V.lerBanco() } = {}) {
   const legenda = /\.txt$/i.test(String(it.legenda || '')) ? fs.readFileSync(local(raiz, it.legenda), 'utf8').trim() : String(it.legenda || '').trim();
   if (!legenda || legenda.length > 2200) throw new Error('legenda: 1 a 2200 caracteres');
   if ((legenda.match(/#/g) || []).length > 30) throw new Error('legenda: mais de 30 hashtags');
-  const erros = V.checar(V.anexarTexto({ ...it, legenda }), { banco, historico });
+  let roteiro_texto;
+  if (typeof it.roteiro === 'string' && /\.(md|json|txt)$/i.test(it.roteiro)) {
+    const arq = local(raiz, it.roteiro);
+    if (!fs.existsSync(arq)) throw new Error(`roteiro não encontrado: ${it.roteiro}`);
+    roteiro_texto = fs.readFileSync(arq, 'utf8');
+  }
+  const erros = V.checar({ ...it, legenda, roteiro_texto }, { banco, historico });
   if (erros.length) throw new Error('porta: ' + erros.join('; '));
   if (it.video) {
     if (/^https?:/i.test(String(it.video))) throw new Error('vídeo fora do repo: use arquivo local .mp4 (upload resumable)');
@@ -79,16 +85,19 @@ async function esperarPronto(api, id) {
 function lerJsons(d) {
   if (!fs.existsSync(d)) return [];
   return fs.readdirSync(d).filter((f) => f.endsWith('.json')).map((f) => {
-    try { return { ...JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')), arq: path.join(d, f) }; } catch { return null; }
-  }).filter(Boolean);
+    try { return { ...JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')), arq: path.join(d, f) }; } catch { return { quebrado: true, arq: path.join(d, f) }; }
+  });
 }
 
 async function rodar({ dir = path.join(RAIZ, 'marketing', 'fila-publicacao'), raiz = RAIZ, agora = new Date(), simular = false, api = apiReal() } = {}) {
   const pubDir = path.join(dir, 'publicados');
   fs.mkdirSync(pubDir, { recursive: true });
   const hoje = diaBR(agora);
+  const pubs = lerJsons(pubDir);
+  const ruim = pubs.find((x) => x.quebrado);
+  if (ruim) return { acao: 'erro', motivo: `JSON quebrado em publicados/: ${path.basename(ruim.arq)} (consertar à mão antes de publicar)` };
   // pendente (queda depois do media_publish): só a Graph confirma; nunca republicar sozinho
-  for (const p of lerJsons(pubDir).filter((x) => x.estado === 'publicando')) {
+  for (const p of pubs.filter((x) => x.estado === 'publicando')) {
     const st = await api.get(`/${p.creation_id}?fields=status_code`).catch(() => ({}));
     if (st.status_code !== 'PUBLISHED') return { acao: 'pendente', arq: path.basename(p.arq), motivo: 'conferir o perfil; container ' + (st.status_code || '?') };
     const { arq, ...d } = p;
@@ -104,6 +113,11 @@ async function rodar({ dir = path.join(RAIZ, 'marketing', 'fila-publicacao'), ra
   const banco = V.lerBanco();
   const recusados = [];
   let fila = lerJsons(dir);
+  for (const q of fila.filter((x) => x.quebrado)) {
+    recusados.push({ arq: path.basename(q.arq), motivo: 'JSON quebrado' });
+    if (!simular) { fs.mkdirSync(path.join(dir, 'recusados'), { recursive: true }); fs.renameSync(q.arq, path.join(dir, 'recusados', path.basename(q.arq))); }
+  }
+  fila = fila.filter((x) => !x.quebrado);
   let it, m;
   while ((it = escolher(fila, agora))) {
     try { m = validar(it, raiz, { historico, banco }); break; } catch (e) {
@@ -180,13 +194,20 @@ function apiReal() {
   };
 }
 
+// registro de publicados/ mora num ramo só (main, onde a fila aprovada e a capa pública estão) → clone nenhum repete post
+const ramoPermitido = (ramo) => ramo === 'main';
+
 async function main(argv = process.argv.slice(2)) {
   const ruim = argv.find((a) => a !== '--simular');
   if (ruim) { console.error('opção desconhecida: ' + ruim + ' (só --simular)'); return 2; }
+  if (!argv.includes('--simular')) {
+    const ramo = require('child_process').execFileSync('git', ['-C', RAIZ, 'rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8' }).trim();
+    if (!ramoPermitido(ramo)) { console.error(`publicação real só na main (ramo atual: ${ramo}); use --simular`); return 3; }
+  }
   const r = await rodar({ simular: argv.includes('--simular') });
   console.log(JSON.stringify(r));
   return 0;
 }
 
-module.exports = { diaBR, escolher, validar, urlPublica, rodar };
+module.exports = { diaBR, escolher, validar, urlPublica, rodar, ramoPermitido };
 if (require.main === module) main().then((c) => process.exit(c), (e) => { console.error('ERRO', e.message); process.exit(1); });
