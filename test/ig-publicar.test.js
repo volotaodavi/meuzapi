@@ -192,3 +192,34 @@ test('CLI: opção desconhecida sai 2 sem publicar', () => {
   assert.strictEqual(r.status, 2);
   assert.match(r.stderr, /opção desconhecida/);
 });
+
+test('roteiro apontando para arquivo que não existe é recusado', async () => {
+  const { raiz, dir } = cenario({ 'a.json': reel('2027-01-04T10:00:00Z', { roteiro: 'marketing/reels/nao-existe.md' }) });
+  const r = await P.rodar({ dir, raiz, agora: AGORA, api: apiFalsa() });
+  assert.strictEqual(r.acao, 'nada');
+  assert.match(r.recusados[0].motivo, /roteiro/);
+});
+
+test('JSON quebrado na fila é relatado e vai para recusados', async () => {
+  const { raiz, dir } = cenario({ 'b.json': reel('2027-01-04T10:00:00Z') });
+  fs.writeFileSync(path.join(dir, 'a.json'), '{quebrado');
+  const r = await P.rodar({ dir, raiz, agora: AGORA, api: apiFalsa() });
+  assert.strictEqual(r.acao, 'publicado');
+  assert.ok(r.recusados.some((x) => x.arq === 'a.json' && /JSON/.test(x.motivo)));
+  assert.ok(fs.existsSync(path.join(dir, 'recusados', 'a.json')));
+});
+
+test('JSON quebrado em publicados/ para tudo', async () => {
+  const { raiz, dir } = cenario({ 'b.json': reel('2027-01-04T10:00:00Z') });
+  fs.writeFileSync(path.join(dir, 'publicados', 'x.json'), '{quebrado');
+  const api = apiFalsa();
+  const r = await P.rodar({ dir, raiz, agora: AGORA, api });
+  assert.strictEqual(r.acao, 'erro');
+  assert.match(r.motivo, /x\.json/);
+  assert.ok(!api.chamadas.some((c) => c[0] === 'post'));
+});
+
+test('publicação real só roda na main', () => {
+  assert.strictEqual(P.ramoPermitido('main'), true);
+  assert.strictEqual(P.ramoPermitido('claude/ecstatic-ritchie-01wgh6'), false);
+});
