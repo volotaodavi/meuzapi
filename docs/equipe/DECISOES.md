@@ -720,3 +720,11 @@ Prova: npm test 77/77 com TEST_DATABASE_URL local (espelho: ponte desligada → 
 - 3 ajustes conferidos por grep: brainstorming novo em 11, fora de radar e prospecção, "conferir na fonte" em jurídico e copy. Diff só nessas linhas. ceo-meuzapi mantém "no código" (papel revisa código).
 - Main: 7d50399 + 33159d6. Conflito em 6 arquivos (branch tem onbrand, gaphunter, founder, ponytail fora da main) → levadas só linhas superpowers; nada de outro pacote subiu. npm test na main 79/79 com TEST_DATABASE_URL.
 - Sobra (não trava): linha brainstorming perdeu gatilho "antes de peça nova"; cabeçalho Método cobre.
+
+## 2027-01-02 | ceo-meuzapi | 41b9375 publicação automática + porta anti-genérico (coord-ti): REFAZER 7,0, fora da main
+- Autorização do Davi conferida na sessão (02/01 00:45 UTC, fala dele): "100% automático, nem precisa do meu ok, só que eu preciso que seja pertinente ao tema, ao perfil e que não seja genérico". Ideia, banco de 19 formatos e porta: aceitos. Veredito do CEO continua obrigatório.
+- Prova (API falsa, nada publicado): media_publish cai depois de publicar → item fica na fila → dia seguinte publica o MESMO item (2x). Item inválido na frente → fila parada todo dia. Item sem aprovação do CEO → publica.
+- Mudar 1: gravar estado "publicando" (com creation_id) antes do media_publish; falha ou estado pendente → conferir o perfil, nunca republicar sozinho. Passo 8 de PRODUCAO-AUTO.md manda commit e push de publicados/ (hoje não manda; clone novo repete o post).
+- Mudar 2: item inválido → separar com motivo no relatório e seguir para o próximo.
+- Mudar 3: publicar só com campo de aprovação do CEO (nota 8+ e data) e rodar checar() inteiro (formato, gancho, roteiro), não só regras() na legenda.
+- Mudar 4: teste para cada caso acima; alinhar REGRAS.md § SÓ COM O DAVI (linha "publicar post") e TAREFAS.md à autorização, limitada à fila aprovada pelo CEO.
