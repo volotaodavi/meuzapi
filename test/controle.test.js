@@ -20,7 +20,10 @@ test('unidade: número do dono e aquecimento', () => {
   assert.equal(c.emAquecimento(ctl, Date.parse('2027-01-08T12:00:01Z')), null, 'volta ao normal depois de 7 dias');
   assert.equal(c.lerControle({ controle: { aquecimento: { por_minuto: 999 } } }).aquecimento.por_minuto, 30, 'nunca acima do limite normal');
   const t = c.textoAviso({ nome: 'Academia X' }, { nome: 'Ana\nSilva', telefone: '5521900000001' }, 'pediu desconto');
-  assert.match(t, /Aluno: Ana Silva/);
+  assert.match(t, /Aluno: Ana\n/, 'só o primeiro nome');
+  assert.match(c.textoAviso({ nome: 'X' }, { telefone: '5521900001234' }, ''), /Aluno: final 1234/);
+  assert.ok(c.ehDono({ config: { controle: { aviso: { numero: '5511912345678' } } } }, '551112345678'), 'celular sem o 9 é o dono');
+  assert.ok(!c.ehDono({ config: { controle: { aviso: { numero: '5511912345678' } } } }, '551112345679'));
   assert.match(t, /Motivo: pediu desconto/);
 });
 
@@ -103,7 +106,7 @@ test('controle do dono ponta a ponta', { skip: !URL_BANCO && 'defina TEST_DATABA
   assert.equal(r1.j.acao, 'transbordo');
   const aviso = enviados.filter((e) => e.number === '5511912345678');
   assert.equal(aviso.length, 1);
-  assert.match(aviso[0].text, /Aluno: Ana Aluna/);
+  assert.match(aviso[0].text, /Aluno: Ana\n/); assert.doesNotMatch(aviso[0].text, /Aluna/, 'sobrenome fica no painel');
   assert.equal(enviados.length, 2, 'só aluno e dono, ninguém mais');
   assert.equal((await zap('ok, vi', '5511912345678')).j.status, 'numero_do_dono');
   assert.equal(await db.q1("SELECT 1 FROM leads WHERE telefone = '5511912345678'"), null, 'dono não vira conversa');
@@ -142,6 +145,17 @@ test('controle do dono ponta a ponta', { skip: !URL_BANCO && 'defina TEST_DATABA
   assert.equal(enviados.length, 0);
   const hist = await db.q("SELECT autor FROM mensagens WHERE lead_id = (SELECT id FROM leads WHERE telefone = '5521900000004') AND direcao = 'saida' ORDER BY id");
   assert.deepEqual(hist.map((h) => h.autor), ['ia', 'descartado', 'descartado']);
+  // Rascunho com pedido de horário: nada reservado antes da aprovação; vira pedido na Agenda
+  enviados.length = 0;
+  await zap('pode ser 15h', '5521900000005');
+  const l5 = await db.q1("SELECT id FROM leads WHERE telefone = '5521900000005'");
+  assert.equal((await db.q1('SELECT count(*)::int AS n FROM agendamentos WHERE lead_id = $1', [l5.id])).n, 0, 'vaga não reservada no rascunho');
+  assert.equal((await db.q1("SELECT count(*)::int AS n FROM consultas WHERE lead_id = $1 AND status = 'pendente'", [l5.id])).n, 1);
+  assert.equal((await db.q1("SELECT acao FROM mensagens WHERE lead_id = $1 AND autor = 'rascunho'", [l5.id])).acao, 'consultar');
+  assert.equal(enviados.length, 0);
+  // Troca do número do aviso fica registrada
+  ctl = (await chamar('PUT', `/api/academias/${idA}/controle`, { aviso: { numero: '11987654321' } }, donoA)).j;
+  assert.match(ctl.historico[0].acao, /trocou o número do aviso \(final 4321\)/);
   await chamar('PUT', `/api/academias/${idA}/controle`, { rascunho: { ativo: false } }, donoA);
 
   // 5) Aquecimento: conectar número novo = limite menor; follow-up (envio ativo) parado

@@ -693,6 +693,22 @@ Prova: npm test 72/72 (TEST_DATABASE_URL local); 4 cenários com fetch espionado
 - ae15d04 qualificação automática: REFAZER corrigido pelo CEO → política não contava que um sistema lê a conversa de vendas para marcar qualificado. Frase nova na linha /solicitar de public/privacidade.html (art. 20, revisão). Inerte até ajuste vendas_academia_id.
 - Migrações aplicadas em produção pelo coordenador com fala do Davi relatada ("Pode criar a tabela nova no banco"); CEO não aplicou. Código roda com tabelas existindo (cenário B). Efeito: limpeza de 12 meses do /solicitar fica ativa no cron diário.
 
+## 2026-12-31 | ceo-meuzapi | Painel espelho dos Gerenciadores (842a818, e7fdb63, b1c9e03): APROVADO nota 9,0, na main
+Prova: npm test 77/77 com TEST_DATABASE_URL local (espelho: ponte desligada → colunas 2 a 15 em "-"; totais x count(*); dedup event_id; pouco dado fora do Diagnóstico; só admin). Playwright scripts/espelho-e2e.js 390 e 1440 sem erro no console; lead do critério 1 aparece em 1 s em TesteA/ConjA/AnuncioA; "Fechou" muda funil (R$ 197,00); dono 403 nas 4 rotas. fetch espionado (NODE_OPTIONS preload): só GET graph.facebook.com /media e /insights do próprio @meuzapi (Orgânico); zero POST, zero ads/conversões, zero Google. Prints olhados: denso, abas Campanhas/Públicos/Anúncios, trilha de navegação, bloco Gerenciador recolhido em traço = cara de Gerenciador, nada inventado.
+- Levado à main só o pacote espelho (checkout dos 3 commits em worktree de origin/main); resto do branch (Reels, João, pub-*.mjs, prospectar-osm) fica fora, não julgado aqui.
+- Pausar anúncio com 0 pedido x critério 7: exceção aceita e escrita na espec (gasto sem pedido é o sinal de corte, não comparação). Hoje não dispara: depende de gasto da API.
+- Histórico a cada abertura: aceito. UNIQUE(dia, regra, nivel, nome) + ON CONFLICT DO NOTHING → no máximo 1 linha por regra por dia; grava só "disparou".
+- Rastro com nome de campanha com data: aceito. semPessoalUtm tira e-mail e sequência de 8+ dígitos; política já cobre "parâmetros de campanha, como utm".
+- Correção do CEO: "1 pedidos bons" → singular/plural em src/espelho-diag.js.
+- Pendente (não bloqueia): src/app.js 1121 linhas (antigo, regra de 500); Davi preencher CPL limite e custo alvo na aba "O que fazer"; colunas Meta/Google seguem em traço até ads_read e ponte ligada (PRECISA DO DAVI).
+- Migração 2026-12-31-espelho.sql aplicada em produção pelo coordenador com ok do Davi; CEO não aplicou nem mexeu em variáveis.
+
+## 2027-01-01 CEO: controle do dono (6 pedidos pós painel Founder) APROVADO 8,8 após correção
+- Commits 6ecf3ad, 6c1eb28, 38b1473, 9a97b66 (cherry-pick na main, só estes). Prova: npm test 79/79 banco local (main tem menos testes que o branch), controle.test.js 2/2 com casos novos. Sem migração (academias.config.controle).
+- Conferido: rotas por minhaAcademia (B não vê rascunho de A); aviso só ao número cadastrado pela academia, 10/h, conta no freio; resposta do dono não vira conversa (ehDono em processarEntrada e registrarDoCelular); follow-up parado no aquecimento; texto do FAQ e painel diz "reduz, não elimina".
+- Corrigido pelo CEO: (a) rascunho reservava vaga antes da aprovação → descartado deixava aula fantasma com lembrete ao aluno; agora rascunho força confirmar_equipe (vira pedido na Agenda). (b) celular BR sem o 9 no JID → dono virava aluno; compara sem o 9. (c) LGPD minimização: aviso leva só primeiro nome ou final do telefone. (d) troca do número do aviso entra no histórico e aparece no painel.
+- Ponto 1 (qualquer conta da equipe troca o número): aceito por ora. Sistema não tem papel dono x atendente; toda conta academia já mexe em tudo. Troca agora registrada com nome. Tarefa: papel "dono" na equipe quando houver 2ª conta em academia real.
+- Ponto 2 (vaga reservada no rascunho): recusado → corrigido em (a).
 ## 2027-01-01 | ceo-meuzapi | be6ff67 superpowers nos 16 agentes (coord-ti): REFAZER
 - Prova conferida: diff só acrescenta bloco Método + `skills:` (nada mais mudou); verification-before-completion 3.646 B ≈ 900 tokens/chamada, aceitável; TEST_DATABASE_URL local → 91/91, 0 skip.
 - Mudar 1: linha brainstorming nos 12 agentes → "ler pedido e BASE.md; perguntar só o que muda a peça; rotina sem humano → suposição no relatório e seguir". Motivo: texto atual manda perguntar objetivo e público (já fixo em BASE.md) → agente headless da rotina 24h para em pergunta, sem entrega.

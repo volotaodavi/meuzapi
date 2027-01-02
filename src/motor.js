@@ -53,6 +53,8 @@ async function emitirEvento(academia, tipo, dados) {
 // Grava a decisão da IA (agenda com trava, funil, pausa do robô) numa transação.
 async function aplicarDecisao(academia, leadId, dec) {
   const cfg = L.normalizarConfig(academia.config);
+  // Rascunho: horário não é reservado antes da aprovação; vira pedido na Agenda (equipe confirma)
+  if (dec.rascunho) cfg.agenda = { ...cfg.agenda, confirmar_equipe: true };
   return db.transacao(async (c) => {
     // Mesma ordem de travas em todo lugar (agenda e depois contato): evita impasse com a confirmação pela equipe
     if (dec.acao === 'agendar') await c.query('SELECT pg_advisory_xact_lock($1)', [academia.id]); // 2 pessoas nunca no mesmo horário

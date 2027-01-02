@@ -90,7 +90,7 @@ function diagnosticar({ conjuntos = [], anuncios = [], campanhas = [], sinal = n
   const top = [...conjuntos].sort((a, b) => (b.qualificados || 0) - (a.qualificados || 0))[0];
   const sobe = conjuntos.filter((c) => (c.qualificados || 0) >= APRENDE);
   for (const c of sobe) ach('Escada do evento', PD, 'Pode subir otimização para LeadQualificado')({ nome: c.nome, numero: `${c.qualificados} pedidos bons em 7 dias`, fonte: fonteQ });
-  if (!sobe.length) geral('Escada do evento', PD, 'ok', top ? `Maior: ${top.qualificados || 0} pedidos bons em 7 dias (${top.nome}); sobe com ${APRENDE}` : `Nenhum pedido bom em 7 dias; sobe com ${APRENDE}`, fonteQ);
+  if (!sobe.length) geral('Escada do evento', PD, 'ok', top ? `Maior: ${top.qualificados || 0} ${(top.qualificados || 0) === 1 ? "pedido bom" : "pedidos bons"} em 7 dias (${top.nome}); sobe com ${APRENDE}` : `Nenhum pedido bom em 7 dias; sobe com ${APRENDE}`, fonteQ);
 
   // 9 e 10. Gancho fraco / Meio fraco (marketing, 6.2): mediana da própria conta, só anúncio com 5+ pedidos
   const vid = anuncios.filter((a) => a.video && a.video.segurou3s !== null && (a.impressoes || 0) >= MIN_IMP);
