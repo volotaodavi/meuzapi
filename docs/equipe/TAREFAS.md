@@ -133,3 +133,4 @@ Mesmo arquivo → sequência em ig-gymates-dm.js: DUELO/GYMATES (coord-ti, 28/12
 | PRECISA DO DAVI: bio "Assistente que responde o WhatsApp da sua academia \| Piloto de 14 dias sem custo \| link" (substitui a bio com ZAP de 22/12) | Davi | aguardando | sem prazo do CEO | bio no ar |
 | PRECISA DO DAVI: Search Console e Google Business Profile (só se elegível) | Davi | aguardando | sem prazo do CEO | propriedade verificada |
 | PRECISA DO DAVI: responder se libera publicação automática após APROVADO do CEO | Davi | aguardando | sem prazo do CEO | resposta em DECISOES.md |
+| Publicação automática diária pela fila (Davi por escrito 02/01: "100% automático, nem precisa do meu ok"): só item com aprovacao_ceo nota 8+, via scripts/ig-publicar.js, 1 por dia; commit + push de publicados/ após cada execução | coord-ti / ceo-meuzapi | aguardando rejulgamento do CEO (REFAZER 7,0 em 41b9375 corrigido) | 2027-01-02 | docs/equipe/rotina/PRODUCAO-AUTO.md |

@@ -28,8 +28,12 @@ Vale no lugar de "Davi publica a prévia aprovada" (BASE.md § Calendário) só 
    - coord-visual: capa 1080x1920 (e slides 1080x1350 se carrossel) nas cores de SISTEMA.md → `public/mkt/AAAA-MM-DD-slug-capa.jpg` (imagem precisa URL pública: Vercel serve public/ depois do merge na main).
    - Rodar de novo `node scripts/ig-variedade.js` com a legenda final.
 6. Veredito: Skill superpowers:verification-before-completion (colar saída do ig-variedade e da porta de qualidade) → ceo-meuzapi dá APROVADO ou REFAZER com nota (PORTA-QUALIDADE.md, 8+).
-7. Fila (só APROVADO): `marketing/fila-publicacao/AAAA-MM-DD-slug.json` com `video` (ou `imagens`), `capa`, `legenda`, `horario_sugerido` (ISO com fuso, grade da BASE.md), `formato`, `gancho`, `roteiro` (caminho). CEO leva à main (capa e slides ficam públicos no Vercel).
-8. Publicar (coord-ti, agendado no horário): `NODE_USE_ENV_PROXY=1 node scripts/ig-publicar.js --simular` → conferir JSON → sem `--simular`. Publica o mais antigo vencido, 1 por execução, 1 por dia (Brasília), move para publicados/ com `post_id` e `permalink`. "aguardando" = capa ainda sem HTTP 200 → tentar na próxima rodada. Token só pelo proxy, nunca impresso.
+7. Fila (só APROVADO): `marketing/fila-publicacao/AAAA-MM-DD-slug.json` com `video` (ou `imagens`), `capa`, `legenda`, `horario_sugerido` (ISO com fuso, grade da BASE.md), `formato`, `gancho`, `roteiro` (caminho), `aprovacao_ceo` ({"nota": 8+, "data": "AAAA-MM-DD"}, só o CEO escreve). Sem esse campo o script recusa. CEO leva à main (capa e slides ficam públicos no Vercel).
+8. Publicar (coord-ti, agendado no horário): `NODE_USE_ENV_PROXY=1 node scripts/ig-publicar.js --simular` → conferir JSON → sem `--simular`. Publica o mais antigo vencido, 1 por execução, 1 por dia (Brasília, conta publicados/ e o último post do perfil). Antes do `media_publish` o item sai da fila para publicados/ com `estado: publicando` e `creation_id`; depois vira `publicado` com `post_id` e `permalink`. Script roda de novo a porta inteira (aprovação do CEO, formato, gancho, regras) contra publicados/.
+   - Depois de toda execução sem `--simular`: commit + push de marketing/fila-publicacao/publicados/ e recusados/ (clone novo sem isso repetiria o post).
+   - "aguardando" = capa ainda sem HTTP 200 → próxima rodada. "recusados" = item inválido movido para recusados/ com `motivo_recusa` → relatar e seguir (fila não trava).
+   - "pendente" = item `publicando` sem confirmação da Graph → nada publica até conferir o perfil; no ar → marcar `publicado` com o link; fora do ar → voltar o JSON à fila. Nunca republicar sozinho.
+   - Token só pelo proxy, nunca impresso.
 9. DM vende: `NODE_USE_ENV_PROXY=1 node scripts/ig-gymates-dm.js` responde ATENDIMENTO e GYMATES (já existe). Sensível (preço, reclamação) → Davi.
 10. Relatório caveman em docs/equipe/rotina/AAAA-MM-DD-producao.md: referências, formato, resultado da porta, veredito, permalink.
 

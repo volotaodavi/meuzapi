@@ -61,7 +61,7 @@ SÓ COM O DAVI (deixa pronto, marca "PRECISA DO DAVI"):
 - apagar dado ou mudança irreversível em produção (migração de banco, trocar domínio, variável de ambiente ou segredo);
 - conta Google ou Meta dele (Search Console, Google Business Profile, configurações);
 - bio e collab;
-- publicar post, Reels ou Story (pergunta aberta ao Davi: liberar publicação automática após APROVADO do CEO?).
+- publicar post, Reels ou Story fora da fila automática. Exceção (Davi por escrito, 02/01/2027: "100% automático, nem precisa do meu ok"): item de marketing/fila-publicacao/ com `aprovacao_ceo` nota 8+, publicado só por scripts/ig-publicar.js, 1 por dia (docs/equipe/rotina/PRODUCAO-AUTO.md). Story segue com o Davi.
 - Caveman é obrigatório para todos os agentes, sem exceção: regra escrita em cada arquivo de agente (subagente não enxerga a skill caveman:caveman; quem enxerga pode invocá-la também): sem artigos, enrolação nem cortesias; frases curtas e fragmentos; setas →; termos técnicos exatos; relatório até 10 linhas. Vale na comunicação entre agentes e nos relatórios. Texto público (legenda, post, carrossel, site, resposta a cliente) continua em português normal e segue as regras acima.
 - Cada agente usa as skills da sua área (lista no arquivo de cada agente em .claude/agents). Entrega sem a skill da área é REFAZER.
 
