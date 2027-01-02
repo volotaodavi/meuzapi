@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Reel B Gymates: app dos alunos e painel do dono (28,7 s, 1080x1920)</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div id="palco"></div>
+<script>
+// Voz (início de cada frase, s): 0,05 4,52 7,71 11,35 14,31 16,87 21,62 25,09. Fim da última fala 27,85.
+window.DUR = 28.7;
+const T = 'telas/';
+const MARCA = `<div style="position:absolute;left:80px;top:560px;display:flex;align-items:center;gap:28px" id="logo"><img src="gymates-marca.svg" style="width:190px"><span style="font-size:120px;font-weight:800;letter-spacing:-.045em">Gymates</span></div>`;
+window.CENAS = [
+  { a: 0, b: 4.42, html: `
+      <div class="gigante" data-t data-i="0" style="top:560px">TREINA,</div>
+      <div class="gigante" data-t data-i="1" style="top:560px">MARCA</div>
+      <div class="gigante" data-t data-i="2" style="top:560px">SOBE NO</div>
+      <div class="gigante lima" data-t id="rk" style="top:730px">RANKING</div>
+      <div class="tarja" data-t style="top:960px;transform:rotate(-2deg)">sua academia virou liga</div>`,
+    anima(t, c) {
+      const q = [0, .72, 1.38], i = q.filter((x) => t >= x).length - 1;
+      c.extra$.querySelectorAll('[data-i]').forEach((e) => { const on = +e.dataset.i === i, k = i === 0 ? 1 : sai(lim((t - q[i]) / .2)); e.style.opacity = on ? k : 0; e.style.transform = `translateY(${on ? 40 * (1 - k) : 0}px)`; });
+      const r = c.extra$.querySelector('#rk'), k = sai(lim((t - 1.8) / .22)); r.style.opacity = k; r.style.transform = `translateY(${40 * (1 - k)}px)`;
+      const tj = c.extra$.querySelector('.tarja'), p = lim((t - 2.55) / .3), p2 = lim((t - 3.78) / .3); tj.style.transform = `rotate(-2deg) scale(${1 + .06 * Math.sin(Math.PI * p) + .06 * Math.sin(Math.PI * p2)})`; } },
+  { a: 4.42, b: 7.61, titulo: 'Esse é o', ty: 300, sub: 'o app dos seus alunos', sy: 760, sd: 1.0, html: MARCA + `
+      <div style="position:absolute;left:0;right:0;top:880px;height:560px;overflow:hidden" id="jan"><div class="celular" id="cel" style="left:230px;top:40px;width:460px;height:940px;padding:12px;border-radius:60px"><div class="tela" style="inset:12px;border-radius:48px"><img src="${T}xp-feed.jpg"></div></div></div>
+      <div class="demo" data-t id="d2" style="left:80px;top:832px">dados de demonstração</div>`,
+    anima(t, c) { const l = c.extra$.querySelector('#logo'), k = sai(lim((t - .45) / .3)); l.style.opacity = k; l.style.transform = `scale(${.9 + .1 * k})`; l.style.transformOrigin = '0 50%';
+      const ce = c.extra$.querySelector('#cel'), n = sai(lim((t - 1.3) / .5)); ce.style.transform = `translateY(${520 * (1 - n) - 20 * lim((t - 1.3) / 2.7)}px)`; c.extra$.querySelector('#d2').style.opacity = n; } },
+  { a: 7.61, b: 11.25, titulo: 'Dias|*seguidos*', card: { y: 630, h: 810, fundo: '#000', imgs: [{ src: T + 'xp-selo.jpg', b: 1.8 }, { src: T + 'xp-treino-paula.jpg', a: 1.8 }], cam: [[0, 390, 700, .95], [1.79, 390, 660, 1.02], [1.8, 390, 330, 1.08], [3.6, 390, 360, 1.12]],
+      marcas: [{ x: 76, y: 180, w: 136, h: 124, r: 24, a: 2.2 }] } },
+  { a: 11.25, b: 14.21, titulo: 'Ranking da|*semana*', card: { y: 630, h: 810, fundo: '#000', imgs: [{ src: T + 'xp-ranking.jpg', b: 1.7 }, { src: T + 'xp-ranking-2.jpg', a: 1.7 }], cam: [[0, 390, 600, .98], [1.69, 390, 640, 1.0], [1.7, 390, 700, 1.0], [2.9, 390, 760, 1.0]],
+      marcas: [{ x: 255, y: 440, w: 270, h: 470, r: 24, a: .5, b: 1.7 }] } },
+  { a: 14.21, b: 16.77, titulo: '*Duelo* de|treinos', card: { y: 630, h: 810, fundo: '#000', imgs: [{ src: T + 'xp-treino.jpg', b: 1.3 }, { src: T + 'xp-notificacoes.jpg', a: 1.3 }], cam: [[0, 390, 853, .98], [1.29, 390, 845, 1.0], [1.3, 390, 700, 1.05], [2.5, 390, 720, 1.08]],
+      marcas: [{ x: 84, y: 448, w: 612, h: 118, r: 24, a: .4, b: 1.3 }, { x: 14, y: 430, w: 752, h: 122, r: 20, a: 1.6 }] } },
+  { a: 16.77, b: 21.52, titulo: 'A turma diz|*eu* *vou*', card: { y: 630, h: 810, fundo: '#000', imgs: [{ src: T + 'xp-feed.jpg', b: 2.4 }, { src: T + 'xp-notificacoes.jpg', a: 2.4 }], cam: [[0, 390, 620, 1.05], [2.39, 390, 640, 1.1], [2.4, 390, 1220, 1.0], [4.7, 390, 1250, 1.02]],
+      marcas: [{ x: 16, y: 530, w: 196, h: 240, r: 24, a: .7, b: 2.4 }, { x: 14, y: 1066, w: 752, h: 112, r: 18, a: 2.9 }, { x: 14, y: 1184, w: 752, h: 112, r: 18, a: 3.3 }, { x: 14, y: 1302, w: 752, h: 112, r: 18, a: 3.7 }] },
+    cursorImg: true, cursor: [[.9, 300, 500], [1.5, 110, 650], [2.3, 110, 660]], cliques: [1.6], cursorAte: 2.35 },
+  { a: 21.52, b: 24.99, titulo: 'Quem *sumiu*|há 7 dias', card: { y: 660, h: 700, imgs: [{ src: T + 'dono-numeros.jpg', b: 1.3 }, { src: T + 'sumidos-lista.jpg', a: 1.3, x: 2000, y: 0 }],
+      cam: [[0, 1128, 105, 1.9], [1.29, 1128, 105, 2.0], [1.3, 2350, 290, 1.08], [3.4, 2350, 300, 1.1]], marcas: [{ x: 985, y: 10, w: 286, h: 190, r: 18, a: .3, b: 1.3 }, { x: 2350, y: 44, w: 336, h: 68, r: 14, a: 2.35 }] },
+    cursorImg: true, cursor: [[1.7, 2380, 260], [2.2, 2500, 80], [3.4, 2500, 82]], cliques: [2.3] },
+  { a: 24.99, b: 28.7, titulo: 'Comenta', ty: 270, sub: 'e recebe o link na DM', sy: 628, sd: .5, html: `
+      <div class="pilula" data-t id="cta" style="top:430px;font-size:120px">GYMATES</div>
+      <div class="demo" data-t id="d4" style="left:80px;top:724px">dados de demonstração</div>
+      <div class="celular" id="c1" style="left:80px;top:800px;width:330px;height:520px;padding:10px;border-radius:48px"><div class="tela" style="inset:10px;border-radius:38px"><img src="${T}xp-ranking.jpg"></div></div>
+      <div class="celular" id="c2" style="left:440px;top:800px;width:330px;height:520px;padding:10px;border-radius:48px"><div class="tela" style="inset:10px;border-radius:38px"><img src="${T}xp-selo.jpg"></div></div>
+      <div style="position:absolute;left:80px;top:1345px;display:flex;align-items:center;gap:16px" id="gm"><img src="gymates-marca.svg" style="width:90px"><span data-t style="font-size:56px;font-weight:800;letter-spacing:-.04em">Gymates</span></div>`,
+    anima(t, c) { const p = c.extra$.querySelector('#cta'), k = sai(lim((t - .2) / .3)); p.style.opacity = k; p.style.transform = `scale(${.85 + .15 * k + .03 * Math.sin(Math.max(0, t - .5) * 5)})`; p.style.transformOrigin = '0 50%';
+      for (const [id, d] of [['#c1', .6], ['#c2', .8], ['#d4', .6], ['#gm', 1.1]]) { const e = c.extra$.querySelector(id), n = sai(lim((t - d) / .4)); e.style.opacity = n; e.style.transform = `translateY(${(id === "#gm" ? 0 : 200) * (1 - n) - 8 * t}px)`; } } },
+];
+window.CORTINAS = [{ t: 4.18, cor: '#22C55E' }, { t: 24.75, cor: '#C6F36B' }];
+</script>
+<script src="motor.js"></script>
+</body>
+</html>

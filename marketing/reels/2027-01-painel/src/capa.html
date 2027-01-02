@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Capas dos Reels painel (?a ou ?b)</title><link rel="stylesheet" href="estilo.css"></head>
+<body>
+<div id="capa"></div>
+<script>
+// Capa 1080x1920: verbo gigante + tarja lima (padrão C15) + tela real com selo "dados de demonstração". Grade do perfil corta em 1080x1440 (centro).
+const B = location.search === '?b';
+const d = B ? { v: 'SOBE NO', l: 'RANKING', t: 'o app dos seus alunos', img: 'telas/xp-ranking.jpg', cy: 640, s: .9 } : { v: 'ATENDE,', l: 'AGENDA', t: 'o painel da MeuZapi', img: 'telas/agenda-m.jpg', cy: 665, s: 1.0 };
+document.getElementById('capa').innerHTML = `
+  <div class="gigante" style="top:330px">${d.v}</div>
+  <div class="gigante lima" style="top:500px">${d.l}</div>
+  <div class="tarja" style="top:710px;transform:rotate(-2deg)">${d.t}</div>
+  <div class="demo" style="left:80px;top:866px">dados de demonstração</div><div class="card" style="left:80px;top:930px;width:770px;height:510px${B ? ';background:#000' : ''}"><div class="cam" style="transform:translate(${385 - 390 * d.s}px, ${255 - d.cy * d.s}px) scale(${d.s})"><img src="${d.img}"></div></div>`;
+</script>
+</body>
+</html>

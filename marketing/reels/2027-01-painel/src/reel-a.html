@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Reel A MeuZapi: painel (29 s, 1080x1920)</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div id="palco"></div>
+<script>
+// Voz (início de cada frase, s; frase 9 = "E o relatório mostra os seus números."): 0,05 4,34 6,65 9,54 12,13 16,19 18,09 20,45 22,92 25,48. Fim da última fala 28,21.
+window.DUR = 29.0;
+const T = 'telas/';
+const troca = (pal) => (t, c) => { // troca de palavra gigante (ref .mov "passa o dia sendo ...")
+  const i = pal.filter(([q]) => t >= q).length - 1;
+  c.extra$.querySelectorAll('[data-i]').forEach((e) => { const on = +e.dataset.i === i, k = c.a === 0 && i === 0 ? 1 : sai(lim((t - pal[i][0]) / .2)); e.style.opacity = on ? k : 0; e.style.transform = `translateY(${on ? 40 * (1 - k) : 0}px)`; });
+};
+window.CENAS = [
+  { a: 0, b: 4.24, html: `
+      <div class="gigante" data-t data-i="0" style="top:560px">ATENDE,</div>
+      <div class="gigante" data-t data-i="1" style="top:560px">AGENDA</div>
+      <div class="gigante" data-t data-i="2" style="top:560px">CHAMA A</div>
+      <div class="gigante lima" data-t id="equipe" style="top:730px">EQUIPE</div>
+      <div class="tarja" data-t style="top:960px;transform:rotate(-2deg)">sem você no celular</div>`,
+    anima(t, c) { troca([[0], [0.95], [1.58]].map(([q]) => [q]))(t, c); const e = c.extra$.querySelector('#equipe'), k = sai(lim((t - 1.95) / .22)); e.style.opacity = k; e.style.transform = `translateY(${40 * (1 - k)}px)`;
+      const tj = c.extra$.querySelector('.tarja'), p = lim((t - 2.7) / .3), p2 = lim((t - 3.46) / .3); tj.style.transform = `rotate(-2deg) scale(${1 + .06 * Math.sin(Math.PI * p) + .06 * Math.sin(Math.PI * p2)})`; } },
+  { a: 4.24, b: 6.55, titulo: 'Esse é o|*painel*', ty: 260, html: `
+      <img src="marca-escura.svg" id="logo" style="position:absolute;left:62px;top:560px;width:520px">
+      <div class="notebook" id="nb" style="left:110px;top:900px;width:700px;height:440px"><div class="tela" style="inset:16px;border-radius:10px"><img src="${T}geral-main.jpg"></div></div>
+      <div class="demo" data-t id="nbdemo" style="left:130px;top:1356px">dados de demonstração</div>`,
+    anima(t, c) { const l = c.extra$.querySelector('#logo'), k = sai(lim((t - .35) / .3)); l.style.opacity = k; l.style.transform = `scale(${.9 + .1 * k})`;
+      const nb = c.extra$.querySelector('#nb'), n = sai(lim((t - .9) / .45)); nb.style.opacity = n; nb.style.transform = `translateY(${260 * (1 - n)}px) scale(${1 + .04 * lim((t - .9) / 1.6)})`;
+      c.extra$.querySelector('#nbdemo').style.opacity = n; } },
+  { a: 6.55, b: 9.44, titulo: 'Já chega|*respondida*', card: { y: 630, h: 810, imgs: [{ src: T + 'conversa-carla-m.jpg' }], cam: [[0, 390, 470, 1.02], [2.9, 390, 560, 1.08]],
+      veus: [{ x: 0, y: 380, w: 780, h: 160, cor: 'rgb(12,20,18)', b: .55 }, { x: 0, y: 544, w: 780, h: 80, cor: 'rgb(12,20,18)', b: 1.2 }, { x: 0, y: 628, w: 780, h: 170, cor: 'rgb(12,20,18)', b: 1.7 }],
+      marcas: [{ x: 120, y: 626, w: 624, h: 170, a: 2.0 }] } },
+  { a: 9.44, b: 12.03, titulo: 'Cai direto|na *agenda*', card: { y: 630, h: 810, imgs: [{ src: T + 'agenda-m.jpg' }], cam: [[0, 390, 640, 1.0], [1.6, 390, 700, 1.04], [2.6, 390, 820, .98]],
+      marcas: [{ x: 22, y: 720, w: 736, h: 296, a: .5 }] }, cursorImg: true, cursor: [[.9, 540, 800], [1.5, 420, 955], [2.6, 420, 960]], cliques: [1.6] },
+  { a: 12.03, b: 16.09, titulo: 'Vai pra sua|*equipe*', card: { y: 630, h: 700, imgs: [{ src: T + 'fila-m.jpg', b: 2.0 }, { src: T + 'conversa-rafael-m.jpg', a: 2.0 }], cam: [[0, 390, 600, 1.0], [1.99, 390, 610, 1.02], [2.0, 390, 470, 1.0], [4.1, 390, 480, 1.04]],
+      veus: [{ x: 0, y: 722, w: 780, h: 980, cor: 'rgb(18,28,25)', b: 2.0 }],
+      marcas: [{ x: 118, y: 644, w: 264, h: 64, r: 14, a: .5, b: 2.0 }, { x: 318, y: 532, w: 444, h: 64, r: 14, a: 2.6 }] } },
+  { a: 16.09, b: 17.99, titulo: 'Aviso no|*WhatsApp*', html: `
+      <div class="celular" style="left:80px;top:650px;width:770px;height:790px"><div class="tela" style="inset:14px;background:#0C1412">
+        <div style="position:absolute;left:0;right:0;top:0;height:120px;background:#12443D;display:flex;align-items:center;padding:0 40px;font-size:40px;font-weight:700">Seu WhatsApp</div>
+        <div id="bolha" style="position:absolute;left:36px;top:170px;width:600px;background:#1B2A26;border-radius:10px 30px 30px 30px;padding:30px 34px;font-size:38px;line-height:1.3;font-weight:500;white-space:pre-line">MeuZapi · Academia Demo
+Conversa passou para a equipe.
+Aluno: Rafael
+Motivo: cancelamento
+Responda pelo painel ou pelo WhatsApp da academia.</div>
+        <div class="demo" data-t style="left:36px;top:auto;bottom:36px">exemplo</div></div></div>`,
+    anima(t, c) { const b = c.extra$.querySelector('#bolha'), k = sai(lim((t - .35) / .3)); b.style.opacity = k; b.style.transform = `translateY(${30 * (1 - k)}px) scale(${.92 + .08 * k})`; b.style.transformOrigin = '0 0';
+      c.extra$.firstElementChild.style.transform = `translateY(${20 - 12 * t}px)`; } },
+  { a: 17.99, b: 20.35, titulo: 'Liga e|*desliga*', card: { y: 760, h: 420, imgs: [{ src: T + 'assist-on.jpg', b: 1.0 }, { src: T + 'assist-off.jpg', a: 1.0, b: 1.9 }, { src: T + 'assist-on2.jpg', a: 1.9 }], cam: [[0, 560, 193, .72], [2.4, 520, 193, .8]] },
+    cursorImg: true, cursor: [[.2, 450, 150], [.85, 190, 272], [1.6, 190, 272]], cliques: [.9, 1.8] },
+  { a: 20.35, b: 22.82, titulo: 'Atalhos|*prontos*', card: { y: 630, h: 810, imgs: [{ src: T + 'atalho-m.jpg' }], cam: [[0, 390, 1290, 1.0], [2.5, 390, 1330, 1.04]],
+      marcas: [{ x: 22, y: 1052, w: 736, h: 116, r: 14, a: .4, b: 1.0 }, { x: 22, y: 1172, w: 736, h: 116, r: 14, a: 1.0, b: 1.6 }, { x: 22, y: 1292, w: 736, h: 116, r: 14, a: 1.6 }] } },
+  { a: 22.82, b: 25.38, titulo: 'Seus|*números*', card: { y: 760, h: 300, imgs: [{ src: T + 'piloto-card.jpg' }], cam: [[0, 378, 296, 1.08], [1.1, 390, 296, 1.1], [1.7, 900, 296, 1.1], [2.5, 920, 296, 1.12]],
+      marcas: [{ x: 51, y: 186, w: 375, h: 218, r: 22, a: .4, b: 1.6 }, { x: 426, y: 186, w: 278, h: 218, r: 22, a: .9, b: 1.6 }, { x: 704, y: 186, w: 275, h: 218, r: 22, a: 1.9 }] } },
+  { a: 25.38, b: 29.0, titulo: 'Comenta', ty: 270, sub: 'e recebe o link na DM', sy: 590, sd: .5, html: `
+      <div class="pilula" data-t id="cta" style="top:430px;font-size:90px">ATENDIMENTO</div>
+      <div class="notebook" id="nb2" style="left:80px;top:860px;width:620px;height:420px"><div class="tela" style="inset:16px;border-radius:10px"><img src="${T}geral-main.jpg"></div></div>
+      <div class="celular" id="cel2" style="left:560px;top:760px;width:290px;height:620px;padding:10px;border-radius:44px"><div class="tela" style="inset:10px;border-radius:34px"><img src="${T}conversa-carla-m.jpg"></div></div>
+      <div class="demo" data-t id="d3" style="left:80px;top:790px">dados de demonstração</div>
+      <img src="marca-escura.svg" id="logo2" style="position:absolute;left:66px;top:1290px;width:300px">`,
+    anima(t, c) { const p = c.extra$.querySelector('#cta'), k = sai(lim((t - .2) / .3)); p.style.opacity = k; p.style.transform = `scale(${.85 + .15 * k + .03 * Math.sin(Math.max(0, t - .5) * 5)})`; p.style.transformOrigin = '0 50%';
+      for (const [id, d] of [['#nb2', .6], ['#cel2', .8], ['#logo2', 1.1], ['#d3', .6]]) { const e = c.extra$.querySelector(id), n = sai(lim((t - d) / .4)); e.style.opacity = n; e.style.transform = `translateY(${200 * (1 - n) - 8 * t}px)`; } } },
+];
+window.CORTINAS = [{ t: 4.0, cor: '#C6F36B' }, { t: 25.14, cor: '#00A884' }];
+</script>
+<script src="motor.js"></script>
+</body>
+</html>

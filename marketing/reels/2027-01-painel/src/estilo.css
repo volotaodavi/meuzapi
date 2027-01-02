@@ -1,0 +1,30 @@
+@font-face { font-family: 'Onest'; font-weight: 400 800; src: url('onest-latin.woff2') format('woff2'); }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0B2E2A; font-family: 'Onest', sans-serif; -webkit-font-smoothing: antialiased; color: #F1F6EE; }
+#palco { position: absolute; inset: 0; }
+.cena { position: absolute; inset: 0; visibility: hidden; }
+.tit { position: absolute; left: 80px; font-size: 140px; font-weight: 800; letter-spacing: -.045em; line-height: .98; }
+.tit .lin { white-space: nowrap; }
+.w { display: inline-block; will-change: transform, opacity; }
+.lima { color: #C6F36B; }
+.sub { position: absolute; left: 80px; font-size: 54px; font-weight: 600; letter-spacing: -.015em; color: #A9C2BC; white-space: nowrap; }
+.card { position: absolute; overflow: hidden; border-radius: 40px; background: #0C1412; border: 3px solid #12443D; will-change: transform, opacity; }
+.cam { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.cam img { position: absolute; display: block; }
+.marca { position: absolute; border: 7px solid #C6F36B; }
+.veu { position: absolute; }
+.demo { position: absolute; left: 24px; top: 24px; font-size: 36px; font-weight: 700; letter-spacing: -.01em; color: #0B2E2A; background: #C6F36B; padding: 8px 18px 7px; border-radius: 99px; }
+.cursor { position: absolute; left: 0; top: 0; width: 64px; height: 64px; z-index: 5; will-change: transform; }
+.cursor span { position: absolute; left: 44px; top: 50px; font-size: 36px; font-weight: 700; color: #0B2E2A; background: #C6F36B; padding: 4px 14px; border-radius: 12px; white-space: nowrap; }
+.onda { position: absolute; left: 0; top: 0; width: 80px; height: 80px; border-radius: 50%; border: 6px solid #C6F36B; z-index: 4; }
+.extra { position: absolute; inset: 0; }
+.cortina { position: absolute; inset: 0; z-index: 9; transform: translateY(100%); }
+.gigante { position: absolute; left: 80px; font-size: 170px; font-weight: 800; letter-spacing: -.05em; line-height: 1; white-space: nowrap; }
+.tarja { position: absolute; left: 80px; font-size: 58px; font-weight: 700; letter-spacing: -.02em; color: #0B2E2A; background: #C6F36B; padding: 20px 30px 18px; border-radius: 14px; white-space: nowrap; }
+.pilula { position: absolute; left: 80px; font-weight: 800; letter-spacing: -.03em; color: #0B2E2A; background: #C6F36B; padding: 22px 40px 18px; border-radius: 99px; white-space: nowrap; }
+.tela { position: absolute; overflow: hidden; background: #0C1412; }
+.tela img { position: absolute; left: 0; top: 0; width: 100%; }
+.notebook { position: absolute; border-radius: 26px 26px 0 0; background: #081F1C; border: 3px solid #12443D; padding: 16px; }
+.notebook::after { content: ''; position: absolute; left: -60px; right: -60px; bottom: -26px; height: 26px; background: #12443D; border-radius: 0 0 24px 24px; }
+.celular { position: absolute; border-radius: 64px; background: #081F1C; border: 3px solid #12443D; padding: 14px; }
+.celular .tela { border-radius: 50px; }
