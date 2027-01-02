@@ -63,7 +63,7 @@ SÓ COM O DAVI (deixa pronto, marca "PRECISA DO DAVI"):
 - apagar dado ou mudança irreversível em produção (migração de banco, trocar domínio, variável de ambiente ou segredo);
 - conta Google ou Meta dele (Search Console, Google Business Profile, configurações);
 - bio e collab;
-- publicar post, Reels ou Story (pergunta aberta ao Davi: liberar publicação automática após APROVADO do CEO?).
+- publicar post, Reels ou Story fora da fila automática. Exceção (Davi por escrito, 02/01/2027: "100% automático, nem precisa do meu ok"): item de marketing/fila-publicacao/ com `aprovacao_ceo` nota 8+, publicado só por scripts/ig-publicar.js, 1 por dia (docs/equipe/rotina/PRODUCAO-AUTO.md). Story segue com o Davi.
 
 ## Novas coordenadorias e contratações (pedido do Davi, 22/12)
 - O ceo-meuzapi pode criar coordenadoria nova quando aumentar a eficiência: escreve .claude/agents/<nome>.md e registra em DECISOES.md.

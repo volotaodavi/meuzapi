@@ -9,7 +9,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { regras } = require('./ig-variedade');
+const V = require('./ig-variedade');
 
 const G = 'https://graph.facebook.com/v23.0';
 const IG = process.env.IG_USER_ID || '17841472666653774';
@@ -44,12 +44,15 @@ function urlPublica(raiz, v) {
   return SITE + '/' + p.slice(pub.length).split(path.sep).join('/');
 }
 
-function validar(it, raiz) {
+// aprovado pelo CEO (nota 8+ e data) + porta anti-genérico inteira contra o histórico publicado
+function validar(it, raiz, { historico = [], banco = V.lerBanco() } = {}) {
+  const a = it.aprovacao_ceo;
+  if (!a || !(Number(a.nota) >= 8) || !/^\d{4}-\d{2}-\d{2}/.test(String(a.data || ''))) throw new Error('sem aprovação do CEO (aprovacao_ceo: nota 8+ e data)');
   const legenda = /\.txt$/i.test(String(it.legenda || '')) ? fs.readFileSync(local(raiz, it.legenda), 'utf8').trim() : String(it.legenda || '').trim();
   if (!legenda || legenda.length > 2200) throw new Error('legenda: 1 a 2200 caracteres');
   if ((legenda.match(/#/g) || []).length > 30) throw new Error('legenda: mais de 30 hashtags');
-  const erros = regras({ ...it, legenda, roteiro: undefined, gancho: undefined, tela: undefined });
-  if (erros.length) throw new Error('regra fixa: ' + erros.join('; '));
+  const erros = V.checar(V.anexarTexto({ ...it, legenda }), { banco, historico });
+  if (erros.length) throw new Error('porta: ' + erros.join('; '));
   if (it.video) {
     if (/^https?:/i.test(String(it.video))) throw new Error('vídeo fora do repo: use arquivo local .mp4 (upload resumable)');
     const video = local(raiz, it.video);
@@ -84,16 +87,39 @@ async function rodar({ dir = path.join(RAIZ, 'marketing', 'fila-publicacao'), ra
   const pubDir = path.join(dir, 'publicados');
   fs.mkdirSync(pubDir, { recursive: true });
   const hoje = diaBR(agora);
+  // pendente (queda depois do media_publish): só a Graph confirma; nunca republicar sozinho
+  for (const p of lerJsons(pubDir).filter((x) => x.estado === 'publicando')) {
+    const st = await api.get(`/${p.creation_id}?fields=status_code`).catch(() => ({}));
+    if (st.status_code !== 'PUBLISHED') return { acao: 'pendente', arq: path.basename(p.arq), motivo: 'conferir o perfil; container ' + (st.status_code || '?') };
+    const { arq, ...d } = p;
+    if (!simular) fs.writeFileSync(arq, JSON.stringify({ ...d, estado: 'publicado' }, null, 2) + '\n');
+  }
   if (lerJsons(pubDir).some((p) => p.publicado_em && diaBR(p.publicado_em) === hoje)) return { acao: 'limite', motivo: 'já publicado hoje (publicados/)' };
   const ult = await api.get(`/${IG}/media?fields=timestamp&limit=1`);
   const ts = ult && ult.data && ult.data[0] && ult.data[0].timestamp;
   if (ts && diaBR(Date.parse(ts.replace(/\+0000$/, 'Z'))) === hoje) return { acao: 'limite', motivo: 'perfil já tem post hoje' };
 
-  const it = escolher(lerJsons(dir), agora);
-  if (!it) return { acao: 'nada' };
-  const m = validar(it, raiz);
-  for (const u of m.urls) if (!(await api.existe(u))) return { acao: 'aguardando', arq: it.arq, motivo: `ainda sem HTTP 200: ${u}` };
-  if (simular) return { acao: 'simulado', arq: it.arq, tipo: m.tipo, urls: m.urls };
+  // item inválido não trava a fila: vai para recusados/ com motivo e segue o próximo
+  const historico = V.historico(dir, null, { soPublicados: true });
+  const banco = V.lerBanco();
+  const recusados = [];
+  let fila = lerJsons(dir);
+  let it, m;
+  while ((it = escolher(fila, agora))) {
+    try { m = validar(it, raiz, { historico, banco }); break; } catch (e) {
+      recusados.push({ arq: path.basename(it.arq), motivo: e.message });
+      if (!simular) {
+        const { arq, ...d } = it;
+        fs.mkdirSync(path.join(dir, 'recusados'), { recursive: true });
+        fs.writeFileSync(path.join(dir, 'recusados', path.basename(arq)), JSON.stringify({ ...d, motivo_recusa: e.message, recusado_em: agora.toISOString() }, null, 2) + '\n');
+        fs.unlinkSync(arq);
+      }
+      fila = fila.filter((x) => x !== it);
+    }
+  }
+  if (!it) return { acao: 'nada', recusados };
+  for (const u of m.urls) if (!(await api.existe(u))) return { acao: 'aguardando', arq: it.arq, motivo: `ainda sem HTTP 200: ${u}`, recusados };
+  if (simular) return { acao: 'simulado', arq: it.arq, tipo: m.tipo, urls: m.urls, recusados };
 
   const trava = path.join(pubDir, '.trava');
   try { if (Date.now() - fs.statSync(trava).mtimeMs > 3600e3) fs.unlinkSync(trava); } catch { /* sem trava */ }
@@ -120,15 +146,19 @@ async function rodar({ dir = path.join(RAIZ, 'marketing', 'fila-publicacao'), ra
       id = c.id;
     }
     await esperarPronto(api, id);
+    // antes do publish: item sai da fila e fica "publicando" com creation_id (queda aqui nunca republica)
+    const { arq, ...dados } = it;
+    const destino = path.join(pubDir, path.basename(arq));
+    const reg = { ...dados, estado: 'publicando', creation_id: id, publicado_em: agora.toISOString(), origem: path.basename(arq) };
+    fs.writeFileSync(destino, JSON.stringify(reg, null, 2) + '\n');
+    fs.unlinkSync(arq);
     const p = await api.post(`/${IG}/media_publish`, { creation_id: id });
     if (!p.id) throw new Error('publish sem id: conferir o perfil antes de repetir');
     // já no ar: daqui em diante nada pode lançar (repetir publicaria 2x)
     const link = await api.get(`/${p.id}?fields=permalink`).catch(() => ({}));
-    const { arq, ...dados } = it;
-    const reg = { ...dados, post_id: p.id, permalink: link.permalink || null, publicado_em: agora.toISOString(), origem: path.basename(arq) };
-    fs.writeFileSync(path.join(pubDir, path.basename(arq)), JSON.stringify(reg, null, 2) + '\n');
-    fs.unlinkSync(arq);
-    return { acao: 'publicado', post_id: p.id, permalink: reg.permalink, arq: path.basename(arq) };
+    Object.assign(reg, { estado: 'publicado', post_id: p.id, permalink: link.permalink || null });
+    fs.writeFileSync(destino, JSON.stringify(reg, null, 2) + '\n');
+    return { acao: 'publicado', post_id: p.id, permalink: reg.permalink, arq: path.basename(arq), recusados };
   } finally {
     fs.rmSync(trava, { force: true });
   }

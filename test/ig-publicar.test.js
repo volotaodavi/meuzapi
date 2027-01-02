@@ -41,7 +41,10 @@ function apiFalsa({ publicas = true, ultimoPost } = {}) {
     async espera() {},
   };
 }
-const reel = (h, extra = {}) => ({ video: 'v.mp4', capa: 'public/mkt/capa.jpg', legenda: LEG, horario_sugerido: h, formato: 'agenda-na-tela', ...extra });
+const OK = { nota: 8.5, data: '2027-01-04' };
+let nG = 0;
+const reel = (h, extra = {}) => ({ video: 'v.mp4', capa: 'public/mkt/capa.jpg', legenda: LEG, horario_sugerido: h, formato: 'agenda-na-tela', gancho: `Aula experimental de quinta entrou na agenda ${['alfa', 'beta', 'gama', 'delta', 'epsilon'][nG++ % 5]}`, aprovacao_ceo: OK, ...extra });
+const recusados = (dir) => (fs.existsSync(path.join(dir, 'recusados')) ? fs.readdirSync(path.join(dir, 'recusados')) : []);
 
 test('diaBR usa horário de Brasília', () => {
   assert.strictEqual(P.diaBR(new Date('2027-01-05T02:00:00Z')), '2027-01-04');
@@ -83,6 +86,7 @@ test('publica Reel: resumable, capa pública, FINISHED, publish e move com id', 
   assert.strictEqual(pub.post_id, 'POST1');
   assert.strictEqual(pub.permalink, 'https://www.instagram.com/p/XYZ/');
   assert.ok(pub.publicado_em);
+  assert.strictEqual(pub.estado, 'publicado');
 });
 
 test('limite diário: já publicado hoje (Brasília) não publica', async () => {
@@ -102,7 +106,7 @@ test('limite diário conta post manual de hoje no perfil', async () => {
 });
 
 test('carrossel: 1 container por imagem, CAROUSEL com children, publish', async () => {
-  const it = { imagens: ['public/mkt/a.jpg', 'https://meuzapi.vercel.app/mkt/b.jpg'], legenda: LEG, horario_sugerido: '2027-01-04T10:00:00Z' };
+  const it = { imagens: ['public/mkt/a.jpg', 'https://meuzapi.vercel.app/mkt/b.jpg'], legenda: LEG, horario_sugerido: '2027-01-04T10:00:00Z', formato: 'mito-fato', gancho: 'Mito: assistente responde qualquer coisa', aprovacao_ceo: OK };
   const { raiz, dir } = cenario({ 'c.json': it });
   const api = apiFalsa();
   const r = await P.rodar({ dir, raiz, agora: AGORA, api });
@@ -122,20 +126,64 @@ test('mídia ainda não pública: aguarda e não cria container', async () => {
   assert.ok(!api.chamadas.some((c) => c[0] === 'post'));
 });
 
-test('legenda que quebra regra fixa é recusada', async () => {
-  const { raiz, dir } = cenario({ 'r1.json': reel('2027-01-04T10:00:00Z', { legenda: 'Feito com IA por R$ 97. ATENDIMENTO' }) });
+test('item inválido vai para recusados/ com motivo e o próximo publica', async () => {
+  const casos = [
+    [{ legenda: 'Feito com IA por R$ 97. ATENDIMENTO' }, /IA|preço/],
+    [{ video: '../../etc/x.mp4' }, /fora do repo/],
+    [{ capa: 'https://scontent.cdninstagram.com/x.jpg' }, /não é nossa/],
+    [{ aprovacao_ceo: undefined }, /aprovação do CEO/],
+    [{ aprovacao_ceo: { nota: 7.9, data: '2027-01-04' } }, /aprovação do CEO/],
+    [{ formato: 'inventado' }, /banco/],
+  ];
+  for (const [extra, re] of casos) {
+    const { raiz, dir } = cenario({ 'a.json': reel('2027-01-03T10:00:00Z', extra), 'b.json': reel('2027-01-04T10:00:00Z', { formato: 'tela-real' }) });
+    const api = apiFalsa();
+    const r = await P.rodar({ dir, raiz, agora: AGORA, api });
+    assert.strictEqual(r.acao, 'publicado', JSON.stringify(r));
+    assert.strictEqual(r.arq, 'b.json');
+    assert.strictEqual(r.recusados.length, 1);
+    assert.match(r.recusados[0].motivo, re);
+    const rec = JSON.parse(fs.readFileSync(path.join(dir, 'recusados', 'a.json'), 'utf8'));
+    assert.match(rec.motivo_recusa, re);
+    assert.ok(!fs.existsSync(path.join(dir, 'a.json')));
+  }
+});
+
+test('checar inteiro: formato dos últimos 5 publicados é recusado', async () => {
+  const { raiz, dir } = cenario({ 'a.json': reel('2027-01-03T10:00:00Z') }, [{ formato: 'agenda-na-tela', gancho: 'outro assunto qualquer', publicado_em: '2027-01-02T10:00:00Z', post_id: 'X' }]);
   const api = apiFalsa();
-  await assert.rejects(P.rodar({ dir, raiz, agora: AGORA, api }), /IA|preço/);
+  const r = await P.rodar({ dir, raiz, agora: AGORA, api });
+  assert.strictEqual(r.acao, 'nada');
+  assert.match(r.recusados[0].motivo, /últimos 5/);
   assert.ok(!api.chamadas.some((c) => c[0] === 'post'));
 });
 
-test('vídeo fora do repo ou URL de terceiro é recusado', async () => {
-  for (const extra of [{ video: '../../etc/x.mp4' }, { capa: 'https://scontent.cdninstagram.com/x.jpg' }]) {
-    const { raiz, dir } = cenario({ 'r1.json': reel('2027-01-04T10:00:00Z', extra) });
-    const api = apiFalsa();
-    await assert.rejects(P.rodar({ dir, raiz, agora: AGORA, api }), /fora do repo|não é nossa/);
-    assert.ok(!api.chamadas.some((c) => c[0] === 'post'));
-  }
+test('queda depois do media_publish: item sai da fila como publicando e nunca republica', async () => {
+  const { raiz, dir } = cenario({ 'r1.json': reel('2027-01-04T10:00:00Z') });
+  const api = apiFalsa();
+  const post0 = api.post;
+  api.post = async (p, c) => { if (/media_publish/.test(p)) { api.chamadas.push(['post', p, c]); throw new Error('rede caiu'); } return post0(p, c); };
+  await assert.rejects(P.rodar({ dir, raiz, agora: AGORA, api }), /rede caiu/);
+  assert.ok(!fs.existsSync(path.join(dir, 'r1.json')), 'não pode ficar na fila');
+  const pend = JSON.parse(fs.readFileSync(path.join(dir, 'publicados', 'r1.json'), 'utf8'));
+  assert.strictEqual(pend.estado, 'publicando');
+  assert.strictEqual(pend.creation_id, 'C1');
+  // dia seguinte, container não confirmado → pendente, nada criado
+  const api2 = apiFalsa();
+  api2.get = async (p) => { api2.chamadas.push(['get', p]); return /status_code/.test(p) ? { status_code: 'FINISHED' } : { data: [] }; };
+  const r2 = await P.rodar({ dir, raiz, agora: new Date('2027-01-06T15:00:00Z'), api: api2 });
+  assert.strictEqual(r2.acao, 'pendente');
+  assert.ok(!api2.chamadas.some((c) => c[0] === 'post'));
+});
+
+test('pendente com container PUBLISHED vira publicado e segue a regra do dia', async () => {
+  const { raiz, dir } = cenario({}, [{ estado: 'publicando', creation_id: 'C9', publicado_em: '2027-01-04T10:00:00Z' }]);
+  const api = apiFalsa();
+  api.get = async (p) => (/C9\?fields=status_code/.test(p) ? { status_code: 'PUBLISHED' } : { data: [] });
+  const r = await P.rodar({ dir, raiz, agora: AGORA, api });
+  assert.strictEqual(r.acao, 'nada');
+  const p = JSON.parse(fs.readFileSync(path.join(dir, 'publicados', 'old0.json'), 'utf8'));
+  assert.strictEqual(p.estado, 'publicado');
 });
 
 test('CLI: opção desconhecida sai 2 sem publicar', () => {

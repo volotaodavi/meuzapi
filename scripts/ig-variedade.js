@@ -41,10 +41,11 @@ function anexarTexto(it) {
   return it;
 }
 
-function historico(dir = FILA, ignorar) {
+// soPublicados: na hora de publicar, item da fila que vem depois não conta (já passou na porta quando entrou)
+function historico(dir = FILA, ignorar, { soPublicados = false } = {}) {
   const ler = (d) => (fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith('.json')).map((f) => path.join(d, f)) : []);
   const itens = [];
-  for (const arq of [...ler(dir), ...ler(path.join(dir, 'publicados'))]) {
+  for (const arq of [...(soPublicados ? [] : ler(dir)), ...ler(path.join(dir, 'publicados'))]) {
     if (ignorar && path.resolve(arq) === path.resolve(ignorar)) continue;
     try {
       const j = JSON.parse(fs.readFileSync(arq, 'utf8'));
@@ -107,5 +108,5 @@ function main(argv = process.argv.slice(2)) {
   return 0;
 }
 
-module.exports = { regras, lerBanco, lerRoteiro, historico, checar, parecido, semAcento };
+module.exports = { regras, anexarTexto, lerBanco, lerRoteiro, historico, checar, parecido, semAcento };
 if (require.main === module) process.exit(main());
