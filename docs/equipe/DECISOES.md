@@ -734,3 +734,10 @@ Prova: npm test 77/77 com TEST_DATABASE_URL local (espelho: ponte desligada → 
 - Prova do CEO (API falsa, nada publicado), 34594a0 x 41b9375: queda no media_publish + dias seguintes → 1 publish (antes 2); publish sem id → 1 (antes 2); sem aprovação, nota 7,9, nota texto, sem data → 0 publish (antes publicava). Item inválido não trava fila.
 - Fila vazia: nada publica até CEO aprovar 1º item. Publicação real pela Graph ainda não testada.
 - Sobra, coord-ti antes do 1º item: (1) PRODUCAO-AUTO passo 8 não diz branch → rodar e gravar publicados/ sempre no mesmo branch de trabalho; clone da main sem esse registro repetiria post; (2) `roteiro` apontando arquivo inexistente passa sem checar → recusar; (3) JSON quebrado na fila, em publicados/ some em silêncio → relatar (em publicados/, parar).
+
+## 02/01/2027 · ceo-meuzapi · publicador automático, 2 pontos finais (9faf09b): APROVADO 9,3
+- Main: 61867c4 (cherry-pick só de 9faf09b, sem conflito, 3 arquivos). npm test sobre a main: 107/107, 0 skip (branch 119: 12 testes de pacotes fora da main).
+- Prova do CEO: script velho com testes novos → 4 falham; novo → passam. CLI real fora da main (branch e HEAD destacado) → exit 3, nada publicado.
+- Decisão: registro de execução (só marketing/fila-publicacao/) vai direto à main pelo coord-ti após publicar. Exceção estreita a "main só pela R6"; código segue pela R6. Motivo: clone sem registro repetiria post.
+- Sobra (não trava 1º item): script checa nome do ramo, não se main local = origin/main. Main local velha passa → `git pull` do passo 8 é obrigatório; coord-ti automatiza (fetch + comparar hash, diferente → exit 3).
+- Publicação real pela Graph segue sem teste. Fila vazia.
